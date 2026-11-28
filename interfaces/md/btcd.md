@@ -26,9 +26,10 @@ is a `bs` extension, which also carries notifications.
 | [Search](#5-search) | `searchrawtransactions` |
 | [Notifications](#6-notifications) | `notifyblocks`, `notifynewtransactions`, `loadtxfilter`, `notifyreceived`, `notifyspent`, their `stop` methods, `rescanblocks`, `rescan` |
 
-Methods that `bs` does not serve are listed in §7. All methods are served
-over every transport. btcd serves the notification methods over WS/S
-only.
+Methods that `bs` does not serve are listed in §7. `authenticate`,
+`session` and the notification methods are served over WS/S and TCP/S,
+and return -32601 over HTTP/S, as btcd serves them over WS/S only. The
+other methods are served over every transport.
 
 ## 2. Configuration
 
@@ -78,15 +79,16 @@ Authenticates a WS/S or TCP/S connection in-band, as btcd clients do.
 A WS/S connection may instead be authorized by the credentials of its
 upgrade request. Until a connection is authorized, every other method
 returns error 117 (`unauthorized`), and the connection stays open. A
-wrong credential returns the same error, and closes the connection. With
-no credential configured, the connection is authorized from the start,
-and `authenticate` returns the error. Over HTTP/S, credentials are sent
-with each request.
+wrong credential returns the same error, and closes the connection. Once
+the connection is authorized, `authenticate` returns the same error, and
+closes the connection. With no credential configured, the connection is
+authorized from the start. Over HTTP/S, credentials are sent with each
+request.
 
 ### session
 
 The connection's identifier. **Parameters:** none. **Result:**
-`{"id": n}`. btcd names the field `sessionid`.
+`{"sessionid": n}`.
 
 ### version
 
@@ -103,11 +105,12 @@ Connects to or disconnects a peer. **Parameters:** `subcmd`, `target`,
 
 | `subcmd` | Effect |
 | -------- | ------ |
-| `connect` | Connects to `target`, once with `temp`, or keeping the connection with `perm` |
+| `connect` | Connects to `target`, once with `temp` (the default), or keeping the connection with `perm` |
 | `disconnect` | Disconnects the peer, which may reconnect |
 | `remove` | Disconnects the peer, and stops its reconnection |
 
-`target` is a peer address, or a connection number.
+`target` is a peer address, or a connection number. `disconnect` or
+`remove` of a peer that is not connected returns -8 (`peer not found`).
 
 ## 4. Chain
 
@@ -127,7 +130,8 @@ Up to 2000 headers following a block locator, as hex. **Parameters:**
 ### getcfilter
 
 A block's client filter, as hex. **Parameters:** `hash`, `filtertype`
-(0, basic). Requires client filters, and returns -5 without them.
+(0, basic). Requires client filters, and returns -5 without them. A
+block that is not stored returns an empty filter, as in btcd.
 
 ### getcfilterheader
 
@@ -147,8 +151,9 @@ The network's magic number. **Parameters:** none.
 A summary of the node. **Parameters:** none. **Result:** `version`,
 `protocolversion`, `blocks`, `timeoffset`, `connections`, `proxy`,
 `difficulty`, `testnet`, `relayfee` and `errors`. `version` is 260200,
-reporting btcd 0.26.2 compatibility. `testnet` is set for every chain
-other than mainnet.
+reporting btcd 0.26.2 compatibility. `difficulty` is as
+[`getdifficulty`](#getdifficulty). `testnet` is set for testnet3 and
+testnet4.
 
 ### estimatefee
 
@@ -166,7 +171,9 @@ As the [bitcoind method](bitcoind-rpc#getblockchaininfo), including
 
 ### getdifficulty
 
-As the [bitcoind method](bitcoind-rpc#getdifficulty).
+The difficulty of the top confirmed block, relative to the network's
+proof of work limit, rounded to eight decimal places, as btcd computes
+it. **Parameters:** none.
 
 ### getnettotals
 
@@ -282,12 +289,18 @@ Ends `notifyspent` for outputs. **Parameters:** `outpoints`.
 Searches past blocks for the transactions of addresses and outputs.
 **Parameters:** `beginblock`, `addresses`, `outpoints`, `endblock`.
 
-In btcd, this searches the blocks from `beginblock` to `endblock`,
-notifying each transaction paying an address (`recvtx`) or spending an
-output (`redeemingtx`), then `rescanfinished`. `bs` does not implement
-the search: with addresses or outputs, it returns -1. With neither,
-there is nothing to search, so it returns `null` and notifies
-`rescanfinished` with `[hash, height, time]` of the top block.
+Searches the confirmed blocks from `beginblock` to `endblock` (the top
+block if empty), notifying each transaction that pays an address
+(`recvtx`) or spends an output (`redeemingtx`), as for
+[`notifyreceived`](#notifyreceived) and [`notifyspent`](#notifyspent),
+then `rescanfinished` with `[hash, height, time]` of the last block
+searched. **Result:** `null`, after the notifications.
+
+Addresses and outputs require the address index, and return -1 without
+it. A block hash that is not hex returns -22, and a block that is not
+confirmed returns -5. A `beginblock` above `endblock` returns -8, and an address with more
+than `btcd.maximum_history` transactions in the range returns an error.
+`rescanprogress` is not sent.
 
 btcd deprecates this method in favor of `loadtxfilter` with
 `rescanblocks`, which `bs` serves.
@@ -304,10 +317,9 @@ btcd deprecates this method in favor of `loadtxfilter` with
 | Topic | `bs` | btcd |
 | ----- | ---- | ---- |
 | Methods shared with bitcoind | As bitcoind | As btcd |
-| Notification methods | Every transport | WS/S only |
+| Notification methods | WS/S and TCP/S | WS/S only |
 | Unauthenticated request | Error 117, connection kept | Connection closed |
-| `session` result | `{"id"}` | `{"sessionid"}` |
 | `notifyreceived`, `notifyspent`, `searchrawtransactions` | Confirmed transactions only | Also memory pool transactions |
-| `rescan` | Not implemented, except with no addresses or outputs, which finishes at once | Searches past blocks, notifying each match |
+| `rescan` progress | Not notified | `rescanprogress` |
 | Watches per connection | `btcd.maximum_filters` | No limit |
 | Invalid argument | Error -8 | Error -5 or -22 |
