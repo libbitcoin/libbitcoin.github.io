@@ -445,9 +445,9 @@ its coverage within a version, from one <code>bs</code> release to the next, and
 its version is incremented when a breaking change is made. A query of the
 features served within a version, generated from the interface, is
 planned.</p>
-<p>The admin interface is not versioned, though its paths begin <code>/v1</code>. It is
-a private interface, serving the admin console, and may change without
-notice.</p>
+<p>The admin interface is subject to change at any point, and is not
+versioned, though its paths begin <code>/v1</code>. It is a private interface,
+serving the admin console.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -462,7 +462,7 @@ notice.</p>
 <td><a href="../interfaces/native.html">Native</a></td>
 <td>Its URL</td>
 <td>v1</td>
-<td></td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
 </tr>
 <tr>
 <td><a href="../interfaces/electrum.html">Electrum</a></td>
@@ -474,13 +474,13 @@ notice.</p>
 <td><a href="../interfaces/sparrow.html">Sparrow</a></td>
 <td>Silent payment version, advertised; Electrum version, negotiated</td>
 <td>0; 1.0 to 1.7</td>
-<td><a href="../interfaces/sparrow.html#4-differences-from-frigate">Differences from Frigate</a></td>
+<td><a href="../interfaces.html#coverage">Coverage</a>, <a href="../interfaces/sparrow.html#4-differences-from-frigate">Differences</a></td>
 </tr>
 <tr>
 <td><a href="../interfaces/bitcoind-rpc.html">Bitcoind JSON-RPC</a></td>
 <td>bitcoind release, negotiated</td>
 <td>30.0 to 32.0</td>
-<td><a href="../interfaces.html#coverage">Coverage</a></td>
+<td><a href="../interfaces.html#coverage">Coverage</a>, <a href="../interfaces/bitcoind-rpc.html#11-methods-not-served">Not served</a></td>
 </tr>
 <tr>
 <td><a href="../interfaces/bitcoind-rest.html">Bitcoind REST</a></td>
@@ -490,7 +490,7 @@ notice.</p>
 </tr>
 <tr>
 <td><a href="../interfaces/zeromq.html">ZMQ</a></td>
-<td>bitcoind, which does not number it</td>
+<td>Not yet versioned</td>
 <td></td>
 <td><a href="../interfaces.html#coverage">Coverage</a></td>
 </tr>
@@ -498,7 +498,7 @@ notice.</p>
 <td><a href="../interfaces/btcd.html">BTCD</a></td>
 <td>bitcoind release for the bitcoind methods; btcd JSON-RPC API version</td>
 <td>30.0 to 32.0; 1.3.0</td>
-<td><a href="../interfaces/btcd.html#7-methods-not-served">Methods not served</a>, <a href="../interfaces/btcd.html#8-differences-from-btcd">Differences from btcd</a></td>
+<td><a href="../interfaces.html#coverage">Coverage</a>, <a href="../interfaces/btcd.html#7-methods-not-served">Not served</a>, <a href="../interfaces/btcd.html#8-differences-from-btcd">Differences</a></td>
 </tr>
 <tr>
 <td><a href="../interfaces/esplora.html">Esplora</a></td>
@@ -522,7 +522,7 @@ notice.</p>
 <td><a href="../interfaces/stratum-v2.html">Stratum v2</a></td>
 <td>Protocol version, negotiated</td>
 <td>2</td>
-<td><a href="../interfaces/stratum-v2.html#6-not-served">Not served</a></td>
+<td><a href="../interfaces.html#coverage">Coverage</a>, <a href="../interfaces/stratum-v2.html#6-not-served">Not served</a></td>
 </tr>
 <tr>
 <td><a href="../interfaces/admin.html">Admin</a></td>
@@ -569,18 +569,20 @@ relayed by the network, so nothing is lost when it is rebuilt. Rebuilding
 it, in full or in part, is always an option. A new <code>bs</code> generally migrates
 the store of any earlier version in place, so that it need not be rebuilt
 (<a href="../configuration/migration.html">Store Migration</a>). Some migrations rebuild
-part of the store: the transaction pool is discarded and refills from
-the network. A migration may not be provided where it is too complex, or
+part of the store: for example, the transaction pool is discarded and
+refills from the network on two existing migration paths (to 4.0.31 and
+to 4.0.35). A migration may not be provided where it is too complex, or
 where it would cost more than a resync. Such a store is refused, and is
 recreated.</p>
 <p>A process terminated during migration generally leaves a store that must
-be recreated: migration deletes the snapshots, which hold the old schema,
-and the store is fault locked while it is changed. On a fast network, a
+be recreated. On a fast network, a
 full sync is generally faster than copying a store from another disk
 (<a href="../sync">Synchronize</a>).</p>
 <h2 id="6-history">6. History<a class="anchor" href="#6-history" aria-label="Link to this section">#</a></h2>
-<p>Versions before 4, by the date of their tags. Until 3.0 the libraries
-were numbered independently, and libbitcoin-system was named libbitcoin.</p>
+<p>The public releases and preview builds, newest first, by the date of
+their tags or publication. A preview lists the library versions it was
+built from. Until 3.0 the libraries were numbered independently, and
+libbitcoin-system was named libbitcoin.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -590,80 +592,88 @@ were numbered independently, and libbitcoin-system was named libbitcoin.</p>
 </thead>
 <tbody>
 <tr>
-<td>2013-05-11</td>
-<td>libbitcoin 1.0</td>
+<td>2026-11-11</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/releases/tag/v4.0.3627-preview">server 4.0.3627 preview</a>: system 4.0.10491, database 4.0.4839, network 4.0.7491, node 4.0.4377</td>
 </tr>
 <tr>
-<td>2013-10-12</td>
-<td>libbitcoin 1.4</td>
+<td>2026-11-07</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/releases/tag/v4.0.3524-preview">server 4.0.3524 preview</a>: system 4.0.10449, database 4.0.4819, network 4.0.7437, node 4.0.4348</td>
 </tr>
 <tr>
-<td>2014-05-21</td>
-<td>libbitcoin 2.0</td>
-</tr>
-<tr>
-<td>2014-12-13</td>
-<td>libbitcoin 2.7.0, explorer 2.0.0, client 2.0.0</td>
-</tr>
-<tr>
-<td>2015-03-31</td>
-<td>consensus 1.0.0</td>
-</tr>
-<tr>
-<td>2015-05-10</td>
-<td>libbitcoin 2.8.0, server 2.0.0, node 2.0.0, blockchain 2.0.0, explorer 2.1.0, client 2.1.0</td>
-</tr>
-<tr>
-<td>2015-07-11</td>
-<td>libbitcoin 2.9.0, server 2.1.0, node 2.1.0, blockchain 2.1.0</td>
-</tr>
-<tr>
-<td>2015-12-21</td>
-<td>libbitcoin 2.10.0, server 2.2.0, node 2.2.0, blockchain 2.2.0, explorer 2.2.0, client 2.2.0</td>
-</tr>
-<tr>
-<td>2016-01-14</td>
-<td>libbitcoin 2.10.1, server 2.3.0, node 2.3.0, blockchain 2.3.0</td>
-</tr>
-<tr>
-<td>2016-01-23</td>
-<td>libbitcoin 2.11.0, server 2.4.0, node 2.4.0, blockchain 2.4.0</td>
-</tr>
-<tr>
-<td>2017-02-09</td>
-<td>libbitcoin 2.12.0, server 2.5.0, explorer 2.3.0, client 2.3.0, consensus 2.0.0</td>
-</tr>
-<tr>
-<td>2017-03-07</td>
-<td>3.0.0</td>
-</tr>
-<tr>
-<td>2017-04-19</td>
-<td>3.1.0</td>
-</tr>
-<tr>
-<td>2017-05-01</td>
-<td>3.2.0</td>
-</tr>
-<tr>
-<td>2017-08-12</td>
-<td>3.3.0</td>
-</tr>
-<tr>
-<td>2017-12-25</td>
-<td>3.4.0</td>
-</tr>
-<tr>
-<td>2018-02-05</td>
-<td>3.5.0</td>
+<td>2023-08-17</td>
+<td>3.8.0</td>
 </tr>
 <tr>
 <td>2019-08-29</td>
 <td>3.6.0</td>
 </tr>
 <tr>
-<td>2023-08-17</td>
-<td>3.8.0</td>
+<td>2018-02-05</td>
+<td>3.5.0</td>
+</tr>
+<tr>
+<td>2017-12-25</td>
+<td>3.4.0</td>
+</tr>
+<tr>
+<td>2017-08-12</td>
+<td>3.3.0</td>
+</tr>
+<tr>
+<td>2017-05-01</td>
+<td>3.2.0</td>
+</tr>
+<tr>
+<td>2017-04-19</td>
+<td>3.1.0</td>
+</tr>
+<tr>
+<td>2017-03-07</td>
+<td>3.0.0</td>
+</tr>
+<tr>
+<td>2017-02-09</td>
+<td>libbitcoin 2.12.0, server 2.5.0, explorer 2.3.0, client 2.3.0, consensus 2.0.0</td>
+</tr>
+<tr>
+<td>2016-01-23</td>
+<td>libbitcoin 2.11.0, server 2.4.0, node 2.4.0, blockchain 2.4.0</td>
+</tr>
+<tr>
+<td>2016-01-14</td>
+<td>libbitcoin 2.10.1, server 2.3.0, node 2.3.0, blockchain 2.3.0</td>
+</tr>
+<tr>
+<td>2015-12-21</td>
+<td>libbitcoin 2.10.0, server 2.2.0, node 2.2.0, blockchain 2.2.0, explorer 2.2.0, client 2.2.0</td>
+</tr>
+<tr>
+<td>2015-07-11</td>
+<td>libbitcoin 2.9.0, server 2.1.0, node 2.1.0, blockchain 2.1.0</td>
+</tr>
+<tr>
+<td>2015-05-10</td>
+<td>libbitcoin 2.8.0, server 2.0.0, node 2.0.0, blockchain 2.0.0, explorer 2.1.0, client 2.1.0</td>
+</tr>
+<tr>
+<td>2015-03-31</td>
+<td>consensus 1.0.0</td>
+</tr>
+<tr>
+<td>2014-12-13</td>
+<td>libbitcoin 2.7.0, explorer 2.0.0, client 2.0.0</td>
+</tr>
+<tr>
+<td>2014-05-21</td>
+<td>libbitcoin 2.0</td>
+</tr>
+<tr>
+<td>2013-10-12</td>
+<td>libbitcoin 1.4</td>
+</tr>
+<tr>
+<td>2013-05-11</td>
+<td>libbitcoin 1.0</td>
 </tr>
 </tbody>
 </table></div>

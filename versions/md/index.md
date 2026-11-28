@@ -60,23 +60,23 @@ its version is incremented when a breaking change is made. A query of the
 features served within a version, generated from the interface, is
 planned.
 
-The admin interface is not versioned, though its paths begin `/v1`. It is
-a private interface, serving the admin console, and may change without
-notice.
+The admin interface is subject to change at any point, and is not
+versioned, though its paths begin `/v1`. It is a private interface,
+serving the admin console.
 
 | Interface | Versioned by | Served | Gaps |
 | --------- | ------------ | ------ | ---- |
-| [Native](../interfaces/native) | Its URL | v1 | |
+| [Native](../interfaces/native) | Its URL | v1 | [Coverage](../interfaces.html#coverage) |
 | [Electrum](../interfaces/electrum) | Protocol version, negotiated | 1.0 to 1.7 | [Coverage](../interfaces.html#coverage) |
-| [Sparrow](../interfaces/sparrow) | Silent payment version, advertised; Electrum version, negotiated | 0; 1.0 to 1.7 | [Differences from Frigate](../interfaces/sparrow#4-differences-from-frigate) |
-| [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage) |
+| [Sparrow](../interfaces/sparrow) | Silent payment version, advertised; Electrum version, negotiated | 0; 1.0 to 1.7 | [Coverage](../interfaces.html#coverage), [Differences](../interfaces/sparrow#4-differences-from-frigate) |
+| [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/bitcoind-rpc#11-methods-not-served) |
 | [Bitcoind REST](../interfaces/bitcoind-rest) | bitcoind release, as the JSON-RPC interface | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage) |
-| [ZMQ](../interfaces/zeromq) | bitcoind, which does not number it | | [Coverage](../interfaces.html#coverage) |
-| [BTCD](../interfaces/btcd) | bitcoind release for the bitcoind methods; btcd JSON-RPC API version | 30.0 to 32.0; 1.3.0 | [Methods not served](../interfaces/btcd#7-methods-not-served), [Differences from btcd](../interfaces/btcd#8-differences-from-btcd) |
+| [ZMQ](../interfaces/zeromq) | Not yet versioned | | [Coverage](../interfaces.html#coverage) |
+| [BTCD](../interfaces/btcd) | bitcoind release for the bitcoind methods; btcd JSON-RPC API version | 30.0 to 32.0; 1.3.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/btcd#7-methods-not-served), [Differences](../interfaces/btcd#8-differences-from-btcd) |
 | [Esplora](../interfaces/esplora) | Esplora release, configured | 2.10, 3.0 | [Coverage](../interfaces.html#coverage) |
 | [Bitcoin P2P](../interfaces/p2p) | Protocol version, negotiated | 31800 to 70016 | [Coverage](../interfaces.html#coverage) |
 | [Stratum v1](../interfaces/stratum-v1) | Not numbered | | [Coverage](../interfaces.html#coverage) |
-| [Stratum v2](../interfaces/stratum-v2) | Protocol version, negotiated | 2 | [Not served](../interfaces/stratum-v2#6-not-served) |
+| [Stratum v2](../interfaces/stratum-v2) | Protocol version, negotiated | 2 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/stratum-v2#6-not-served) |
 | [Admin](../interfaces/admin) | Not versioned | | |
 
 [Standards Deviations](../interfaces/deviations) records where the
@@ -126,43 +126,47 @@ relayed by the network, so nothing is lost when it is rebuilt. Rebuilding
 it, in full or in part, is always an option. A new `bs` generally migrates
 the store of any earlier version in place, so that it need not be rebuilt
 ([Store Migration](../configuration/migration)). Some migrations rebuild
-part of the store: the transaction pool is discarded and refills from
-the network. A migration may not be provided where it is too complex, or
+part of the store: for example, the transaction pool is discarded and
+refills from the network on two existing migration paths (to 4.0.31 and
+to 4.0.35). A migration may not be provided where it is too complex, or
 where it would cost more than a resync. Such a store is refused, and is
 recreated.
 
 A process terminated during migration generally leaves a store that must
-be recreated: migration deletes the snapshots, which hold the old schema,
-and the store is fault locked while it is changed. On a fast network, a
+be recreated. On a fast network, a
 full sync is generally faster than copying a store from another disk
 ([Synchronize](../sync)).
 
 ## 6. History
 
-Versions before 4, by the date of their tags. Until 3.0 the libraries
-were numbered independently, and libbitcoin-system was named libbitcoin.
+The public releases and preview builds, newest first, by the date of
+their tags or publication. A preview lists the library versions it was
+built from. Until 3.0 the libraries were numbered independently, and
+libbitcoin-system was named libbitcoin.
 
 | Date | Version |
 | ---- | ------- |
-| 2013-05-11 | libbitcoin 1.0 |
-| 2013-10-12 | libbitcoin 1.4 |
-| 2014-05-21 | libbitcoin 2.0 |
-| 2014-12-13 | libbitcoin 2.7.0, explorer 2.0.0, client 2.0.0 |
-| 2015-03-31 | consensus 1.0.0 |
-| 2015-05-10 | libbitcoin 2.8.0, server 2.0.0, node 2.0.0, blockchain 2.0.0, explorer 2.1.0, client 2.1.0 |
-| 2015-07-11 | libbitcoin 2.9.0, server 2.1.0, node 2.1.0, blockchain 2.1.0 |
-| 2015-12-21 | libbitcoin 2.10.0, server 2.2.0, node 2.2.0, blockchain 2.2.0, explorer 2.2.0, client 2.2.0 |
-| 2016-01-14 | libbitcoin 2.10.1, server 2.3.0, node 2.3.0, blockchain 2.3.0 |
-| 2016-01-23 | libbitcoin 2.11.0, server 2.4.0, node 2.4.0, blockchain 2.4.0 |
-| 2017-02-09 | libbitcoin 2.12.0, server 2.5.0, explorer 2.3.0, client 2.3.0, consensus 2.0.0 |
-| 2017-03-07 | 3.0.0 |
-| 2017-04-19 | 3.1.0 |
-| 2017-05-01 | 3.2.0 |
-| 2017-08-12 | 3.3.0 |
-| 2017-12-25 | 3.4.0 |
-| 2018-02-05 | 3.5.0 |
-| 2019-08-29 | 3.6.0 |
+| 2026-11-11 | [server 4.0.3627 preview](https://github.com/libbitcoin/libbitcoin-server/releases/tag/v4.0.3627-preview): system 4.0.10491, database 4.0.4839, network 4.0.7491, node 4.0.4377 |
+| 2026-11-07 | [server 4.0.3524 preview](https://github.com/libbitcoin/libbitcoin-server/releases/tag/v4.0.3524-preview): system 4.0.10449, database 4.0.4819, network 4.0.7437, node 4.0.4348 |
 | 2023-08-17 | 3.8.0 |
+| 2019-08-29 | 3.6.0 |
+| 2018-02-05 | 3.5.0 |
+| 2017-12-25 | 3.4.0 |
+| 2017-08-12 | 3.3.0 |
+| 2017-05-01 | 3.2.0 |
+| 2017-04-19 | 3.1.0 |
+| 2017-03-07 | 3.0.0 |
+| 2017-02-09 | libbitcoin 2.12.0, server 2.5.0, explorer 2.3.0, client 2.3.0, consensus 2.0.0 |
+| 2016-01-23 | libbitcoin 2.11.0, server 2.4.0, node 2.4.0, blockchain 2.4.0 |
+| 2016-01-14 | libbitcoin 2.10.1, server 2.3.0, node 2.3.0, blockchain 2.3.0 |
+| 2015-12-21 | libbitcoin 2.10.0, server 2.2.0, node 2.2.0, blockchain 2.2.0, explorer 2.2.0, client 2.2.0 |
+| 2015-07-11 | libbitcoin 2.9.0, server 2.1.0, node 2.1.0, blockchain 2.1.0 |
+| 2015-05-10 | libbitcoin 2.8.0, server 2.0.0, node 2.0.0, blockchain 2.0.0, explorer 2.1.0, client 2.1.0 |
+| 2015-03-31 | consensus 1.0.0 |
+| 2014-12-13 | libbitcoin 2.7.0, explorer 2.0.0, client 2.0.0 |
+| 2014-05-21 | libbitcoin 2.0 |
+| 2013-10-12 | libbitcoin 1.4 |
+| 2013-05-11 | libbitcoin 1.0 |
 
 From 3.0, every library is tagged with the same version: libbitcoin-system,
 -database, -network, -node, -server, -explorer, -blockchain, -consensus,

@@ -290,6 +290,10 @@ general purpose bits (`invalid-version`) or an invalid header
 
 ## 6. Not served
 
+The Template Distribution and Job Declaration protocols are not served.
+`bs` serves solo mining, and is not yet a mining pool. The Mining
+protocol messages below are also not served.
+
 ### set_custom_mining_job
 
 Proposes a job whose transactions the miner chose (work selection, with

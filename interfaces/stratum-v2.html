@@ -777,6 +777,9 @@ extranonce size (<code>invalid-extranonce-size</code>), version bits outside the
 general purpose bits (<code>invalid-version</code>) or an invalid header
 (<code>invalid-share</code>), is rejected and the connection closed.</p>
 <h2 id="6-not-served">6. Not served<a class="anchor" href="#6-not-served" aria-label="Link to this section">#</a></h2>
+<p>The Template Distribution and Job Declaration protocols are not served.
+<code>bs</code> serves solo mining, and is not yet a mining pool. The Mining
+protocol messages below are also not served.</p>
 <h3 id="set_custom_mining_job">set_custom_mining_job<a class="anchor" href="#set_custom_mining_job" aria-label="Link to this section">#</a></h3>
 <p>Proposes a job whose transactions the miner chose (work selection, with
 its success and error replies). A miner that requires work selection is
