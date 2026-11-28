@@ -34,7 +34,8 @@ of the store.
 - **An interruption is not recoverable.** The store is fault locked while
   it is changed. If migration fails or is interrupted (such as by power
   loss or a killed process), the fault lock remains and `bs` refuses to
-  open the store. The store must then be recreated. A failure before the
+  open the store. The store must then be recreated
+  ([Sync from a local node](#6-sync-from-a-local-node)). A failure before the
   store is changed, such as an unsupported schema, leaves it unchanged.
 - **The store must have closed cleanly.** Migration is refused if a flush
   lock or fault lock is present.
@@ -91,3 +92,72 @@ A failure is logged with its error, and leaves the store fault locked:
 ```
 Database schema 4.0.30 failed to migrate with error '{message}'.
 ```
+
+## 6. Sync from a local node
+
+A store that cannot be migrated, or must be recreated, is rebuilt
+fastest by a milestone sync over P2P from a node already synced on the
+same machine or LAN. The peer may be `bs` or bitcoind.
+
+### 6.1 Milestone
+
+Set the milestone to the top block of the peer, which you trust
+([Milestone sync](setups#2-milestone-sync)). Its hash and height are
+given by `getbestblockhash` and `getblockcount`, on bitcoind or on the
+`bs` bitcoind interface:
+
+```ini
+[bitcoin]
+milestone = {hash}:{height}
+```
+
+### 6.2 Connections
+
+A milestone sync to the top of the peer is generally I/O bound, but
+blocks are downloaded concurrently only across connections. A good rule
+of thumb is one connection per thread. Several connections can be made
+to one peer through one adapter by giving the peer several listening
+ports, and listing each as a manual peer:
+
+```ini
+[manual]
+peer = 192.168.0.10:8333
+peer = 192.168.0.10:8334
+peer = 192.168.0.10:8335
+peer = 192.168.0.10:8336
+
+[outbound]
+connections = 0
+```
+
+`outbound.connections = 0` limits the node to the manual peers
+([Fixed peers](setups#16-fixed-peers)). A `bs` peer listens on each
+`inbound.bind`, and a bitcoind peer on each `bind`:
+
+```ini
+[inbound]
+bind = 0.0.0.0:8333
+bind = 0.0.0.0:8334
+bind = 0.0.0.0:8335
+bind = 0.0.0.0:8336
+```
+
+```
+bind=0.0.0.0:8333
+bind=0.0.0.0:8334
+bind=0.0.0.0:8335
+bind=0.0.0.0:8336
+```
+
+On a machine with several adapters, `manual.bind` assigns manual
+connections to its bindings in turn, as `outbound.bind` does for
+outbound connections ([Integrated load balancing](setups#18-integrated-load-balancing)).
+
+### 6.3 Drives
+
+Two nodes on one drive share its I/O, the peer reading as the node
+writes. Since the sync is I/O bound, it may be faster from a node on a
+different drive, or a different machine.
+
+Once synced, remove the manual peers and restore `outbound.connections`
+to rejoin the network.

@@ -427,7 +427,8 @@ of the store.</p>
 <li><strong>An interruption is not recoverable.</strong> The store is fault locked while
   it is changed. If migration fails or is interrupted (such as by power
   loss or a killed process), the fault lock remains and <code>bs</code> refuses to
-  open the store. The store must then be recreated. A failure before the
+  open the store. The store must then be recreated
+  (<a href="#6-sync-from-a-local-node">Sync from a local node</a>). A failure before the
   store is changed, such as an unsupported schema, leaves it unchanged.</li>
 <li><strong>The store must have closed cleanly.</strong> Migration is refused if a flush
   lock or fault lock is present.</li>
@@ -465,6 +466,56 @@ Snapshot complete in {n} secs.
 <p>A failure is logged with its error, and leaves the store fault locked:</p>
 <pre><code>Database schema 4.0.30 failed to migrate with error '{message}'.
 </code></pre>
+<h2 id="6-sync-from-a-local-node">6. Sync from a local node<a class="anchor" href="#6-sync-from-a-local-node" aria-label="Link to this section">#</a></h2>
+<p>A store that cannot be migrated, or must be recreated, is rebuilt
+fastest by a milestone sync over P2P from a node already synced on the
+same machine or LAN. The peer may be <code>bs</code> or bitcoind.</p>
+<h3 id="61-milestone">6.1 Milestone<a class="anchor" href="#61-milestone" aria-label="Link to this section">#</a></h3>
+<p>Set the milestone to the top block of the peer, which you trust
+(<a href="setups.html#2-milestone-sync">Milestone sync</a>). Its hash and height are
+given by <code>getbestblockhash</code> and <code>getblockcount</code>, on bitcoind or on the
+<code>bs</code> bitcoind interface:</p>
+<pre><code class="language-ini"><span class="section">[bitcoin]</span>
+milestone = {hash}:{height}
+</code></pre>
+<h3 id="62-connections">6.2 Connections<a class="anchor" href="#62-connections" aria-label="Link to this section">#</a></h3>
+<p>A milestone sync to the top of the peer is generally I/O bound, but
+blocks are downloaded concurrently only across connections. A good rule
+of thumb is one connection per thread. Several connections can be made
+to one peer through one adapter by giving the peer several listening
+ports, and listing each as a manual peer:</p>
+<pre><code class="language-ini"><span class="section">[manual]</span>
+peer = 192.168.0.10:8333
+peer = 192.168.0.10:8334
+peer = 192.168.0.10:8335
+peer = 192.168.0.10:8336
+
+<span class="section">[outbound]</span>
+connections = 0
+</code></pre>
+<p><code>outbound.connections = 0</code> limits the node to the manual peers
+(<a href="setups.html#16-fixed-peers">Fixed peers</a>). A <code>bs</code> peer listens on each
+<code>inbound.bind</code>, and a bitcoind peer on each <code>bind</code>:</p>
+<pre><code class="language-ini"><span class="section">[inbound]</span>
+bind = 0.0.0.0:8333
+bind = 0.0.0.0:8334
+bind = 0.0.0.0:8335
+bind = 0.0.0.0:8336
+</code></pre>
+<pre><code>bind=0.0.0.0:8333
+bind=0.0.0.0:8334
+bind=0.0.0.0:8335
+bind=0.0.0.0:8336
+</code></pre>
+<p>On a machine with several adapters, <code>manual.bind</code> assigns manual
+connections to its bindings in turn, as <code>outbound.bind</code> does for
+outbound connections (<a href="setups.html#18-integrated-load-balancing">Integrated load balancing</a>).</p>
+<h3 id="63-drives">6.3 Drives<a class="anchor" href="#63-drives" aria-label="Link to this section">#</a></h3>
+<p>Two nodes on one drive share its I/O, the peer reading as the node
+writes. Since the sync is I/O bound, it may be faster from a node on a
+different drive, or a different machine.</p>
+<p>Once synced, remove the manual peers and restore <code>outbound.connections</code>
+to rejoin the network.</p>
   </article>
 
   <nav class="pager"><a href="store.html">&larr; Store Settings</a><a href="services.html">Service Settings &rarr;</a></nav>
