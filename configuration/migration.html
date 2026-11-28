@@ -278,6 +278,7 @@
         <a href="../building/status.html">Build Status</a>
         <a href="../building/index.html">Building</a>
         <a href="../packages/index.html">Packages</a>
+        <a href="../versions/index.html">Versions and Migration</a>
       </div></details>
       <details class="drop here" name="site"><summary>Configuration</summary><div>
         <a href="../configuration/index.html">Overview</a>
@@ -403,6 +404,11 @@ store must be recreated.</p>
 <td>4.0.33</td>
 <td>4.0.34</td>
 <td>The store records the last block applied to the transaction pool; a migrated store records none.</td>
+</tr>
+<tr>
+<td>4.0.34</td>
+<td>4.0.35</td>
+<td>The transaction pool tables are discarded and created empty, sized by the current configuration, as from 4.0.30. The pool refills from the network.</td>
 </tr>
 </tbody>
 </table></div>

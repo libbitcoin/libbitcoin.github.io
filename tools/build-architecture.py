@@ -31,6 +31,7 @@ SITE_MENU = [
         ("building/status.html", "Build Status"),
         ("building/index.html", "Building"),
         ("packages/index.html", "Packages"),
+        ("versions/index.html", "Versions and Migration"),
     ]),
     ("Configuration", [
         ("configuration/index.html", "Overview"),
@@ -313,6 +314,16 @@ SECTIONS = {
         "foot": "",
         "pages": [
             ("index", "Packages"),
+        ],
+    },
+    "versions": {
+        "title": "Versions and Migration",
+        "h1": "Versions and Migration",
+        "description": "Bitcoin Server (bs) releases, what a version number implies, and store migration between versions.",
+        "lede": "<strong>Bitcoin Server</strong> (bs) releases, what a version\n      number implies, and store migration between versions.",
+        "foot": "",
+        "pages": [
+            ("index", "Versions and Migration"),
         ],
     },
     "security": {

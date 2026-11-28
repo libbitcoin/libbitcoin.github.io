@@ -15,6 +15,7 @@ store must be recreated.
 | 4.0.31 | 4.0.32 | The `require_witness` setting is added to the settings stored at creation, from the current configuration. |
 | 4.0.32 | 4.0.33 | Each pruned block, and each of its transactions, is flagged as pruned in place, so queries refuse them by flag ([Querying pruned blocks](setups#querying-pruned-blocks)). The coinbase of a block pruned before this step remains without its script. |
 | 4.0.33 | 4.0.34 | The store records the last block applied to the transaction pool; a migrated store records none. |
+| 4.0.34 | 4.0.35 | The transaction pool tables are discarded and created empty, sized by the current configuration, as from 4.0.30. The pool refills from the network. |
 
 A store is migrated through each step in turn. Settings stored at
 creation still override configured settings, except where a step takes a
