@@ -93,7 +93,6 @@ build, and the schema of the configured store if there is one:
 $ bs --version
 Version Information...
 secp256k1............ internal
-tls.................. internal tls 1.3
 libbitcoin-system.... 4.0.10633 6b75b49e
 libbitcoin-database.. 4.0.4983 71abdcc8
 libbitcoin-network... 4.0.7626 1ac9fed8
@@ -110,7 +109,6 @@ of the libraries `bx` is built from:
 $ bx version
 Version Information...
 secp256k1............ internal
-tls.................. internal tls 1.3
 libbitcoin-system.... 4.0.10633 6b75b49e
 libbitcoin-network... 4.0.7623 607933f1
 libbitcoin-explorer.. 4.0.2882 8bc5162f
