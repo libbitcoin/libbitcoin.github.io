@@ -421,8 +421,9 @@ method, version and transport is served as documented on the
 </tr>
 </tbody>
 </table></div>
-<p>The extensions are not versioned, and are available at every negotiated
-Electrum version.</p>
+<p>The extensions are versioned by their silent payment version, which
+<code>server.features</code> advertises (§3), apart from the Electrum version. <code>bs</code>
+serves silent payment version 0, at every negotiated Electrum version.</p>
 <h2 id="2-configuration">2. Configuration<a class="anchor" href="#2-configuration" aria-label="Link to this section">#</a></h2>
 <p>Silent payments are indexed from a height set when the store is created,
 <code>node.silent_start_height</code>, which requires witness data

@@ -23,8 +23,9 @@ Its protocols share one port, and their secure forms share another:
 | [`blockchain.silentpayments.unsubscribe`](#blockchainsilentpaymentsunsubscribe) | Ends a silent payment subscription |
 | [`blockchain.block.stats`](#blockchainblockstats) | Not yet implemented |
 
-The extensions are not versioned, and are available at every negotiated
-Electrum version.
+The extensions are versioned by their silent payment version, which
+`server.features` advertises (§3), apart from the Electrum version. `bs`
+serves silent payment version 0, at every negotiated Electrum version.
 
 ## 2. Configuration
 

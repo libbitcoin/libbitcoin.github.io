@@ -68,7 +68,7 @@ notice.
 | --------- | ------------ | ------ | ---- |
 | [Native](../interfaces/native) | Its URL | v1 | |
 | [Electrum](../interfaces/electrum) | Protocol version, negotiated | 1.0 to 1.7 | [Coverage](../interfaces.html#coverage) |
-| [Sparrow](../interfaces/sparrow) | Electrum version; the extensions are not versioned | 1.0 to 1.7 | [Differences from Frigate](../interfaces/sparrow#4-differences-from-frigate) |
+| [Sparrow](../interfaces/sparrow) | Silent payment version, advertised; Electrum version, negotiated | 0; 1.0 to 1.7 | [Differences from Frigate](../interfaces/sparrow#4-differences-from-frigate) |
 | [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage) |
 | [Bitcoind REST](../interfaces/bitcoind-rest) | bitcoind, which does not number it | | [Coverage](../interfaces.html#coverage) |
 | [ZMQ](../interfaces/zeromq) | bitcoind, which does not number it | | [Coverage](../interfaces.html#coverage) |
