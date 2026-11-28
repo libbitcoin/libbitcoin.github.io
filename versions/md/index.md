@@ -72,7 +72,7 @@ serving the admin console.
 | [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/bitcoind-rpc#11-methods-not-served) |
 | [Bitcoind REST](../interfaces/bitcoind-rest) | bitcoind release, as the JSON-RPC interface | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage) |
 | [ZMQ](../interfaces/zeromq) | Not yet versioned | | [Coverage](../interfaces.html#coverage) |
-| [BTCD](../interfaces/btcd) | bitcoind release for the bitcoind methods; btcd JSON-RPC API version | 30.0 to 32.0; 1.3.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/btcd#7-methods-not-served), [Differences](../interfaces/btcd#8-differences-from-btcd) |
+| [BTCD](../interfaces/btcd) | bitcoind release for the bitcoind methods; btcd JSON-RPC API version | 30.0 to 32.0; 1.3.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/btcd#8-methods-not-served), [Differences](../interfaces/btcd#9-differences-from-btcd) |
 | [Esplora](../interfaces/esplora) | Esplora release, configured | 2.10, 3.0 | [Coverage](../interfaces.html#coverage) |
 | [Bitcoin P2P](../interfaces/p2p) | Protocol version, negotiated | 31800 to 70016 | [Coverage](../interfaces.html#coverage) |
 | [Stratum v1](../interfaces/stratum-v1) | Not numbered | | [Coverage](../interfaces.html#coverage) |

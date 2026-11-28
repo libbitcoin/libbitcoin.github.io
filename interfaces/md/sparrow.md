@@ -128,14 +128,16 @@ derives its outputs. Confirmed entries come first, by height.
 
 Subscribing again with the same keys replaces the subscription, and scans
 again from the lower of the two starts. Each connection may hold up to
-`sparrow.maximum_subscriptions`, beyond which -101 is returned.
+`sparrow.maximum_subscriptions`, beyond which -32602 is returned. Invalid
+keys, labels or start return -32602.
 
 ### blockchain.silentpayments.unsubscribe
 
 Ends a subscription.
 
 **Parameters:** `scan_private_key`, `spend_public_key`. **Result:** the
-silent payment address, or `null` if it was not subscribed.
+silent payment address, whether or not it was subscribed. Invalid keys
+return -32602.
 
 ### blockchain.block.stats
 
@@ -150,5 +152,3 @@ Statistics of a block. Not yet implemented, and returns -32601.
 | Time start | First block with median time past at or after it, returned as given | Last block with header time at or before it, returned as a height |
 | Ranges | Heights or times; also limit later notifications | Heights only |
 | Labels | Any number | Up to 10, nonzero |
-| Unsubscribe, not subscribed | `null` | The address |
-| Errors | 1 for invalid keys, -101 for too many subscriptions | -32602 |

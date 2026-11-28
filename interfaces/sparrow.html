@@ -519,11 +519,13 @@ if unconfirmed), its hash, and the tweak key with which the wallet
 derives its outputs. Confirmed entries come first, by height.</p>
 <p>Subscribing again with the same keys replaces the subscription, and scans
 again from the lower of the two starts. Each connection may hold up to
-<code>sparrow.maximum_subscriptions</code>, beyond which -101 is returned.</p>
+<code>sparrow.maximum_subscriptions</code>, beyond which -32602 is returned. Invalid
+keys, labels or start return -32602.</p>
 <h3 id="blockchainsilentpaymentsunsubscribe">blockchain.silentpayments.unsubscribe<a class="anchor" href="#blockchainsilentpaymentsunsubscribe" aria-label="Link to this section">#</a></h3>
 <p>Ends a subscription.</p>
 <p><strong>Parameters:</strong> <code>scan_private_key</code>, <code>spend_public_key</code>. <strong>Result:</strong> the
-silent payment address, or <code>null</code> if it was not subscribed.</p>
+silent payment address, whether or not it was subscribed. Invalid keys
+return -32602.</p>
 <h3 id="blockchainblockstats">blockchain.block.stats<a class="anchor" href="#blockchainblockstats" aria-label="Link to this section">#</a></h3>
 <p>Statistics of a block. Not yet implemented, and returns -32601.</p>
 <h2 id="4-differences-from-frigate">4. Differences from Frigate<a class="anchor" href="#4-differences-from-frigate" aria-label="Link to this section">#</a></h2>
@@ -560,16 +562,6 @@ silent payment address, or <code>null</code> if it was not subscribed.</p>
 <td>Labels</td>
 <td>Any number</td>
 <td>Up to 10, nonzero</td>
-</tr>
-<tr>
-<td>Unsubscribe, not subscribed</td>
-<td><code>null</code></td>
-<td>The address</td>
-</tr>
-<tr>
-<td>Errors</td>
-<td>1 for invalid keys, -101 for too many subscriptions</td>
-<td>-32602</td>
 </tr>
 </tbody>
 </table></div>

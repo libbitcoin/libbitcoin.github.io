@@ -25,8 +25,9 @@ is a `bs` extension, which also carries notifications.
 | [Chain](#4-chain) | `getbestblock`, `getheaders`, `getcfilter`, `getcfilterheader`, `getcurrentnet`, `getinfo`, `estimatefee`, `getblockchaininfo`, `getdifficulty`, `getnettotals` |
 | [Search](#5-search) | `searchrawtransactions` |
 | [Notifications](#6-notifications) | `notifyblocks`, `notifynewtransactions`, `loadtxfilter`, `notifyreceived`, `notifyspent`, their `stop` methods, `rescanblocks`, `rescan` |
+| [Generation](#7-generation) | `generate`, `getgenerate`, `gethashespersec`, `setgenerate` |
 
-Methods that `bs` does not serve are listed in §7. `authenticate`,
+Methods that `bs` does not serve are listed in §8. `authenticate`,
 `session` and the notification methods are served over WS/S and TCP/S,
 and return -32601 over HTTP/S, as btcd serves them over WS/S only. The
 other methods are served over every transport.
@@ -242,7 +243,9 @@ Sets the addresses and outputs whose transactions
 `filteredblockconnected` and `rescanblocks` report. **Parameters:**
 `reload`, `addresses`, `outpoints`, where each outpoint is
 `{"hash", "index"}`. A null list is read as empty, as in each method
-below. With `reload`, the filter is replaced; otherwise it
+below. An address that cannot be decoded is ignored, as by btcd, and an
+outpoint that cannot be read returns -8. With `reload`, the filter is
+replaced; otherwise it
 is added to. Only blocks confirmed later match. Outputs do not require
 the address index.
 
@@ -269,6 +272,9 @@ btcd deprecates this method in favor of `loadtxfilter`.
 
 Ends `notifyreceived` for addresses. **Parameters:** `addresses`.
 
+An address that cannot be decoded returns -5, here and in
+`notifyreceived`.
+
 ### notifyspent
 
 Notifies the confirmed spending of each output, once. **Parameters:**
@@ -284,6 +290,8 @@ btcd deprecates this method in favor of `loadtxfilter`.
 
 Ends `notifyspent` for outputs. **Parameters:** `outpoints`.
 
+An outpoint that cannot be read returns -22, here and in `notifyspent`.
+
 ### rescan
 
 Searches past blocks for the transactions of addresses and outputs.
@@ -297,7 +305,8 @@ then `rescanfinished` with `[hash, height, time]` of the last block
 searched. **Result:** `null`, after the notifications.
 
 Addresses and outputs require the address index, and return -1 without
-it. A block hash that is not hex returns -22, and a block that is not
+it. An address that cannot be decoded is ignored, as by btcd. A block
+hash or outpoint that cannot be read returns -22, and a block that is not
 confirmed returns -5. A `beginblock` above `endblock` returns -8, and an address with more
 than `btcd.maximum_history` transactions in the range returns an error.
 `rescanprogress` is not sent.
@@ -305,14 +314,38 @@ than `btcd.maximum_history` transactions in the range returns an error.
 btcd deprecates this method in favor of `loadtxfilter` with
 `rescanblocks`, which `bs` serves.
 
-## 7. Methods not served
+## 7. Generation
+
+`bs` has no CPU miner, so these methods answer as a btcd node that is not
+generating and cannot.
+
+### generate
+
+Mines blocks with the CPU. **Parameters:** `numblocks`. Returns -32603
+(`No CPU miner`).
+
+### getgenerate
+
+Whether the CPU miner is running. **Parameters:** none. **Result:**
+`false`.
+
+### gethashespersec
+
+The CPU miner's hash rate. **Parameters:** none. **Result:** `0`.
+
+### setgenerate
+
+Starts or stops the CPU miner. **Parameters:** `generate`,
+`genproclimit` (-1). **Result:** `null` to stop, with `generate` false or
+`genproclimit` 0. Starting returns -32603 (`No CPU miner`).
+
+## 8. Methods not served
 
 | Methods | Reason | Error |
 | ------- | ------ | ----- |
-| `generate`, `getgenerate`, `setgenerate`, `gethashespersec` | Not yet implemented | -32601 |
 | `debuglevel` | Log levels are set by configuration | -32601 |
 
-## 8. Differences from btcd
+## 9. Differences from btcd
 
 | Topic | `bs` | btcd |
 | ----- | ---- | ---- |
@@ -322,4 +355,3 @@ btcd deprecates this method in favor of `loadtxfilter` with
 | `notifyreceived`, `notifyspent`, `searchrawtransactions` | Confirmed transactions only | Also memory pool transactions |
 | `rescan` progress | Not notified | `rescanprogress` |
 | Watches per connection | `btcd.maximum_filters` | No limit |
-| Invalid argument | Error -8 | Error -5 or -22 |

@@ -421,9 +421,13 @@ is a <code>bs</code> extension, which also carries notifications.</p>
 <td><a href="#6-notifications">Notifications</a></td>
 <td><code>notifyblocks</code>, <code>notifynewtransactions</code>, <code>loadtxfilter</code>, <code>notifyreceived</code>, <code>notifyspent</code>, their <code>stop</code> methods, <code>rescanblocks</code>, <code>rescan</code></td>
 </tr>
+<tr>
+<td><a href="#7-generation">Generation</a></td>
+<td><code>generate</code>, <code>getgenerate</code>, <code>gethashespersec</code>, <code>setgenerate</code></td>
+</tr>
 </tbody>
 </table></div>
-<p>Methods that <code>bs</code> does not serve are listed in §7. <code>authenticate</code>,
+<p>Methods that <code>bs</code> does not serve are listed in §8. <code>authenticate</code>,
 <code>session</code> and the notification methods are served over WS/S and TCP/S,
 and return -32601 over HTTP/S, as btcd serves them over WS/S only. The
 other methods are served over every transport.</p>
@@ -677,7 +681,9 @@ Notifications are sent for confirmed blocks only, except
 <code>filteredblockconnected</code> and <code>rescanblocks</code> report. <strong>Parameters:</strong>
 <code>reload</code>, <code>addresses</code>, <code>outpoints</code>, where each outpoint is
 <code>{"hash", "index"}</code>. A null list is read as empty, as in each method
-below. With <code>reload</code>, the filter is replaced; otherwise it
+below. An address that cannot be decoded is ignored, as by btcd, and an
+outpoint that cannot be read returns -8. With <code>reload</code>, the filter is
+replaced; otherwise it
 is added to. Only blocks confirmed later match. Outputs do not require
 the address index.</p>
 <h3 id="rescanblocks">rescanblocks<a class="anchor" href="#rescanblocks" aria-label="Link to this section">#</a></h3>
@@ -706,6 +712,8 @@ spending of that payment. <strong>Parameters:</strong> <code>addresses</code>.</
 <p>btcd deprecates this method in favor of <code>loadtxfilter</code>.</p>
 <h3 id="stopnotifyreceived">stopnotifyreceived<a class="anchor" href="#stopnotifyreceived" aria-label="Link to this section">#</a></h3>
 <p>Ends <code>notifyreceived</code> for addresses. <strong>Parameters:</strong> <code>addresses</code>.</p>
+<p>An address that cannot be decoded returns -5, here and in
+<code>notifyreceived</code>.</p>
 <h3 id="notifyspent">notifyspent<a class="anchor" href="#notifyspent" aria-label="Link to this section">#</a></h3>
 <p>Notifies the confirmed spending of each output, once. <strong>Parameters:</strong>
 <code>outpoints</code>.</p>
@@ -726,6 +734,7 @@ spending of that payment. <strong>Parameters:</strong> <code>addresses</code>.</
 <p>btcd deprecates this method in favor of <code>loadtxfilter</code>.</p>
 <h3 id="stopnotifyspent">stopnotifyspent<a class="anchor" href="#stopnotifyspent" aria-label="Link to this section">#</a></h3>
 <p>Ends <code>notifyspent</code> for outputs. <strong>Parameters:</strong> <code>outpoints</code>.</p>
+<p>An outpoint that cannot be read returns -22, here and in <code>notifyspent</code>.</p>
 <h3 id="rescan">rescan<a class="anchor" href="#rescan" aria-label="Link to this section">#</a></h3>
 <p>Searches past blocks for the transactions of addresses and outputs.
 <strong>Parameters:</strong> <code>beginblock</code>, <code>addresses</code>, <code>outpoints</code>, <code>endblock</code>.</p>
@@ -736,13 +745,29 @@ block if empty), notifying each transaction that pays an address
 then <code>rescanfinished</code> with <code>[hash, height, time]</code> of the last block
 searched. <strong>Result:</strong> <code>null</code>, after the notifications.</p>
 <p>Addresses and outputs require the address index, and return -1 without
-it. A block hash that is not hex returns -22, and a block that is not
+it. An address that cannot be decoded is ignored, as by btcd. A block
+hash or outpoint that cannot be read returns -22, and a block that is not
 confirmed returns -5. A <code>beginblock</code> above <code>endblock</code> returns -8, and an address with more
 than <code>btcd.maximum_history</code> transactions in the range returns an error.
 <code>rescanprogress</code> is not sent.</p>
 <p>btcd deprecates this method in favor of <code>loadtxfilter</code> with
 <code>rescanblocks</code>, which <code>bs</code> serves.</p>
-<h2 id="7-methods-not-served">7. Methods not served<a class="anchor" href="#7-methods-not-served" aria-label="Link to this section">#</a></h2>
+<h2 id="7-generation">7. Generation<a class="anchor" href="#7-generation" aria-label="Link to this section">#</a></h2>
+<p><code>bs</code> has no CPU miner, so these methods answer as a btcd node that is not
+generating and cannot.</p>
+<h3 id="generate">generate<a class="anchor" href="#generate" aria-label="Link to this section">#</a></h3>
+<p>Mines blocks with the CPU. <strong>Parameters:</strong> <code>numblocks</code>. Returns -32603
+(<code>No CPU miner</code>).</p>
+<h3 id="getgenerate">getgenerate<a class="anchor" href="#getgenerate" aria-label="Link to this section">#</a></h3>
+<p>Whether the CPU miner is running. <strong>Parameters:</strong> none. <strong>Result:</strong>
+<code>false</code>.</p>
+<h3 id="gethashespersec">gethashespersec<a class="anchor" href="#gethashespersec" aria-label="Link to this section">#</a></h3>
+<p>The CPU miner's hash rate. <strong>Parameters:</strong> none. <strong>Result:</strong> <code>0</code>.</p>
+<h3 id="setgenerate">setgenerate<a class="anchor" href="#setgenerate" aria-label="Link to this section">#</a></h3>
+<p>Starts or stops the CPU miner. <strong>Parameters:</strong> <code>generate</code>,
+<code>genproclimit</code> (-1). <strong>Result:</strong> <code>null</code> to stop, with <code>generate</code> false or
+<code>genproclimit</code> 0. Starting returns -32603 (<code>No CPU miner</code>).</p>
+<h2 id="8-methods-not-served">8. Methods not served<a class="anchor" href="#8-methods-not-served" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -753,18 +778,13 @@ than <code>btcd.maximum_history</code> transactions in the range returns an erro
 </thead>
 <tbody>
 <tr>
-<td><code>generate</code>, <code>getgenerate</code>, <code>setgenerate</code>, <code>gethashespersec</code></td>
-<td>Not yet implemented</td>
-<td>-32601</td>
-</tr>
-<tr>
 <td><code>debuglevel</code></td>
 <td>Log levels are set by configuration</td>
 <td>-32601</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="8-differences-from-btcd">8. Differences from btcd<a class="anchor" href="#8-differences-from-btcd" aria-label="Link to this section">#</a></h2>
+<h2 id="9-differences-from-btcd">9. Differences from btcd<a class="anchor" href="#9-differences-from-btcd" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -803,11 +823,6 @@ than <code>btcd.maximum_history</code> transactions in the range returns an erro
 <td>Watches per connection</td>
 <td><code>btcd.maximum_filters</code></td>
 <td>No limit</td>
-</tr>
-<tr>
-<td>Invalid argument</td>
-<td>Error -8</td>
-<td>Error -5 or -22</td>
 </tr>
 </tbody>
 </table></div>
