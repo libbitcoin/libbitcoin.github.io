@@ -357,20 +357,32 @@
     </div>
     <p class="lede after">
       A miner works a stale job from the moment a block is found until its pool sends a new one.
-      Libbitcoin serves <a href="interfaces/stratum-v1.html">stratum v1</a> itself. Bitcoin Core is
+      A comparable time runs from the event that changes the pool, a block, a transaction or a
+      reorganization, to a fresh template or the first stratum job built on it. Libbitcoin
+      validates each transaction as it enters the pool, so its template is valid as built, its
+      block validation paid in advance. Bitcoin Core pays its template cost when a block or
+      transaction is organized, then serves from that prepared state, and checks a new template's
+      validity again. Libbitcoin serves <a href="interfaces/stratum-v1.html">stratum v1</a> itself. Bitcoin Core is
       fronted by ckpool, which learns of a block by Bitcoin Core's interprocess
       communication (IPC) mining interface, by ZMQ block notification, or by polling every 100 ms. On regtest, a miner mines 20
       empty blocks 4 seconds apart, with 3,000 and then 10,000 independent transactions pooled,
       and each stack's first mining.notify is timed from the miner's generateblock call. Every first
       job carried the full template. Median, at 3,000 and 10,000 pooled: Libbitcoin 9 and 16 ms,
-      ckpool by IPC 96 and 215 ms, by ZMQ 266 and 1,191 ms, by polling 285 and 1,284 ms.
+      ckpool by IPC 96 and 215 ms, by ZMQ 266 and 1,191 ms, by polling 285 and 1,284 ms. The
+      blocks were empty, so this tests the block trigger alone, without pool turnover: the height
+      changed and no transaction left either pool. Libbitcoin rebuilds its whole template on any
+      block, so its figure is a full build. Bitcoin Core does almost no pool work on an empty
+      block, so its figure leaves out what a full block costs it, as confirmed transactions leave
+      and the affected clusters are linearized again.
     </p>
     <p class="lede after">
       A Libbitcoin job is the held template's coinbase parts and merkle branch. ckpool must have
       Bitcoin Core produce the full getblocktemplate, then fetch and parse it; IPC skips only the
-      JSON and HTTP. On 36 mainnet blocks (977,508 to 977,543), Libbitcoin's first job followed its
-      block organized by a median 47 ms, and ckpool's (polling) followed Bitcoin Core's tip update
-      by 480 ms, on one probe clock. Bitcoin Core's figure swings with its own block handling, about
+      JSON and HTTP. On 36 mainnet blocks (977,508 to 977,543), full blocks with pool turnover,
+      Libbitcoin's first job followed its block organized by a median 47 ms, and ckpool's
+      (polling) followed Bitcoin Core's tip update by 480 ms, on one probe clock. Each is timed
+      from its own node's organize point, so neither includes that node's validation of the block
+      before it. Bitcoin Core's figure swings with its own block handling, about
       260 ms on some blocks and 1,100 to 1,650 ms on many others. These were measured on
       November 25, 2026, before the current parallel template build.
     </p>
@@ -493,8 +505,9 @@
     <p class="lede after">
       Median call times at the client, over 239 rounds: getblocktemplate 94.1 ms Libbitcoin and
       107.4 ms Bitcoin Core, getrawmempool 45.5 and 178.1 ms, getmempoolinfo 5.0 and 0.7 ms, and
-      estimatesmartfee 43.1 and 5.6 ms. getblocktemplate time is mostly JSON-RPC over HTTP and
-      serialization of the template, not template computation. Bitcoin Core returns
+      estimatesmartfee 43.1 and 5.6 ms. Both nodes answer getblocktemplate from a template already
+      built, so its time is JSON-RPC over HTTP and serialization of the template, and is not a
+      comparison of template computation. Bitcoin Core returns
       estimatesmartfee from a cached estimate, while Libbitcoin computes it in full from the pool on each call.
     </p>
   </section>
