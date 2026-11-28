@@ -11,7 +11,7 @@ in three stages, each from version tags of the libraries it is built from
 | ----- | --- | ------------ | --- |
 | Preview build | `v4.0.<build>-preview` | A GitHub pre-release | Trying current work. A preview may change the store schema, settings and interfaces from one preview to the next. |
 | Release candidate | `v4.0.<build>` followed by an `rc` suffix | A GitHub pre-release | Testing a build proposed for release |
-| Release | `v4.0.<build>` | A GitHub release, marked latest | General use |
+| Release | `v4.0.<build>` | A GitHub release, marked latest | General use, under the [license](https://github.com/libbitcoin/libbitcoin-server/blob/master/COPYING) |
 
 Version 4 is in preview: the latest release is 3.8.0.
 
@@ -21,13 +21,15 @@ A version is `<major>.<minor>.<build>`.
 
 | Part | Meaning |
 | ---- | ------- |
-| Major | May include breaking changes to the public interfaces |
-| Minor | Avoids breaking changes to the public interfaces |
+| Major | May include breaking changes to the API |
+| Minor | Avoids breaking changes to the API |
 | Build | Identifies the build, and implies nothing about compatibility |
 
-The public interfaces are the library APIs, the command lines of `bs` and
-`bx`, their configuration settings, and the client interfaces of `bs`
-([Interfaces](../interfaces)).
+The versioned API is every non-private function, class and method exposed
+by the published headers of the libraries. Private implementation and the
+tests may change at any version. Compatibility is best effort, not a
+guarantee: the libraries are provided without warranty
+([license](https://github.com/libbitcoin/libbitcoin-server/blob/master/COPYING)).
 
 The libraries are coordinated by minor version: libbitcoin-system,
 -database, -network, -node, -server and -explorer share the major and
@@ -45,7 +47,42 @@ libbitcoin-node      v4.0.4545
 libbitcoin-server    v4.0.4062
 ```
 
-## 3. Reading the version
+## 3. Interface versions
+
+Each client interface of `bs` is versioned on its own, by its own
+releases, not by those of `bs`, including the interfaces that have no
+version scheme of their own
+([Interfaces](../interfaces)).
+
+The native interface is versioned on its URL (`/v1/...`). It may expand
+its coverage within a version, from one `bs` release to the next, and
+its version is incremented when a breaking change is made. A query of the
+features served within a version, generated from the interface, is
+planned.
+
+The admin interface is not versioned, though its paths begin `/v1`. It is
+a private interface, serving the admin console, and may change without
+notice.
+
+| Interface | Versioned by | Served | Gaps |
+| --------- | ------------ | ------ | ---- |
+| [Native](../interfaces/native) | Its URL | v1 | |
+| [Electrum](../interfaces/electrum) | Protocol version, negotiated | 1.0 to 1.7 | [Coverage](../interfaces.html#coverage) |
+| [Sparrow](../interfaces/sparrow) | Electrum version; the extensions are not versioned | 1.0 to 1.7 | [Differences from Frigate](../interfaces/sparrow#4-differences-from-frigate) |
+| [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage) |
+| [Bitcoind REST](../interfaces/bitcoind-rest) | bitcoind, which does not number it | | [Coverage](../interfaces.html#coverage) |
+| [ZMQ](../interfaces/zeromq) | bitcoind, which does not number it | | [Coverage](../interfaces.html#coverage) |
+| [BTCD](../interfaces/btcd) | bitcoind release for the bitcoind methods; btcd JSON-RPC API version | 30.0 to 32.0; 1.3.0 | [Methods not served](../interfaces/btcd#7-methods-not-served), [Differences from btcd](../interfaces/btcd#8-differences-from-btcd) |
+| [Esplora](../interfaces/esplora) | Esplora release, configured | 2.10, 3.0 | [Coverage](../interfaces.html#coverage) |
+| [Bitcoin P2P](../interfaces/p2p) | Protocol version, negotiated | 31800 to 70016 | [Coverage](../interfaces.html#coverage) |
+| [Stratum v1](../interfaces/stratum-v1) | Not numbered | | [Coverage](../interfaces.html#coverage) |
+| [Stratum v2](../interfaces/stratum-v2) | Protocol version, negotiated | 2 | [Not served](../interfaces/stratum-v2#6-not-served) |
+| [Admin](../interfaces/admin) | Not versioned | | |
+
+[Standards Deviations](../interfaces/deviations) records where the
+interfaces depart from the standards they are built on.
+
+## 4. Reading the version
 
 `bs --version` (`-v`) prints the version of each library, followed by the
 first eight digits of its commit hash, and `-dirty` for a build from a
@@ -82,7 +119,7 @@ libbitcoin-explorer.. 4.0.2882 8bc5162f
 The tag suffix of a preview or release candidate is not part of the
 version a build prints.
 
-## 4. Store migration
+## 5. Store migration
 
 The store is a cache of public data, the chain and the transactions
 relayed by the network, so nothing is lost when it is rebuilt. Rebuilding
@@ -100,7 +137,7 @@ and the store is fault locked while it is changed. On a fast network, a
 full sync is generally faster than copying a store from another disk
 ([Synchronize](../sync)).
 
-## 5. History
+## 6. History
 
 Versions before 4, by the date of their tags. Until 3.0 the libraries
 were numbered independently, and libbitcoin-system was named libbitcoin.

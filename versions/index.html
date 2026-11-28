@@ -350,9 +350,10 @@
   <nav class="menu">
     <a href="#1-releases">Releases</a>
     <a href="#2-version-numbers">Version numbers</a>
-    <a href="#3-reading-the-version">Reading the version</a>
-    <a href="#4-store-migration">Store migration</a>
-    <a href="#5-history">History</a>
+    <a href="#3-interface-versions">Interface versions</a>
+    <a href="#4-reading-the-version">Reading the version</a>
+    <a href="#5-store-migration">Store migration</a>
+    <a href="#6-history">History</a>
   </nav>
 
   <article class="doc">
@@ -387,7 +388,7 @@ in three stages, each from version tags of the libraries it is built from
 <td>Release</td>
 <td><code>v4.0.&lt;build&gt;</code></td>
 <td>A GitHub release, marked latest</td>
-<td>General use</td>
+<td>General use, under the <a href="https://github.com/libbitcoin/libbitcoin-server/blob/master/COPYING">license</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -404,11 +405,11 @@ in three stages, each from version tags of the libraries it is built from
 <tbody>
 <tr>
 <td>Major</td>
-<td>May include breaking changes to the public interfaces</td>
+<td>May include breaking changes to the API</td>
 </tr>
 <tr>
 <td>Minor</td>
-<td>Avoids breaking changes to the public interfaces</td>
+<td>Avoids breaking changes to the API</td>
 </tr>
 <tr>
 <td>Build</td>
@@ -416,9 +417,11 @@ in three stages, each from version tags of the libraries it is built from
 </tr>
 </tbody>
 </table></div>
-<p>The public interfaces are the library APIs, the command lines of <code>bs</code> and
-<code>bx</code>, their configuration settings, and the client interfaces of <code>bs</code>
-(<a href="../interfaces">Interfaces</a>).</p>
+<p>The versioned API is every non-private function, class and method exposed
+by the published headers of the libraries. Private implementation and the
+tests may change at any version. Compatibility is best effort, not a
+guarantee: the libraries are provided without warranty
+(<a href="https://github.com/libbitcoin/libbitcoin-server/blob/master/COPYING">license</a>).</p>
 <p>The libraries are coordinated by minor version: libbitcoin-system,
 -database, -network, -node, -server and -explorer share the major and
 minor numbers, <code>4.0</code>, and a build combines libraries of one minor
@@ -432,7 +435,106 @@ libbitcoin-network   v4.0.7629
 libbitcoin-node      v4.0.4545
 libbitcoin-server    v4.0.4062
 </code></pre>
-<h2 id="3-reading-the-version">3. Reading the version<a class="anchor" href="#3-reading-the-version" aria-label="Link to this section">#</a></h2>
+<h2 id="3-interface-versions">3. Interface versions<a class="anchor" href="#3-interface-versions" aria-label="Link to this section">#</a></h2>
+<p>Each client interface of <code>bs</code> is versioned on its own, by its own
+releases, not by those of <code>bs</code>, including the interfaces that have no
+version scheme of their own
+(<a href="../interfaces">Interfaces</a>).</p>
+<p>The native interface is versioned on its URL (<code>/v1/...</code>). It may expand
+its coverage within a version, from one <code>bs</code> release to the next, and
+its version is incremented when a breaking change is made. A query of the
+features served within a version, generated from the interface, is
+planned.</p>
+<p>The admin interface is not versioned, though its paths begin <code>/v1</code>. It is
+a private interface, serving the admin console, and may change without
+notice.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Versioned by</th>
+<th>Served</th>
+<th>Gaps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../interfaces/native.html">Native</a></td>
+<td>Its URL</td>
+<td>v1</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="../interfaces/electrum.html">Electrum</a></td>
+<td>Protocol version, negotiated</td>
+<td>1.0 to 1.7</td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/sparrow.html">Sparrow</a></td>
+<td>Electrum version; the extensions are not versioned</td>
+<td>1.0 to 1.7</td>
+<td><a href="../interfaces/sparrow.html#4-differences-from-frigate">Differences from Frigate</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/bitcoind-rpc.html">Bitcoind JSON-RPC</a></td>
+<td>bitcoind release, negotiated</td>
+<td>30.0 to 32.0</td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/bitcoind-rest.html">Bitcoind REST</a></td>
+<td>bitcoind, which does not number it</td>
+<td></td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/zeromq.html">ZMQ</a></td>
+<td>bitcoind, which does not number it</td>
+<td></td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/btcd.html">BTCD</a></td>
+<td>bitcoind release for the bitcoind methods; btcd JSON-RPC API version</td>
+<td>30.0 to 32.0; 1.3.0</td>
+<td><a href="../interfaces/btcd.html#7-methods-not-served">Methods not served</a>, <a href="../interfaces/btcd.html#8-differences-from-btcd">Differences from btcd</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/esplora.html">Esplora</a></td>
+<td>Esplora release, configured</td>
+<td>2.10, 3.0</td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/p2p.html">Bitcoin P2P</a></td>
+<td>Protocol version, negotiated</td>
+<td>31800 to 70016</td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/stratum-v1.html">Stratum v1</a></td>
+<td>Not numbered</td>
+<td></td>
+<td><a href="../interfaces.html#coverage">Coverage</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/stratum-v2.html">Stratum v2</a></td>
+<td>Protocol version, negotiated</td>
+<td>2</td>
+<td><a href="../interfaces/stratum-v2.html#6-not-served">Not served</a></td>
+</tr>
+<tr>
+<td><a href="../interfaces/admin.html">Admin</a></td>
+<td>Not versioned</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="../interfaces/deviations.html">Standards Deviations</a> records where the
+interfaces depart from the standards they are built on.</p>
+<h2 id="4-reading-the-version">4. Reading the version<a class="anchor" href="#4-reading-the-version" aria-label="Link to this section">#</a></h2>
 <p><code>bs --version</code> (<code>-v</code>) prints the version of each library, followed by the
 first eight digits of its commit hash, and <code>-dirty</code> for a build from a
 modified checkout. It also prints the store schema compiled into the
@@ -461,7 +563,7 @@ libbitcoin-explorer.. 4.0.2882 8bc5162f
 </code></pre>
 <p>The tag suffix of a preview or release candidate is not part of the
 version a build prints.</p>
-<h2 id="4-store-migration">4. Store migration<a class="anchor" href="#4-store-migration" aria-label="Link to this section">#</a></h2>
+<h2 id="5-store-migration">5. Store migration<a class="anchor" href="#5-store-migration" aria-label="Link to this section">#</a></h2>
 <p>The store is a cache of public data, the chain and the transactions
 relayed by the network, so nothing is lost when it is rebuilt. Rebuilding
 it, in full or in part, is always an option. A new <code>bs</code> generally migrates
@@ -476,7 +578,7 @@ be recreated: migration deletes the snapshots, which hold the old schema,
 and the store is fault locked while it is changed. On a fast network, a
 full sync is generally faster than copying a store from another disk
 (<a href="../sync">Synchronize</a>).</p>
-<h2 id="5-history">5. History<a class="anchor" href="#5-history" aria-label="Link to this section">#</a></h2>
+<h2 id="6-history">6. History<a class="anchor" href="#6-history" aria-label="Link to this section">#</a></h2>
 <p>Versions before 4, by the date of their tags. Until 3.0 the libraries
 were numbered independently, and libbitcoin-system was named libbitcoin.</p>
 <div class="scroller"><table>
