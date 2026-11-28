@@ -107,6 +107,19 @@ which are distinct from the RPC names (see
 | `mempool` | `mempool` |
 | `mempool/info` | `mempool_information` |
 
+### 2.5 Versions
+
+The interface follows bitcoind releases 30.0, 31.0 and 32.0, the range
+of the JSON-RPC interface ([Bitcoind JSON-RPC §2.6](bitcoind-rpc#26-versions)).
+A request is served at the release of its connection, the highest in the
+range unless set by `negotiateversion`. A path introduced by a later
+release is answered with 404, as by that release of bitcoind.
+
+| Version | Paths introduced |
+| ------- | ---------------- |
+| 30.0 | All others |
+| 31.0 | `blockpart` |
+
 ## 3. Chain
 
 ### chaininfo
@@ -336,6 +349,7 @@ A range of bytes from a block.
 ```
 
 Extensions: `.bin`, `.hex`. `offset` and `size` are required.
+Introduced in 31.0.
 
 ```
 $ curl "http://localhost:8280/rest/blockpart/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f.hex?offset=0&size=80"

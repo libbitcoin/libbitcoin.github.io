@@ -630,6 +630,30 @@ which are distinct from the RPC names (see
 </tr>
 </tbody>
 </table></div>
+<h3 id="25-versions">2.5 Versions<a class="anchor" href="#25-versions" aria-label="Link to this section">#</a></h3>
+<p>The interface follows bitcoind releases 30.0, 31.0 and 32.0, the range
+of the JSON-RPC interface (<a href="bitcoind-rpc.html#26-versions">Bitcoind JSON-RPC §2.6</a>).
+A request is served at the release of its connection, the highest in the
+range unless set by <code>negotiateversion</code>. A path introduced by a later
+release is answered with 404, as by that release of bitcoind.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Paths introduced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>30.0</td>
+<td>All others</td>
+</tr>
+<tr>
+<td>31.0</td>
+<td><code>blockpart</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="3-chain">3. Chain<a class="anchor" href="#3-chain" aria-label="Link to this section">#</a></h2>
 <h3 id="chaininfo">chaininfo<a class="anchor" href="#chaininfo" aria-label="Link to this section">#</a></h3>
 <p>The state of the chain.</p>
@@ -790,7 +814,8 @@ with 400.</p>
 <p>A range of bytes from a block.</p>
 <pre><code>/rest/blockpart/{hash}.{ext}?offset={offset}&amp;size={size}
 </code></pre>
-<p>Extensions: <code>.bin</code>, <code>.hex</code>. <code>offset</code> and <code>size</code> are required.</p>
+<p>Extensions: <code>.bin</code>, <code>.hex</code>. <code>offset</code> and <code>size</code> are required.
+Introduced in 31.0.</p>
 <pre class="console"><code>$ curl &quot;http://localhost:8280/rest/blockpart/000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f.hex?offset=0&amp;size=80&quot;
 0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4a29ab5f49ffff001d1dac2b7c
 </code></pre>
