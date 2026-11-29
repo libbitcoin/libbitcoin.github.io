@@ -151,22 +151,20 @@ relayed it to other nodes within 20 seconds, and replaced it with a
 higher fee (RBF). The wallet showed the correct history and balance
 after the replacement confirmed.
 
-Partial for the pool: `blockchain.scripthash.get_balance` reports as
-unconfirmed what the pool pays to the script hash, the least over
-conflicting transactions, where other Electrum servers report the change
-the pool makes to the confirmed balance. When a pool transaction spends
-a confirmed output of the script hash, other servers report a negative
-unconfirmed amount and `bs` the amount paid back, so a client that adds
-the two counts the spent output again. Of 29 addresses with pool
-transactions, 10 had the same pool transactions on both servers and a
-different unconfirmed amount, each for this reason. A replaced
-transaction stays in the `bs` pool next to its replacement, so
-`get_mempool` lists both and `listunspent` returns the outputs of both.
-Electrum itself computes the balance from the transactions and drops
-such conflicts, but clients that rely on `get_balance`, `listunspent` or
-`get_mempool` see amounts and outputs that cannot confirm. A transaction
-that has left the pool, such as the loser of a double spend, is no
-longer reported.
+`blockchain.scripthash.get_balance` reports as unconfirmed the change
+the pool makes to the confirmed balance, negative where a pool
+transaction spends a confirmed output, in the outcome of least value
+where pool transactions conflict. Of 54 addresses with pool
+transactions, each whose pool transactions were the same on both servers
+had the same unconfirmed amount as a public Electrum server, 17 of them
+negative.
+
+Partial for the pool: a replaced transaction stays in the `bs` pool next
+to its replacement, so `get_mempool` lists both and `listunspent`
+returns the outputs of both. Electrum itself drops such conflicts, but
+clients that rely on `listunspent` or `get_mempool` see outputs that
+cannot confirm. A transaction that has left the pool, such as the loser
+of a double spend, is no longer reported.
 
 ### SatSage
 

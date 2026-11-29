@@ -973,22 +973,19 @@ The wallet received coins, broadcast a payment through <code>bs</code>, which
 relayed it to other nodes within 20 seconds, and replaced it with a
 higher fee (RBF). The wallet showed the correct history and balance
 after the replacement confirmed.</p>
-<p>Partial for the pool: <code>blockchain.scripthash.get_balance</code> reports as
-unconfirmed what the pool pays to the script hash, the least over
-conflicting transactions, where other Electrum servers report the change
-the pool makes to the confirmed balance. When a pool transaction spends
-a confirmed output of the script hash, other servers report a negative
-unconfirmed amount and <code>bs</code> the amount paid back, so a client that adds
-the two counts the spent output again. Of 29 addresses with pool
-transactions, 10 had the same pool transactions on both servers and a
-different unconfirmed amount, each for this reason. A replaced
-transaction stays in the <code>bs</code> pool next to its replacement, so
-<code>get_mempool</code> lists both and <code>listunspent</code> returns the outputs of both.
-Electrum itself computes the balance from the transactions and drops
-such conflicts, but clients that rely on <code>get_balance</code>, <code>listunspent</code> or
-<code>get_mempool</code> see amounts and outputs that cannot confirm. A transaction
-that has left the pool, such as the loser of a double spend, is no
-longer reported.</p>
+<p><code>blockchain.scripthash.get_balance</code> reports as unconfirmed the change
+the pool makes to the confirmed balance, negative where a pool
+transaction spends a confirmed output, in the outcome of least value
+where pool transactions conflict. Of 54 addresses with pool
+transactions, each whose pool transactions were the same on both servers
+had the same unconfirmed amount as a public Electrum server, 17 of them
+negative.</p>
+<p>Partial for the pool: a replaced transaction stays in the <code>bs</code> pool next
+to its replacement, so <code>get_mempool</code> lists both and <code>listunspent</code>
+returns the outputs of both. Electrum itself drops such conflicts, but
+clients that rely on <code>listunspent</code> or <code>get_mempool</code> see outputs that
+cannot confirm. A transaction that has left the pool, such as the loser
+of a double spend, is no longer reported.</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works on Native, bitcoind JSON-RPC and P2P. On Electrum, two
 history entries name a double spend loser.</p>
