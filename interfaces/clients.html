@@ -474,6 +474,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#bitkit">Bitkit</a></td>
+<td>Lightning wallet</td>
+<td>3.1.1</td>
+<td><span class="nw">2026-11-29</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#bitcoin-core">Bitcoin Core</a></td>
 <td>Peer</td>
 <td>31.0</td>
@@ -766,19 +781,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://bitkit.to">Bitkit</a></td>
-<td>Lightning wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
 <td><a href="https://nunchuk.io">Nunchuk</a></td>
 <td>Wallet</td>
 <td style="text-align: center;"></td>
@@ -931,7 +933,7 @@ to one.</p>
 Bitaxe (AxeOS), cgminer and Braiins OS. <a href="stratum-v2.html">Stratum v2</a> clients
 include the Stratum V2 reference translator.</p>
 <h2 id="3-notes">3. Notes<a class="anchor" href="#3-notes" aria-label="Link to this section">#</a></h2>
-<p>Three faults recur across clients and have to be fixed in the clients.
+<p>Four faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:</p>
 <div class="scroller"><table>
 <thead>
@@ -956,6 +958,11 @@ Each has a tracker issue that links the reports made to each client:</p>
 <td>Conflicting pool transactions misrepresented</td>
 <td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
+</tr>
+<tr>
+<td>Electrum connection not opened with <code>server.version</code></td>
+<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
 </tbody>
 </table></div>
@@ -1265,7 +1272,8 @@ message. <code>bs</code> answers a client that does not open with it at its
 minimum protocol version (<code>electrum.protocol_minimum</code>, 1.0 by default),
 where <code>server.ping</code> and the script hash methods are unknown, so GDK
 reports the server as down. GDK uses <code>rust-electrum-client</code> 0.24.2, and
-version 0.25.0 of that library negotiates the version on connect.</p>
+version 0.25.0 of that library negotiates the version on connect
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).</p>
 <p>With <code>server.version</code> sent first on each connection, GDK synced the
 wallet's six accounts from <code>bs</code> in 8 seconds: 498 transactions, each
 identical in height, fee, type and amount to Blockstream's own Electrum
@@ -1341,6 +1349,26 @@ default fee estimate URL (<code>nodes.lightning.computer</code>) served a
 certificate for another host. Zeus's peer latency test, an HTTP request
 to port 8333, reports a peer that closes the connection in under 100 ms
 as unreachable, as <code>bs</code> does on a local network.</p>
+<h3 id="bitkit">Bitkit<a class="anchor" href="#bitkit" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked over Electrum by a client fault.</p>
+<p>Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
+which reads the chain only from an Electrum server set in the app.
+Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
+over TCP: Bitkit checks a TLS certificate against the host name. Before
+it switches servers, Bitkit itself opens with <code>server.version</code> and
+checks the genesis hash from <code>server.features</code>, which passes. LDK Node
+then connects with <code>rust-electrum-client</code> 0.24.1, which never sends
+<code>server.version</code>, so <code>bs</code> answers at its minimum protocol version
+(<code>electrum.protocol_minimum</code>, 1.0 by default) and returns headers from
+<code>blockchain.headers.subscribe</code> in the 1.0 format. LDK Node drops each
+connection after that reply, and the app reports the server as
+disconnected. LDK Node's current code uses version 0.25 of that library,
+which negotiates the version on connect (see
+<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).</p>
+<p>With <code>server.version</code> sent first on each connection, the wallet synced,
+read fee estimates, and received a payment on mainnet, and Bitkit's own
+send max broadcast a transaction through <code>bs</code> with
+<code>blockchain.transaction.broadcast</code>.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
@@ -1348,7 +1376,7 @@ transport of the Rust <code>jsonrpc</code> crate, which does not read the chunke
 responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), and refuses a node that reports
 <code>pruned</code>. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
-Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
+Aqua takes an Electrum server for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
 (<code>LDK_ESPLORA_SERVER</code>), which cannot broadcast to <code>bs</code> (see

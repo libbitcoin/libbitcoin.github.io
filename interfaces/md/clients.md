@@ -27,6 +27,7 @@ Each client links to its notes (§3).
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked">✘</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
+| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 3.7.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -53,7 +54,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Nunchuk](https://nunchuk.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Alby Hub](https://albyhub.com) | Lightning node | | | | | | | | <span class="expected" title="Expected">○</span> | |
@@ -77,7 +77,7 @@ include the Stratum V2 reference translator.
 
 ## 3. Notes
 
-Three faults recur across clients and have to be fixed in the clients.
+Four faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:
 
 | Fault | Clients | Tracker |
@@ -85,6 +85,7 @@ Each has a tracker issue that links the reports made to each client:
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
 | Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
 
@@ -467,7 +468,8 @@ message. `bs` answers a client that does not open with it at its
 minimum protocol version (`electrum.protocol_minimum`, 1.0 by default),
 where `server.ping` and the script hash methods are unknown, so GDK
 reports the server as down. GDK uses `rust-electrum-client` 0.24.2, and
-version 0.25.0 of that library negotiates the version on connect.
+version 0.25.0 of that library negotiates the version on connect
+([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
 
 With `server.version` sent first on each connection, GDK synced the
 wallet's six accounts from `bs` in 8 seconds: 498 transactions, each
@@ -562,6 +564,30 @@ certificate for another host. Zeus's peer latency test, an HTTP request
 to port 8333, reports a peer that closes the connection in under 100 ms
 as unreachable, as `bs` does on a local network.
 
+### Bitkit
+
+**Status:** blocked over Electrum by a client fault.
+
+Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
+which reads the chain only from an Electrum server set in the app.
+Bitkit 3.1.1 for Android ran in an emulator with `bs` as that server,
+over TCP: Bitkit checks a TLS certificate against the host name. Before
+it switches servers, Bitkit itself opens with `server.version` and
+checks the genesis hash from `server.features`, which passes. LDK Node
+then connects with `rust-electrum-client` 0.24.1, which never sends
+`server.version`, so `bs` answers at its minimum protocol version
+(`electrum.protocol_minimum`, 1.0 by default) and returns headers from
+`blockchain.headers.subscribe` in the 1.0 format. LDK Node drops each
+connection after that reply, and the app reports the server as
+disconnected. LDK Node's current code uses version 0.25 of that library,
+which negotiates the version on connect (see
+[Blockstream app](#blockstream-app), [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
+
+With `server.version` sent first on each connection, the wallet synced,
+read fee estimates, and received a payment on mainnet, and Bitkit's own
+send max broadcast a transaction through `bs` with
+`blockchain.transaction.broadcast`.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
@@ -570,7 +596,7 @@ transport of the Rust `jsonrpc` crate, which does not read the chunked
 responses of `bs` (see [BDK](#bdk),
 [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), and refuses a node that reports
 `pruned`. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
-Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
+Aqua takes an Electrum server for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
 (`LDK_ESPLORA_SERVER`), which cannot broadcast to `bs` (see
