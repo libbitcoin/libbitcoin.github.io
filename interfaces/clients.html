@@ -1130,9 +1130,13 @@ block does not connect to its partial chain, so a sync from a single
 peer can stop when a block arrives.</p>
 <p><strong>Bitcoind JSON-RPC:</strong> <code>bs</code> sends its responses with chunked transfer
 encoding, and the default transport of the Rust <code>jsonrpc</code> crate, used
-by <code>bitcoincore-rpc</code>, does not read chunked responses. A client change
-that uses the crate's <code>minreq</code> transport is open:
-<a href="https://github.com/bitcoindevkit/bdk-cli/issues/392">bitcoindevkit/bdk-cli#392</a>.</p>
+by <code>bitcoincore-rpc</code>, does not read chunked responses
+(<a href="https://github.com/bitcoindevkit/bdk-cli/issues/392">bitcoindevkit/bdk-cli#392</a>).
+A client change that uses the crate's <code>minreq</code> transport is approved
+by a reviewer and awaits a maintainer:
+<a href="https://github.com/bitcoindevkit/bdk-cli/pull/393">bitcoindevkit/bdk-cli#393</a>.
+With it, full scans over JSON-RPC work against <code>bs</code>. The latest release,
+4.0.0, does not include it.</p>
 <h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
 <p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and

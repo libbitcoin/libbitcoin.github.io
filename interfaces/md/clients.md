@@ -344,9 +344,13 @@ peer can stop when a block arrives.
 
 **Bitcoind JSON-RPC:** `bs` sends its responses with chunked transfer
 encoding, and the default transport of the Rust `jsonrpc` crate, used
-by `bitcoincore-rpc`, does not read chunked responses. A client change
-that uses the crate's `minreq` transport is open:
-[bitcoindevkit/bdk-cli#392](https://github.com/bitcoindevkit/bdk-cli/issues/392).
+by `bitcoincore-rpc`, does not read chunked responses
+([bitcoindevkit/bdk-cli#392](https://github.com/bitcoindevkit/bdk-cli/issues/392)).
+A client change that uses the crate's `minreq` transport is approved
+by a reviewer and awaits a maintainer:
+[bitcoindevkit/bdk-cli#393](https://github.com/bitcoindevkit/bdk-cli/pull/393).
+With it, full scans over JSON-RPC work against `bs`. The latest release,
+4.0.0, does not include it.
 
 ### Bitcoin Core
 
