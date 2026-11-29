@@ -1046,10 +1046,18 @@ negative.</p>
 transactions that conflict with each other, such as a transaction and
 its replacement: <code>get_mempool</code> lists both and <code>listunspent</code> returns the
 outputs of both, until one of them confirms. This is by design, as the
-wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Electrum drops
-conflicting transactions from its wallet itself. A transaction that conflicts with a
-confirmed one, such as the loser of a double spend, is no longer
-reported.</p>
+wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). A transaction
+that conflicts with a confirmed one, such as the loser of a double
+spend, is no longer reported.</p>
+<p>Electrum keeps one side of a conflict in its wallet. On regtest, two
+conflicting trees, each a transaction and its child, paid one wallet,
+worth 1.5 BTC to it either way. Electrum showed the side that arrived
+last and changed sides at restarts and history updates. At times it
+showed the child of one side with the other side, a balance of 2.0 BTC,
+and its send max then spent both sides, which cannot confirm. Once one
+side confirmed, the child of the other remained in the wallet as a local
+transaction, counted in its balance
+(<a href="https://github.com/spesmilo/electrum/issues/11319">spesmilo/electrum#11319</a>).</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>A tax and holding period analyzer for xpub wallets. Each interface was

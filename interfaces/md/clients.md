@@ -186,10 +186,19 @@ negative.
 transactions that conflict with each other, such as a transaction and
 its replacement: `get_mempool` lists both and `listunspent` returns the
 outputs of both, until one of them confirms. This is by design, as the
-wallet decides how to present a conflict ([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Electrum drops
-conflicting transactions from its wallet itself. A transaction that conflicts with a
-confirmed one, such as the loser of a double spend, is no longer
-reported.
+wallet decides how to present a conflict ([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). A transaction
+that conflicts with a confirmed one, such as the loser of a double
+spend, is no longer reported.
+
+Electrum keeps one side of a conflict in its wallet. On regtest, two
+conflicting trees, each a transaction and its child, paid one wallet,
+worth 1.5 BTC to it either way. Electrum showed the side that arrived
+last and changed sides at restarts and history updates. At times it
+showed the child of one side with the other side, a balance of 2.0 BTC,
+and its send max then spent both sides, which cannot confirm. Once one
+side confirmed, the child of the other remained in the wallet as a local
+transaction, counted in its balance
+([spesmilo/electrum#11319](https://github.com/spesmilo/electrum/issues/11319)).
 
 ### SatSage
 
