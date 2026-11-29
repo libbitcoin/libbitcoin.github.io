@@ -34,9 +34,10 @@ Each client links to its notes (§3).
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
-| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-23</span> | <span class="works" title="Works">✔</span> | <span class="retest" title="Retest">↻</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
+| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | | <span class="nw">2026-10</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
+| [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 
 ## 2. Untested
 
@@ -63,7 +64,6 @@ is not a test.
 | [Phoenix](https://phoenix.acinq.co) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Trezor Suite](https://trezor.io/trezor-suite) | Hardware wallet app | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Wasabi Wallet](https://wasabiwallet.io) | Wallet | | | | <span class="expected" title="Expected">○</span> | | | | | <span class="expected" title="Expected">○</span> |
 | [Zeus](https://zeusln.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
 
 Custodial wallets, and wallets bound to their provider's backend, have
@@ -131,8 +131,8 @@ methods.
 
 ### Electrum
 
-**Status:** works for confirmed history and sending. Reporting of pool
-transactions is partial.
+**Status:** works for confirmed history and sending. A replaced pool
+transaction is still reported next to its replacement.
 
 A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
 from 2015 to the pool, up to 150 transactions each) synced in 30
@@ -151,27 +151,24 @@ relayed it to other nodes within 20 seconds, and replaced it with a
 higher fee (RBF). The wallet showed the correct history and balance
 after the replacement confirmed.
 
-Partial for the pool: `blockchain.scripthash.get_balance` reports as
-unconfirmed what the pool pays to the script hash, the least over
-conflicting transactions, where other Electrum servers report the change
-the pool makes to the confirmed balance. When a pool transaction spends
-a confirmed output of the script hash, other servers report a negative
-unconfirmed amount and `bs` the amount paid back, so a client that adds
-the two counts the spent output again. Of 29 addresses with pool
-transactions, 10 had the same pool transactions on both servers and a
-different unconfirmed amount, each for this reason. A replaced
-transaction stays in the `bs` pool next to its replacement, so
-`get_mempool` lists both and `listunspent` returns the outputs of both.
-Electrum itself computes the balance from the transactions and drops
-such conflicts, but clients that rely on `get_balance`, `listunspent` or
-`get_mempool` see amounts and outputs that cannot confirm. A transaction
-that has left the pool, such as the loser of a double spend, is no
-longer reported.
+`blockchain.scripthash.get_balance` reports as unconfirmed the change
+the pool makes to the confirmed balance, negative where a pool
+transaction spends a confirmed output, in the outcome of least value
+where pool transactions conflict. Of 54 addresses with pool
+transactions, each whose pool transactions were the same on both servers
+had the same unconfirmed amount as a public Electrum server, 17 of them
+negative.
+
+Partial for the pool: a replaced transaction stays in the `bs` pool next
+to its replacement, so `get_mempool` lists both and `listunspent`
+returns the outputs of both. Electrum itself drops such conflicts, but
+clients that rely on `listunspent` or `get_mempool` see outputs that
+cannot confirm. A transaction that has left the pool, such as the loser
+of a double spend, is no longer reported.
 
 ### SatSage
 
-**Status:** works on Native, bitcoind JSON-RPC and P2P. On Electrum, two
-history entries name a double spend loser.
+**Status:** works.
 
 A tax and holding period analyzer for xpub wallets. Each interface was
 compared with a public Electrum server, for an address with 127 unspent
@@ -182,11 +179,8 @@ outputs and the history of a BIP84 wallet (300 addresses).
 [`configuration`](native#configuration). The outputs of the address,
 their transactions and their previous outputs were identical, 127 of 127.
 
-**Electrum:** the outputs and transactions of the address were identical,
-and 146 of the 148 history entries. In the other two, SatSage names as
-the spender a transaction that lost a double spend and has left the `bs`
-pool, which `bs` reported as unconfirmed (see [Electrum](#electrum)),
-in place of the confirmed one. `bs` no longer reports it.
+**Electrum:** the outputs and transactions of the address, 128 of 128,
+and the history of the wallet, 149 of 149 entries, were identical.
 
 **Bitcoind JSON-RPC:** `scantxoutset` returned the same 127 outputs, from
 the address index, and `getrawtransaction` the same transactions.
@@ -363,13 +357,34 @@ to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
 tests against Bitcoin Core on regtest (depths 1 to 1000, ties, double
 spends, restarts mid-reorganization): 35 of 35 passed.
 
+### Wasabi Wallet
+
+**Status:** works on bitcoind JSON-RPC, including a payment received and
+sent with real coins.
+
+Wasabi 2.8.5 removed its own indexer and reads compact block filters
+from the node with `getblockfilter`, in batches of 100 with
+`getblockhash`. It also fetches matching blocks with `getblock`, fee
+estimates with `estimatesmartfee`, and broadcasts with
+`sendrawtransaction`. Requires `node.provide_filters`. A wallet
+recovered from 2017 history synced 496,000 filters from the SegWit
+height in 17 minutes. All 225 transactions it lists were identical, with
+heights, to a public Electrum server. The others it leaves out are dust
+below its 5,000 sat threshold. A new wallet received a payment, and sent
+it back through `bs`, which relayed it to the network, where it
+confirmed in the next block. Fee estimates matched Bitcoin Core.
+
+Wasabi takes unconfirmed transactions and its fallbacks from P2P peers
+it chooses from the network, not from the node, and its coinjoins from a
+coordinator. These were not tested.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the `simple_http`
 transport of the Rust `jsonrpc` crate, which does not read the chunked
 responses of `bs` (see [BDK](#bdk)), and refuses a node that reports
-`pruned`. Wasabi, Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+`pruned`. Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
 Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
