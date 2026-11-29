@@ -594,6 +594,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#ord">ord</a></td>
+<td>Index</td>
+<td>0.29.1</td>
+<td><span class="nw">2026-11-29</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#satsage">SatSage</a></td>
 <td>Wallet analysis</td>
 <td>1.0.2</td>
@@ -838,19 +853,6 @@ is not a test.</p>
 <td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://github.com/ordinals/ord">ord</a></td>
-<td>Index</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -1192,6 +1194,23 @@ on regtest, with <code>bs</code> in place of its two electrs servers, passed 12 
 second account (signed by the simulator, broadcast through <code>bs</code>, relayed
 to the miner and confirmed), watch-only accounts, AOPP and account
 details.</p>
+<h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
+wallet</code> requires a node wallet.</p>
+<p>ord reads the chain over bitcoind JSON-RPC (<code>getblockchaininfo</code>,
+<code>getblockcount</code>, <code>getblockhash</code>, <code>getblock</code>, <code>getblockheader</code>,
+<code>getrawtransaction</code> and <code>gettxout</code>) with the Rust <code>jsonrpc</code> crate, which
+does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>), so ord
+0.29.1 stops at its first request. Through a proxy that sized the
+responses, ord indexed a regtest chain of 288 blocks, with sats,
+addresses and runes, and its server reported the same block hashes as
+<code>bs</code>.</p>
+<p><code>ord wallet</code> keeps its wallet in the node. It loads a named wallet
+(<code>listwallets</code>, <code>loadwallet</code>) and uses <code>importdescriptors</code>,
+<code>listdescriptors</code>, <code>listunspent</code>, <code>lockunspent</code>,
+<code>signrawtransactionwithwallet</code> and <code>walletprocesspsbt</code>, which <code>bs</code> does
+not serve (see <a href="#node-wallet-clients">Node wallet clients</a>). <code>ord wallet
+create</code> failed with <code>method_not_found</code>.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
@@ -1203,8 +1222,7 @@ bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
 (<code>LDK_ESPLORA_SERVER</code>), and Alby Hub can instead use an lnd or Core
 Lightning node.
-ord's index and server are expected to work, and <code>ord wallet</code> requires a
-node wallet. Floresta requires Utreexo proofs from its peers.</p>
+Floresta requires Utreexo proofs from its peers.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
 methods to create it, import descriptors or addresses, list and lock
@@ -1234,7 +1252,9 @@ these clients have no other backend, so they cannot be run on <code>bs</code>:</
 </table></div>
 <p>Liana, Specter Desktop and kassiber also need a node wallet on bitcoind JSON-RPC,
 and work over Electrum instead, so they stay in the matrices with <strong>No</strong>
-on bitcoind JSON-RPC.</p>
+on bitcoind JSON-RPC.
+<code>ord wallet</code> also needs a node wallet, where ord's index and server do
+not (see <a href="#ord">ord</a>).</p>
 <p>Floresta's <strong>No</strong> is unrelated: it requires Utreexo proofs from its P2P
 peers, which <code>bs</code> does not provide.</p>
   </article>
