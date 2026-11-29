@@ -931,6 +931,34 @@ to one.</p>
 Bitaxe (AxeOS), cgminer and Braiins OS. <a href="stratum-v2.html">Stratum v2</a> clients
 include the Stratum V2 reference translator.</p>
 <h2 id="3-notes">3. Notes<a class="anchor" href="#3-notes" aria-label="Link to this section">#</a></h2>
+<p>Three faults recur across clients and have to be fixed in the clients.
+Each has a tracker issue that links the reports made to each client:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Fault</th>
+<th>Clients</th>
+<th>Tracker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TLS limited to 1.2, a security risk</td>
+<td><a href="#phoenix">Phoenix</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1255">libbitcoin-server#1255</a></td>
+</tr>
+<tr>
+<td>Chunked HTTP responses not read</td>
+<td><a href="#bdk">BDK</a>, <a href="#fulcrum">Fulcrum</a>, <a href="#ord">ord</a>, <a href="#untested-clients">electrs</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a></td>
+</tr>
+<tr>
+<td>Conflicting pool transactions misrepresented</td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="lnd">lnd<a class="anchor" href="#lnd" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works on the bitcoind (JSON-RPC and ZMQ), btcd and neutrino
 (P2P) backends.</p>
@@ -970,7 +998,8 @@ through <code>bs</code> with Sparrow's send max.</p>
 both, counted the outputs of both in its balance (99,067 sat, where the
 public server gave 49,425), and its send max spent both, which cannot
 confirm. <code>bs</code> reports both sides of a conflict by design (see
-<a href="#electrum">Electrum</a>), and Sparrow does not resolve them. Once the
+<a href="#electrum">Electrum</a>), and Sparrow does not resolve them
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
 replacement confirmed, the wallet was correct.</p>
 <h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
@@ -1011,8 +1040,8 @@ negative.</p>
 transactions that conflict with each other, such as a transaction and
 its replacement: <code>get_mempool</code> lists both and <code>listunspent</code> returns the
 outputs of both, until one of them confirms. This is by design, as the
-wallet decides how to present a conflict. Electrum drops conflicting
-transactions from its wallet itself. A transaction that conflicts with a
+wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Electrum drops
+conflicting transactions from its wallet itself. A transaction that conflicts with a
 confirmed one, such as the loser of a double spend, is no longer
 reported.</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
@@ -1049,7 +1078,7 @@ wallet methods (<code>createwallet</code>, <code>importdescriptors</code>, <code
 with a test build.</p>
 <p>Fulcrum requires a <code>Content-Length</code> header on each bitcoind JSON-RPC response, and
 <code>bs</code> sends single responses with chunked transfer encoding, which
-HTTP/1.1 allows. With a test build that sized single responses, Fulcrum
+HTTP/1.1 allows (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>). With a test build that sized single responses, Fulcrum
 indexed half of mainnet (to height 483,000) at about 9 blocks a second,
 with ZMQ block notifications. <code>bs</code> serves the Electrum interface itself,
 so Fulcrum is not needed in front of it.</p>
@@ -1158,7 +1187,8 @@ peer can stop when a block arrives.</p>
 <p><strong>Bitcoind JSON-RPC:</strong> <code>bs</code> sends its responses with chunked transfer
 encoding, and the default transport of the Rust <code>jsonrpc</code> crate, used
 by <code>bitcoincore-rpc</code>, does not read chunked responses
-(<a href="https://github.com/bitcoindevkit/bdk-cli/issues/392">bitcoindevkit/bdk-cli#392</a>).
+(<a href="https://github.com/bitcoindevkit/bdk-cli/issues/392">bitcoindevkit/bdk-cli#392</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>).
 A client change that uses the crate's <code>minreq</code> transport is approved
 by a reviewer and awaits a maintainer:
 <a href="https://github.com/bitcoindevkit/bdk-cli/pull/393">bitcoindevkit/bdk-cli#393</a>.
@@ -1213,7 +1243,8 @@ wallet</code> requires a node wallet.</p>
 <p>ord reads the chain over bitcoind JSON-RPC (<code>getblockchaininfo</code>,
 <code>getblockcount</code>, <code>getblockhash</code>, <code>getblock</code>, <code>getblockheader</code>,
 <code>getrawtransaction</code> and <code>gettxout</code>) with the Rust <code>jsonrpc</code> crate, which
-does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>), so ord
+does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), so ord
 0.29.1 stops at its first request. Through a proxy that sized the
 responses, ord indexed a regtest chain of 288 blocks, with sats,
 addresses and runes, and its server reported the same block hashes as
@@ -1284,7 +1315,7 @@ the JVM), lightning-kmp uses the TLS client of Ktor, which is limited to
 TLS 1.2, and the TLS of <code>bs</code> speaks only TLS 1.3 and does not downgrade.
 ACINQ's server agreed TLS 1.2. Phoenix for Android requires TLS for a
 custom server on a host name or IP address, so it cannot connect to
-<code>bs</code>. Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
+<code>bs</code> (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1255">libbitcoin-server#1255</a>). Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
 and was not tested. The app itself was not tested.</p>
 <h3 id="zeus">Zeus<a class="anchor" href="#zeus" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> partial over Esplora: the wallet syncs and receives, but
@@ -1315,7 +1346,8 @@ as unreachable, as <code>bs</code> does on a local network.</p>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
 transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
-responses of <code>bs</code> (see <a href="#bdk">BDK</a>), and refuses a node that reports
+responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), and refuses a node that reports
 <code>pruned</code>. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
 Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
 bitcoin only over TLS, with a certificate valid for the host name.
