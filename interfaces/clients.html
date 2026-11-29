@@ -1372,7 +1372,9 @@ then connects with <code>rust-electrum-client</code> 0.24.1, which never sends
 connection after that reply, and the app reports the server as
 disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
-<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).</p>
+<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
+Reported to Bitkit in
+<a href="https://github.com/synonymdev/bitkit-android/issues/2206">synonymdev/bitkit-android#2206</a>.</p>
 <p>With <code>server.version</code> sent first on each connection, the wallet synced,
 read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through <code>bs</code> with

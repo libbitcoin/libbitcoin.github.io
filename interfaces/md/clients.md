@@ -591,6 +591,8 @@ connection after that reply, and the app reports the server as
 disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
 [Blockstream app](#blockstream-app), [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
+Reported to Bitkit in
+[synonymdev/bitkit-android#2206](https://github.com/synonymdev/bitkit-android/issues/2206).
 
 With `server.version` sent first on each connection, the wallet synced,
 read fee estimates, and received a payment on mainnet, and Bitkit's own
