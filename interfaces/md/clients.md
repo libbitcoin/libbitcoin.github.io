@@ -26,6 +26,7 @@ Each client links to its notes (§3).
 | ------ | ---- | ------- | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked">✘</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
+| [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
@@ -48,7 +49,6 @@ is not a test.
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [Alby Hub](https://albyhub.com) | Lightning node | | | | | | | | <span class="expected" title="Expected">○</span> | |
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [BitBoxApp](https://bitbox.swiss/app/) | Hardware wallet app | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
 | [Blockstream app](https://blockstream.com/app/) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
@@ -396,6 +396,27 @@ confirmed in the next block. Fee estimates matched Bitcoin Core.
 Wasabi takes unconfirmed transactions and its fallbacks from P2P peers
 it chooses from the network, not from the node, and its coinjoins from a
 coordinator. These were not tested.
+
+### BitBoxApp
+
+**Status:** blocked over Electrum by a client fault. With a two-line
+client change, the app's own end-to-end tests pass.
+
+Tested on regtest with the BitBox02 simulator, as the app uses the
+simulator only off mainnet. The app's Electrum client sends its requests
+as JSON-RPC 1.0 (without the `jsonrpc` member) and drops every response
+that is not marked 2.0. `bs` answers a 1.0 request in 1.0, as the
+Electrum protocol allows, so the app never receives the `server.version`
+response and reports the server as down
+([BitBoxSwiss/block-client-go#11](https://github.com/BitBoxSwiss/block-client-go/issues/11)).
+electrs and ElectrumX mark every response 2.0.
+
+With the client sending its requests as 2.0, the app's Playwright tests
+on regtest, with `bs` in place of its two electrs servers, passed 12 of
+12: wallets on the simulated BitBox02, receiving, sending all to a
+second account (signed by the simulator, broadcast through `bs`, relayed
+to the miner and confirmed), watch-only accounts, AOPP and account
+details.
 
 ### Untested clients
 
