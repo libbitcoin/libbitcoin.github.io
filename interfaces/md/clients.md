@@ -472,6 +472,12 @@ single requests, fee estimates and transactions. The other 26 tests need
 the project's private test wallets or Lightning services, and were
 skipped on both. BlueWallet opens with `server.version`.
 
+A real-coin test on mainnet used BlueWallet's own wallet, transaction and
+broadcast code, connected only to `bs`. A new native SegWit wallet
+received a payment, then sent all of it (send max, 2 sat/vB) back to the
+sender. The transaction was broadcast through `bs` and confirmed in the
+next block.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
