@@ -35,6 +35,7 @@ Each client links to its notes (§3).
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
+| [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked">✘</span> | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | <span class="partial" title="Partial">◑</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
@@ -60,7 +61,6 @@ is not a test.
 | [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | <span class="expected" title="Expected">○</span> | | | <span class="expected" title="Expected">○</span> | |
 | [Liana](https://wizardsardine.com/liana/) | Wallet | | <span class="expected" title="Expected">○</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Nunchuk](https://nunchuk.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [ord](https://github.com/ordinals/ord) | Index | | | | <span class="expected" title="Expected">○</span> | | | | | |
 | [Phoenix](https://phoenix.acinq.co) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Trezor Suite](https://trezor.io/trezor-suite) | Hardware wallet app | | <span class="expected" title="Expected">○</span> | | | | | | | |
@@ -418,6 +418,27 @@ second account (signed by the simulator, broadcast through `bs`, relayed
 to the miner and confirmed), watch-only accounts, AOPP and account
 details.
 
+### ord
+
+**Status:** blocked on bitcoind JSON-RPC by chunked responses. `ord
+wallet` requires a node wallet.
+
+ord reads the chain over bitcoind JSON-RPC (`getblockchaininfo`,
+`getblockcount`, `getblockhash`, `getblock`, `getblockheader`,
+`getrawtransaction` and `gettxout`) with the Rust `jsonrpc` crate, which
+does not read the chunked responses of `bs` (see [BDK](#bdk)), so ord
+0.29.1 stops at its first request. Through a proxy that sized the
+responses, ord indexed a regtest chain of 288 blocks, with sats,
+addresses and runes, and its server reported the same block hashes as
+`bs`.
+
+`ord wallet` keeps its wallet in the node. It loads a named wallet
+(`listwallets`, `loadwallet`) and uses `importdescriptors`,
+`listdescriptors`, `listunspent`, `lockunspent`,
+`signrawtransactionwithwallet` and `walletprocesspsbt`, which `bs` does
+not serve (see [Node wallet clients](#node-wallet-clients)). `ord wallet
+create` failed with `method_not_found`.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
@@ -430,8 +451,7 @@ bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
 (`LDK_ESPLORA_SERVER`), and Alby Hub can instead use an lnd or Core
 Lightning node.
-ord's index and server are expected to work, and `ord wallet` requires a
-node wallet. Floresta requires Utreexo proofs from its peers.
+Floresta requires Utreexo proofs from its peers.
 
 ### Node wallet clients
 
@@ -449,6 +469,8 @@ these clients have no other backend, so they cannot be run on `bs`:
 Liana, Specter Desktop and kassiber also need a node wallet on bitcoind JSON-RPC,
 and work over Electrum instead, so they stay in the matrices with **No**
 on bitcoind JSON-RPC.
+`ord wallet` also needs a node wallet, where ord's index and server do
+not (see [ord](#ord)).
 
 Floresta's **No** is unrelated: it requires Utreexo proofs from its P2P
 peers, which `bs` does not provide.
