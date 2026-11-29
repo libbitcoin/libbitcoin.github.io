@@ -238,6 +238,46 @@ SECTIONS = {
             ("periphery-chasers", "Periphery chasers"),
         ],
     },
+    "architecture/node/pool": {
+        "title": "Transaction Pool",
+        "h1": "Transaction Pool",
+        "description": "Design of the libbitcoin-node transaction pool: the pool model, transaction states, conflicts and wallet queries.",
+        "lede": "Design of the <strong>libbitcoin-node</strong> transaction pool:\n      the pool model, transaction states, conflicts and wallet queries.",
+        "foot": "",
+        "pages": [
+            ("index", "Transaction Pool"),
+        ],
+    },
+    "architecture/node/relay": {
+        "title": "Transaction Relay",
+        "h1": "Transaction Relay",
+        "description": "Design of libbitcoin-node transaction relay: announcing, requesting and serving pooled transactions.",
+        "lede": "Design of <strong>libbitcoin-node</strong> transaction relay:\n      announcing, requesting and serving pooled transactions.",
+        "foot": "",
+        "pages": [
+            ("index", "Transaction Relay"),
+        ],
+    },
+    "architecture/node/fees": {
+        "title": "Fee Estimation",
+        "h1": "Fee Estimation",
+        "description": "Design of libbitcoin-node fee estimation: sources, modes, targets and the pool projection.",
+        "lede": "Design of <strong>libbitcoin-node</strong> fee estimation:\n      sources, modes, targets and the pool projection.",
+        "foot": "",
+        "pages": [
+            ("index", "Fee Estimation"),
+        ],
+    },
+    "architecture/node/template": {
+        "title": "Template Generation",
+        "h1": "Template Generation",
+        "description": "Design of libbitcoin-node block template generation: projection, selection, updates and interfaces.",
+        "lede": "Design of <strong>libbitcoin-node</strong> block template generation:\n      projection, selection, updates and interfaces.",
+        "foot": "",
+        "pages": [
+            ("index", "Template Generation"),
+        ],
+    },
     "architecture/database": {
         "title": "Database Architecture",
         "h1": "Database Architecture",

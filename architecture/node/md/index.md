@@ -41,6 +41,20 @@ transaction pool and template chaser references, which were verified at
 
 ---
 
+## Design sections
+
+Design documents for the transaction subsystems, each a section of its
+own. These are stubs.
+
+| Section                                   | Topic                                                         |
+| ----------------------------------------- | ------------------------------------------------------------- |
+| [Transaction pool](pool/index)            | Pool model, transaction states, conflicts and wallet queries  |
+| [Transaction relay](relay/index)          | Announcing, requesting and serving pooled transactions        |
+| [Fee estimation](fees/index)              | Sources, modes, targets and the pool projection               |
+| [Template generation](template/index)     | Projection, selection, updates and interfaces                 |
+
+---
+
 ## Recommended reading orders
 
 ### For a new contributor
