@@ -41,6 +41,7 @@ Each client links to its notes (§3).
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | <span class="partial" title="Partial">◑</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
+| [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 
 ## 2. Untested
@@ -63,7 +64,6 @@ is not a test.
 | [Nunchuk](https://nunchuk.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Phoenix](https://phoenix.acinq.co) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Trezor Suite](https://trezor.io/trezor-suite) | Hardware wallet app | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Zeus](https://zeusln.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
 
 Custodial wallets, and wallets bound to their provider's backend, have
@@ -477,6 +477,23 @@ broadcast code, connected only to `bs`. A new native SegWit wallet
 received a payment, then sent all of it (send max, 2 sat/vB) back to the
 sender. The transaction was broadcast through `bs` and confirmed in the
 next block.
+
+### Trezor Suite
+
+**Status:** works.
+
+Tested with the Suite desktop app, which alone takes a custom Electrum
+server, and the Trezor Safe 5 emulator. On mainnet, a test wallet with
+20 Bitcoin accounts (native SegWit, Taproot, P2SH-SegWit and legacy) was
+discovered with `bs` as its Electrum server and with Trezor's own
+servers. Accounts and transactions were the same on both: every
+transaction height, amount and fee, and full histories of 381
+transactions. TCP and TLS gave the same result.
+
+On regtest, Suite found the funded account through `bs` and sent a
+payment signed on the emulator. The transaction was broadcast through
+`bs`, relayed to the miner and confirmed, and Suite showed it with the
+new balance.
 
 ### Untested clients
 
