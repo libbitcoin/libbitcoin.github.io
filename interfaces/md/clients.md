@@ -24,16 +24,17 @@ Each client links to its notes (§3).
 
 | Client | Kind | Version | Date | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | ------- | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked">✘</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
-| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-23</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
+| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked">✘</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
-| [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-23</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="partial" title="Partial">◑</span> | | <span class="works" title="Works">✔</span> |
+| [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
-| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-23</span> | <span class="works" title="Works">✔</span> | <span class="partial" title="Partial">◑</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
+| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-23</span> | <span class="works" title="Works">✔</span> | <span class="retest" title="Retest">↻</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | | <span class="nw">2026-10</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 
@@ -46,13 +47,11 @@ is not a test.
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [Alby Hub](https://albyhub.com) | Lightning node | | | | | | | | <span class="expected" title="Expected">○</span> | |
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Ashigaru Dojo](https://ashigaru.rs) | Wallet backend | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | | |
 | [BitBoxApp](https://bitbox.swiss/app/) | Hardware wallet app | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
 | [Blockstream app](https://blockstream.com/app/) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [BlueWallet](https://bluewallet.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [BTC RPC Explorer](https://github.com/janoside/btc-rpc-explorer) | Explorer | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | | | | |
 | [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="partial" title="Partial">◑</span> | | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked">✘</span> | | | | | <span class="expected" title="Expected">○</span> |
 | [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | | | <span class="expected" title="Expected">○</span> | |
@@ -80,6 +79,9 @@ include the Stratum V2 reference translator.
 
 ### lnd
 
+**Status:** works on the bitcoind (JSON-RPC and ZMQ), btcd and neutrino
+(P2P) backends.
+
 **bitcoind backend:** wallet creation, `newaddress` (P2WKH, NP2WKH,
 P2TR), restart with addresses, graph sync and channel validation, and
 wallet recovery work. ZMQ blocks arrive within a second of validation.
@@ -88,16 +90,15 @@ wallet recovery work. ZMQ blocks arrive within a second of validation.
 about 15 minutes and found every reference transaction. Requires a store
 created with `node.provide_filters`.
 
-**btcd backend:** the chain syncs, but once the wallet has an address, lnd
-calls the deprecated [`rescan`](btcd#rescan) with addresses, which `bs`
-does not serve, and the wallet never finishes syncing. Two client changes
-replace `rescan` with `loadtxfilter` and `rescanblocks`, as btcd
-recommends:
-[btcsuite/btcwallet#1515](https://github.com/btcsuite/btcwallet/pull/1515)
-and [lightningnetwork/lnd#11583](https://github.com/lightningnetwork/lnd/pull/11583),
-both open. With them, a 368,000-block wallet rescan found the same 397
-transactions as the neutrino backend, and the lnd integration suite gives
-identical results against btcd with and without them.
+**btcd backend:** lnd syncs its wallet with [`rescan`](btcd#rescan),
+which `bs` answers from the address index. A wallet with addresses
+finishes syncing within a second of start, including after a restart,
+and `newaddress` (P2WKH, NP2WKH, P2TR) works. Recovery of the wallet from
+2019 (370,000 blocks, 228 addresses) took under 5 minutes and found the
+same 403 transactions as the neutrino backend, each at the same height
+and with the same amount. The chain notifier found the past spend of an
+output in 28 ms by outpoint and in 11 seconds by script alone, the same
+spend as the neutrino backend reports. Requires the address index.
 
 **Retest with 0.21.8:** sync, `newaddress` and restart work on the
 bitcoind and neutrino backends, and the chain notifier delivered every
@@ -108,11 +109,16 @@ backends, as the [btcd](btcd) interface reports btcd's reject reasons.
 
 ### Sparrow Wallet
 
+**Status:** works, including silent payments.
+
 Wallets load, and silent payment wallets are scanned and notified over
 `blockchain.silentpayments.subscribe`. Requires the address index, and
 for silent payments `node.silent_start_height`.
 
 ### Specter Desktop
+
+**Status:** works in Spectrum mode over Electrum. Core mode needs a node
+wallet.
 
 In Spectrum mode (Spectrum 0.8.0), Specter negotiates protocol 1.4. A
 watch-only BIP84 wallet imported by descriptor, with 600 receive and
@@ -125,12 +131,18 @@ methods.
 
 ### Electrum
 
+**Status:** works for confirmed history and sending. Reporting of pool
+transactions is partial.
+
 A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
 from 2015 to the pool, up to 150 transactions each) synced in 30
 seconds. All 541 transactions it shared with a public Electrum server
 were identical in amount, fee, height, position and confirmations, the
 confirmed balance matched, and the wallet verified every header and
-merkle proof.
+merkle proof. Retested over TLS, with the wallet pinning the
+self-signed certificate of `bs`: all 615 transactions and 69 unspent
+outputs of the wallet, and its balance, were identical to a public
+Electrum server.
 
 Sending was tested on testnet5, with testnet5 added to Electrum
 ([eynhaender/electrum](https://github.com/eynhaender/electrum/tree/feature/testnet5)).
@@ -139,17 +151,27 @@ relayed it to other nodes within 20 seconds, and replaced it with a
 higher fee (RBF). The wallet showed the correct history and balance
 after the replacement confirmed.
 
-Partial for the pool: `blockchain.scripthash.get_balance` reports no
-unconfirmed amount. A replaced transaction stays in the `bs` pool next
-to its replacement, so `get_mempool` lists both and `listunspent`
-returns the outputs of both. A transaction that has left the pool, such
-as the loser of a double spend or a replaced transaction after its
-replacement confirms, is still reported as unconfirmed by
-`get_history`, `get_mempool` and `listunspent`. Electrum itself drops
-such conflicts, but clients that rely on `listunspent` or `get_mempool`
-see outputs that cannot confirm.
+Partial for the pool: `blockchain.scripthash.get_balance` reports as
+unconfirmed what the pool pays to the script hash, the least over
+conflicting transactions, where other Electrum servers report the change
+the pool makes to the confirmed balance. When a pool transaction spends
+a confirmed output of the script hash, other servers report a negative
+unconfirmed amount and `bs` the amount paid back, so a client that adds
+the two counts the spent output again. Of 29 addresses with pool
+transactions, 10 had the same pool transactions on both servers and a
+different unconfirmed amount, each for this reason. A replaced
+transaction stays in the `bs` pool next to its replacement, so
+`get_mempool` lists both and `listunspent` returns the outputs of both.
+Electrum itself computes the balance from the transactions and drops
+such conflicts, but clients that rely on `get_balance`, `listunspent` or
+`get_mempool` see amounts and outputs that cannot confirm. A transaction
+that has left the pool, such as the loser of a double spend, is no
+longer reported.
 
 ### SatSage
+
+**Status:** works on Native, bitcoind JSON-RPC and P2P. On Electrum, two
+history entries name a double spend loser.
 
 A tax and holding period analyzer for xpub wallets. Each interface was
 compared with a public Electrum server, for an address with 127 unspent
@@ -163,8 +185,8 @@ their transactions and their previous outputs were identical, 127 of 127.
 **Electrum:** the outputs and transactions of the address were identical,
 and 146 of the 148 history entries. In the other two, SatSage names as
 the spender a transaction that lost a double spend and has left the `bs`
-pool, which `bs` still reports as unconfirmed (see [Electrum](#electrum)),
-in place of the confirmed one.
+pool, which `bs` reported as unconfirmed (see [Electrum](#electrum)),
+in place of the confirmed one. `bs` no longer reports it.
 
 **Bitcoind JSON-RPC:** `scantxoutset` returned the same 127 outputs, from
 the address index, and `getrawtransaction` the same transactions.
@@ -180,6 +202,9 @@ node wallet.
 
 ### kassiber
 
+**Status:** works over Electrum. Esplora fails on a client fault, and
+bitcoind JSON-RPC needs a node wallet.
+
 **Electrum:** 436 of 436 transactions identical to a public Fulcrum
 server, with amounts, fees and timestamps. **Esplora:** a client fault.
 The client computes script hashes in Electrum byte order, reversed, for
@@ -189,6 +214,9 @@ wallet methods (`createwallet`, `importdescriptors`, `listwallets`).
 
 ### Fulcrum
 
+**Status:** blocked on bitcoind JSON-RPC by chunked responses. Worked
+with a test build.
+
 Fulcrum requires a `Content-Length` header on each bitcoind JSON-RPC response, and
 `bs` sends single responses with chunked transfer encoding, which
 HTTP/1.1 allows. With a test build that sized single responses, Fulcrum
@@ -197,6 +225,8 @@ with ZMQ block notifications. `bs` serves the Electrum interface itself,
 so Fulcrum is not needed in front of it.
 
 ### BTCPay Server
+
+**Status:** works.
 
 BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
 and pool over P2P and checks them over bitcoind JSON-RPC. NBXplorer
@@ -209,6 +239,9 @@ transactions, so pending payments stay pending. NBXplorer warns that it
 is not whitelisted by the node, which is harmless.
 
 ### mempool
+
+**Status:** works in its `electrum` mode. Its `esplora` mode is not
+supported.
 
 The mempool backend in its `electrum` mode, which reads blocks,
 transactions and the pool over bitcoind JSON-RPC and addresses over Electrum.
@@ -225,8 +258,9 @@ and the ancestors and descendants matched
 [`getmempoolancestors`](bitcoind-rpc#getmempoolancestors) and
 [`getmempooldescendants`](bitcoind-rpc#getmempooldescendants), except
 where `bs` holds two spends of one output: mempool links one spender,
-so it lists one relative fewer. Address pool totals are zero, as the
-Electrum balance reports no unconfirmed amount.
+so it lists one relative fewer. Address pool totals were zero, as the
+Electrum balance reported no unconfirmed amount. `bs` now reports one
+(see [Electrum](#electrum)), not yet retested with mempool.
 
 The differences from mempool.space are those of this backend mode,
 and the same with Bitcoin Core: spent outputs without the spending
@@ -253,6 +287,8 @@ host about a second.
 
 ### Core Lightning
 
+**Status:** works, with the same results as on Bitcoin Core.
+
 Core Lightning calls `bitcoin-cli` for `getnetworkinfo`,
 `getblockchaininfo`, `getblockhash`, `getblock`, `estimatesmartfee`,
 `getmempoolinfo`, `gettxout`, `sendrawtransaction` and `getpeerinfo`,
@@ -264,7 +300,41 @@ confirmed transactions all gave the same results. Core Lightning logs
 an unusual fee rate where the `bs` estimate for 100 blocks exceeds that
 for 12 blocks.
 
+### Ashigaru
+
+**Status:** works through its Dojo backend, tested on testnet5.
+
+Ashigaru Mobile 1.2.0 connects only to a Dojo server (1.29.3), which
+reads the chain over bitcoind JSON-RPC and ZMQ and address histories
+over Electrum. Dojo ran with its own Bitcoin Core and indexer turned
+off and all three interfaces pointed at `bs`. Dojo synced 8,548 blocks
+in 14 minutes. The wallet paired with Dojo over Tor and registered its
+accounts. It received coins, saw new pool transactions through ZMQ
+within seconds, and sent all of its outputs to an external address
+through Dojo, which broadcast the transaction through `bs`. Addresses
+imported from earlier tests showed the known coins and balances.
+
+Dojo opens about 20 bitcoind JSON-RPC connections, so
+`bitcoind.connections` must allow them. When every connection is in
+use, `bs` closes a new connection without a response, and Dojo reports
+the node as unreachable.
+
+Two Dojo settings stop it on testnet5, with any node. Dojo ignores pool
+transactions below height 49,000, its threshold for testnet. Its fee
+estimator also requests block templates without the BIP54 rules, which
+testnet5 requires, and Ashigaru then fails to load the wallet's unspent
+outputs. Both were adjusted in the Dojo container for the test. `bs`
+names the BIP54 rules `bip54_timewarp`, `bip54_timespan`,
+`bip54_sigops`, `bip54_txsize` and `bip54_coinbase`, where Bitcoin Core
+uses `consensuscleanup`.
+
+Ashigaru Terminal is based on Sparrow and connects to an Electrum
+server directly, without Dojo. It was not run.
+
 ### BDK
+
+**Status:** works over Electrum, Esplora and P2P. Bitcoind JSON-RPC is
+blocked by chunked responses.
 
 With `bdk-cli`, full scans of BIP84 and BIP86 test wallets.
 **Electrum** and **Esplora:** 285 and 32 transactions, identical in
@@ -285,6 +355,8 @@ that uses the crate's `minreq` transport is open:
 [bitcoindevkit/bdk-cli#392](https://github.com/bitcoindevkit/bdk-cli/issues/392).
 
 ### Bitcoin Core
+
+**Status:** works, with identical block decisions and reorganizations.
 
 A differential test fed the same blocks, valid and invalid, to `bs` and
 to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
