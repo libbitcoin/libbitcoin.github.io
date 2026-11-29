@@ -29,13 +29,13 @@ Each client links to its notes (§3).
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
-| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
+| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked">✘</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
-| [Sparrow Wallet](#sparrow-wallet) | Wallet | | <span class="nw">2026-10</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
+| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | <span class="partial" title="Partial">◑</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 
@@ -109,11 +109,25 @@ backends, as the [btcd](btcd) interface reports btcd's reject reasons.
 
 ### Sparrow Wallet
 
-**Status:** works, including silent payments.
+**Status:** works, except while a transaction is replaced: Sparrow then
+counts both sides of the conflict.
 
 Wallets load, and silent payment wallets are scanned and notified over
 `blockchain.silentpayments.subscribe`. Requires the address index, and
 for silent payments `node.silent_start_height`.
+
+Sparrow 2.5.8's own wallet code, run without its interface, synced a
+BIP84 wallet over both the Electrum and the Sparrow interface: the same
+283 transactions, at the same heights and with the same fees, as from a
+public Electrum server. A wallet with keys received coins, and sent them
+through `bs` with Sparrow's send max.
+
+While a transaction and its replacement were both pending, Sparrow listed
+both, counted the outputs of both in its balance (99,067 sat, where the
+public server gave 49,425), and its send max spent both, which cannot
+confirm. `bs` reports both sides of a conflict by design (see
+[Electrum](#electrum)), and Sparrow does not resolve them. Once the
+replacement confirmed, the wallet was correct.
 
 ### Specter Desktop
 
@@ -131,8 +145,7 @@ methods.
 
 ### Electrum
 
-**Status:** works for confirmed history and sending. A replaced pool
-transaction is still reported next to its replacement.
+**Status:** works.
 
 A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
 from 2015 to the pool, up to 150 transactions each) synced in 30
@@ -159,12 +172,14 @@ transactions, each whose pool transactions were the same on both servers
 had the same unconfirmed amount as a public Electrum server, 17 of them
 negative.
 
-Partial for the pool: a replaced transaction stays in the `bs` pool next
-to its replacement, so `get_mempool` lists both and `listunspent`
-returns the outputs of both. Electrum itself drops such conflicts, but
-clients that rely on `listunspent` or `get_mempool` see outputs that
-cannot confirm. A transaction that has left the pool, such as the loser
-of a double spend, is no longer reported.
+`bs` reports every confirmable pool transaction, which includes
+transactions that conflict with each other, such as a transaction and
+its replacement: `get_mempool` lists both and `listunspent` returns the
+outputs of both, until one of them confirms. This is by design, as the
+wallet decides how to present a conflict. Electrum drops conflicting
+transactions from its wallet itself. A transaction that conflicts with a
+confirmed one, such as the loser of a double spend, is no longer
+reported.
 
 ### SatSage
 
