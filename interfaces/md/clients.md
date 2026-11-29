@@ -44,6 +44,7 @@ Each client links to its notes (§3).
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
+| [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-29</span> | | | | | | | | <span class="partial" title="Partial">◑</span> | <span class="works" title="Works">✔</span> |
 
 ## 2. Untested
 
@@ -52,7 +53,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Zeus](https://zeusln.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
 | [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Nunchuk](https://nunchuk.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
@@ -367,6 +367,10 @@ by a reviewer and awaits a maintainer:
 With it, full scans over JSON-RPC work against `bs`. The latest release,
 4.0.0, does not include it.
 
+Broadcasting over Esplora was not tested. BDK's Esplora client sends
+`POST /tx` without a `Content-Type`, which `bs` does not answer (see
+[Zeus](#zeus)).
+
 ### Bitcoin Core
 
 **Status:** works, with identical block decisions and reorganizations.
@@ -519,17 +523,48 @@ through a Tor onion service, or through a TLS proxy in front of the TCP
 port. Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
 and was not tested. The app itself was not tested.
 
+### Zeus
+
+**Status:** partial over Esplora: the wallet syncs and receives, but
+`bs` drops its broadcasts. Works over P2P (embedded lnd).
+
+New Zeus wallets run an embedded LDK Node, which reads the chain from
+an Esplora server set in the app. Zeus 13.2.5 for Android, in an
+emulator with only `bs` as its Esplora server, synced a new wallet and
+received a payment on mainnet; the transaction, its confirmation and
+the fee estimates came from `bs`, identical to Blockstream's Esplora.
+Zeus showed the confirmed payment as pending until the app restarted,
+with `bs` and with Blockstream's server.
+
+The send failed. LDK Node broadcasts through the Rust `esplora-client`
+crate, which posts the transaction to `POST /tx` as hex with no
+`Content-Type`. `bs` reads a body only for a known content type, so it
+drops the connection without a reply ("unexpected body"); Blockstream's
+server accepts the same request. Zeus reported the transaction as sent,
+and it never reached the network. The same signed transaction, posted
+to `bs` with `Content-Type: text/plain`, was accepted and relayed.
+
+The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
+with the configuration Zeus writes, connected only to `bs` over P2P,
+synced to the top in about a minute, passed the two filter header
+checks that Zeus sets, and created addresses across restarts. Zeus's
+default fee estimate URL (`nodes.lightning.computer`) served a
+certificate for another host. Zeus's peer latency test, an HTTP request
+to port 8333, reports a peer that closes the connection in under 100 ms
+as unreachable, as `bs` does on a local network.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the `simple_http`
 transport of the Rust `jsonrpc` crate, which does not read the chunked
 responses of `bs` (see [BDK](#bdk)), and refuses a node that reports
-`pruned`. Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+`pruned`. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
 Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
-(`LDK_ESPLORA_SERVER`), and Alby Hub can instead use an lnd or Core
+(`LDK_ESPLORA_SERVER`), which cannot broadcast to `bs` (see
+[Zeus](#zeus)), and Alby Hub can instead use an lnd or Core
 Lightning node.
 Floresta requires Utreexo proofs from its peers.
 

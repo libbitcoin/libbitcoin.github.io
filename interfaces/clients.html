@@ -728,6 +728,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 </tr>
+<tr>
+<td><a href="#zeus">Zeus</a></td>
+<td>Lightning wallet</td>
+<td>13.2.5</td>
+<td><span class="nw">2026-11-29</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="2-untested">2. Untested<a class="anchor" href="#2-untested" aria-label="Link to this section">#</a></h2>
@@ -750,19 +765,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><a href="https://zeusln.com">Zeus</a></td>
-<td>Lightning wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-</tr>
 <tr>
 <td><a href="https://bitkit.to">Bitkit</a></td>
 <td>Lightning wallet</td>
@@ -1162,6 +1164,9 @@ by a reviewer and awaits a maintainer:
 <a href="https://github.com/bitcoindevkit/bdk-cli/pull/393">bitcoindevkit/bdk-cli#393</a>.
 With it, full scans over JSON-RPC work against <code>bs</code>. The latest release,
 4.0.0, does not include it.</p>
+<p>Broadcasting over Esplora was not tested. BDK's Esplora client sends
+<code>POST /tx</code> without a <code>Content-Type</code>, which <code>bs</code> does not answer (see
+<a href="#zeus">Zeus</a>).</p>
 <h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
 <p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and
@@ -1283,16 +1288,42 @@ and uses plain TCP only for an onion address, so it can use <code>bs</code> only
 through a Tor onion service, or through a TLS proxy in front of the TCP
 port. Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
 and was not tested. The app itself was not tested.</p>
+<h3 id="zeus">Zeus<a class="anchor" href="#zeus" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> partial over Esplora: the wallet syncs and receives, but
+<code>bs</code> drops its broadcasts. Works over P2P (embedded lnd).</p>
+<p>New Zeus wallets run an embedded LDK Node, which reads the chain from
+an Esplora server set in the app. Zeus 13.2.5 for Android, in an
+emulator with only <code>bs</code> as its Esplora server, synced a new wallet and
+received a payment on mainnet; the transaction, its confirmation and
+the fee estimates came from <code>bs</code>, identical to Blockstream's Esplora.
+Zeus showed the confirmed payment as pending until the app restarted,
+with <code>bs</code> and with Blockstream's server.</p>
+<p>The send failed. LDK Node broadcasts through the Rust <code>esplora-client</code>
+crate, which posts the transaction to <code>POST /tx</code> as hex with no
+<code>Content-Type</code>. <code>bs</code> reads a body only for a known content type, so it
+drops the connection without a reply ("unexpected body"); Blockstream's
+server accepts the same request. Zeus reported the transaction as sent,
+and it never reached the network. The same signed transaction, posted
+to <code>bs</code> with <code>Content-Type: text/plain</code>, was accepted and relayed.</p>
+<p>The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
+with the configuration Zeus writes, connected only to <code>bs</code> over P2P,
+synced to the top in about a minute, passed the two filter header
+checks that Zeus sets, and created addresses across restarts. Zeus's
+default fee estimate URL (<code>nodes.lightning.computer</code>) served a
+certificate for another host. Zeus's peer latency test, an HTTP request
+to port 8333, reports a peer that closes the connection in under 100 ms
+as unreachable, as <code>bs</code> does on a local network.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
 transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
 responses of <code>bs</code> (see <a href="#bdk">BDK</a>), and refuses a node that reports
-<code>pruned</code>. Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+<code>pruned</code>. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
 Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
-(<code>LDK_ESPLORA_SERVER</code>), and Alby Hub can instead use an lnd or Core
+(<code>LDK_ESPLORA_SERVER</code>), which cannot broadcast to <code>bs</code> (see
+<a href="#zeus">Zeus</a>), and Alby Hub can instead use an lnd or Core
 Lightning node.
 Floresta requires Utreexo proofs from its peers.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
