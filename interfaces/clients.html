@@ -459,6 +459,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 </tr>
 <tr>
+<td><a href="#bitboxapp">BitBoxApp</a></td>
+<td>Hardware wallet app</td>
+<td>4.53.1</td>
+<td><span class="nw">2026-11-29</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#bitcoin-core">Bitcoin Core</a></td>
 <td>Peer</td>
 <td>31.0</td>
@@ -676,19 +691,6 @@ is not a test.</p>
 <tr>
 <td><a href="https://aqua.net">Aqua</a></td>
 <td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://bitbox.swiss/app/">BitBoxApp</a></td>
-<td>Hardware wallet app</td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
 <td style="text-align: center;"></td>
@@ -1173,6 +1175,23 @@ confirmed in the next block. Fee estimates matched Bitcoin Core.</p>
 <p>Wasabi takes unconfirmed transactions and its fallbacks from P2P peers
 it chooses from the network, not from the node, and its coinjoins from a
 coordinator. These were not tested.</p>
+<h3 id="bitboxapp">BitBoxApp<a class="anchor" href="#bitboxapp" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked over Electrum by a client fault. With a two-line
+client change, the app's own end-to-end tests pass.</p>
+<p>Tested on regtest with the BitBox02 simulator, as the app uses the
+simulator only off mainnet. The app's Electrum client sends its requests
+as JSON-RPC 1.0 (without the <code>jsonrpc</code> member) and drops every response
+that is not marked 2.0. <code>bs</code> answers a 1.0 request in 1.0, as the
+Electrum protocol allows, so the app never receives the <code>server.version</code>
+response and reports the server as down
+(<a href="https://github.com/BitBoxSwiss/block-client-go/issues/11">BitBoxSwiss/block-client-go#11</a>).
+electrs and ElectrumX mark every response 2.0.</p>
+<p>With the client sending its requests as 2.0, the app's Playwright tests
+on regtest, with <code>bs</code> in place of its two electrs servers, passed 12 of
+12: wallets on the simulated BitBox02, receiving, sending all to a
+second account (signed by the simulator, broadcast through <code>bs</code>, relayed
+to the miner and confirmed), watch-only accounts, AOPP and account
+details.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
