@@ -28,6 +28,7 @@ Each client links to its notes (§3).
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked">✘</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
+| [Blockstream app](#blockstream-app) | Wallet | 3.7.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -52,7 +53,6 @@ is not a test.
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
-| [Blockstream app](https://blockstream.com/app/) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [BlueWallet](https://bluewallet.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="partial" title="Partial">◑</span> | | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked">✘</span> | | | | | <span class="expected" title="Expected">○</span> |
@@ -438,6 +438,26 @@ addresses and runes, and its server reported the same block hashes as
 `signrawtransactionwithwallet` and `walletprocesspsbt`, which `bs` does
 not serve (see [Node wallet clients](#node-wallet-clients)). `ord wallet
 create` failed with `method_not_found`.
+
+### Blockstream app
+
+**Status:** blocked over Electrum by a client fault.
+
+The app's single-sig wallets read the chain over Electrum through its
+wallet library, GDK. Its multisig wallets also require Blockstream's own
+server, so they were not tested. GDK 0.78.2, the library of app 3.7.0,
+was run without the app, with the BIP39 test mnemonic. GDK never sends
+`server.version`, which the Electrum protocol requires as the first
+message. `bs` answers a client that does not open with it at its
+minimum protocol version (`electrum.protocol_minimum`, 1.0 by default),
+where `server.ping` and the script hash methods are unknown, so GDK
+reports the server as down. GDK uses `rust-electrum-client` 0.24.2, and
+version 0.25.0 of that library negotiates the version on connect.
+
+With `server.version` sent first on each connection, GDK synced the
+wallet's six accounts from `bs` in 8 seconds: 498 transactions, each
+identical in height, fee, type and amount to Blockstream's own Electrum
+server.
 
 ### Untested clients
 
