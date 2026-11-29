@@ -34,7 +34,7 @@ Each client links to its notes (§3).
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
-| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-23</span> | <span class="works" title="Works">✔</span> | <span class="retest" title="Retest">↻</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
+| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | | <span class="nw">2026-10</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
@@ -168,8 +168,7 @@ of a double spend, is no longer reported.
 
 ### SatSage
 
-**Status:** works on Native, bitcoind JSON-RPC and P2P. The Electrum
-fault is fixed in `bs`, and SatSage has not been run again.
+**Status:** works.
 
 A tax and holding period analyzer for xpub wallets. Each interface was
 compared with a public Electrum server, for an address with 127 unspent
@@ -180,11 +179,8 @@ outputs and the history of a BIP84 wallet (300 addresses).
 [`configuration`](native#configuration). The outputs of the address,
 their transactions and their previous outputs were identical, 127 of 127.
 
-**Electrum:** the outputs and transactions of the address were identical,
-and 146 of the 148 history entries. In the other two, SatSage names as
-the spender a transaction that lost a double spend and has left the `bs`
-pool, which `bs` reported as unconfirmed (see [Electrum](#electrum)),
-in place of the confirmed one. `bs` no longer reports it.
+**Electrum:** the outputs and transactions of the address, 128 of 128,
+and the history of the wallet, 149 of 149 entries, were identical.
 
 **Bitcoind JSON-RPC:** `scantxoutset` returned the same 127 outputs, from
 the address index, and `getrawtransaction` the same transactions.

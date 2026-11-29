@@ -582,9 +582,9 @@ Each client links to its notes (§3).</p>
 <td><a href="#satsage">SatSage</a></td>
 <td>Wallet analysis</td>
 <td>1.0.2</td>
-<td><span class="nw">2026-11-23</span></td>
+<td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
-<td style="text-align: center;"><span class="retest" title="Retest">↻</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -989,8 +989,7 @@ clients that rely on <code>listunspent</code> or <code>get_mempool</code> see ou
 cannot confirm. A transaction that has left the pool, such as the loser
 of a double spend, is no longer reported.</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works on Native, bitcoind JSON-RPC and P2P. The Electrum
-fault is fixed in <code>bs</code>, and SatSage has not been run again.</p>
+<p><strong>Status:</strong> works.</p>
 <p>A tax and holding period analyzer for xpub wallets. Each interface was
 compared with a public Electrum server, for an address with 127 unspent
 outputs and the history of a BIP84 wallet (300 addresses).</p>
@@ -998,11 +997,8 @@ outputs and the history of a BIP84 wallet (300 addresses).</p>
 <code>server.version</code> name and finds the address index in
 <a href="native.html#configuration"><code>configuration</code></a>. The outputs of the address,
 their transactions and their previous outputs were identical, 127 of 127.</p>
-<p><strong>Electrum:</strong> the outputs and transactions of the address were identical,
-and 146 of the 148 history entries. In the other two, SatSage names as
-the spender a transaction that lost a double spend and has left the <code>bs</code>
-pool, which <code>bs</code> reported as unconfirmed (see <a href="#electrum">Electrum</a>),
-in place of the confirmed one. <code>bs</code> no longer reports it.</p>
+<p><strong>Electrum:</strong> the outputs and transactions of the address, 128 of 128,
+and the history of the wallet, 149 of 149 entries, were identical.</p>
 <p><strong>Bitcoind JSON-RPC:</strong> <code>scantxoutset</code> returned the same 127 outputs, from
 the address index, and <code>getrawtransaction</code> the same transactions.</p>
 <p><strong>P2P:</strong> SatSage scans client filters and fetches the matching blocks
