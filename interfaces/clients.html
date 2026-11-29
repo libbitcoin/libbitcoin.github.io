@@ -509,7 +509,7 @@ Each client links to its notes (§3).</p>
 <td>4.8.4</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -596,11 +596,11 @@ Each client links to its notes (§3).</p>
 <tr>
 <td><a href="#sparrow-wallet">Sparrow Wallet</a></td>
 <td>Wallet</td>
-<td></td>
-<td><span class="nw">2026-10</span></td>
+<td>2.5.8</td>
+<td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
-<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -942,10 +942,22 @@ block arrived. Republishing a transaction that is already pooled or
 confirmed (<code>wallet publishtx</code>) succeeds on the bitcoind and btcd
 backends, as the <a href="btcd.html">btcd</a> interface reports btcd's reject reasons.</p>
 <h3 id="sparrow-wallet">Sparrow Wallet<a class="anchor" href="#sparrow-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works, including silent payments.</p>
+<p><strong>Status:</strong> works, except while a transaction is replaced: Sparrow then
+counts both sides of the conflict.</p>
 <p>Wallets load, and silent payment wallets are scanned and notified over
 <code>blockchain.silentpayments.subscribe</code>. Requires the address index, and
 for silent payments <code>node.silent_start_height</code>.</p>
+<p>Sparrow 2.5.8's own wallet code, run without its interface, synced a
+BIP84 wallet over both the Electrum and the Sparrow interface: the same
+283 transactions, at the same heights and with the same fees, as from a
+public Electrum server. A wallet with keys received coins, and sent them
+through <code>bs</code> with Sparrow's send max.</p>
+<p>While a transaction and its replacement were both pending, Sparrow listed
+both, counted the outputs of both in its balance (99,067 sat, where the
+public server gave 49,425), and its send max spent both, which cannot
+confirm. <code>bs</code> reports both sides of a conflict by design (see
+<a href="#electrum">Electrum</a>), and Sparrow does not resolve them. Once the
+replacement confirmed, the wallet was correct.</p>
 <h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
 wallet.</p>
@@ -958,8 +970,7 @@ sync time grows with the round trip time to the server. In Core mode
 Specter keeps its wallets in the node, which requires bitcoind's wallet
 methods.</p>
 <h3 id="electrum">Electrum<a class="anchor" href="#electrum" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works for confirmed history and sending. A replaced pool
-transaction is still reported next to its replacement.</p>
+<p><strong>Status:</strong> works.</p>
 <p>A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
 from 2015 to the pool, up to 150 transactions each) synced in 30
 seconds. All 541 transactions it shared with a public Electrum server
@@ -982,12 +993,14 @@ where pool transactions conflict. Of 54 addresses with pool
 transactions, each whose pool transactions were the same on both servers
 had the same unconfirmed amount as a public Electrum server, 17 of them
 negative.</p>
-<p>Partial for the pool: a replaced transaction stays in the <code>bs</code> pool next
-to its replacement, so <code>get_mempool</code> lists both and <code>listunspent</code>
-returns the outputs of both. Electrum itself drops such conflicts, but
-clients that rely on <code>listunspent</code> or <code>get_mempool</code> see outputs that
-cannot confirm. A transaction that has left the pool, such as the loser
-of a double spend, is no longer reported.</p>
+<p><code>bs</code> reports every confirmable pool transaction, which includes
+transactions that conflict with each other, such as a transaction and
+its replacement: <code>get_mempool</code> lists both and <code>listunspent</code> returns the
+outputs of both, until one of them confirms. This is by design, as the
+wallet decides how to present a conflict. Electrum drops conflicting
+transactions from its wallet itself. A transaction that conflicts with a
+confirmed one, such as the loser of a double spend, is no longer
+reported.</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>A tax and holding period analyzer for xpub wallets. Each interface was
@@ -1130,9 +1143,13 @@ block does not connect to its partial chain, so a sync from a single
 peer can stop when a block arrives.</p>
 <p><strong>Bitcoind JSON-RPC:</strong> <code>bs</code> sends its responses with chunked transfer
 encoding, and the default transport of the Rust <code>jsonrpc</code> crate, used
-by <code>bitcoincore-rpc</code>, does not read chunked responses. A client change
-that uses the crate's <code>minreq</code> transport is open:
-<a href="https://github.com/bitcoindevkit/bdk-cli/issues/392">bitcoindevkit/bdk-cli#392</a>.</p>
+by <code>bitcoincore-rpc</code>, does not read chunked responses
+(<a href="https://github.com/bitcoindevkit/bdk-cli/issues/392">bitcoindevkit/bdk-cli#392</a>).
+A client change that uses the crate's <code>minreq</code> transport is approved
+by a reviewer and awaits a maintainer:
+<a href="https://github.com/bitcoindevkit/bdk-cli/pull/393">bitcoindevkit/bdk-cli#393</a>.
+With it, full scans over JSON-RPC work against <code>bs</code>. The latest release,
+4.0.0, does not include it.</p>
 <h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
 <p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and
