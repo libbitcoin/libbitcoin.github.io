@@ -623,6 +623,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 </tr>
+<tr>
+<td><a href="#wasabi-wallet">Wasabi Wallet</a></td>
+<td>Wallet</td>
+<td>2.8.5</td>
+<td><span class="nw">2026-11-29</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="2-untested">2. Untested<a class="anchor" href="#2-untested" aria-label="Link to this section">#</a></h2>
@@ -880,19 +895,6 @@ is not a test.</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
-<td><a href="https://wasabiwallet.io">Wasabi Wallet</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-</tr>
-<tr>
 <td><a href="https://zeusln.com">Zeus</a></td>
 <td>Lightning wallet</td>
 <td style="text-align: center;"></td>
@@ -956,8 +958,8 @@ sync time grows with the round trip time to the server. In Core mode
 Specter keeps its wallets in the node, which requires bitcoind's wallet
 methods.</p>
 <h3 id="electrum">Electrum<a class="anchor" href="#electrum" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works for confirmed history and sending. Reporting of pool
-transactions is partial.</p>
+<p><strong>Status:</strong> works for confirmed history and sending. A replaced pool
+transaction is still reported next to its replacement.</p>
 <p>A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
 from 2015 to the pool, up to 150 transactions each) synced in 30
 seconds. All 541 transactions it shared with a public Electrum server
@@ -987,8 +989,8 @@ clients that rely on <code>listunspent</code> or <code>get_mempool</code> see ou
 cannot confirm. A transaction that has left the pool, such as the loser
 of a double spend, is no longer reported.</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works on Native, bitcoind JSON-RPC and P2P. On Electrum, two
-history entries name a double spend loser.</p>
+<p><strong>Status:</strong> works on Native, bitcoind JSON-RPC and P2P. The Electrum
+fault is fixed in <code>bs</code>, and SatSage has not been run again.</p>
 <p>A tax and holding period analyzer for xpub wallets. Each interface was
 compared with a public Electrum server, for an address with 127 unspent
 outputs and the history of a BIP84 wallet (300 addresses).</p>
@@ -1141,12 +1143,29 @@ that uses the crate's <code>minreq</code> transport is open:
 to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
 tests against Bitcoin Core on regtest (depths 1 to 1000, ties, double
 spends, restarts mid-reorganization): 35 of 35 passed.</p>
+<h3 id="wasabi-wallet">Wasabi Wallet<a class="anchor" href="#wasabi-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works on bitcoind JSON-RPC, including a payment received and
+sent with real coins.</p>
+<p>Wasabi 2.8.5 removed its own indexer and reads compact block filters
+from the node with <code>getblockfilter</code>, in batches of 100 with
+<code>getblockhash</code>. It also fetches matching blocks with <code>getblock</code>, fee
+estimates with <code>estimatesmartfee</code>, and broadcasts with
+<code>sendrawtransaction</code>. Requires <code>node.provide_filters</code>. A wallet
+recovered from 2017 history synced 496,000 filters from the SegWit
+height in 17 minutes. All 225 transactions it lists were identical, with
+heights, to a public Electrum server. The others it leaves out are dust
+below its 5,000 sat threshold. A new wallet received a payment, and sent
+it back through <code>bs</code>, which relayed it to the network, where it
+confirmed in the next block. Fee estimates matched Bitcoin Core.</p>
+<p>Wasabi takes unconfirmed transactions and its fallbacks from P2P peers
+it chooses from the network, not from the node, and its coinjoins from a
+coordinator. These were not tested.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
 transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
 responses of <code>bs</code> (see <a href="#bdk">BDK</a>), and refuses a node that reports
-<code>pruned</code>. Wasabi, Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+<code>pruned</code>. Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
 Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
