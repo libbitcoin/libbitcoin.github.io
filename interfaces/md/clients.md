@@ -32,7 +32,7 @@ Each client links to its notes (§3).
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked">✘</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
-| [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-23</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="partial" title="Partial">◑</span> | | <span class="works" title="Works">✔</span> |
+| [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-23</span> | <span class="works" title="Works">✔</span> | <span class="retest" title="Retest">↻</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | | <span class="nw">2026-10</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
@@ -79,8 +79,8 @@ include the Stratum V2 reference translator.
 
 ### lnd
 
-**Status:** works on the bitcoind (JSON-RPC and ZMQ) and neutrino (P2P)
-backends. The btcd backend needs two open client changes.
+**Status:** works on the bitcoind (JSON-RPC and ZMQ), btcd and neutrino
+(P2P) backends.
 
 **bitcoind backend:** wallet creation, `newaddress` (P2WKH, NP2WKH,
 P2TR), restart with addresses, graph sync and channel validation, and
@@ -90,16 +90,15 @@ wallet recovery work. ZMQ blocks arrive within a second of validation.
 about 15 minutes and found every reference transaction. Requires a store
 created with `node.provide_filters`.
 
-**btcd backend:** the chain syncs, but once the wallet has an address, lnd
-calls the deprecated [`rescan`](btcd#rescan) with addresses, which `bs`
-does not serve, and the wallet never finishes syncing. Two client changes
-replace `rescan` with `loadtxfilter` and `rescanblocks`, as btcd
-recommends:
-[btcsuite/btcwallet#1515](https://github.com/btcsuite/btcwallet/pull/1515)
-and [lightningnetwork/lnd#11583](https://github.com/lightningnetwork/lnd/pull/11583),
-both open. With them, a 368,000-block wallet rescan found the same 397
-transactions as the neutrino backend, and the lnd integration suite gives
-identical results against btcd with and without them.
+**btcd backend:** lnd syncs its wallet with [`rescan`](btcd#rescan),
+which `bs` answers from the address index. A wallet with addresses
+finishes syncing within a second of start, including after a restart,
+and `newaddress` (P2WKH, NP2WKH, P2TR) works. Recovery of the wallet from
+2019 (370,000 blocks, 228 addresses) took under 5 minutes and found the
+same 403 transactions as the neutrino backend, each at the same height
+and with the same amount. The chain notifier found the past spend of an
+output in 28 ms by outpoint and in 11 seconds by script alone, the same
+spend as the neutrino backend reports. Requires the address index.
 
 **Retest with 0.21.8:** sync, `newaddress` and restart work on the
 bitcoind and neutrino backends, and the chain notifier delivered every
