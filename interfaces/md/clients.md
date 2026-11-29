@@ -29,6 +29,7 @@ Each client links to its notes (§3).
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 3.7.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
+| [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -53,7 +54,6 @@ is not a test.
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
-| [BlueWallet](https://bluewallet.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="partial" title="Partial">◑</span> | | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked">✘</span> | | | | | <span class="expected" title="Expected">○</span> |
 | [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | | | <span class="expected" title="Expected">○</span> | |
@@ -458,6 +458,19 @@ With `server.version` sent first on each connection, GDK synced the
 wallet's six accounts from `bs` in 8 seconds: 498 transactions, each
 identical in height, fee, type and amount to Blockstream's own Electrum
 server.
+
+### BlueWallet
+
+**Status:** works.
+
+BlueWallet's own integration tests, which check balances, histories and
+outputs of known mainnet wallets and addresses against fixed values,
+were run with `bs` as the app's Electrum server. Against `bs` and against
+BlueWallet's own servers, the same 103 tests passed and none failed:
+legacy, P2SH-SegWit, native SegWit and watch-only wallets, batched and
+single requests, fee estimates and transactions. The other 26 tests need
+the project's private test wallets or Lightning services, and were
+skipped on both. BlueWallet opens with `server.version`.
 
 ### Untested clients
 

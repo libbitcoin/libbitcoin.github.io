@@ -504,6 +504,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#bluewallet">BlueWallet</a></td>
+<td>Wallet</td>
+<td>8.0.4</td>
+<td><span class="nw">2026-11-29</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#btcpay-server">BTCPay Server</a></td>
 <td>Payment processor</td>
 <td>2.4.7</td>
@@ -756,19 +771,6 @@ is not a test.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-</tr>
-<tr>
-<td><a href="https://bluewallet.io">BlueWallet</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
 </tr>
 <tr>
 <td><a href="https://github.com/btcsuite/btcwallet">btcwallet</a></td>
@@ -1229,6 +1231,16 @@ version 0.25.0 of that library negotiates the version on connect.</p>
 wallet's six accounts from <code>bs</code> in 8 seconds: 498 transactions, each
 identical in height, fee, type and amount to Blockstream's own Electrum
 server.</p>
+<h3 id="bluewallet">BlueWallet<a class="anchor" href="#bluewallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works.</p>
+<p>BlueWallet's own integration tests, which check balances, histories and
+outputs of known mainnet wallets and addresses against fixed values,
+were run with <code>bs</code> as the app's Electrum server. Against <code>bs</code> and against
+BlueWallet's own servers, the same 103 tests passed and none failed:
+legacy, P2SH-SegWit, native SegWit and watch-only wallets, batched and
+single requests, fee estimates and transactions. The other 26 tests need
+the project's private test wallets or Lightning services, and were
+skipped on both. BlueWallet opens with <code>server.version</code>.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
