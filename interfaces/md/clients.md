@@ -40,7 +40,7 @@ Each client links to its notes (§3).
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked">✘</span> | | | | | |
 | [Phoenix](#phoenix) | Lightning wallet | master | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
-| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | <span class="partial" title="Partial">◑</span> | | | | | | |
+| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
@@ -118,8 +118,7 @@ backends, as the [btcd](btcd) interface reports btcd's reject reasons.
 
 ### Sparrow Wallet
 
-**Status:** works, except while a transaction is replaced: Sparrow then
-counts both sides of the conflict.
+**Status:** works.
 
 Wallets load, and silent payment wallets are scanned and notified over
 `blockchain.silentpayments.subscribe`. Requires the address index, and

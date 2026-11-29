@@ -674,8 +674,8 @@ Each client links to its notes (§3).</p>
 <td>2.5.8</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
-<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -984,8 +984,7 @@ block arrived. Republishing a transaction that is already pooled or
 confirmed (<code>wallet publishtx</code>) succeeds on the bitcoind and btcd
 backends, as the <a href="btcd.html">btcd</a> interface reports btcd's reject reasons.</p>
 <h3 id="sparrow-wallet">Sparrow Wallet<a class="anchor" href="#sparrow-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works, except while a transaction is replaced: Sparrow then
-counts both sides of the conflict.</p>
+<p><strong>Status:</strong> works.</p>
 <p>Wallets load, and silent payment wallets are scanned and notified over
 <code>blockchain.silentpayments.subscribe</code>. Requires the address index, and
 for silent payments <code>node.silent_start_height</code>.</p>
