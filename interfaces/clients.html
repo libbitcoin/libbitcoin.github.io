@@ -1005,7 +1005,8 @@ both, counted the outputs of both in its balance (99,067 sat, where the
 public server gave 49,425), and its send max spent both, which cannot
 confirm. <code>bs</code> reports both sides of a conflict by design (see
 <a href="#electrum">Electrum</a>), and Sparrow does not resolve them
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
+(<a href="https://github.com/sparrowwallet/sparrow/issues/2140">sparrowwallet/sparrow#2140</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
 replacement confirmed, the wallet was correct.</p>
 <h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
@@ -1372,7 +1373,9 @@ then connects with <code>rust-electrum-client</code> 0.24.1, which never sends
 connection after that reply, and the app reports the server as
 disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
-<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).</p>
+<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
+Reported to Bitkit in
+<a href="https://github.com/synonymdev/bitkit-android/issues/2206">synonymdev/bitkit-android#2206</a>.</p>
 <p>With <code>server.version</code> sent first on each connection, the wallet synced,
 read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through <code>bs</code> with

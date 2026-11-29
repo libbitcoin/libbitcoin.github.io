@@ -136,7 +136,8 @@ both, counted the outputs of both in its balance (99,067 sat, where the
 public server gave 49,425), and its send max spent both, which cannot
 confirm. `bs` reports both sides of a conflict by design (see
 [Electrum](#electrum)), and Sparrow does not resolve them
-([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
+([sparrowwallet/sparrow#2140](https://github.com/sparrowwallet/sparrow/issues/2140),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
 replacement confirmed, the wallet was correct.
 
 ### Specter Desktop
@@ -591,6 +592,8 @@ connection after that reply, and the app reports the server as
 disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
 [Blockstream app](#blockstream-app), [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
+Reported to Bitkit in
+[synonymdev/bitkit-android#2206](https://github.com/synonymdev/bitkit-android/issues/2206).
 
 With `server.version` sent first on each connection, the wallet synced,
 read fee estimates, and received a payment on mainnet, and Bitkit's own
