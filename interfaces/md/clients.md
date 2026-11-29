@@ -136,7 +136,8 @@ both, counted the outputs of both in its balance (99,067 sat, where the
 public server gave 49,425), and its send max spent both, which cannot
 confirm. `bs` reports both sides of a conflict by design (see
 [Electrum](#electrum)), and Sparrow does not resolve them
-([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
+([sparrowwallet/sparrow#2140](https://github.com/sparrowwallet/sparrow/issues/2140),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
 replacement confirmed, the wallet was correct.
 
 ### Specter Desktop
