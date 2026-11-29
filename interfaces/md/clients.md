@@ -514,13 +514,11 @@ parallel requests. The other test expects the server to name itself
 `ElectrumX 1.15.0`.
 
 Over TLS, every connection failed in the handshake. On Android (and on
-the JVM), lightning-kmp uses the TLS client of Ktor, which speaks only
-TLS 1.2, and the TLS of `bs` speaks only TLS 1.3. OpenSSL-based Electrum
-servers accept both, and ACINQ's server agreed TLS 1.2. Phoenix for
-Android requires TLS for a custom server on a host name or IP address,
-and uses plain TCP only for an onion address, so it can use `bs` only
-through a Tor onion service, or through a TLS proxy in front of the TCP
-port. Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
+the JVM), lightning-kmp uses the TLS client of Ktor, which is limited to
+TLS 1.2, and the TLS of `bs` speaks only TLS 1.3 and does not downgrade.
+ACINQ's server agreed TLS 1.2. Phoenix for Android requires TLS for a
+custom server on a host name or IP address, so it cannot connect to
+`bs`. Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
 and was not tested. The app itself was not tested.
 
 ### Zeus
