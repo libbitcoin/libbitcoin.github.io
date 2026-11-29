@@ -97,6 +97,7 @@
   h2 .anchor { margin-left: .45em; color: var(--ink-3); text-decoration: none; opacity: 0; transition: opacity .15s; }
   h2:hover .anchor, h2 .anchor:focus { opacity: 1; }
   .lede.after { margin: 14px 0 40px; }
+  .subhead { color: var(--heading); font-family: var(--mono); font-size: 14px; font-weight: 600; margin: 22px 0 10px; }
 
   .tag { display: inline-block; padding: 2px 7px; border-radius: 2px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; white-space: nowrap; border: 1px solid currentColor; }
   .tag.yes { color: var(--yes); }
@@ -358,34 +359,28 @@
     </div>
     <p class="lede after">
       A miner works a stale job from the moment a block is found until its pool sends a new one.
-      A comparable time runs from the event that changes the pool, a block, a transaction or a
-      reorganization, to a fresh template or the first stratum job built on it. Libbitcoin
-      validates each transaction as it enters the pool, so its template is valid as built, its
-      block validation paid in advance. Bitcoin Core pays its template cost when a block or
-      transaction is organized, then serves from that prepared state, and checks a new template's
-      validity again. Libbitcoin serves <a href="interfaces/stratum-v1.html">stratum v1</a> itself. Bitcoin Core is
-      fronted by ckpool, which learns of a block by Bitcoin Core's interprocess
-      communication (IPC) mining interface, by ZMQ block notification, or by polling every 100 ms. On regtest, a miner mines 20
-      empty blocks 4 seconds apart, with 3,000 and then 10,000 independent transactions pooled,
-      and each stack's first mining.notify is timed from the miner's generateblock call. Every first
-      job carried the full template. Median, at 3,000 and 10,000 pooled: Libbitcoin 9 and 16 ms,
-      ckpool by IPC 96 and 215 ms, by ZMQ 266 and 1,191 ms, by polling 285 and 1,284 ms. The
-      blocks were empty, so this tests the block trigger alone, without pool turnover: the height
-      changed and no transaction left either pool. Libbitcoin rebuilds its whole template on any
-      block, so its figure is a full build. Bitcoin Core does almost no pool work on an empty
-      block, so its figure leaves out what a full block costs it, as confirmed transactions leave
-      and the affected clusters are linearized again.
+      Libbitcoin validates each transaction as it enters the pool, so its template is valid as
+      built. Bitcoin Core builds its template when a block or transaction is organized, and checks
+      a new template's validity again. Libbitcoin serves <a href="interfaces/stratum-v1.html">stratum v1</a> itself. Bitcoin Core is
+      fronted by ckpool, which learns of a block by Bitcoin Core's interprocess communication (IPC)
+      mining interface, by ZMQ block notification, or by polling every 100 ms.
     </p>
     <p class="lede after">
-      A Libbitcoin job is the held template's coinbase parts and merkle branch. ckpool must have
-      Bitcoin Core produce the full getblocktemplate, then fetch and parse it; IPC skips only the
-      JSON and HTTP. On 36 mainnet blocks (977,508 to 977,543), full blocks with pool turnover,
-      Libbitcoin's first job followed its block organized by a median 47 ms, and ckpool's
-      (polling) followed Bitcoin Core's tip update by 480 ms, on one probe clock. Each is timed
-      from its own node's organize point, so neither includes that node's validation of the block
-      before it. Bitcoin Core's figure swings with its own block handling, about
-      260 ms on some blocks and 1,100 to 1,650 ms on many others. These were measured on
-      November 25, 2026, before the current parallel template build.
+      On regtest, a miner mines 20 empty blocks 4 seconds apart over 3,000 and then 10,000 pooled
+      transactions, and each stack's first mining.notify is timed from the miner's generateblock
+      call. Medians at 3,000 and 10,000 pooled: Libbitcoin 9 and 16 ms, ckpool by IPC 96 and 215 ms,
+      by ZMQ 266 and 1,191 ms, by polling 285 and 1,284 ms. Empty blocks test the block trigger
+      alone. Libbitcoin rebuilds its whole template on any block, while Bitcoin Core does almost no
+      pool work on an empty one.
+    </p>
+    <p class="lede after">
+      A Libbitcoin job is the held template's coinbase parts and merkle branch. ckpool must fetch
+      and parse a full getblocktemplate. On 36 mainnet blocks (977,508 to 977,543), Libbitcoin's
+      first job followed its block organized by a median 47 ms, and ckpool's (polling) followed
+      Bitcoin Core's tip update by 480 ms, from about 260 ms to 1,650 ms with Bitcoin Core's block
+      handling. Each is timed on one probe clock from its own node's organize point, so neither
+      includes block validation. Measured November 25, 2026, before the current parallel template
+      build.
     </p>
   </section>
 
@@ -406,33 +401,25 @@
       </figure>
     </div>
     <p class="lede after">
-      Template fee is the total fee of the transactions in a block template, Libbitcoin's relative to
-      Bitcoin Core's from the same transactions. Each of 200 Monte Carlo trials draws a mix of four
-      workloads (independent transactions, chains, conflicts and conflict trees), lognormal fee
-      rates (median 3 sat/vB) and 1.5 to 3 blocks of signed transactions in random arrival order.
-      The same transactions go to both nodes over P2P, both pools settle, and each node gives one
-      getblocktemplate. Libbitcoin's template fee is 4.57% higher on average (95% bootstrap interval
-      +3.90 to +5.29%, median +2.64%), and is higher or equal in 195 of 200 trials. The five
-      Bitcoin Core wins were by at most 17,621 satoshis, against a mean Libbitcoin gain of 673,247.
-      Template weights were nearly identical (3,997,490 and 3,997,487 WU).
+      Template fee is the total fee in a block template, Libbitcoin's relative to Bitcoin Core's
+      from the same transactions, sent to both nodes over P2P. In 200 Monte Carlo trials, each a
+      random mix of four workloads with lognormal fee rates (median 3 sat/vB) and 1.5 to 3 blocks
+      of transactions, Libbitcoin's template fee is 4.57% higher on average (95% bootstrap interval
+      +3.90 to +5.29%, median +2.64%), and higher or equal in 195. Template weights were nearly
+      identical.
     </p>
     <p class="lede after">
       The gain rises with the share of conflict trees: +12.45% where they are half or more of the
       transactions, +0.55% under 10%. Bitcoin Core keeps one transaction per conflicted output,
       chosen by its replacement rules in arrival order, and rejects the children of those it
       refused. Libbitcoin keeps every conflicting transaction and chooses the best combination when
-      it builds the template, scoring each branch whole, parent with descendants. Volume makes
-      little difference.
+      it builds the template, scoring each branch with its descendants.
     </p>
     <p class="lede after">
-      The fixed workloads isolate each kind, five seeds each: 10,000 independent transactions, 10,000
-      conflicts (4 per output), 10,000 in chains 25 deep, and 9,000 in conflict trees (3 rivals, 3
-      deep). Independent transactions and chains give identical templates. Conflicts without
-      children are at parity (+0.003%), since each conflicting transaction draws its fee
-      independently and the replacement rules usually end on the highest. Conflict trees gain
-      20.93% (+18.81 to +25.10%), where Bitcoin Core kept 2,905 to 2,927 of the 9,000 transactions. Every
-      template from both nodes, 400 in the Monte Carlo and 40 in the fixed workloads, passed Bitcoin
-      Core's block validity test.
+      Fixed workloads isolate each kind, five seeds each. Independent transactions and chains give
+      identical templates, and conflicts without children are at parity (+0.003%). Conflict trees
+      gain 20.93% (+18.81 to +25.10%), where Bitcoin Core kept about 2,900 of 9,000 transactions.
+      All 440 templates from both nodes passed Bitcoin Core's block validity test.
     </p>
   </section>
 
@@ -446,18 +433,16 @@
     </div>
     <p class="lede after">
       Each node in turn takes the same signed transactions over loopback P2P, announced by inv and
-      served on getdata. Rate is transactions offered over the time to the last pool change, and CPU
-      is process CPU per pooled transaction. Libbitcoin takes 5,863 to 6,031 transactions per
-      second on every workload, 1.7 to 4.7 times Bitcoin Core's 1,278 to 3,452. On independent
-      transactions and chains it spends more CPU per transaction (241 and 242 &micro;s against 172
-      and 176). On conflicts and conflict trees, where Bitcoin Core keeps one transaction per
-      conflicted output, Libbitcoin spends less per transaction (246 and 243 &micro;s) than Bitcoin
-      Core spends per transaction it keeps (497 and 574).
+      served on getdata. Libbitcoin takes 5,863 to 6,031 transactions per second on every workload,
+      1.7 to 4.7 times Bitcoin Core's 1,278 to 3,452. It spends more CPU per transaction on
+      independent transactions and chains (241 and 242 &micro;s against 172 and 176), and less on
+      conflicts and conflict trees (246 and 243 &micro;s) than Bitcoin Core spends per transaction it
+      keeps (497 and 574).
     </p>
     <p class="lede after">
-      The Libbitcoin regtest store has tables sized for the chain, as a mainnet store has. On a store
-      with regtest default tables, holding 3.4 million chain transactions after the Monte Carlo
-      trials, intake fell to 2,000 to 2,300 transactions per second from long hash chains.
+      These stores have tables sized for the chain, as a mainnet store has. On a store with regtest
+      default tables, holding 3.4 million chain transactions, intake fell to 2,000 to 2,300
+      transactions per second from long hash chains.
     </p>
   </section>
 
@@ -470,46 +455,64 @@
       </figure>
     </div>
     <p class="lede after">
-      Each mainnet block from organized to template issued, split by Libbitcoin's diagnostic events
-      into pool indexing, chain state, other wait, template computation and issue. The median is
-      43 ms (29 to 184): pool indexing 12 ms, chain state 0.014 ms, other wait 0.108 ms,
-      computation 21 ms and issue 6 ms. The pool advances its chain state by one header per block
-      and reads the store only at start or on a reorganization. Computation varies with the work
-      of packing what lands at the block's tail. This was measured on November 25, 2026, before
-      the current parallel template build. From the regtest mixed pool, computation is estimated
-      at 12 to 14 ms with it, an estimate rather than a mainnet measurement.
+      Each mainnet block from organized to template issued, split by Libbitcoin's diagnostic
+      events. The median is 43 ms (29 to 184): pool indexing 12 ms, computation 21 ms and issue 6
+      ms, with chain state and other wait under 0.2 ms. The pool advances its chain state by one
+      header per block, and reads the store only at start or on a reorganization. Measured November
+      25, 2026, before the current parallel template build, with which the regtest mixed pool
+      suggests 12 to 14 ms of computation.
     </p>
   </section>
 
   <section>
     <h2 id="live-mainnet">Live Mainnet<a class="anchor" href="#live-mainnet" aria-label="Link to this section">#</a></h2>
+    <p class="lede after">
+      Since November 25, 2026, a client on stratton has queried both mainnet nodes, on the same
+      machine, every 10 minutes.
+    </p>
+    <h3 class="subhead">Template fee</h3>
     <div class="gallery">
       <figure class="shot">
         <h3>Live mainnet template fee</h3>
         <a href="performance/pool-live-fee-final.png"><img src="performance/pool-live-fee-final.png" alt="Live mainnet template fee" loading="lazy"></a>
       </figure>
+    </div>
+    <p class="lede after">
+      In rounds where both templates are for the same height, the median template fee difference
+      is +0.032%, Libbitcoin higher or equal in 404 of 672. The live pool is flat, its template tail
+      near the relay floor, so packing differences are small.
+    </p>
+    <h3 class="subhead">getblocktemplate</h3>
+    <div class="gallery">
       <figure class="shot">
         <h3>Live mainnet getblocktemplate time</h3>
         <a href="performance/pool-live-gbt-final.png"><img src="performance/pool-live-gbt-final.png" alt="Live mainnet getblocktemplate time" loading="lazy"></a>
       </figure>
+    </div>
+    <p class="lede after">
+      The median getblocktemplate time at the client over 606 rounds is 95.5 ms for Libbitcoin and
+      108.0 ms for Bitcoin Core. Both nodes answer from a template already built, so the time is RPC
+      and serialization, not template computation. Each call opened a new connection, which is
+      included. On a new connection with the default receive buffer, the client takes 27 to 43 ms
+      longer to read Bitcoin Core's multi-megabyte replies, but not Libbitcoin's, so these times do
+      not show which node is faster.
+    </p>
+    <h3 class="subhead">Pool queries</h3>
+    <div class="gallery">
       <figure class="shot">
         <h3>Live mainnet RPC call times</h3>
         <a href="performance/pool-live-rpc-final.png"><img src="performance/pool-live-rpc-final.png" alt="Live mainnet RPC call times" loading="lazy"></a>
       </figure>
     </div>
     <p class="lede after">
-      Every 10 minutes, getblocktemplate from both nodes on the same machine at the same height.
-      Over every round since November 25, 2026 00:21 UTC, the median template fee difference is
-      +0.032%, Libbitcoin higher or equal in 402 of 669 rounds. The live pool is flat, its template
-      tail near the relay floor, so packing differences are usually small.
-    </p>
-    <p class="lede after">
-      Median call times at the client, over 603 rounds: getblocktemplate 95.6 ms Libbitcoin and
-      107.9 ms Bitcoin Core, getrawmempool 45.3 and 176.0 ms, getmempoolinfo 5.1 and 0.7 ms, and
-      estimatesmartfee 44.8 and 5.6 ms. Both nodes answer getblocktemplate from a template already
-      built, so its time is JSON-RPC over HTTP and serialization of the template, and is not a
-      comparison of template computation. Bitcoin Core returns
-      estimatesmartfee from a cached estimate, while Libbitcoin computes it in full from the pool on each call.
+      Median times over the same rounds: getrawmempool 45.3 ms Libbitcoin and 176.0 ms Bitcoin
+      Core, getmempoolinfo 5.1 and 0.7 ms, and estimatesmartfee 44.8 and 5.6 ms. These also include
+      a new connection per call, which adds about 1.2 ms on Libbitcoin and 0.3 ms on Bitcoin Core,
+      and the longer read above on Bitcoin Core's getrawmempool. Bitcoin Core answers
+      getmempoolinfo from totals it maintains, while Libbitcoin scans the pool on each call. Bitcoin
+      Core returns estimatesmartfee from a cached estimate, while Libbitcoin computes it from the
+      pool on each call. Timing rounds in the 30 minutes after a Libbitcoin restart on November 28
+      are left out.
     </p>
   </section>
 
@@ -567,75 +570,58 @@
     </div>
     <p class="lede after">
       On shelly, each node's pool grows in steps to 2,000,000 offered transactions (55% independent,
-      15% chains, 15% conflicts, 15% conflict trees, lognormal fee rates), each step announced over
-      P2P to Libbitcoin and then to Bitcoin Core. Neither node evicts: Libbitcoin's tables are sized
-      for 20 million transactions and Bitcoin Core runs with a 200 GB <code>maxmempool</code>.
-      Libbitcoin takes 10,300 to 12,600 offered transactions per second at every size, Bitcoin Core
-      1,200 rising to 3,600. Libbitcoin holds every offered transaction (2,000,116 at the last
-      step). Bitcoin Core holds one per conflict set at every step (1,574,767 at 2 million). Both
-      nodes requested every transaction offered at every step.
+      15% each chains, conflicts and conflict trees), announced over P2P to Libbitcoin and then to
+      Bitcoin Core. Neither evicts: Libbitcoin's tables are sized for 20 million transactions and
+      Bitcoin Core runs with a 200 GB <code>maxmempool</code>. Libbitcoin takes 10,300 to 12,600
+      offered transactions per second at every size, Bitcoin Core 1,200 rising to 3,600. Libbitcoin
+      holds every offered transaction, and Bitcoin Core one per conflict set (1,574,767 at 2
+      million).
     </p>
     <p class="lede after">
-      Libbitcoin's templates carry 0.3% to 0.8% more fee than Bitcoin Core's at every step (+0.42%
-      at 2 million), and every template passed Bitcoin Core's block validity test. A block takes
-      about 7,700 transactions, the top 0.4% of a 2 million transaction pool by fee rate, so the
-      conflict trees that gain 21% where the block boundary falls among them seldom reach it here.
-      getrawmempool takes 0.9 s on Libbitcoin, listing 2.0 million transactions, and 4.4 s on
-      Bitcoin Core, listing 1.6 million. The working set rises from 0.49 to 1.02 GiB for Libbitcoin
-      and from 0.10 to 2.34 GiB for Bitcoin Core. Libbitcoin's table heads are sized at creation as
-      mapped files and are resident only where touched, and its table bodies grow with the pool.
+      Libbitcoin's templates carry 0.3% to 0.8% more fee at every step (+0.42% at 2 million). A
+      block takes about 7,700 transactions, the top 0.4% of the pool by fee rate, so the conflict
+      trees seldom reach the block boundary. getrawmempool, the median of 3 calls, takes 0.9 s on
+      Libbitcoin listing 2.0 million transactions and 4.4 s on Bitcoin Core listing 1.6 million. The
+      working set rises from 0.49 to 1.02 GiB for Libbitcoin, whose table heads are mapped files
+      resident only where touched, and from 0.10 to 2.34 GiB for Bitcoin Core. Private bytes are not
+      shown: with the GPU on, the CUDA context commits 3.1 GB that it never touches.
     </p>
     <p class="lede after">
       A second ladder, on fresh pools, offers conflict trees only: two to four rival chains of two
-      to four transactions from one coin. Libbitcoin's template is ahead at every step, +24.1% at
-      25,000 offered, +16.2% at 75,000, +13.4% at 150,000, +11.5% at 250,000, +10.0% at 500,000,
-      +8.7% at 1 million and +7.8% at 2 million, and every template passed Bitcoin Core's block
-      validity test. Libbitcoin takes 10,400 to 12,400 transactions per second through 1 million
-      and 7,500 at 2 million, Bitcoin Core 1,000 rising to 5,100. Libbitcoin keeps every rival
-      (2,000,027 at 2 million), Bitcoin Core one rival chain per tree (665,243).
+      to four transactions from one coin. Libbitcoin's template leads by +24.1% at 25,000 offered,
+      falling to +7.8% at 2 million. Libbitcoin takes 10,400 to 12,400 transactions per second
+      through 1 million and 7,500 at 2 million, Bitcoin Core 1,000 rising to 5,100. Bitcoin Core
+      holds one rival chain per tree (665,243 at 2 million).
     </p>
     <p class="lede after">
-      A third ladder offers conflict forests: components of up to 60 transactions, about 25 on
-      average, in which two to four rivals spend each coin, outputs inside the trees also have rival
-      spenders, and 30% of components join two coins' trees, about 4.7 conflict points per
-      component. Libbitcoin's template is ahead at every step, and by more than with conflict trees
-      at each: +42.2% at 25,000 offered, +21.6% at 75,000, +16.7% at 150,000, +13.9% at 250,000,
-      +10.9% at 500,000, +9.7% at 1 million and +8.4% at 2 million. Every template passed Bitcoin
-      Core's block validity test. Bitcoin Core never holds two conflicting transactions. When a
-      later spender of a contested output arrives, it compares that spender alone against the held
-      spender and whatever of its descendants has already arrived, and keeps the higher absolute
-      fee. Transactions arrive parent first, so the choice is made before the rest of either
-      subtree exists, and a rejected spender's children then fail as missing inputs. Bitcoin Core
-      holds 26.5% to 27% of what is offered (530,060 at 2 million); Libbitcoin holds every spender
-      (2,000,138) and chooses each component's outcome at template time, with the whole component
-      in view. Libbitcoin takes 7,100 to 9,000 transactions per second, Bitcoin Core 900 rising to
-      7,600, passing Libbitcoin at 2 million, as three in four offered transactions are cheap
-      rejections for Bitcoin Core while Libbitcoin admits every one.
+      A third ladder offers conflict forests, components of about 25 transactions with about 4.7
+      conflict points each. Libbitcoin's lead is larger again, +42.2% at 25,000 offered falling to
+      +8.4% at 2 million. Bitcoin Core never holds two conflicting transactions. It compares a later
+      spender alone against the held spender and its arrived descendants, before the rest of either
+      subtree exists, and a rejected spender's children then fail as missing inputs. It holds about
+      27% of what is offered, while Libbitcoin holds every spender and chooses each component's
+      outcome at template time. Libbitcoin takes 7,100 to 9,000 transactions per second, Bitcoin
+      Core 900 rising to 7,600, passing Libbitcoin at 2 million, as three in four offered
+      transactions are cheap rejections for it. In all three ladders both nodes requested every
+      transaction offered, and every template passed Bitcoin Core's block validity test.
     </p>
     <p class="lede after">
-      On stratton, each pool shape was fed to a fresh store in steps from 25,000 to 2 million
-      transactions, with independent transactions, which have nothing to resolve, as the
-      reference. A build maps each input to its row once, scores each distinct outcome of a
-      conflict component once, and resolves components in parallel on all cores, then packs the
-      block on one thread. Template time is linear in the pool: from 500,000 to 2 million it holds
-      at about 0.26 ms per thousand pooled transactions in conflict forests, 0.13 ms in conflict
-      trees, 0.19 ms in the mixed pool and 0.18 ms for independent transactions. At 2 million a
-      template takes 536 ms in conflict forests, 256 ms in conflict trees, 401 ms in the mixed
-      pool and 399 ms for independent transactions. Below 500,000 the fixed cost of each parallel
-      build is a larger share.
+      On stratton, each pool shape was fed to a fresh store in seven steps from 25,000 to 2 million
+      transactions. At each step a fresh bs process built 30 templates, one per empty block mined,
+      after 10 warm-up builds. A build resolves conflict components in parallel on all cores, then
+      packs the block on one thread. From 500,000 to 2 million, template time holds at about 0.26
+      ms per thousand pooled transactions in conflict forests, 0.13 ms in conflict trees, 0.19 ms in
+      the mixed pool and 0.18 ms for independent transactions, or 536, 256, 401 and 399 ms at 2
+      million. Below 500,000 the fixed cost of each parallel build is a larger share.
     </p>
     <p class="lede after">
-      Packing dominates the build and covers every row left after resolution, so independent
-      transactions take as long as the mixed pool and longer than conflict trees: resolution
-      excludes each losing rival and its descendants, leaving fewer rows to pack. Of a median
-      380 ms build at 2 million in the mixed pool, reading the pool columns takes 8 ms and
-      resolution 23 ms of wall time (416 ms of CPU, on average 18 of 64 threads busy). Packing
-      takes about 262 ms on one thread: forming clusters 86 ms, holding closures 53 ms, and
-      offers, heaps and closure 123 ms. Page faults, zeroing and copies take 94 ms, as each build
-      allocates and releases pool-sized working vectors. The time from block found to stratum job
-      trails the template build by 9 to 29 ms at every step, 565 ms in conflict forests, 284 ms in
-      conflict trees, 422 ms in the mixed pool and 414 ms for independent transactions at 2
-      million, and every block produced a job.
+      Packing covers every row left after resolution and dominates the build, so independent
+      transactions take as long as the mixed pool, and conflict trees, whose losing rivals are
+      excluded, take least. Of a median 380 ms build at 2 million in the mixed pool, sampled at 999
+      Hz on every thread, reading the pool columns takes 8 ms, resolution 23 ms of wall time (416 ms
+      of CPU), packing about 262 ms on one thread, and page faults, zeroing and copies 94 ms, as each
+      build allocates pool-sized working vectors. The first stratum job, the median of 10 blocks,
+      trails the template by 9 to 29 ms at every step.
     </p>
   </section>
 
@@ -657,21 +643,19 @@
     </div>
     <p class="lede after">
       The pool resolves conflicts in whole-column passes. <strong>Label</strong> groups conflicting
-      transactions into components: each transaction spending an output that another pooled
-      transaction also spends starts a label at its own row, and passes repeat, each row taking the
-      lowest label among itself, its parent and its rivals, until no label changes.
-      <strong>Settle</strong> marks the transactions that cannot confirm: each with a confirmed
-      rival, then each whose parent is marked, until nothing changes. On generated pools of 100,000
-      to 30 million rows, the fastest CPU vector width is compared with CUDA on an RTX PRO 6000,
-      transfer included. At 30 million rows, label takes 19.4 s on the CPU and 71 ms on the GPU
-      (274 times) with dense conflicts, 8.8 s and 71 ms (124 times) with sparse, and settle 1.7 s
-      and 61 ms (28 times) dense, 0.75 s and 62 ms (12 times) sparse.
+      transactions into components, each row repeatedly taking the lowest label among itself, its
+      parent and its rivals until none changes. <strong>Settle</strong> marks the transactions that
+      cannot confirm: those with a confirmed rival, then their descendants. On generated pools of
+      100,000 to 30 million rows, the fastest CPU vector width is compared with CUDA on an RTX PRO
+      6000, transfer included (50 ms at 30 million rows). At 30 million rows, label takes 19.4 s on
+      the CPU and 71 ms on the GPU with dense conflicts (274 times), 8.8 s and 71 ms with sparse (124
+      times), and settle 1.7 s and 61 ms dense (28 times), 0.75 s and 62 ms sparse (12 times).
     </p>
     <p class="lede after">
       A one-block reorganization lowers the pool's chain height, so Libbitcoin re-checks every
-      pooled transaction against the new context. At 2,005,236 pooled this takes 595 to 686 ms on
-      the CPU and 37 to 40 ms on the GPU in the process that built the pool. In processes restarted
-      on the same store it took 172 to 208 ms on the GPU, a difference not yet explained.
+      pooled transaction. At 2,005,236 pooled this takes 595 to 686 ms on the CPU and 37 to 40 ms on
+      the GPU in the process that built the pool, and 172 to 208 ms on the GPU after a restart, a
+      difference not yet explained.
     </p>
   </section>
 
@@ -695,6 +679,17 @@
       of a transaction that already has children, child-pays-for-parent on one version while another
       is broadcast, Lightning commitment variants with anchor spends, or competing coinjoin and
       payjoin attempts.
+    </p>
+    <p class="lede after">
+      The fixed regtest workloads are 10,000 independent transactions, 10,000 conflicts (4 per
+      output), 10,000 in chains 25 deep, and 9,000 in conflict trees (3 rivals, 3 deep). Ladder
+      transactions arrive in random parent-first order. In conflict forests each transaction has one
+      to three outputs, each spent with probability 0.55 and then by a second, conflicting spender
+      with probability 0.2, two to four levels deep, and 30% of components join two coins' trees.
+      GPU pools have one to three inputs per row, each spending an earlier row half the time, one
+      row in 50 with a confirmed rival, and rival rings of two to four starting at one in four
+      unspent first inputs (dense) or one in 2,000 (sparse). The suffice and clear passes of settle
+      always run on the CPU.
     </p>
   </section>
 
