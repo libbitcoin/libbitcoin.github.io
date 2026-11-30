@@ -592,7 +592,8 @@ as pending, offered to speed up or cancel the replaced payment, and
 composed send max from the outputs of both sides of each, an amount
 above the balance that it then refused. `bs` reports both sides of a
 conflict by design (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[trezor/trezor-suite#35755](https://github.com/trezor/trezor-suite/issues/35755)).
 Once the replacements confirmed, the wallet was correct.
 
 ### Phoenix
