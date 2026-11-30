@@ -770,7 +770,7 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 <td><a href="#zeus">Zeus</a></td>
 <td>Lightning wallet</td>
 <td>13.2.5</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -778,7 +778,7 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="retest" title="Retest: the wallet synced and received, and its broadcasts (POST /tx without a Content-Type) were dropped; bs now reads them, and Zeus has not been run again">↻</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 </tr>
 </tbody>
@@ -966,7 +966,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1219,9 +1219,21 @@ by a reviewer and awaits a maintainer:
 <a href="https://github.com/bitcoindevkit/bdk-cli/pull/393">bitcoindevkit/bdk-cli#393</a>.
 With it, full scans over JSON-RPC work against <code>bs</code>. The latest release,
 4.0.0, does not include it.</p>
-<p>Broadcasting over Esplora was not tested. BDK's Esplora client sends
-<code>POST /tx</code> without a <code>Content-Type</code>, which <code>bs</code> now reads (see
-<a href="#zeus">Zeus</a>).</p>
+<p>A real-coin test on mainnet (2026-11-30) used a <code>bdk-cli</code> wallet with
+only <code>bs</code> as its Esplora server. It received a payment from Zeus, paid
+part of it to Zeus at 1 sat/vB with replace-by-fee signaled, raised the
+fee to 6 sat/vB with <code>bump_fee</code>, and sent the rest back with send all,
+all broadcast through <code>bs</code> (<code>POST /tx</code> without a <code>Content-Type</code>) and
+confirmed. While the payment and its replacement were both unconfirmed,
+BDK kept the original, which the network had dropped: its transaction
+list held the original, its balance counted the original's change
+(20,603 sat, where the replacement left 19,901), and its unspent list
+offered that change. BDK keeps one side of a conflict, the one seen
+last; its Esplora sync gives every unconfirmed transaction the same
+time, so the side kept is decided by transaction id. <code>bs</code> reports both
+sides of a conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
+Once the replacement confirmed, the wallet was correct.</p>
 <h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
 <p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and
@@ -1373,9 +1385,7 @@ custom server on a host name or IP address, so it cannot connect to
 <code>bs</code> (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1255">libbitcoin-server#1255</a>). Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
 and was not tested. The app itself was not tested.</p>
 <h3 id="zeus">Zeus<a class="anchor" href="#zeus" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> retest over Esplora: the wallet synced and received, and
-<code>bs</code> dropped its broadcasts, which it now reads. Works over P2P
-(embedded lnd).</p>
+<p><strong>Status:</strong> works over Esplora (LDK Node) and P2P (embedded lnd).</p>
 <p>New Zeus wallets run an embedded LDK Node, which reads the chain from
 an Esplora server set in the app. Zeus 13.2.5 for Android, in an
 emulator with only <code>bs</code> as its Esplora server, synced a new wallet and
@@ -1383,16 +1393,20 @@ received a payment on mainnet; the transaction, its confirmation and
 the fee estimates came from <code>bs</code>, identical to Blockstream's Esplora.
 Zeus showed the confirmed payment as pending until the app restarted,
 with <code>bs</code> and with Blockstream's server.</p>
-<p>The send failed. LDK Node broadcasts through the Rust <code>esplora-client</code>
-crate, which posts the transaction to <code>POST /tx</code> as hex with no
-<code>Content-Type</code>. <code>bs</code> reads a body only for a known content type, so it
-drops the connection without a reply ("unexpected body"); Blockstream's
-server accepts the same request. Zeus reported the transaction as sent,
-and it never reached the network. The same signed transaction, posted
-to <code>bs</code> with <code>Content-Type: text/plain</code>, was accepted and relayed.
-<code>bs</code> now reads a body without a content type
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1252">libbitcoin-server#1252</a>),
-and Zeus has not been run again.</p>
+<p>LDK Node broadcasts through the Rust <code>esplora-client</code> crate, which
+posts the transaction to <code>POST /tx</code> as hex with no <code>Content-Type</code>. <code>bs</code>
+first read a body only for a known content type and dropped these
+broadcasts; it now reads a body without a content type
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1252">libbitcoin-server#1252</a>).
+Retested on 2026-11-30 with a new wallet: Zeus received a payment, sent
+all of it to a BDK wallet, and later sent all it held back to the
+sender, all broadcast through <code>bs</code> and confirmed.</p>
+<p>The BDK wallet paid Zeus and then raised the fee of that payment (see
+<a href="#bdk">BDK</a>). While both were unconfirmed, Zeus showed one incoming
+payment of the right amount, under the transaction id of the original,
+which the network had dropped. LDK Node keeps its on-chain wallet in
+BDK, which chose that side. Once the replacement confirmed, the wallet
+was correct.</p>
 <p>The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to <code>bs</code> over P2P,
 synced to the top in about a minute, passed the two filter header
