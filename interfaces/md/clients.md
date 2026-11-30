@@ -50,7 +50,7 @@ limited to TLS 1.2, which `bs` does not support for security reasons.
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
-| [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-29</span> | | | | | | | | <span class="retest" title="Retest: the wallet synced and received, and its broadcasts (POST /tx without a Content-Type) were dropped; bs now reads them, and Zeus has not been run again">↻</span> | <span class="works" title="Works">✔</span> |
+| [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-30</span> | | | | | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 
 ## 2. Untested
 
@@ -88,7 +88,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -392,9 +392,22 @@ by a reviewer and awaits a maintainer:
 With it, full scans over JSON-RPC work against `bs`. The latest release,
 4.0.0, does not include it.
 
-Broadcasting over Esplora was not tested. BDK's Esplora client sends
-`POST /tx` without a `Content-Type`, which `bs` now reads (see
-[Zeus](#zeus)).
+A real-coin test on mainnet (2026-11-30) used a `bdk-cli` wallet with
+only `bs` as its Esplora server. It received a payment from Zeus, paid
+part of it to Zeus at 1 sat/vB with replace-by-fee signaled, raised the
+fee to 6 sat/vB with `bump_fee`, and sent the rest back with send all,
+all broadcast through `bs` (`POST /tx` without a `Content-Type`) and
+confirmed. While the payment and its replacement were both unconfirmed,
+BDK kept the original, which the network had dropped: its transaction
+list held the original, its balance counted the original's change
+(20,603 sat, where the replacement left 19,901), and its unspent list
+offered that change. BDK keeps one side of a conflict, the one seen
+last; its Esplora sync gives every unconfirmed transaction the same
+time, so the side kept is decided by transaction id. `bs` reports both
+sides of a conflict by design (see [Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
+Once the replacement confirmed, the wallet was correct.
 
 ### Bitcoin Core
 
@@ -581,9 +594,7 @@ and was not tested. The app itself was not tested.
 
 ### Zeus
 
-**Status:** retest over Esplora: the wallet synced and received, and
-`bs` dropped its broadcasts, which it now reads. Works over P2P
-(embedded lnd).
+**Status:** works over Esplora (LDK Node) and P2P (embedded lnd).
 
 New Zeus wallets run an embedded LDK Node, which reads the chain from
 an Esplora server set in the app. Zeus 13.2.5 for Android, in an
@@ -593,16 +604,22 @@ the fee estimates came from `bs`, identical to Blockstream's Esplora.
 Zeus showed the confirmed payment as pending until the app restarted,
 with `bs` and with Blockstream's server.
 
-The send failed. LDK Node broadcasts through the Rust `esplora-client`
-crate, which posts the transaction to `POST /tx` as hex with no
-`Content-Type`. `bs` reads a body only for a known content type, so it
-drops the connection without a reply ("unexpected body"); Blockstream's
-server accepts the same request. Zeus reported the transaction as sent,
-and it never reached the network. The same signed transaction, posted
-to `bs` with `Content-Type: text/plain`, was accepted and relayed.
-`bs` now reads a body without a content type
-([libbitcoin-server#1252](https://github.com/libbitcoin/libbitcoin-server/issues/1252)),
-and Zeus has not been run again.
+LDK Node broadcasts through the Rust `esplora-client` crate, which
+posts the transaction to `POST /tx` as hex with no `Content-Type`. `bs`
+first read a body only for a known content type and dropped these
+broadcasts; it now reads a body without a content type
+([libbitcoin-server#1252](https://github.com/libbitcoin/libbitcoin-server/issues/1252)).
+Retested on 2026-11-30 with a new wallet: Zeus received a payment, sent
+all of it to a BDK wallet, and later sent all it held back to the
+sender, all broadcast through `bs` and confirmed.
+
+The BDK wallet paid Zeus and then raised the fee of that payment (see
+[BDK](#bdk)). While both were unconfirmed, Zeus showed one incoming
+payment of the right amount, under the transaction id of the original,
+which the network had dropped. LDK Node keeps its on-chain wallet in
+BDK, which chose that side
+([bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
+Once the replacement confirmed, the wallet was correct.
 
 The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to `bs` over P2P,
