@@ -506,7 +506,7 @@ Each client links to its notes (§3).</p>
 <tr>
 <td><a href="#blockstream-app">Blockstream app</a></td>
 <td>Wallet</td>
-<td>3.7.0</td>
+<td>5.8.0</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
@@ -956,7 +956,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1274,19 +1274,34 @@ create</code> failed with <code>method_not_found</code>.</p>
 <p><strong>Status:</strong> blocked over Electrum by a client fault.</p>
 <p>The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
-server, so they were not tested. GDK 0.78.2, the library of app 3.7.0,
-was run without the app, with the BIP39 test mnemonic. GDK never sends
-<code>server.version</code>, which the Electrum protocol requires as the first
-message. <code>bs</code> answers a client that does not open with it at its
-minimum protocol version (<code>electrum.protocol_minimum</code>, 1.0 by default),
-where <code>server.ping</code> and the script hash methods are unknown, so GDK
-reports the server as down. GDK uses <code>rust-electrum-client</code> 0.24.2, and
-version 0.25.0 of that library negotiates the version on connect
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).</p>
+server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
+(desktop) and 5.8.0 (Android), was run without the app, with the BIP39
+test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
+never negotiates the protocol version with <code>server.version</code>, and then
+relies on 1.4 behaviour. A connection that does not negotiate gets the
+version that had no negotiation, 1.0, where <code>server.ping</code> and the script
+hash methods are unknown, so GDK reports the server as down. GDK uses
+<code>rust-electrum-client</code> 0.24.2, and version 0.25.0 of that library
+negotiates the version on connect
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
+Reported to Blockstream in
+<a href="https://github.com/Blockstream/gdk/issues/235">Blockstream/gdk#235</a>.</p>
 <p>With <code>server.version</code> sent first on each connection, GDK synced the
 wallet's six accounts from <code>bs</code> in 8 seconds: 498 transactions, each
 identical in height, fee, type and amount to Blockstream's own Electrum
 server.</p>
+<p>With <code>server.version</code> sent the same way, app 5.8.0 for Android created a
+wallet, received a mainnet payment, sent part of it at 0.128 sat/vB with
+replace-by-fee signaled, raised the fee of that send to 6 sat/vB ("Speed
+up Transaction"), and returned the rest with send max, all broadcast
+through <code>bs</code> and confirmed. While the original send and its replacement
+were both unconfirmed, the app listed both as outgoing and counted the
+change of both in its balance (35,874 sat, where the correct balance was
+17,523). <code>bs</code> reports both sides of a conflict by design (see
+<a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/Blockstream/gdk/issues/236">Blockstream/gdk#236</a>).
+Once the replacement confirmed, the wallet was correct.</p>
 <h3 id="bluewallet">BlueWallet<a class="anchor" href="#bluewallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>BlueWallet's own integration tests, which check balances, histories and
@@ -1366,9 +1381,10 @@ Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
 over TCP: Bitkit checks a TLS certificate against the host name. Before
 it switches servers, Bitkit itself opens with <code>server.version</code> and
 checks the genesis hash from <code>server.features</code>, which passes. LDK Node
-then connects with <code>rust-electrum-client</code> 0.24.1, which never sends
-<code>server.version</code>, so <code>bs</code> answers at its minimum protocol version
-(<code>electrum.protocol_minimum</code>, 1.0 by default) and returns headers from
+then connects with <code>rust-electrum-client</code> 0.24.1, which never
+negotiates the protocol version with <code>server.version</code>, and then relies
+on 1.4 behaviour. A connection that does not negotiate gets the version
+that had no negotiation, 1.0, so <code>bs</code> returns headers from
 <code>blockchain.headers.subscribe</code> in the 1.0 format. LDK Node drops each
 connection after that reply, and the app reports the server as
 disconnected. LDK Node's current code uses version 0.25 of that library,

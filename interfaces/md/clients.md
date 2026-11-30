@@ -29,7 +29,7 @@ Each client links to its notes (§3).
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
-| [Blockstream app](#blockstream-app) | Wallet | 3.7.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
+| [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
@@ -84,7 +84,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -471,20 +471,36 @@ create` failed with `method_not_found`.
 
 The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
-server, so they were not tested. GDK 0.78.2, the library of app 3.7.0,
-was run without the app, with the BIP39 test mnemonic. GDK never sends
-`server.version`, which the Electrum protocol requires as the first
-message. `bs` answers a client that does not open with it at its
-minimum protocol version (`electrum.protocol_minimum`, 1.0 by default),
-where `server.ping` and the script hash methods are unknown, so GDK
-reports the server as down. GDK uses `rust-electrum-client` 0.24.2, and
-version 0.25.0 of that library negotiates the version on connect
+server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
+(desktop) and 5.8.0 (Android), was run without the app, with the BIP39
+test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
+never negotiates the protocol version with `server.version`, and then
+relies on 1.4 behaviour. A connection that does not negotiate gets the
+version that had no negotiation, 1.0, where `server.ping` and the script
+hash methods are unknown, so GDK reports the server as down. GDK uses
+`rust-electrum-client` 0.24.2, and version 0.25.0 of that library
+negotiates the version on connect
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
+Reported to Blockstream in
+[Blockstream/gdk#235](https://github.com/Blockstream/gdk/issues/235).
 
 With `server.version` sent first on each connection, GDK synced the
 wallet's six accounts from `bs` in 8 seconds: 498 transactions, each
 identical in height, fee, type and amount to Blockstream's own Electrum
 server.
+
+With `server.version` sent the same way, app 5.8.0 for Android created a
+wallet, received a mainnet payment, sent part of it at 0.128 sat/vB with
+replace-by-fee signaled, raised the fee of that send to 6 sat/vB ("Speed
+up Transaction"), and returned the rest with send max, all broadcast
+through `bs` and confirmed. While the original send and its replacement
+were both unconfirmed, the app listed both as outgoing and counted the
+change of both in its balance (35,874 sat, where the correct balance was
+17,523). `bs` reports both sides of a conflict by design (see
+[Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[Blockstream/gdk#236](https://github.com/Blockstream/gdk/issues/236)).
+Once the replacement confirmed, the wallet was correct.
 
 ### BlueWallet
 
@@ -584,9 +600,10 @@ Bitkit 3.1.1 for Android ran in an emulator with `bs` as that server,
 over TCP: Bitkit checks a TLS certificate against the host name. Before
 it switches servers, Bitkit itself opens with `server.version` and
 checks the genesis hash from `server.features`, which passes. LDK Node
-then connects with `rust-electrum-client` 0.24.1, which never sends
-`server.version`, so `bs` answers at its minimum protocol version
-(`electrum.protocol_minimum`, 1.0 by default) and returns headers from
+then connects with `rust-electrum-client` 0.24.1, which never
+negotiates the protocol version with `server.version`, and then relies
+on 1.4 behaviour. A connection that does not negotiate gets the version
+that had no negotiation, 1.0, so `bs` returns headers from
 `blockchain.headers.subscribe` in the 1.0 format. LDK Node drops each
 connection after that reply, and the app reports the server as
 disconnected. LDK Node's current code uses version 0.25 of that library,
