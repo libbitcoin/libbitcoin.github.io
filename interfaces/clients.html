@@ -405,7 +405,7 @@ use the same interfaces but have not yet been tested.</p>
 </tr>
 </tbody>
 </table></div>
-<p>A blank cell is an interface the client does not use.</p>
+<p>A blank cell is an interface the client does not use. Hover over a mark other than ✔ for the reason.</p>
 <h2 id="1-tested">1. Tested<a class="anchor" href="#1-tested" aria-label="Link to this section">#</a></h2>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).</p>
@@ -451,7 +451,7 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -464,7 +464,7 @@ Each client links to its notes (§3).</p>
 <td>4.53.1</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -479,7 +479,7 @@ Each client links to its notes (§3).</p>
 <td>3.1.1</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: LDK Node does not negotiate the protocol version, so it gets 1.0 behaviour">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -509,7 +509,7 @@ Each client links to its notes (§3).</p>
 <td>5.8.0</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: GDK does not negotiate the protocol version, so it gets 1.0, where server.ping and the script hash methods are unknown">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -586,7 +586,7 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -601,11 +601,11 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No">⊘</span></td>
+<td style="text-align: center;"><span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">✘</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -646,7 +646,7 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No">⊘</span></td>
+<td style="text-align: center;"><span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -661,7 +661,7 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -674,7 +674,7 @@ Each client links to its notes (§3).</p>
 <td>master</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="partial" title="Partial: the methods work, but Phoenix for Android requires TLS and its TLS client is limited to TLS 1.2; bs speaks only TLS 1.3">◑</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -721,7 +721,7 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No">⊘</span></td>
+<td style="text-align: center;"><span class="no" title="No: Core mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -770,7 +770,7 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="retest" title="Retest: the wallet synced and received, and its broadcasts (POST /tx without a Content-Type) were dropped; bs now reads them, and Zeus has not been run again">↻</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 </tr>
 </tbody>
@@ -799,7 +799,7 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td><a href="https://aqua.net">Aqua</a></td>
 <td>Wallet</td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; requires TLS with a certificate valid for the host name">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -818,14 +818,14 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
 <td><a href="https://stackwallet.com">Stack Wallet</a></td>
 <td>Wallet</td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -838,9 +838,9 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td><a href="https://wizardsardine.com/liana/">Liana</a></td>
 <td>Wallet</td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No">⊘</span></td>
+<td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -851,13 +851,13 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td><a href="https://lightningdevkit.org">LDK Node</a></td>
 <td>Lightning library</td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -871,19 +871,19 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; requires client filters">○</span></td>
 </tr>
 <tr>
 <td><a href="https://fedimint.org">Fedimint</a></td>
 <td>Federation</td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -892,12 +892,12 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked">✘</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">✘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every message it uses is served">○</span></td>
 </tr>
 <tr>
 <td><a href="https://github.com/btcsuite/btcwallet">btcwallet</a></td>
@@ -908,7 +908,7 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial">◑</span></td>
+<td style="text-align: center;"><span class="expected" title="Expected: untested; every btcd method it uses is served, and lnd uses it on the btcd backend">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 </tr>
@@ -923,7 +923,7 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No">⊘</span></td>
+<td style="text-align: center;"><span class="no" title="No: requires Utreexo proofs from its peers">⊘</span></td>
 </tr>
 </tbody>
 </table></div>
@@ -1212,7 +1212,7 @@ by a reviewer and awaits a maintainer:
 With it, full scans over JSON-RPC work against <code>bs</code>. The latest release,
 4.0.0, does not include it.</p>
 <p>Broadcasting over Esplora was not tested. BDK's Esplora client sends
-<code>POST /tx</code> without a <code>Content-Type</code>, which <code>bs</code> does not answer (see
+<code>POST /tx</code> without a <code>Content-Type</code>, which <code>bs</code> now reads (see
 <a href="#zeus">Zeus</a>).</p>
 <h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
@@ -1351,8 +1351,9 @@ custom server on a host name or IP address, so it cannot connect to
 <code>bs</code> (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1255">libbitcoin-server#1255</a>). Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
 and was not tested. The app itself was not tested.</p>
 <h3 id="zeus">Zeus<a class="anchor" href="#zeus" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> partial over Esplora: the wallet syncs and receives, but
-<code>bs</code> drops its broadcasts. Works over P2P (embedded lnd).</p>
+<p><strong>Status:</strong> retest over Esplora: the wallet synced and received, and
+<code>bs</code> dropped its broadcasts, which it now reads. Works over P2P
+(embedded lnd).</p>
 <p>New Zeus wallets run an embedded LDK Node, which reads the chain from
 an Esplora server set in the app. Zeus 13.2.5 for Android, in an
 emulator with only <code>bs</code> as its Esplora server, synced a new wallet and
@@ -1366,7 +1367,10 @@ crate, which posts the transaction to <code>POST /tx</code> as hex with no
 drops the connection without a reply ("unexpected body"); Blockstream's
 server accepts the same request. Zeus reported the transaction as sent,
 and it never reached the network. The same signed transaction, posted
-to <code>bs</code> with <code>Content-Type: text/plain</code>, was accepted and relayed.</p>
+to <code>bs</code> with <code>Content-Type: text/plain</code>, was accepted and relayed.
+<code>bs</code> now reads a body without a content type
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1252">libbitcoin-server#1252</a>),
+and Zeus has not been run again.</p>
 <p>The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to <code>bs</code> over P2P,
 synced to the top in about a minute, passed the two filter header
@@ -1410,6 +1414,9 @@ each sent their balance, signed with one and two keys. The transactions
 were broadcast through <code>bs</code>, relayed to the miner and confirmed. In Core
 RPC mode Nunchuk keeps its wallets in the node, which requires
 bitcoind's wallet methods.</p>
+<p>Nunchuk sends batched requests only to servers it knows by name, and
+<code>bs</code> is not yet among them:
+<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
@@ -1420,9 +1427,8 @@ responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
 Aqua takes an Electrum server for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
-(<code>LDK_ESPLORA_SERVER</code>), which cannot broadcast to <code>bs</code> (see
-<a href="#zeus">Zeus</a>), and Alby Hub can instead use an lnd or Core
-Lightning node.
+(<code>LDK_ESPLORA_SERVER</code>), as Zeus does (see <a href="#zeus">Zeus</a>), and Alby
+Hub can instead use an lnd or Core Lightning node.
 Floresta requires Utreexo proofs from its peers.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
