@@ -415,8 +415,10 @@ use the same interfaces but have not yet been tested.</p>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with the exception of <a href="#phoenix">Phoenix</a>, which is
-limited to TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
+non-compliance, with two exceptions: <a href="#phoenix">Phoenix</a> is limited to
+TLS 1.2, which <code>bs</code> does not support for security reasons, and <code>bs</code>
+omits the block height from Esplora block status, which the channels of
+<a href="#alby-hub">Alby Hub</a> require (fix pending).</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -436,6 +438,21 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="#alby-hub">Alby Hub</a></td>
+<td>Lightning node</td>
+<td>1.24.8</td>
+<td><span class="nw">2026-11-30</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="partial" title="Partial: on-chain payments work; channels do not, because bs omits the block height from Esplora block status (fix pending)">◑</span></td>
+<td style="text-align: center;"></td>
+</tr>
 <tr>
 <td><a href="#ashigaru">Ashigaru</a></td>
 <td>Wallet</td>
@@ -817,19 +834,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
-<td><a href="https://albyhub.com">Alby Hub</a></td>
-<td>Lightning node</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
 <td><a href="https://stackwallet.com">Stack Wallet</a></td>
 <td>Wallet</td>
 <td style="text-align: center;"></td>
@@ -859,13 +863,13 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td><a href="https://lightningdevkit.org">LDK Node</a></td>
 <td>Lightning library</td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version, as in Alby Hub and Bitkit; set electrum.protocol_minimum = 1.4">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
 <td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
+<td style="text-align: center;"><span class="partial" title="Partial: as in Alby Hub, channels do not sync, because bs omits the block height from Esplora block status (fix pending)">◑</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -971,7 +975,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Electrum connection not opened with <code>server.version</code></td>
-<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a></td>
+<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
 </tbody>
@@ -1455,6 +1459,30 @@ bitcoind's wallet methods.</p>
 <p>Nunchuk sends batched requests only to servers it knows by name, and
 <code>bs</code> is not yet among them:
 <a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
+<h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, and over Electrum with
+<code>electrum.protocol_minimum = 1.4</code>. Over Esplora its channels do not
+work until <code>bs</code> sends the block height in block status.</p>
+<p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
+with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
+was the channel peer. On each source, Alby Hub received a payment
+on-chain, opened a channel to lnd, paid and was paid over it, saw lnd
+close it cooperatively, accepted a channel from lnd, force-closed it,
+swept its output after lnd's delay of 144 blocks, and sent all its funds
+back on-chain.</p>
+<p>Over bitcoind JSON-RPC every step worked, as it did with Bitcoin Core as
+the source. Over Electrum, LDK Node does not negotiate the protocol
+version, as in <a href="#bitkit">Bitkit</a>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
+step worked.</p>
+<p>Over Esplora, on-chain payments worked, but no channel became usable.
+LDK Node checks each confirmed channel transaction with
+<code>GET /block/:hash/status</code> and requires the block height in the reply,
+which <code>bs</code> does not send, so it repeated its sync without end. With the
+height added to <code>bs</code> every step worked; that fix is pending.</p>
+<p>Alby Hub can also run on an <a href="#lnd">lnd</a> or <a href="#core-lightning">Core Lightning</a>
+node instead of its built-in one.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
@@ -1464,9 +1492,8 @@ responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
 <code>pruned</code>. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
 Aqua takes an Electrum server for
 bitcoin only over TLS, with a certificate valid for the host name.
-Alby Hub's built-in node (LDK) takes an Esplora server
-(<code>LDK_ESPLORA_SERVER</code>), as Zeus does (see <a href="#zeus">Zeus</a>), and Alby
-Hub can instead use an lnd or Core Lightning node.
+LDK Node is the node built into Alby Hub, Bitkit and Zeus (see
+<a href="#alby-hub">Alby Hub</a>).
 Floresta requires Utreexo proofs from its peers.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
