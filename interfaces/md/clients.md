@@ -681,7 +681,8 @@ Switched to Bitkit's default server, which reports only the
 replacement, Bitkit marked the original as replaced and showed the
 replacement. Switched back to `bs`, it marked both as removed from the
 mempool and kept the payment in its balance. Once the replacement
-confirmed, the wallet was correct.
+confirmed, the wallet was correct. Reported to Bitkit in
+[synonymdev/bitkit-android#2216](https://github.com/synonymdev/bitkit-android/issues/2216).
 
 ### Nunchuk
 
