@@ -22,6 +22,9 @@ A blank cell is an interface the client does not use. Hover over a mark other th
 
 Results are for the `bs` master branch on the date given, on mainnet.
 Each client links to its notes (§3).
+All known incompatibilities are a result of client protocol
+non-compliance, with the exception of [Phoenix](#phoenix), which is
+limited to TLS 1.2, which `bs` does not support for security reasons.
 
 | Client | Kind | Version | Date | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | ------- | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
