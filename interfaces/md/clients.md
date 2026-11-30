@@ -90,7 +90,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -702,6 +702,19 @@ bitcoind's wallet methods.
 Nunchuk sends batched requests only to servers it knows by name, and
 `bs` is not yet among them:
 [nunchuk-io/libnunchuk#54](https://github.com/nunchuk-io/libnunchuk/pull/54).
+
+On regtest, a wallet sent a payment and raised its fee with Nunchuk's
+replace function, and Bitcoin Core paid a second wallet and raised that
+fee (`bumpfee`). While each payment and its replacement were both
+unconfirmed, the sending wallet was correct, as Nunchuk marks its own
+replaced transaction. The receiving wallet listed both and counted 0.6
+BTC unconfirmed, where 0.3 is correct, and the sending wallet, restored
+from its seed, listed both and counted the change of both. In both, send
+max spent the outputs of both sides, which cannot confirm. Nunchuk
+detects a conflict only once one side confirms. `bs` reports both sides
+of a conflict by design (see [Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+Once the replacements confirmed, the wallets were correct.
 
 ### Alby Hub
 
