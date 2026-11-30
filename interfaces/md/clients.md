@@ -38,6 +38,7 @@ Each client links to its notes (§3).
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | <span class="blocked" title="Blocked">✘</span> | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
+| [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-11-30</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked">✘</span> | | | | | |
 | [Phoenix](#phoenix) | Lightning wallet | master | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
@@ -54,7 +55,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Nunchuk](https://nunchuk.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
 | [Alby Hub](https://albyhub.com) | Lightning node | | | | | | | | <span class="expected" title="Expected">○</span> | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
@@ -617,6 +617,21 @@ read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through `bs` with
 `blockchain.transaction.broadcast`.
 
+### Nunchuk
+
+**Status:** works over Electrum. Its Core RPC mode needs a node wallet.
+
+Tested with libnunchuk, the library behind Nunchuk's desktop and mobile
+apps, at the version in desktop 2.9.6. On mainnet, test wallets in all
+four single-sig address types and a 2-of-2 multisig were synced with
+`bs` as the Electrum server and with Nunchuk's own server. All 201
+transactions, the balances and the coins were the same on both, over TCP
+and TLS. On regtest, a single-sig wallet and a 2-of-3 multisig wallet
+each sent their balance, signed with one and two keys. The transactions
+were broadcast through `bs`, relayed to the miner and confirmed. In Core
+RPC mode Nunchuk keeps its wallets in the node, which requires
+bitcoind's wallet methods.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
@@ -646,7 +661,7 @@ these clients have no other backend, so they cannot be run on `bs`:
 | [Eclair](https://github.com/ACINQ/eclair) | Lightning node | `fundrawtransaction`, `walletprocesspsbt`, `listunspent`, `lockunspent`, `getnewaddress`, `sendtoaddress`, … |
 | [JoinMarket](https://github.com/JoinMarket-Org/joinmarket-clientserver) | Coinjoin | `importmulti` (legacy wallet), or `importdescriptors` in JoinMarket-NG, and `listunspent` |
 
-Liana, Specter Desktop and kassiber also need a node wallet on bitcoind JSON-RPC,
+Liana, Nunchuk, Specter Desktop and kassiber also need a node wallet on bitcoind JSON-RPC,
 and work over Electrum instead, so they stay in the matrices with **No**
 on bitcoind JSON-RPC.
 `ord wallet` also needs a node wallet, where ord's index and server do
