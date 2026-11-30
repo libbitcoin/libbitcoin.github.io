@@ -713,7 +713,8 @@ from its seed, listed both and counted the change of both. In both, send
 max spent the outputs of both sides, which cannot confirm. Nunchuk
 detects a conflict only once one side confirms. `bs` reports both sides
 of a conflict by design (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[nunchuk-io/libnunchuk#58](https://github.com/nunchuk-io/libnunchuk/issues/58)).
 Once the replacements confirmed, the wallets were correct.
 
 ### Alby Hub
