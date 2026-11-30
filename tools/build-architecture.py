@@ -90,6 +90,7 @@ SITE_MENU = [
         ("developers/contributing.html", "Contributing"),
         ("developers/style.html", "Style Guide"),
         ("developers/testing.html", "Test Practices"),
+        ("developers/wallets.html", "Wallets"),
     ]),
     ("about.html", "About"),
 ]
@@ -316,6 +317,7 @@ SECTIONS = {
             ("contributing", "Contributing"),
             ("style", "Style guide"),
             ("testing", "Test practices"),
+            ("wallets", "Wallets"),
         ],
     },
     "lib": {
