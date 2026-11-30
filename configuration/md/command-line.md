@@ -88,7 +88,6 @@ Display version information:
 $ bs --version
 Version Information...
 secp256k1............ internal
-tls.................. internal tls 1.3
 libbitcoin-system.... 4.0.10444 8a3cb4da
 libbitcoin-database.. 4.0.4814 167d381a
 libbitcoin-network... 4.0.7428 dd3e7777
