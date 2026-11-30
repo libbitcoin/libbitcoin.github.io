@@ -469,7 +469,8 @@ and showed 2 BTC incoming, where 1 BTC is correct; `get_balance` from
 `bs` reported 1 BTC. The app counts every output it holds that is not
 spent, without detecting conflicts. `bs` reports both sides of a
 conflict by design (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[BitBoxSwiss/bitbox-wallet-app#4651](https://github.com/BitBoxSwiss/bitbox-wallet-app/issues/4651)).
 Once the replacement confirmed, the wallet was correct. The app has no
 fee-bump action, so only the receiving side was tested.
 
