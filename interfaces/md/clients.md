@@ -34,7 +34,7 @@ omits the block height from Esplora block status, which the channels of
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">☹</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-30</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
-| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
+| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -90,7 +90,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -670,6 +670,18 @@ With `server.version` sent first on each connection, the wallet synced,
 read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through `bs` with
 `blockchain.transaction.broadcast`.
+
+A BDK wallet paid Bitkit on mainnet and then raised the fee of that
+payment (see [BDK](#bdk)). While both were unconfirmed, Bitkit showed
+one incoming payment of the right amount, under the transaction id of
+the original, which the network had dropped, and offered to boost it.
+LDK Node keeps its on-chain wallet in BDK, which chose that side
+([bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
+Switched to Bitkit's default server, which reports only the
+replacement, Bitkit marked the original as replaced and showed the
+replacement. Switched back to `bs`, it marked both as removed from the
+mempool and kept the payment in its balance. Once the replacement
+confirmed, the wallet was correct.
 
 ### Nunchuk
 

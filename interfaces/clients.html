@@ -502,7 +502,7 @@ omits the block height from Esplora block status, which the channels of
 <td><a href="#bitkit">Bitkit</a></td>
 <td>Lightning wallet</td>
 <td>3.1.1</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
 <td style="text-align: center;"></td>
@@ -970,7 +970,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1455,6 +1455,17 @@ Reported to Bitkit in
 read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through <code>bs</code> with
 <code>blockchain.transaction.broadcast</code>.</p>
+<p>A BDK wallet paid Bitkit on mainnet and then raised the fee of that
+payment (see <a href="#bdk">BDK</a>). While both were unconfirmed, Bitkit showed
+one incoming payment of the right amount, under the transaction id of
+the original, which the network had dropped, and offered to boost it.
+LDK Node keeps its on-chain wallet in BDK, which chose that side
+(<a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
+Switched to Bitkit's default server, which reports only the
+replacement, Bitkit marked the original as replaced and showed the
+replacement. Switched back to <code>bs</code>, it marked both as removed from the
+mempool and kept the payment in its balance. Once the replacement
+confirmed, the wallet was correct.</p>
 <h3 id="nunchuk">Nunchuk<a class="anchor" href="#nunchuk" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Electrum. Its Core RPC mode needs a node wallet.</p>
 <p>Tested with libnunchuk, the library behind Nunchuk's desktop and mobile
