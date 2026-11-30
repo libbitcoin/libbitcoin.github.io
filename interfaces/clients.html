@@ -639,6 +639,21 @@ Each client links to its notes (§3).</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#nunchuk">Nunchuk</a></td>
+<td>Wallet</td>
+<td>2.9.6</td>
+<td><span class="nw">2026-11-30</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="no" title="No">⊘</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#ord">ord</a></td>
 <td>Index</td>
 <td>0.29.1</td>
@@ -780,19 +795,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><a href="https://nunchuk.io">Nunchuk</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
 <tr>
 <td><a href="https://aqua.net">Aqua</a></td>
 <td>Wallet</td>
@@ -1396,6 +1398,18 @@ Reported to Bitkit in
 read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through <code>bs</code> with
 <code>blockchain.transaction.broadcast</code>.</p>
+<h3 id="nunchuk">Nunchuk<a class="anchor" href="#nunchuk" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum. Its Core RPC mode needs a node wallet.</p>
+<p>Tested with libnunchuk, the library behind Nunchuk's desktop and mobile
+apps, at the version in desktop 2.9.6. On mainnet, test wallets in all
+four single-sig address types and a 2-of-2 multisig were synced with
+<code>bs</code> as the Electrum server and with Nunchuk's own server. All 201
+transactions, the balances and the coins were the same on both, over TCP
+and TLS. On regtest, a single-sig wallet and a 2-of-3 multisig wallet
+each sent their balance, signed with one and two keys. The transactions
+were broadcast through <code>bs</code>, relayed to the miner and confirmed. In Core
+RPC mode Nunchuk keeps its wallets in the node, which requires
+bitcoind's wallet methods.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
@@ -1437,7 +1451,7 @@ these clients have no other backend, so they cannot be run on <code>bs</code>:</
 </tr>
 </tbody>
 </table></div>
-<p>Liana, Specter Desktop and kassiber also need a node wallet on bitcoind JSON-RPC,
+<p>Liana, Nunchuk, Specter Desktop and kassiber also need a node wallet on bitcoind JSON-RPC,
 and work over Electrum instead, so they stay in the matrices with <strong>No</strong>
 on bitcoind JSON-RPC.
 <code>ord wallet</code> also needs a node wallet, where ord's index and server do
