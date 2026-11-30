@@ -62,7 +62,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected: untested; requires TLS with a certificate valid for the host name">○</span> | | | | | | | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | | | | |
 | [Liana](https://wizardsardine.com/liana/) | Wallet | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="configurable" title="Configurable: does not negotiate the protocol version, as in Alby Hub and Bitkit; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | | | <span class="partial" title="Partial: as in Alby Hub, channels do not sync, because bs omits the block height from Esplora block status">◑</span> | |
@@ -766,8 +765,11 @@ transport of the Rust `jsonrpc` crate, which does not read the chunked
 responses of `bs` (see [BDK](#bdk),
 [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), and refuses a node that reports
 `pruned`. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
-Aqua takes an Electrum server for
-bitcoin only over TLS, with a certificate valid for the host name.
+Aqua 0.5.4 cannot be pointed at `bs`: its
+custom Electrum server setting exists only in debug builds and is not
+yet released. The code requires TLS with a publicly trusted certificate
+for the host name, and its GDK 0.77.9 does not send `server.version`
+(see [Blockstream app](#blockstream-app)).
 LDK Node is the node built into Alby Hub, Bitkit and Zeus (see
 [Alby Hub](#alby-hub)).
 Floresta requires Utreexo proofs from its peers.
