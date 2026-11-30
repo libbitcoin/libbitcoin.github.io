@@ -966,7 +966,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1328,6 +1328,19 @@ broadcast code, connected only to <code>bs</code>. A new native SegWit wallet
 received a payment, then sent all of it (send max, 2 sat/vB) back to the
 sender. The transaction was broadcast through <code>bs</code> and confirmed in the
 next block.</p>
+<p>App 8.0.2 for Android, with <code>bs</code> as its only Electrum server, received a
+mainnet payment, sent part of it at 1 sat/vB, raised the fee of that
+send to 6 sat/vB ("Speed Up"), and returned the rest with "Use Full
+Balance", all broadcast through <code>bs</code> and confirmed. While the original
+send and its replacement were both unconfirmed, the app listed both as
+pending, Coin Control offered the change of both, and with both selected
+it built a transaction spending both, which cannot confirm. The wallet
+balance showed 0, the sum of the worst case <code>bs</code> reports for each
+address, where at least 16,337 sat would remain. <code>bs</code> reports both sides
+of a conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/BlueWallet/BlueWallet/issues/9149">BlueWallet/BlueWallet#9149</a>).
+Once the replacement confirmed, the wallet was correct.</p>
 <h3 id="trezor-suite">Trezor Suite<a class="anchor" href="#trezor-suite" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>Tested with the Suite desktop app, which alone takes a custom Electrum

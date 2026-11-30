@@ -88,7 +88,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -525,6 +525,20 @@ broadcast code, connected only to `bs`. A new native SegWit wallet
 received a payment, then sent all of it (send max, 2 sat/vB) back to the
 sender. The transaction was broadcast through `bs` and confirmed in the
 next block.
+
+App 8.0.2 for Android, with `bs` as its only Electrum server, received a
+mainnet payment, sent part of it at 1 sat/vB, raised the fee of that
+send to 6 sat/vB ("Speed Up"), and returned the rest with "Use Full
+Balance", all broadcast through `bs` and confirmed. While the original
+send and its replacement were both unconfirmed, the app listed both as
+pending, Coin Control offered the change of both, and with both selected
+it built a transaction spending both, which cannot confirm. The wallet
+balance showed 0, the sum of the worst case `bs` reports for each
+address, where at least 16,337 sat would remain. `bs` reports both sides
+of a conflict by design (see [Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[BlueWallet/BlueWallet#9149](https://github.com/BlueWallet/BlueWallet/issues/9149)).
+Once the replacement confirmed, the wallet was correct.
 
 ### Trezor Suite
 
