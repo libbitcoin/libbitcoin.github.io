@@ -9,8 +9,9 @@ use the same interfaces but have not yet been tested.
 | Cell | Result |
 | :-: | ------ |
 | <span class="works">✔</span> | Works: the client did its job end to end. |
+| <span class="configurable">✔</span> | Configurable: it works with a `bs` setting other than the default. |
 | <span class="partial">◑</span> | Partial: some of its features fail. |
-| <span class="blocked">✘</span> | Blocked: it fails. |
+| <span class="blocked">✘</span> | Blocked: protocol non-compliance. |
 | <span class="retest">↻</span> | Retest: the failure is fixed in `bs`, and the client has not been run again. |
 | <span class="expected">○</span> | Expected: untested, but every method the client uses is served. |
 | <span class="no">⊘</span> | No: the client requires methods on that interface that `bs` does not serve, such as bitcoind's wallet methods (see [Node wallet clients](#node-wallet-clients)). |
@@ -27,9 +28,9 @@ Each client links to its notes (§3).
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">✘</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">✘</span> | | | | | | | |
-| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked: LDK Node does not negotiate the protocol version, so it gets 1.0 behaviour">✘</span> | | | | | | | |
+| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
-| [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked: GDK does not negotiate the protocol version, so it gets 1.0, where server.ping and the script hash methods are unknown">✘</span> | | | | | | | |
+| [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
@@ -467,7 +468,7 @@ create` failed with `method_not_found`.
 
 ### Blockstream app
 
-**Status:** blocked over Electrum by a client fault.
+**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
 
 The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
@@ -476,8 +477,9 @@ server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
 test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
 never negotiates the protocol version with `server.version`, and then
 relies on 1.4 behaviour. A connection that does not negotiate gets the
-version that had no negotiation, 1.0, where `server.ping` and the script
-hash methods are unknown, so GDK reports the server as down. GDK uses
+configured minimum, by default 1.0, the version that had no negotiation,
+where `server.ping` and the script hash methods are unknown, so GDK
+reports the server as down. GDK uses
 `rust-electrum-client` 0.24.2, and version 0.25.0 of that library
 negotiates the version on connect
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
@@ -596,7 +598,7 @@ as unreachable, as `bs` does on a local network.
 
 ### Bitkit
 
-**Status:** blocked over Electrum by a client fault.
+**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
 
 Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
 which reads the chain only from an Electrum server set in the app.
@@ -606,11 +608,11 @@ it switches servers, Bitkit itself opens with `server.version` and
 checks the genesis hash from `server.features`, which passes. LDK Node
 then connects with `rust-electrum-client` 0.24.1, which never
 negotiates the protocol version with `server.version`, and then relies
-on 1.4 behaviour. A connection that does not negotiate gets the version
-that had no negotiation, 1.0, so `bs` returns headers from
-`blockchain.headers.subscribe` in the 1.0 format. LDK Node drops each
-connection after that reply, and the app reports the server as
-disconnected. LDK Node's current code uses version 0.25 of that library,
+on 1.4 behaviour. A connection that does not negotiate gets the
+configured minimum, by default 1.0, the version that had no negotiation,
+so `bs` returns headers from `blockchain.headers.subscribe` in the 1.0
+format. LDK Node drops each connection after that reply, and the app
+reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
 [Blockstream app](#blockstream-app), [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
 Reported to Bitkit in

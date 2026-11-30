@@ -152,7 +152,7 @@
   .doc td code { white-space: nowrap; }
   .doc .nw { white-space: nowrap; }
   .doc .works { color: var(--yes); }
-  .doc .partial { color: var(--partial); }
+  .doc .partial, .doc .configurable { color: var(--partial); }
   .doc .blocked { color: var(--rejected); }
   .doc .retest { color: var(--pending); }
   .doc .expected { color: var(--proposed); }
@@ -385,12 +385,16 @@ use the same interfaces but have not yet been tested.</p>
 <td>Works: the client did its job end to end.</td>
 </tr>
 <tr>
+<td style="text-align: center;"><span class="configurable">✔</span></td>
+<td>Configurable: it works with a <code>bs</code> setting other than the default.</td>
+</tr>
+<tr>
 <td style="text-align: center;"><span class="partial">◑</span></td>
 <td>Partial: some of its features fail.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><span class="blocked">✘</span></td>
-<td>Blocked: it fails.</td>
+<td>Blocked: protocol non-compliance.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><span class="retest">↻</span></td>
@@ -480,7 +484,7 @@ Each client links to its notes (§3).</p>
 <td>3.1.1</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked: LDK Node does not negotiate the protocol version, so it gets 1.0 behaviour">✘</span></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -510,7 +514,7 @@ Each client links to its notes (§3).</p>
 <td>5.8.0</td>
 <td><span class="nw">2026-11-29</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked: GDK does not negotiate the protocol version, so it gets 1.0, where server.ping and the script hash methods are unknown">✘</span></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -1274,7 +1278,7 @@ addresses and runes, and its server reported the same block hashes as
 not serve (see <a href="#node-wallet-clients">Node wallet clients</a>). <code>ord wallet
 create</code> failed with <code>method_not_found</code>.</p>
 <h3 id="blockstream-app">Blockstream app<a class="anchor" href="#blockstream-app" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> blocked over Electrum by a client fault.</p>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
 <p>The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
 server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
@@ -1282,8 +1286,9 @@ server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
 test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
 never negotiates the protocol version with <code>server.version</code>, and then
 relies on 1.4 behaviour. A connection that does not negotiate gets the
-version that had no negotiation, 1.0, where <code>server.ping</code> and the script
-hash methods are unknown, so GDK reports the server as down. GDK uses
+configured minimum, by default 1.0, the version that had no negotiation,
+where <code>server.ping</code> and the script hash methods are unknown, so GDK
+reports the server as down. GDK uses
 <code>rust-electrum-client</code> 0.24.2, and version 0.25.0 of that library
 negotiates the version on connect
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
@@ -1381,7 +1386,7 @@ certificate for another host. Zeus's peer latency test, an HTTP request
 to port 8333, reports a peer that closes the connection in under 100 ms
 as unreachable, as <code>bs</code> does on a local network.</p>
 <h3 id="bitkit">Bitkit<a class="anchor" href="#bitkit" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> blocked over Electrum by a client fault.</p>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
 <p>Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
 which reads the chain only from an Electrum server set in the app.
 Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
@@ -1390,11 +1395,11 @@ it switches servers, Bitkit itself opens with <code>server.version</code> and
 checks the genesis hash from <code>server.features</code>, which passes. LDK Node
 then connects with <code>rust-electrum-client</code> 0.24.1, which never
 negotiates the protocol version with <code>server.version</code>, and then relies
-on 1.4 behaviour. A connection that does not negotiate gets the version
-that had no negotiation, 1.0, so <code>bs</code> returns headers from
-<code>blockchain.headers.subscribe</code> in the 1.0 format. LDK Node drops each
-connection after that reply, and the app reports the server as
-disconnected. LDK Node's current code uses version 0.25 of that library,
+on 1.4 behaviour. A connection that does not negotiate gets the
+configured minimum, by default 1.0, the version that had no negotiation,
+so <code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
+format. LDK Node drops each connection after that reply, and the app
+reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
 <a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
 Reported to Bitkit in
