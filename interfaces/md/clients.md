@@ -405,7 +405,8 @@ offered that change. BDK keeps one side of a conflict, the one seen
 last; its Esplora sync gives every unconfirmed transaction the same
 time, so the side kept is decided by transaction id. `bs` reports both
 sides of a conflict by design (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
 Once the replacement confirmed, the wallet was correct.
 
 ### Bitcoin Core
@@ -616,8 +617,9 @@ The BDK wallet paid Zeus and then raised the fee of that payment (see
 [BDK](#bdk)). While both were unconfirmed, Zeus showed one incoming
 payment of the right amount, under the transaction id of the original,
 which the network had dropped. LDK Node keeps its on-chain wallet in
-BDK, which chose that side. Once the replacement confirmed, the wallet
-was correct.
+BDK, which chose that side
+([bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
+Once the replacement confirmed, the wallet was correct.
 
 The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to `bs` over P2P,
