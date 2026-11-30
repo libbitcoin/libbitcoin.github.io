@@ -27,6 +27,7 @@ Each client links to its notes (§3).
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked">✘</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
+| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 3.7.0 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked">✘</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -38,33 +39,32 @@ Each client links to its notes (§3).
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked">✘</span> | | | | | |
+| [Phoenix](#phoenix) | Lightning wallet | master | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | | | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
-| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial">◑</span> | <span class="partial" title="Partial">◑</span> | | | | | | |
+| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
+| [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-29</span> | | | | | | | | <span class="partial" title="Partial">◑</span> | <span class="works" title="Works">✔</span> |
 
 ## 2. Untested
 
 Expected compatibility, from each client's source or documentation. It
-is not a test.
+is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Alby Hub](https://albyhub.com) | Lightning node | | | | | | | | <span class="expected" title="Expected">○</span> | |
-| [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Bitkit](https://bitkit.to) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
-| [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="partial" title="Partial">◑</span> | | |
-| [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked">✘</span> | | | | | <span class="expected" title="Expected">○</span> |
-| [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | | | <span class="expected" title="Expected">○</span> | |
-| [Floresta](https://github.com/getfloresta/Floresta) | Utreexo node | | | | | | | | | <span class="no" title="No">⊘</span> |
-| [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | <span class="expected" title="Expected">○</span> | | | <span class="expected" title="Expected">○</span> | |
-| [Liana](https://wizardsardine.com/liana/) | Wallet | | <span class="expected" title="Expected">○</span> | | <span class="no" title="No">⊘</span> | | | | | |
 | [Nunchuk](https://nunchuk.io) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Phoenix](https://phoenix.acinq.co) | Lightning wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
+| [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
+| [Alby Hub](https://albyhub.com) | Lightning node | | | | | | | | <span class="expected" title="Expected">○</span> | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected">○</span> | | | | | | | |
-| [Zeus](https://zeusln.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
+| [Liana](https://wizardsardine.com/liana/) | Wallet | | <span class="expected" title="Expected">○</span> | | <span class="no" title="No">⊘</span> | | | | | |
+| [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | <span class="expected" title="Expected">○</span> | | | <span class="expected" title="Expected">○</span> | |
+| [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected">○</span> |
+| [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected">○</span> | | <span class="expected" title="Expected">○</span> | | | | <span class="expected" title="Expected">○</span> | |
+| [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked">✘</span> | | | | | <span class="expected" title="Expected">○</span> |
+| [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="partial" title="Partial">◑</span> | | |
+| [Floresta](https://github.com/getfloresta/Floresta) | Utreexo node | | | | | | | | | <span class="no" title="No">⊘</span> |
 
 Custodial wallets, and wallets bound to their provider's backend, have
 no server setting and are not listed. Node platforms such as Umbrel,
@@ -76,6 +76,16 @@ Bitaxe (AxeOS), cgminer and Braiins OS. [Stratum v2](stratum-v2) clients
 include the Stratum V2 reference translator.
 
 ## 3. Notes
+
+Four faults recur across clients and have to be fixed in the clients.
+Each has a tracker issue that links the reports made to each client:
+
+| Fault | Clients | Tracker |
+| ----- | ------- | ------- |
+| TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
+| Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
 
@@ -109,8 +119,7 @@ backends, as the [btcd](btcd) interface reports btcd's reject reasons.
 
 ### Sparrow Wallet
 
-**Status:** works, except while a transaction is replaced: Sparrow then
-counts both sides of the conflict.
+**Status:** works.
 
 Wallets load, and silent payment wallets are scanned and notified over
 `blockchain.silentpayments.subscribe`. Requires the address index, and
@@ -126,7 +135,9 @@ While a transaction and its replacement were both pending, Sparrow listed
 both, counted the outputs of both in its balance (99,067 sat, where the
 public server gave 49,425), and its send max spent both, which cannot
 confirm. `bs` reports both sides of a conflict by design (see
-[Electrum](#electrum)), and Sparrow does not resolve them. Once the
+[Electrum](#electrum)), and Sparrow does not resolve them
+([sparrowwallet/sparrow#2140](https://github.com/sparrowwallet/sparrow/issues/2140),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
 replacement confirmed, the wallet was correct.
 
 ### Specter Desktop
@@ -176,10 +187,19 @@ negative.
 transactions that conflict with each other, such as a transaction and
 its replacement: `get_mempool` lists both and `listunspent` returns the
 outputs of both, until one of them confirms. This is by design, as the
-wallet decides how to present a conflict. Electrum drops conflicting
-transactions from its wallet itself. A transaction that conflicts with a
-confirmed one, such as the loser of a double spend, is no longer
-reported.
+wallet decides how to present a conflict ([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). A transaction
+that conflicts with a confirmed one, such as the loser of a double
+spend, is no longer reported.
+
+Electrum keeps one side of a conflict in its wallet. On regtest, two
+conflicting trees, each a transaction and its child, paid one wallet,
+worth 1.5 BTC to it either way. Electrum showed the side that arrived
+last and changed sides at restarts and history updates. At times it
+showed the child of one side with the other side, a balance of 2.0 BTC,
+and its send max then spent both sides, which cannot confirm. Once one
+side confirmed, the child of the other remained in the wallet as a local
+transaction, counted in its balance
+([spesmilo/electrum#11319](https://github.com/spesmilo/electrum/issues/11319)).
 
 ### SatSage
 
@@ -228,7 +248,7 @@ with a test build.
 
 Fulcrum requires a `Content-Length` header on each bitcoind JSON-RPC response, and
 `bs` sends single responses with chunked transfer encoding, which
-HTTP/1.1 allows. With a test build that sized single responses, Fulcrum
+HTTP/1.1 allows ([libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)). With a test build that sized single responses, Fulcrum
 indexed half of mainnet (to height 483,000) at about 9 blocks a second,
 with ZMQ block notifications. `bs` serves the Electrum interface itself,
 so Fulcrum is not needed in front of it.
@@ -360,12 +380,17 @@ peer can stop when a block arrives.
 **Bitcoind JSON-RPC:** `bs` sends its responses with chunked transfer
 encoding, and the default transport of the Rust `jsonrpc` crate, used
 by `bitcoincore-rpc`, does not read chunked responses
-([bitcoindevkit/bdk-cli#392](https://github.com/bitcoindevkit/bdk-cli/issues/392)).
+([bitcoindevkit/bdk-cli#392](https://github.com/bitcoindevkit/bdk-cli/issues/392),
+[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)).
 A client change that uses the crate's `minreq` transport is approved
 by a reviewer and awaits a maintainer:
 [bitcoindevkit/bdk-cli#393](https://github.com/bitcoindevkit/bdk-cli/pull/393).
 With it, full scans over JSON-RPC work against `bs`. The latest release,
 4.0.0, does not include it.
+
+Broadcasting over Esplora was not tested. BDK's Esplora client sends
+`POST /tx` without a `Content-Type`, which `bs` does not answer (see
+[Zeus](#zeus)).
 
 ### Bitcoin Core
 
@@ -426,7 +451,8 @@ wallet` requires a node wallet.
 ord reads the chain over bitcoind JSON-RPC (`getblockchaininfo`,
 `getblockcount`, `getblockhash`, `getblock`, `getblockheader`,
 `getrawtransaction` and `gettxout`) with the Rust `jsonrpc` crate, which
-does not read the chunked responses of `bs` (see [BDK](#bdk)), so ord
+does not read the chunked responses of `bs` (see [BDK](#bdk),
+[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), so ord
 0.29.1 stops at its first request. Through a proxy that sized the
 responses, ord indexed a regtest chain of 288 blocks, with sats,
 addresses and runes, and its server reported the same block hashes as
@@ -452,7 +478,8 @@ message. `bs` answers a client that does not open with it at its
 minimum protocol version (`electrum.protocol_minimum`, 1.0 by default),
 where `server.ping` and the script hash methods are unknown, so GDK
 reports the server as down. GDK uses `rust-electrum-client` 0.24.2, and
-version 0.25.0 of that library negotiates the version on connect.
+version 0.25.0 of that library negotiates the version on connect
+([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
 
 With `server.version` sent first on each connection, GDK synced the
 wallet's six accounts from `bs` in 8 seconds: 498 transactions, each
@@ -495,17 +522,97 @@ payment signed on the emulator. The transaction was broadcast through
 `bs`, relayed to the miner and confirmed, and Suite showed it with the
 new balance.
 
+### Phoenix
+
+**Status:** partial over Electrum: the methods work, but Phoenix for
+Android cannot connect to `bs` over TLS.
+
+Phoenix reads the chain only over Electrum, through ACINQ's
+lightning-kmp library, and opens with `server.version`. The library's
+own Electrum client tests (lightning-kmp master, 21 tests on mainnet)
+were run against ACINQ's Electrum server and against `bs`. Over TCP,
+`bs` passed 20: fee estimates, transactions, headers, Merkle proofs,
+header and script hash subscriptions, history, unspent outputs and
+parallel requests. The other test expects the server to name itself
+`ElectrumX 1.15.0`.
+
+Over TLS, every connection failed in the handshake. On Android (and on
+the JVM), lightning-kmp uses the TLS client of Ktor, which is limited to
+TLS 1.2, and the TLS of `bs` speaks only TLS 1.3 and does not downgrade.
+ACINQ's server agreed TLS 1.2. Phoenix for Android requires TLS for a
+custom server on a host name or IP address, so it cannot connect to
+`bs` ([libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255)). Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
+and was not tested. The app itself was not tested.
+
+### Zeus
+
+**Status:** partial over Esplora: the wallet syncs and receives, but
+`bs` drops its broadcasts. Works over P2P (embedded lnd).
+
+New Zeus wallets run an embedded LDK Node, which reads the chain from
+an Esplora server set in the app. Zeus 13.2.5 for Android, in an
+emulator with only `bs` as its Esplora server, synced a new wallet and
+received a payment on mainnet; the transaction, its confirmation and
+the fee estimates came from `bs`, identical to Blockstream's Esplora.
+Zeus showed the confirmed payment as pending until the app restarted,
+with `bs` and with Blockstream's server.
+
+The send failed. LDK Node broadcasts through the Rust `esplora-client`
+crate, which posts the transaction to `POST /tx` as hex with no
+`Content-Type`. `bs` reads a body only for a known content type, so it
+drops the connection without a reply ("unexpected body"); Blockstream's
+server accepts the same request. Zeus reported the transaction as sent,
+and it never reached the network. The same signed transaction, posted
+to `bs` with `Content-Type: text/plain`, was accepted and relayed.
+
+The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
+with the configuration Zeus writes, connected only to `bs` over P2P,
+synced to the top in about a minute, passed the two filter header
+checks that Zeus sets, and created addresses across restarts. Zeus's
+default fee estimate URL (`nodes.lightning.computer`) served a
+certificate for another host. Zeus's peer latency test, an HTTP request
+to port 8333, reports a peer that closes the connection in under 100 ms
+as unreachable, as `bs` does on a local network.
+
+### Bitkit
+
+**Status:** blocked over Electrum by a client fault.
+
+Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
+which reads the chain only from an Electrum server set in the app.
+Bitkit 3.1.1 for Android ran in an emulator with `bs` as that server,
+over TCP: Bitkit checks a TLS certificate against the host name. Before
+it switches servers, Bitkit itself opens with `server.version` and
+checks the genesis hash from `server.features`, which passes. LDK Node
+then connects with `rust-electrum-client` 0.24.1, which never sends
+`server.version`, so `bs` answers at its minimum protocol version
+(`electrum.protocol_minimum`, 1.0 by default) and returns headers from
+`blockchain.headers.subscribe` in the 1.0 format. LDK Node drops each
+connection after that reply, and the app reports the server as
+disconnected. LDK Node's current code uses version 0.25 of that library,
+which negotiates the version on connect (see
+[Blockstream app](#blockstream-app), [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
+Reported to Bitkit in
+[synonymdev/bitkit-android#2206](https://github.com/synonymdev/bitkit-android/issues/2206).
+
+With `server.version` sent first on each connection, the wallet synced,
+read fee estimates, and received a payment on mainnet, and Bitkit's own
+send max broadcast a transaction through `bs` with
+`blockchain.transaction.broadcast`.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the `simple_http`
 transport of the Rust `jsonrpc` crate, which does not read the chunked
-responses of `bs` (see [BDK](#bdk)), and refuses a node that reports
-`pruned`. Zeus and Blixt require client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
-Bitkit takes an Electrum server over TCP or TLS. Aqua takes one for
+responses of `bs` (see [BDK](#bdk),
+[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), and refuses a node that reports
+`pruned`. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+Aqua takes an Electrum server for
 bitcoin only over TLS, with a certificate valid for the host name.
 Alby Hub's built-in node (LDK) takes an Esplora server
-(`LDK_ESPLORA_SERVER`), and Alby Hub can instead use an lnd or Core
+(`LDK_ESPLORA_SERVER`), which cannot broadcast to `bs` (see
+[Zeus](#zeus)), and Alby Hub can instead use an lnd or Core
 Lightning node.
 Floresta requires Utreexo proofs from its peers.
 
