@@ -33,7 +33,7 @@ omits the block height from Esplora block status, which the channels of
 | [Alby Hub](#alby-hub) | Lightning node | 1.24.8 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | | | | <span class="partial" title="Partial: on-chain payments work; channels do not, because bs omits the block height from Esplora block status">◑</span> | |
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">☹</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
-| [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
+| [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-30</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
 | [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
@@ -90,7 +90,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -461,6 +461,17 @@ on regtest, with `bs` in place of its two electrs servers, passed 12 of
 second account (signed by the simulator, broadcast through `bs`, relayed
 to the miner and confirmed), watch-only accounts, AOPP and account
 details.
+
+A further test on regtest had Bitcoin Core pay the app 1 BTC with
+replace-by-fee and then raise the fee (`bumpfee`). While the payment and
+its replacement were both unconfirmed, the app listed both as received
+and showed 2 BTC incoming, where 1 BTC is correct; `get_balance` from
+`bs` reported 1 BTC. The app counts every output it holds that is not
+spent, without detecting conflicts. `bs` reports both sides of a
+conflict by design (see [Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+Once the replacement confirmed, the wallet was correct. The app has no
+fee-bump action, so only the receiving side was tested.
 
 ### ord
 

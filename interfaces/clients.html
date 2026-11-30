@@ -487,7 +487,7 @@ omits the block height from Esplora block status, which the channels of
 <td><a href="#bitboxapp">BitBoxApp</a></td>
 <td>Hardware wallet app</td>
 <td>4.53.1</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span></td>
 <td style="text-align: center;"></td>
@@ -970,7 +970,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1279,6 +1279,16 @@ on regtest, with <code>bs</code> in place of its two electrs servers, passed 12 
 second account (signed by the simulator, broadcast through <code>bs</code>, relayed
 to the miner and confirmed), watch-only accounts, AOPP and account
 details.</p>
+<p>A further test on regtest had Bitcoin Core pay the app 1 BTC with
+replace-by-fee and then raise the fee (<code>bumpfee</code>). While the payment and
+its replacement were both unconfirmed, the app listed both as received
+and showed 2 BTC incoming, where 1 BTC is correct; <code>get_balance</code> from
+<code>bs</code> reported 1 BTC. The app counts every output it holds that is not
+spent, without detecting conflicts. <code>bs</code> reports both sides of a
+conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
+Once the replacement confirmed, the wallet was correct. The app has no
+fee-bump action, so only the receiving side was tested.</p>
 <h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
 wallet</code> requires a node wallet.</p>
