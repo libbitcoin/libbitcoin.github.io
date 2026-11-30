@@ -26,11 +26,11 @@ All known incompatibilities are a result of client protocol
 non-compliance, with two exceptions: [Phoenix](#phoenix) is limited to
 TLS 1.2, which `bs` does not support for security reasons, and `bs`
 omits the block height from Esplora block status, which the channels of
-[Alby Hub](#alby-hub) require (fix pending).
+[Alby Hub](#alby-hub) require.
 
 | Client | Kind | Version | Date | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | ------- | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Alby Hub](#alby-hub) | Lightning node | 1.24.8 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | | | | <span class="partial" title="Partial: on-chain payments work; channels do not, because bs omits the block height from Esplora block status (fix pending)">◑</span> | |
+| [Alby Hub](#alby-hub) | Lightning node | 1.24.8 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | | | | <span class="partial" title="Partial: on-chain payments work; channels do not, because bs omits the block height from Esplora block status">◑</span> | |
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
 | [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">☹</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-29</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
@@ -65,7 +65,7 @@ is not a test. Clients are listed with the most widely used first.
 | [Aqua](https://aqua.net) | Wallet | | <span class="expected" title="Expected: untested; requires TLS with a certificate valid for the host name">○</span> | | | | | | | |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | | | | |
 | [Liana](https://wizardsardine.com/liana/) | Wallet | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
-| [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="configurable" title="Configurable: does not negotiate the protocol version, as in Alby Hub and Bitkit; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | | | <span class="partial" title="Partial: as in Alby Hub, channels do not sync, because bs omits the block height from Esplora block status (fix pending)">◑</span> | |
+| [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="configurable" title="Configurable: does not negotiate the protocol version, as in Alby Hub and Bitkit; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | | | <span class="partial" title="Partial: as in Alby Hub, channels do not sync, because bs omits the block height from Esplora block status">◑</span> | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected: untested; requires client filters">○</span> |
 | [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
@@ -682,7 +682,7 @@ Nunchuk sends batched requests only to servers it knows by name, and
 
 **Status:** works over bitcoind JSON-RPC, and over Electrum with
 `electrum.protocol_minimum = 1.4`. Over Esplora its channels do not
-work until `bs` sends the block height in block status.
+work, because `bs` does not send the block height in block status.
 
 Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
 with `bs` as its only chain source. Bitcoin Core mined, and an lnd node
@@ -702,8 +702,7 @@ step worked.
 Over Esplora, on-chain payments worked, but no channel became usable.
 LDK Node checks each confirmed channel transaction with
 `GET /block/:hash/status` and requires the block height in the reply,
-which `bs` does not send, so it repeated its sync without end. With the
-height added to `bs` every step worked; that fix is pending.
+which `bs` does not send, so it repeated its sync without end.
 
 Alby Hub can also run on an [lnd](#lnd) or [Core Lightning](#core-lightning)
 node instead of its built-in one.
