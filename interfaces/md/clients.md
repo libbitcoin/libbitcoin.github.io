@@ -41,6 +41,7 @@ configured minimum instead of the specified 1.4, which affects
 | [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
+| [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-01</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
@@ -69,7 +70,6 @@ is not a test. Clients are listed with the most widely used first.
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
-| [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="expected" title="Expected: untested; every btcd method it uses is served, and lnd uses it on the btcd backend">○</span> | | |
 | [Floresta](https://github.com/getfloresta/Floresta) | Utreexo node | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers">⊘</span> |
 
 Custodial wallets, and wallets bound to their provider's backend, have
@@ -90,7 +90,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
 
@@ -902,6 +902,36 @@ estimates, so fee estimation was not tested. The Lightning gateway
 (`gatewayd`) was not tested; it runs Fedimint's build of LDK Node 0.7.1
 (see [LDK Node](#ldk-node)) or connects to an lnd node (see
 [lnd](#lnd)).
+
+### btcwallet
+
+**Status:** works over the [btcd](btcd) interface. Its SPV mode syncs
+and receives over P2P but cannot send.
+
+Tested with btcwallet 0.18.1 on regtest, alongside btcd 0.27.0 as the
+reference: two wallets from the same seed, one on `bs` and one on btcd,
+and the same pair in SPV mode (`--usespv`). Payments to legacy,
+P2SH-SegWit and bech32 addresses, a send broadcast through `bs`, a
+restart with blocks and a payment mined while the wallet was stopped,
+and a restore from the seed all gave the same transactions, coins and
+balance on `bs` as on btcd, in both modes. Over the btcd interface the
+wallet shows an incoming payment as soon as it is in the pool, as on
+btcd.
+
+While a payment and its replacement (Bitcoin Core `bumpfee`) were both
+unconfirmed, the wallet counted both, twice the amount received. It does
+the same on btcd: btcd sends the replacement and has no notification for
+the replaced transaction, and the wallet does not notice that both spend
+the same input, as the input is not its own. `bs` reports both sides of
+a conflict by design (see [Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+Once the replacement confirmed, the wallet was correct.
+
+In SPV mode the wallet sees no unconfirmed transactions, and sending
+fails with "insufficient funds" while it shows a confirmed balance,
+against `bs` and against btcd alike. Its light client is neutrino, which
+announces transactions in a way `bs` does not request (see
+[Blixt](#blixt)).
 
 ### Untested clients
 

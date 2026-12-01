@@ -591,6 +591,21 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 </tr>
 <tr>
+<td><a href="#btcwallet">btcwallet</a></td>
+<td>Wallet daemon</td>
+<td>0.18.1</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span></td>
+</tr>
+<tr>
 <td><a href="#core-lightning">Core Lightning</a></td>
 <td>Lightning node</td>
 <td>26.06.10</td>
@@ -911,19 +926,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"><span class="expected" title="Expected: untested; every message it uses is served">○</span></td>
 </tr>
 <tr>
-<td><a href="https://github.com/btcsuite/btcwallet">btcwallet</a></td>
-<td>Wallet daemon</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every btcd method it uses is served, and lnd uses it on the btcd backend">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
 <td><a href="https://github.com/getfloresta/Floresta">Floresta</a></td>
 <td>Utreexo node</td>
 <td style="text-align: center;"></td>
@@ -969,7 +971,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a>, <a href="#btcwallet">btcwallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1654,6 +1656,31 @@ estimates, so fee estimation was not tested. The Lightning gateway
 (<code>gatewayd</code>) was not tested; it runs Fedimint's build of LDK Node 0.7.1
 (see <a href="#ldk-node">LDK Node</a>) or connects to an lnd node (see
 <a href="#lnd">lnd</a>).</p>
+<h3 id="btcwallet">btcwallet<a class="anchor" href="#btcwallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over the <a href="btcd.html">btcd</a> interface. Its SPV mode syncs
+and receives over P2P but cannot send.</p>
+<p>Tested with btcwallet 0.18.1 on regtest, alongside btcd 0.27.0 as the
+reference: two wallets from the same seed, one on <code>bs</code> and one on btcd,
+and the same pair in SPV mode (<code>--usespv</code>). Payments to legacy,
+P2SH-SegWit and bech32 addresses, a send broadcast through <code>bs</code>, a
+restart with blocks and a payment mined while the wallet was stopped,
+and a restore from the seed all gave the same transactions, coins and
+balance on <code>bs</code> as on btcd, in both modes. Over the btcd interface the
+wallet shows an incoming payment as soon as it is in the pool, as on
+btcd.</p>
+<p>While a payment and its replacement (Bitcoin Core <code>bumpfee</code>) were both
+unconfirmed, the wallet counted both, twice the amount received. It does
+the same on btcd: btcd sends the replacement and has no notification for
+the replaced transaction, and the wallet does not notice that both spend
+the same input, as the input is not its own. <code>bs</code> reports both sides of
+a conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
+Once the replacement confirmed, the wallet was correct.</p>
+<p>In SPV mode the wallet sees no unconfirmed transactions, and sending
+fails with "insufficient funds" while it shows a confirmed balance,
+against <code>bs</code> and against btcd alike. Its light client is neutrino, which
+announces transactions in a way <code>bs</code> does not request (see
+<a href="#blixt">Blixt</a>).</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
