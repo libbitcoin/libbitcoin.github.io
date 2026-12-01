@@ -1,10 +1,9 @@
 # Client Compatibility
 
 The interfaces of `bs` are drop-ins for the interfaces of other servers,
-so that existing clients can use `bs` unchanged. These matrices show,
-for each client, the interfaces it uses and how it fares on each against
-`bs`: first the clients that have been run against `bs`, then those that
-use the same interfaces but have not yet been tested.
+so that existing clients can use `bs` unchanged. This matrix shows,
+for each client that has been run against `bs`, the interfaces it uses
+and how it fares on each.
 
 | Cell | Result |
 | :-: | ------ |
@@ -13,7 +12,6 @@ use the same interfaces but have not yet been tested.
 | <span class="partial">◑</span> | Partial: some of its features fail. |
 | <span class="blocked">☹</span> | Blocked: protocol non-compliance. |
 | <span class="retest">↻</span> | Retest: the failure is fixed in `bs`, and the client has not been run again. |
-| <span class="expected">○</span> | Expected: untested, but every method the client uses is served. |
 | <span class="no">⊘</span> | No: the client requires methods on that interface that `bs` does not serve, such as bitcoind's wallet methods (see [Node wallet clients](#node-wallet-clients)). |
 
 A blank cell is an interface the client does not use. Hover over a mark other than ✔ for the reason.
@@ -64,24 +62,7 @@ configured minimum instead of the specified 1.4, which affects
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-30</span> | | | | | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 
-## 2. Untested
-
-Expected compatibility, from each client's source or documentation. It
-is not a test. Clients are listed with the most widely used first.
-
-| Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
-| ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-
-Custodial wallets, and wallets bound to their provider's backend, have
-no server setting and are not listed. Node platforms such as Umbrel,
-Start9 and RaspiBlitz host a node and its clients rather than connect
-to one.
-
-[Stratum v1](stratum-v1) clients are mining devices and proxies, such as
-Bitaxe (AxeOS), cgminer and Braiins OS. [Stratum v2](stratum-v2) clients
-include the Stratum V2 reference translator.
-
-## 3. Notes
+## 2. Notes
 
 Five faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:

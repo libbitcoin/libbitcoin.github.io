@@ -369,10 +369,9 @@
 
   <article class="doc">
 <p>The interfaces of <code>bs</code> are drop-ins for the interfaces of other servers,
-so that existing clients can use <code>bs</code> unchanged. These matrices show,
-for each client, the interfaces it uses and how it fares on each against
-<code>bs</code>: first the clients that have been run against <code>bs</code>, then those that
-use the same interfaces but have not yet been tested.</p>
+so that existing clients can use <code>bs</code> unchanged. This matrix shows,
+for each client that has been run against <code>bs</code>, the interfaces it uses
+and how it fares on each.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -400,10 +399,6 @@ use the same interfaces but have not yet been tested.</p>
 <tr>
 <td style="text-align: center;"><span class="retest">↻</span></td>
 <td>Retest: the failure is fixed in <code>bs</code>, and the client has not been run again.</td>
-</tr>
-<tr>
-<td style="text-align: center;"><span class="expected">○</span></td>
-<td>Expected: untested, but every method the client uses is served.</td>
 </tr>
 <tr>
 <td style="text-align: center;"><span class="no">⊘</span></td>
@@ -922,49 +917,7 @@ configured minimum instead of the specified 1.4, which affects
 </tr>
 </tbody>
 </table></div>
-<h2 id="2-untested">2. Untested<a class="anchor" href="#2-untested" aria-label="Link to this section">#</a></h2>
-<p>Expected compatibility, from each client's source or documentation. It
-is not a test. Clients are listed with the most widely used first.</p>
-<div class="scroller"><table>
-<thead>
-<tr>
-<th>Client</th>
-<th>Kind</th>
-<th style="text-align: center;"><a href="native.html">Native</a></th>
-<th style="text-align: center;"><a href="electrum.html">Electrum</a></th>
-<th style="text-align: center;"><a href="sparrow.html">Sparrow</a></th>
-<th style="text-align: center;"><a href="bitcoind-rpc.html">Bitcoind<br>JSON-RPC</a></th>
-<th style="text-align: center;"><a href="bitcoind-rest.html">Bitcoind<br>REST</a></th>
-<th style="text-align: center;"><a href="zeromq.html">ZMQ</a></th>
-<th style="text-align: center;"><a href="btcd.html">BTCD</a></th>
-<th style="text-align: center;"><a href="esplora.html">Esplora</a></th>
-<th style="text-align: center;"><a href="p2p.html">P2P</a></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-<td></td>
-</tr>
-</tbody>
-</table></div>
-<p>Custodial wallets, and wallets bound to their provider's backend, have
-no server setting and are not listed. Node platforms such as Umbrel,
-Start9 and RaspiBlitz host a node and its clients rather than connect
-to one.</p>
-<p><a href="stratum-v1.html">Stratum v1</a> clients are mining devices and proxies, such as
-Bitaxe (AxeOS), cgminer and Braiins OS. <a href="stratum-v2.html">Stratum v2</a> clients
-include the Stratum V2 reference translator.</p>
-<h2 id="3-notes">3. Notes<a class="anchor" href="#3-notes" aria-label="Link to this section">#</a></h2>
+<h2 id="2-notes">2. Notes<a class="anchor" href="#2-notes" aria-label="Link to this section">#</a></h2>
 <p>Five faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:</p>
 <div class="scroller"><table>
