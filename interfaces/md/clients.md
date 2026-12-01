@@ -43,7 +43,7 @@ configured minimum instead of the specified 1.4, which affects
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-01</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
-| [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
+| [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
@@ -916,7 +916,8 @@ unset. For everything else, such as the top of the chain, the pool, fee
 estimates and broadcasts, it uses bitcoind JSON-RPC through the
 `simple_http` transport of the Rust `jsonrpc` crate (0.21), which does
 not read chunked responses (see [BDK](#bdk),
-[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)):
+[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253),
+[romanz/electrs#1376](https://github.com/romanz/electrs/issues/1376)):
 electrs stops at start with "The server replied with a chunked response
 which is not supported". HTTP/1.1 requires every recipient to read
 chunked responses (RFC 9112, section 6.1).

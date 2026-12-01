@@ -628,7 +628,7 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span></td>
 <td style="text-align: center;"><span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -1669,7 +1669,8 @@ unset. For everything else, such as the top of the chain, the pool, fee
 estimates and broadcasts, it uses bitcoind JSON-RPC through the
 <code>simple_http</code> transport of the Rust <code>jsonrpc</code> crate (0.21), which does
 not read chunked responses (see <a href="#bdk">BDK</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>):
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>,
+<a href="https://github.com/romanz/electrs/issues/1376">romanz/electrs#1376</a>):
 electrs stops at start with "The server replied with a chunked response
 which is not supported". HTTP/1.1 requires every recipient to read
 chunked responses (RFC 9112, section 6.1).</p>
