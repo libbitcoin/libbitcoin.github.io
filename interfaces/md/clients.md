@@ -23,8 +23,11 @@ A blank cell is an interface the client does not use. Hover over a mark other th
 Results are for the `bs` master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with one exception: [Phoenix](#phoenix) is limited to
-TLS 1.2, which `bs` does not support for security reasons.
+non-compliance, with two exceptions: [Phoenix](#phoenix) is limited to
+TLS 1.2, which `bs` does not support for security reasons, and `bs`
+negotiates a `server.version` without a protocol version at its
+configured minimum instead of the specified 1.4, which affects
+[Stack Wallet](#stack-wallet).
 
 | Client | Kind | Version | Date | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | ------- | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -51,6 +54,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
+| [Stack Wallet](#stack-wallet) | Wallet | 2.7.5 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: opens with server.version without a protocol version, which bs negotiates at its minimum instead of 1.4; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-30</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-30</span> | | | | | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
@@ -62,7 +66,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | | | | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected: untested; requires client filters">○</span> |
 | [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
@@ -808,6 +811,25 @@ Over Electrum, LDK Node does not negotiate the protocol version
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)),
 and it cannot sync with `bs` defaults, as in Alby Hub and Bitkit. With
 `electrum.protocol_minimum = 1.4` it works.
+
+### Stack Wallet
+
+**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
+
+Stack Wallet 2.7.5 for Linux ran on mainnet against `bs`, restoring the
+public BIP39 test wallet ("abandon … about"); its Android app uses the
+same Electrum code. Stack Wallet opens each connection with
+`server.version` without arguments. The protocol defines that call as
+`server.version(client_name="", protocol_version="1.4")`, so the request
+asks for 1.4. `bs` negotiates a missing protocol version at
+`electrum.protocol_minimum`, 1.0 by default, rejects the wallet's
+`blockchain.scripthash.get_history` requests at 1.0, and the restore
+fails with "JSON-RPC error 1: bad_request".
+
+With `electrum.protocol_minimum = 1.4`, or with the request's arguments
+supplied as `["", "1.4"]`, the restore completed without errors, and the
+balance and transaction history were identical to those from Stack
+Wallet's own server.
 
 ### Untested clients
 

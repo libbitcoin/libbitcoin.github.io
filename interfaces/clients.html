@@ -415,8 +415,11 @@ use the same interfaces but have not yet been tested.</p>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with one exception: <a href="#phoenix">Phoenix</a> is limited to
-TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
+non-compliance, with two exceptions: <a href="#phoenix">Phoenix</a> is limited to
+TLS 1.2, which <code>bs</code> does not support for security reasons, and <code>bs</code>
+negotiates a <code>server.version</code> without a protocol version at its
+configured minimum instead of the specified 1.4, which affects
+<a href="#stack-wallet">Stack Wallet</a>.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -782,6 +785,21 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#stack-wallet">Stack Wallet</a></td>
+<td>Wallet</td>
+<td>2.7.5</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: opens with server.version without a protocol version, which bs negotiates at its minimum instead of 1.4; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#trezor-suite">Trezor Suite</a></td>
 <td>Hardware wallet app</td>
 <td>26.11.2</td>
@@ -848,19 +866,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><a href="https://stackwallet.com">Stack Wallet</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
 <tr>
 <td><a href="https://blixtwallet.com">Blixt</a></td>
 <td>Lightning wallet</td>
@@ -1563,6 +1568,21 @@ credential is configured.</p>
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
 and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
 <code>electrum.protocol_minimum = 1.4</code> it works.</p>
+<h3 id="stack-wallet">Stack Wallet<a class="anchor" href="#stack-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>Stack Wallet 2.7.5 for Linux ran on mainnet against <code>bs</code>, restoring the
+public BIP39 test wallet ("abandon … about"); its Android app uses the
+same Electrum code. Stack Wallet opens each connection with
+<code>server.version</code> without arguments. The protocol defines that call as
+<code>server.version(client_name="", protocol_version="1.4")</code>, so the request
+asks for 1.4. <code>bs</code> negotiates a missing protocol version at
+<code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
+<code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
+fails with "JSON-RPC error 1: bad_request".</p>
+<p>With <code>electrum.protocol_minimum = 1.4</code>, or with the request's arguments
+supplied as <code>["", "1.4"]</code>, the restore completed without errors, and the
+balance and transaction history were identical to those from Stack
+Wallet's own server.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
