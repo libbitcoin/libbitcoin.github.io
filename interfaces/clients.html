@@ -531,6 +531,21 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 </tr>
 <tr>
+<td><a href="#blixt">Blixt</a></td>
+<td>Lightning wallet</td>
+<td>0.9.0</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span></td>
+</tr>
+<tr>
 <td><a href="#blockstream-app">Blockstream app</a></td>
 <td>Wallet</td>
 <td>5.8.0</td>
@@ -678,7 +693,7 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span></td>
 </tr>
 <tr>
 <td><a href="#mempool">mempool</a></td>
@@ -868,19 +883,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://blixtwallet.com">Blixt</a></td>
-<td>Lightning wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; requires client filters">○</span></td>
-</tr>
-<tr>
 <td><a href="https://fedimint.org">Fedimint</a></td>
 <td>Federation</td>
 <td style="text-align: center;"></td>
@@ -942,7 +944,7 @@ to one.</p>
 Bitaxe (AxeOS), cgminer and Braiins OS. <a href="stratum-v2.html">Stratum v2</a> clients
 include the Stratum V2 reference translator.</p>
 <h2 id="3-notes">3. Notes<a class="anchor" href="#3-notes" aria-label="Link to this section">#</a></h2>
-<p>Four faults recur across clients and have to be fixed in the clients.
+<p>Five faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:</p>
 <div class="scroller"><table>
 <thead>
@@ -973,17 +975,26 @@ Each has a tracker issue that links the reports made to each client:</p>
 <td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a>, <a href="#liana">Liana</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
+<tr>
+<td>Transactions announced with <code>MSG_WITNESS_TX</code> in <code>inv</code>, which BIP144 reserves for <code>getdata</code> (neutrino)</td>
+<td><a href="#blixt">Blixt</a>, <a href="#lnd">lnd</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-node/issues/1301">libbitcoin-node#1301</a></td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="lnd">lnd<a class="anchor" href="#lnd" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works on the bitcoind (JSON-RPC and ZMQ), btcd and neutrino
-(P2P) backends.</p>
+<p><strong>Status:</strong> works on the bitcoind (JSON-RPC and ZMQ) and btcd backends.
+On the neutrino (P2P) backend it syncs and receives but cannot broadcast
+through <code>bs</code>, a fault of neutrino (see <a href="#blixt">Blixt</a>).</p>
 <p><strong>bitcoind backend:</strong> wallet creation, <code>newaddress</code> (P2WKH, NP2WKH,
 P2TR), restart with addresses, graph sync and channel validation, and
 wallet recovery work. ZMQ blocks arrive within a second of validation.</p>
 <p><strong>neutrino backend:</strong> recovery of a wallet from 2019 (366,000 blocks) took
 about 15 minutes and found every reference transaction. Requires a store
-created with <code>node.provide_filters</code>.</p>
+created with <code>node.provide_filters</code>. lnd 0.20.0 on regtest could not
+send: neutrino announced the transaction with an <code>inv</code> of type
+<code>MSG_WITNESS_TX</code>, <code>bs</code> did not request it, and lnd logged that no peer
+replied. lnd 0.21 uses neutrino 0.17.1, which announces the same way.</p>
 <p><strong>btcd backend:</strong> lnd syncs its wallet with <a href="btcd.html#rescan"><code>rescan</code></a>,
 which <code>bs</code> answers from the address index. A wallet with addresses
 finishes syncing within a second of start, including after a restart,
@@ -1587,13 +1598,43 @@ completed without errors, and the balance and transaction history were
 identical to those from Stack Wallet's own server. With
 <code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
 arguments at 1.4.</p>
+<h3 id="blixt">Blixt<a class="anchor" href="#blixt" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> syncs and receives over P2P. It cannot broadcast through
+<code>bs</code>, because neutrino, the light client inside it, violates BIP144.</p>
+<p>Blixt 0.9.0 runs an embedded lnd (0.20.0 with Blixt's patches) on the
+neutrino backend, the only chain backend of its release builds. Tested
+for Android in an emulator on mainnet, with <code>bs</code> as the only Bitcoin node
+set in the app. The release is built for arm64 only and was repacked to
+extract its native libraries, which the emulator's ARM translation
+needs; its code is unchanged. Blixt starts lnd with its default peers
+before the node setting applies, so the chain data was deleted and
+synced again: headers and filter headers from the genesis block to the
+top came from <code>bs</code> alone in about 5 minutes. A payment to the wallet
+appeared on its on-chain screen once confirmed; neutrino does not see
+unconfirmed transactions. lnd 0.20.0 with the configuration Blixt writes
+also synced from <code>bs</code> alone, in about 4 minutes.</p>
+<p>Sending fails. neutrino announces a transaction with an <code>inv</code> of type
+<code>MSG_WITNESS_TX</code>. BIP144 reserves that type for <code>getdata</code> and requires
+<code>MSG_TX</code> in <code>inv</code>, so <code>bs</code> does not request the transaction, and it never
+leaves the wallet. Bitcoin Core and btcd tolerate the violation, which is
+why it went unnoticed. The bug is in neutrino and therefore in every
+wallet built on it: all neutrino releases up to 0.18.0 announce this way,
+lnd 0.20 and 0.21 pin neutrino 0.16.1 and 0.17.1, and Blixt embeds lnd
+0.20. neutrino has fixed it on its master branch
+(<a href="https://github.com/lightninglabs/neutrino/issues/384">lightninglabs/neutrino#384</a>),
+not yet in a release
+(<a href="https://github.com/libbitcoin/libbitcoin-node/issues/1301">libbitcoin-node#1301</a>).
+With a public btcd node added as a second peer in the app, the stuck
+payment went out within seconds and confirmed.</p>
+<p>Blixt's default fee estimate URL (<code>nodes.lightning.computer</code>) served a
+certificate for another host, as in <a href="#zeus">Zeus</a>.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
 transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
 responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), and refuses a node that reports
-<code>pruned</code>. Blixt requires client filters.
+<code>pruned</code>.
 Aqua 0.5.4 cannot be pointed at <code>bs</code>: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate

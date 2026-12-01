@@ -37,6 +37,7 @@ configured minimum instead of the specified 1.4, which affects
 | [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-30</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
 | [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
+| [Blixt](#blixt) | Lightning wallet | 0.9.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
@@ -46,7 +47,7 @@ configured minimum instead of the specified 1.4, which affects
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span> | | | | <span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span> | |
 | [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
 | [Liana](#liana) | Wallet | 16.0 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
-| [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
+| [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
 | [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-11-30</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | | |
@@ -66,7 +67,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected: untested; requires client filters">○</span> |
 | [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
 | [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="expected" title="Expected: untested; every btcd method it uses is served, and lnd uses it on the btcd backend">○</span> | | |
@@ -83,7 +83,7 @@ include the Stratum V2 reference translator.
 
 ## 3. Notes
 
-Four faults recur across clients and have to be fixed in the clients.
+Five faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:
 
 | Fault | Clients | Tracker |
@@ -92,11 +92,13 @@ Each has a tracker issue that links the reports made to each client:
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
 | [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
+| Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
 
 ### lnd
 
-**Status:** works on the bitcoind (JSON-RPC and ZMQ), btcd and neutrino
-(P2P) backends.
+**Status:** works on the bitcoind (JSON-RPC and ZMQ) and btcd backends.
+On the neutrino (P2P) backend it syncs and receives but cannot broadcast
+through `bs`, a fault of neutrino (see [Blixt](#blixt)).
 
 **bitcoind backend:** wallet creation, `newaddress` (P2WKH, NP2WKH,
 P2TR), restart with addresses, graph sync and channel validation, and
@@ -104,7 +106,10 @@ wallet recovery work. ZMQ blocks arrive within a second of validation.
 
 **neutrino backend:** recovery of a wallet from 2019 (366,000 blocks) took
 about 15 minutes and found every reference transaction. Requires a store
-created with `node.provide_filters`.
+created with `node.provide_filters`. lnd 0.20.0 on regtest could not
+send: neutrino announced the transaction with an `inv` of type
+`MSG_WITNESS_TX`, `bs` did not request it, and lnd logged that no peer
+replied. lnd 0.21 uses neutrino 0.17.1, which announces the same way.
 
 **btcd backend:** lnd syncs its wallet with [`rescan`](btcd#rescan),
 which `bs` answers from the address index. A wallet with addresses
@@ -834,6 +839,41 @@ identical to those from Stack Wallet's own server. With
 `electrum.protocol_minimum = 1.4`, `bs` negotiates the request without
 arguments at 1.4.
 
+### Blixt
+
+**Status:** syncs and receives over P2P. It cannot broadcast through
+`bs`, because neutrino, the light client inside it, violates BIP144.
+
+Blixt 0.9.0 runs an embedded lnd (0.20.0 with Blixt's patches) on the
+neutrino backend, the only chain backend of its release builds. Tested
+for Android in an emulator on mainnet, with `bs` as the only Bitcoin node
+set in the app. The release is built for arm64 only and was repacked to
+extract its native libraries, which the emulator's ARM translation
+needs; its code is unchanged. Blixt starts lnd with its default peers
+before the node setting applies, so the chain data was deleted and
+synced again: headers and filter headers from the genesis block to the
+top came from `bs` alone in about 5 minutes. A payment to the wallet
+appeared on its on-chain screen once confirmed; neutrino does not see
+unconfirmed transactions. lnd 0.20.0 with the configuration Blixt writes
+also synced from `bs` alone, in about 4 minutes.
+
+Sending fails. neutrino announces a transaction with an `inv` of type
+`MSG_WITNESS_TX`. BIP144 reserves that type for `getdata` and requires
+`MSG_TX` in `inv`, so `bs` does not request the transaction, and it never
+leaves the wallet. Bitcoin Core and btcd tolerate the violation, which is
+why it went unnoticed. The bug is in neutrino and therefore in every
+wallet built on it: all neutrino releases up to 0.18.0 announce this way,
+lnd 0.20 and 0.21 pin neutrino 0.16.1 and 0.17.1, and Blixt embeds lnd
+0.20. neutrino has fixed it on its master branch
+([lightninglabs/neutrino#384](https://github.com/lightninglabs/neutrino/issues/384)),
+not yet in a release
+([libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301)).
+With a public btcd node added as a second peer in the app, the stuck
+payment went out within seconds and confirmed.
+
+Blixt's default fee estimate URL (`nodes.lightning.computer`) served a
+certificate for another host, as in [Zeus](#zeus).
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
@@ -841,7 +881,7 @@ through 1.7. electrs reads bitcoind JSON-RPC with the `simple_http`
 transport of the Rust `jsonrpc` crate, which does not read the chunked
 responses of `bs` (see [BDK](#bdk),
 [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), and refuses a node that reports
-`pruned`. Blixt requires client filters.
+`pruned`.
 Aqua 0.5.4 cannot be pointed at `bs`: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate
