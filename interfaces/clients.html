@@ -416,8 +416,11 @@ use the same interfaces but have not yet been tested.</p>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with the exception of <a href="#phoenix">Phoenix</a>, which is
-limited to TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
+non-compliance, with two exceptions: <a href="#phoenix">Phoenix</a> is limited to
+TLS 1.2, which <code>bs</code> does not support for security reasons, and <code>bs</code>
+negotiates a <code>server.version</code> without a protocol version at its
+configured minimum instead of the specified 1.4, which affects
+<a href="#stack-wallet">Stack Wallet</a>.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -437,6 +440,21 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="#alby-hub">Alby Hub</a></td>
+<td>Lightning node</td>
+<td>1.24.8</td>
+<td><span class="nw">2026-11-30</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+</tr>
 <tr>
 <td><a href="#ashigaru">Ashigaru</a></td>
 <td>Wallet</td>
@@ -471,7 +489,7 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 <td><a href="#bitboxapp">BitBoxApp</a></td>
 <td>Hardware wallet app</td>
 <td>4.53.1</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span></td>
 <td style="text-align: center;"></td>
@@ -486,7 +504,7 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 <td><a href="#bitkit">Bitkit</a></td>
 <td>Lightning wallet</td>
 <td>3.1.1</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
 <td style="text-align: center;"></td>
@@ -618,6 +636,36 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#ldk-node">LDK Node</a></td>
+<td>Lightning library</td>
+<td>0.7.1</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td><a href="#liana">Liana</a></td>
+<td>Wallet</td>
+<td>16.0</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#lnd">lnd</a></td>
 <td>Lightning node</td>
 <td>0.21.8</td>
@@ -738,10 +786,25 @@ limited to TLS 1.2, which <code>bs</code> does not support for security reasons.
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#stack-wallet">Stack Wallet</a></td>
+<td>Wallet</td>
+<td>2.7.5</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: opens with server.version without a protocol version, which bs negotiates at its minimum instead of 1.4; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#trezor-suite">Trezor Suite</a></td>
 <td>Hardware wallet app</td>
 <td>26.11.2</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -804,71 +867,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><a href="https://aqua.net">Aqua</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; requires TLS with a certificate valid for the host name">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://albyhub.com">Alby Hub</a></td>
-<td>Lightning node</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://stackwallet.com">Stack Wallet</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://wizardsardine.com/liana/">Liana</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://lightningdevkit.org">LDK Node</a></td>
-<td>Lightning library</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-</tr>
 <tr>
 <td><a href="https://blixtwallet.com">Blixt</a></td>
 <td>Lightning wallet</td>
@@ -966,13 +964,13 @@ Each has a tracker issue that links the reports made to each client:</p>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a></td>
 </tr>
 <tr>
-<td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a></td>
+<td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
 <td>Electrum connection not opened with <code>server.version</code></td>
-<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a></td>
+<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a>, <a href="#liana">Liana</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
 </tbody>
@@ -1060,7 +1058,9 @@ its replacement: <code>get_mempool</code> lists both and <code>listunspent</code
 outputs of both, until one of them confirms. This is by design, as the
 wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). A transaction
 that conflicts with a confirmed one, such as the loser of a double
-spend, is no longer reported.</p>
+spend, is no longer reported. <a href="../developers/wallets.html#1-unconfirmed-conflicts">Wallets: Unconfirmed conflicts</a>
+explains why a wallet sees conflicts with any server, and the choices
+it has for presenting and spending around them.</p>
 <p>Electrum keeps one side of a conflict in its wallet. On regtest, two
 conflicting trees, each a transaction and its child, paid one wallet,
 worth 1.5 BTC to it either way. Electrum showed the side that arrived
@@ -1276,6 +1276,17 @@ on regtest, with <code>bs</code> in place of its two electrs servers, passed 12 
 second account (signed by the simulator, broadcast through <code>bs</code>, relayed
 to the miner and confirmed), watch-only accounts, AOPP and account
 details.</p>
+<p>A further test on regtest had Bitcoin Core pay the app 1 BTC with
+replace-by-fee and then raise the fee (<code>bumpfee</code>). While the payment and
+its replacement were both unconfirmed, the app listed both as received
+and showed 2 BTC incoming, where 1 BTC is correct; <code>get_balance</code> from
+<code>bs</code> reported 1 BTC. The app counts every output it holds that is not
+spent, without detecting conflicts. <code>bs</code> reports both sides of a
+conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/BitBoxSwiss/bitbox-wallet-app/issues/4651">BitBoxSwiss/bitbox-wallet-app#4651</a>).
+Once the replacement confirmed, the wallet was correct. The app has no
+fee-bump action, so only the receiving side was tested.</p>
 <h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
 wallet</code> requires a node wallet.</p>
@@ -1368,6 +1379,17 @@ transactions. TCP and TLS gave the same result.</p>
 payment signed on the emulator. The transaction was broadcast through
 <code>bs</code>, relayed to the miner and confirmed, and Suite showed it with the
 new balance.</p>
+<p>A further test on regtest had Suite send a payment and raise its fee
+with its own "Bump fee", and Bitcoin Core pay the account and raise that
+fee (<code>bumpfee</code>). While each payment and its replacement were both
+unconfirmed, the account balance was correct, but Suite listed all four
+as pending, offered to speed up or cancel the replaced payment, and
+composed send max from the outputs of both sides of each, an amount
+above the balance that it then refused. <code>bs</code> reports both sides of a
+conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/trezor/trezor-suite/issues/35755">trezor/trezor-suite#35755</a>).
+Once the replacements confirmed, the wallet was correct.</p>
 <h3 id="phoenix">Phoenix<a class="anchor" href="#phoenix" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> partial over Electrum: the methods work, but Phoenix for
 Android cannot connect to <code>bs</code> over TLS.</p>
@@ -1441,6 +1463,18 @@ Reported to Bitkit in
 read fee estimates, and received a payment on mainnet, and Bitkit's own
 send max broadcast a transaction through <code>bs</code> with
 <code>blockchain.transaction.broadcast</code>.</p>
+<p>A BDK wallet paid Bitkit on mainnet and then raised the fee of that
+payment (see <a href="#bdk">BDK</a>). While both were unconfirmed, Bitkit showed
+one incoming payment of the right amount, under the transaction id of
+the original, which the network had dropped, and offered to boost it.
+LDK Node keeps its on-chain wallet in BDK, which chose that side
+(<a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
+Switched to Bitkit's default server, which reports only the
+replacement, Bitkit marked the original as replaced and showed the
+replacement. Switched back to <code>bs</code>, it marked both as removed from the
+mempool and kept the payment in its balance. Once the replacement
+confirmed, the wallet was correct. Reported to Bitkit in
+<a href="https://github.com/synonymdev/bitkit-android/issues/2216">synonymdev/bitkit-android#2216</a>.</p>
 <h3 id="nunchuk">Nunchuk<a class="anchor" href="#nunchuk" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Electrum. Its Core RPC mode needs a node wallet.</p>
 <p>Tested with libnunchuk, the library behind Nunchuk's desktop and mobile
@@ -1456,18 +1490,115 @@ bitcoind's wallet methods.</p>
 <p>Nunchuk sends batched requests only to servers it knows by name, and
 <code>bs</code> is not yet among them:
 <a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
+<p>On regtest, a wallet sent a payment and raised its fee with Nunchuk's
+replace function, and Bitcoin Core paid a second wallet and raised that
+fee (<code>bumpfee</code>). While each payment and its replacement were both
+unconfirmed, the sending wallet was correct, as Nunchuk marks its own
+replaced transaction. The receiving wallet listed both and counted 0.6
+BTC unconfirmed, where 0.3 is correct, and the sending wallet, restored
+from its seed, listed both and counted the change of both. In both, send
+max spent the outputs of both sides, which cannot confirm. Nunchuk
+detects a conflict only once one side confirms. <code>bs</code> reports both sides
+of a conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/nunchuk-io/libnunchuk/issues/58">nunchuk-io/libnunchuk#58</a>).
+Once the replacements confirmed, the wallets were correct.</p>
+<h3 id="liana">Liana<a class="anchor" href="#liana" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.
+Its bitcoind mode needs a node wallet.</p>
+<p>Tested with Liana 16.0, its daemon <code>lianad</code> and <code>liana-cli</code>, on regtest,
+with a wallet that key A spends at any time and key B after 10 blocks.
+Liana opens each Electrum connection with <code>server.ping</code> and does not
+negotiate the protocol version (<code>electrum-client</code> 0.24), as in
+<a href="#bitkit">Bitkit</a>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>,
+<a href="https://github.com/wizardsardine/liana/issues/2420">wizardsardine/liana#2420</a>),
+so with the default settings <code>lianad</code> does not start. With
+<code>electrum.protocol_minimum = 1.4</code> it received payments, spent with key A,
+spent through the recovery path once the timelock had passed, and raised
+the fee of a payment (<code>rbfpsbt</code>), all broadcast through <code>bs</code> and
+confirmed. In bitcoind mode Liana keeps its wallet in the node, which
+requires bitcoind's wallet methods.</p>
+<p>While a payment and its replacement were both unconfirmed, Liana kept
+one side, chosen by transaction id: it gives every unconfirmed
+transaction of a sync the same time, so the choice falls to BDK's
+ordering (see <a href="#bdk">BDK</a>). When the original came first in that order,
+both the wallet that had replaced it and a wallet started fresh listed
+the original's change as a coin. <code>bs</code> reports both sides of a conflict
+by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/wizardsardine/liana/issues/2419">wizardsardine/liana#2419</a>).
+Once the replacement confirmed, the wallet was correct.</p>
+<h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
+<code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
+with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
+was the channel peer. On each source, Alby Hub received a payment
+on-chain, opened a channel to lnd, paid and was paid over it, saw lnd
+close it cooperatively, accepted a channel from lnd, force-closed it,
+swept its output after lnd's delay of 144 blocks, and sent all its funds
+back on-chain.</p>
+<p>Over bitcoind JSON-RPC every step worked, as it did with Bitcoin Core as
+the source. Over Electrum, LDK Node does not negotiate the protocol
+version, as in <a href="#bitkit">Bitkit</a>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
+step worked.</p>
+<p>Over Esplora every step worked. LDK Node checks each confirmed channel
+transaction with <code>GET /block/:hash/status</code> and requires the block height
+in the reply, which <code>bs</code> sends.</p>
+<p>Alby Hub can also run on an <a href="#lnd">lnd</a> or <a href="#core-lightning">Core Lightning</a>
+node instead of its built-in one. See also <a href="#ldk-node">LDK Node</a>.</p>
+<h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
+Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>LDK Node is the Lightning node library built into <a href="#alby-hub">Alby Hub</a>,
+<a href="#bitkit">Bitkit</a> and <a href="#zeus">Zeus</a>. Release 0.7.1 from crates.io ran on
+regtest with <code>bs</code> as its only chain source, in the same test as Alby
+Hub: Bitcoin Core mined, an lnd node was the channel peer, and LDK Node
+received a payment on-chain, opened a channel to lnd, paid and was paid
+over it, saw lnd close it cooperatively, accepted a channel from lnd,
+force-closed it, swept its output after lnd's delay of 144 blocks, and
+sent all its funds back on-chain.</p>
+<p>Over bitcoind JSON-RPC and Esplora every step worked. Over bitcoind REST,
+which LDK Node uses for blocks with JSON-RPC for the rest, every step
+worked. LDK Node's REST client sends no credentials, as Bitcoin Core's
+REST interface has none, while <code>bs</code> requires a configured
+<code>bitcoind.credential</code> on REST requests as well, so REST works when no
+credential is configured.</p>
+<p>Over Electrum, LDK Node does not negotiate the protocol version
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
+<code>electrum.protocol_minimum = 1.4</code> it works.</p>
+<h3 id="stack-wallet">Stack Wallet<a class="anchor" href="#stack-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>Stack Wallet 2.7.5 for Linux ran on mainnet against <code>bs</code>, restoring the
+public BIP39 test wallet ("abandon … about"); its Android app uses the
+same Electrum code. Stack Wallet opens each connection with
+<code>server.version</code> without arguments. The protocol defines that call as
+<code>server.version(client_name="", protocol_version="1.4")</code>, so the request
+asks for 1.4. <code>bs</code> negotiates a missing protocol version at
+<code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
+<code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
+fails with "JSON-RPC error 1: bad_request".</p>
+<p>With the request's arguments supplied as <code>["", "1.4"]</code>, the restore
+completed without errors, and the balance and transaction history were
+identical to those from Stack Wallet's own server. With
+<code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
+arguments at 1.4.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
 transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
 responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), and refuses a node that reports
-<code>pruned</code>. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
-Aqua takes an Electrum server for
-bitcoin only over TLS, with a certificate valid for the host name.
-Alby Hub's built-in node (LDK) takes an Esplora server
-(<code>LDK_ESPLORA_SERVER</code>), as Zeus does (see <a href="#zeus">Zeus</a>), and Alby
-Hub can instead use an lnd or Core Lightning node.
+<code>pruned</code>. Blixt requires client filters.
+Aqua 0.5.4 cannot be pointed at <code>bs</code>: its
+custom Electrum server setting exists only in debug builds and is not
+yet released. The code requires TLS with a publicly trusted certificate
+for the host name, and its GDK 0.77.9 does not send <code>server.version</code>
+(see <a href="#blockstream-app">Blockstream app</a>).
 Floresta requires Utreexo proofs from its peers.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
