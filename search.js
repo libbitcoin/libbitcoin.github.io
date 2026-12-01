@@ -47,10 +47,23 @@
     return loading;
   }
 
-  function escape(text) {
-    return text.replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  function mark(parent, text, marks) {
+    text.split(marks).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) {
+        var node = document.createElement('mark');
+        node.textContent = part;
+        parent.appendChild(node);
+      } else {
+        parent.appendChild(document.createTextNode(part));
+      }
     });
+  }
+
+  function element(tag, text) {
+    var node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
   }
 
   function pattern(terms) {
@@ -74,15 +87,14 @@
     return total;
   }
 
-  function snippet(text, terms, marks) {
+  function snippet(text, terms) {
     var at = text.toLowerCase().indexOf(terms[0]);
     if (at < 0) at = 0;
     var start = Math.max(0, text.lastIndexOf(' ', Math.max(0, at - BEFORE)));
     var end = text.indexOf(' ', at + AFTER);
     if (end < 0) end = text.length;
     var cut = text.slice(start, end).trim();
-    return (start > 0 ? '… ' : '') + escape(cut).replace(marks, '<mark>$1</mark>') +
-      (end < text.length ? ' …' : '');
+    return (start > 0 ? '… ' : '') + cut + (end < text.length ? ' …' : '');
   }
 
   function search(query) {
@@ -122,14 +134,24 @@
         var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
         var marks = pattern(terms);
         var found = search(query);
-        panel.innerHTML = found.length ? found.map(function (e) {
+        panel.textContent = '';
+        if (!found.length) panel.appendChild(element('p', 'No results'));
+        found.forEach(function (e) {
           var title = e.head && e.head !== e.page ? e.page + ' › ' + e.head : e.page;
-          return '<a href="' + base + e.url + '"><b>' + escape(title).replace(marks, '<mark>$1</mark>') +
-            '</b><span>' + snippet(e.text, terms, marks) + '</span></a>';
-        }).join('') : '<p>No results</p>';
+          var link = element('a');
+          var head = element('b');
+          var body = element('span');
+          link.href = base + e.url;
+          mark(head, title, marks);
+          mark(body, snippet(e.text, terms), marks);
+          link.appendChild(head);
+          link.appendChild(body);
+          panel.appendChild(link);
+        });
         panel.hidden = false;
       }, function () {
-        panel.innerHTML = '<p>Search is unavailable</p>';
+        panel.textContent = '';
+        panel.appendChild(element('p', 'Search is unavailable'));
         panel.hidden = false;
       });
     }
