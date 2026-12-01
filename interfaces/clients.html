@@ -415,10 +415,8 @@ use the same interfaces but have not yet been tested.</p>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with two exceptions: <a href="#phoenix">Phoenix</a> is limited to
-TLS 1.2, which <code>bs</code> does not support for security reasons, and <code>bs</code>
-omits the block height from Esplora block status, which the channels of
-<a href="#alby-hub">Alby Hub</a> require.</p>
+non-compliance, with one exception: <a href="#phoenix">Phoenix</a> is limited to
+TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -450,7 +448,7 @@ omits the block height from Esplora block status, which the channels of
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial: on-chain payments work; channels do not, because bs omits the block height from Esplora block status">◑</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -856,7 +854,7 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="partial" title="Partial: as in Alby Hub, channels do not sync, because bs omits the block height from Esplora block status">◑</span></td>
+<td style="text-align: center;"><span class="works" title="Works: as in Alby Hub">✔</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -1494,9 +1492,8 @@ of a conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/nunchuk-io/libnunchuk/issues/58">nunchuk-io/libnunchuk#58</a>).
 Once the replacements confirmed, the wallets were correct.</p>
 <h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over bitcoind JSON-RPC, and over Electrum with
-<code>electrum.protocol_minimum = 1.4</code>. Over Esplora its channels do not
-work, because <code>bs</code> does not send the block height in block status.</p>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
+<code>electrum.protocol_minimum = 1.4</code>.</p>
 <p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
 with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
 was the channel peer. On each source, Alby Hub received a payment
@@ -1510,10 +1507,9 @@ version, as in <a href="#bitkit">Bitkit</a>
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
 and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
 step worked.</p>
-<p>Over Esplora, on-chain payments worked, but no channel became usable.
-LDK Node checks each confirmed channel transaction with
-<code>GET /block/:hash/status</code> and requires the block height in the reply,
-which <code>bs</code> does not send, so it repeated its sync without end.</p>
+<p>Over Esplora every step worked. LDK Node checks each confirmed channel
+transaction with <code>GET /block/:hash/status</code> and requires the block height
+in the reply, which <code>bs</code> sends.</p>
 <p>Alby Hub can also run on an <a href="#lnd">lnd</a> or <a href="#core-lightning">Core Lightning</a>
 node instead of its built-in one.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
