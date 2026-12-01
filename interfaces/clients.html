@@ -632,6 +632,21 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#liana">Liana</a></td>
+<td>Wallet</td>
+<td>16.0</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#lnd">lnd</a></td>
 <td>Lightning node</td>
 <td>0.21.8</td>
@@ -832,19 +847,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
-<td><a href="https://wizardsardine.com/liana/">Liana</a></td>
-<td>Wallet</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every method it uses is served">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
 <td><a href="https://lightningdevkit.org">LDK Node</a></td>
 <td>Lightning library</td>
 <td style="text-align: center;"></td>
@@ -955,12 +957,12 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Conflicting pool transactions misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
 <td>Electrum connection not opened with <code>server.version</code></td>
-<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a></td>
+<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a>, <a href="#liana">Liana</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
 </tbody>
@@ -1491,6 +1493,30 @@ of a conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/nunchuk-io/libnunchuk/issues/58">nunchuk-io/libnunchuk#58</a>).
 Once the replacements confirmed, the wallets were correct.</p>
+<h3 id="liana">Liana<a class="anchor" href="#liana" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.
+Its bitcoind mode needs a node wallet.</p>
+<p>Tested with Liana 16.0, its daemon <code>lianad</code> and <code>liana-cli</code>, on regtest,
+with a wallet that key A spends at any time and key B after 10 blocks.
+Liana opens each Electrum connection with <code>server.ping</code> and does not
+negotiate the protocol version (<code>electrum-client</code> 0.24), as in
+<a href="#bitkit">Bitkit</a>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+so with the default settings <code>lianad</code> does not start. With
+<code>electrum.protocol_minimum = 1.4</code> it received payments, spent with key A,
+spent through the recovery path once the timelock had passed, and raised
+the fee of a payment (<code>rbfpsbt</code>), all broadcast through <code>bs</code> and
+confirmed. In bitcoind mode Liana keeps its wallet in the node, which
+requires bitcoind's wallet methods.</p>
+<p>While a payment and its replacement were both unconfirmed, Liana kept
+one side, chosen by transaction id: it gives every unconfirmed
+transaction of a sync the same time, so the choice falls to BDK's
+ordering (see <a href="#bdk">BDK</a>). When the original came first in that order,
+both the wallet that had replaced it and a wallet started fresh listed
+the original's change as a coin. <code>bs</code> reports both sides of a conflict
+by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
+Once the replacement confirmed, the wallet was correct.</p>
 <h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
 <code>electrum.protocol_minimum = 1.4</code>.</p>
