@@ -501,21 +501,6 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"></td>
 </tr>
 <tr>
-<td><a href="#bitkit">Bitkit</a></td>
-<td>Lightning wallet</td>
-<td>3.1.1</td>
-<td><span class="nw">2026-11-30</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
 <td><a href="#bitcoin-core">Bitcoin Core</a></td>
 <td>Peer</td>
 <td>31.0</td>
@@ -529,6 +514,21 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+</tr>
+<tr>
+<td><a href="#bitkit">Bitkit</a></td>
+<td>Lightning wallet</td>
+<td>3.1.1</td>
+<td><span class="nw">2026-11-30</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
 </tr>
 <tr>
 <td><a href="#blixt">Blixt</a></td>
@@ -1003,206 +1003,27 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="lnd">lnd<a class="anchor" href="#lnd" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works on the bitcoind (JSON-RPC and ZMQ) and btcd backends.
-On the neutrino (P2P) backend it syncs and receives but cannot broadcast
-through <code>bs</code>, a fault of neutrino (see <a href="#blixt">Blixt</a>).</p>
-<p><strong>bitcoind backend:</strong> wallet creation, <code>newaddress</code> (P2WKH, NP2WKH,
-P2TR), restart with addresses, graph sync and channel validation, and
-wallet recovery work. ZMQ blocks arrive within a second of validation.</p>
-<p><strong>neutrino backend:</strong> recovery of a wallet from 2019 (366,000 blocks) took
-about 15 minutes and found every reference transaction. Requires a store
-created with <code>node.provide_filters</code>. lnd 0.20.0 on regtest could not
-send: neutrino announced the transaction with an <code>inv</code> of type
-<code>MSG_WITNESS_TX</code>, <code>bs</code> did not request it, and lnd logged that no peer
-replied. lnd 0.21 uses neutrino 0.17.1, which announces the same way.</p>
-<p><strong>btcd backend:</strong> lnd syncs its wallet with <a href="btcd.html#rescan"><code>rescan</code></a>,
-which <code>bs</code> answers from the address index. A wallet with addresses
-finishes syncing within a second of start, including after a restart,
-and <code>newaddress</code> (P2WKH, NP2WKH, P2TR) works. Recovery of the wallet from
-2019 (370,000 blocks, 228 addresses) took under 5 minutes and found the
-same 403 transactions as the neutrino backend, each at the same height
-and with the same amount. The chain notifier found the past spend of an
-output in 28 ms by outpoint and in 11 seconds by script alone, the same
-spend as the neutrino backend reports. Requires the address index.</p>
-<p><strong>Retest with 0.21.8:</strong> sync, <code>newaddress</code> and restart work on the
-bitcoind and neutrino backends, and the chain notifier delivered every
-confirmation and spend notification for pool transactions when their
-block arrived. Republishing a transaction that is already pooled or
-confirmed (<code>wallet publishtx</code>) succeeds on the bitcoind and btcd
-backends, as the <a href="btcd.html">btcd</a> interface reports btcd's reject reasons.</p>
-<h3 id="sparrow-wallet">Sparrow Wallet<a class="anchor" href="#sparrow-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works.</p>
-<p>Wallets load, and silent payment wallets are scanned and notified over
-<code>blockchain.silentpayments.subscribe</code>. Requires the address index, and
-for silent payments <code>node.silent_start_height</code>.</p>
-<p>Sparrow 2.5.8's own wallet code, run without its interface, synced a
-BIP84 wallet over both the Electrum and the Sparrow interface: the same
-283 transactions, at the same heights and with the same fees, as from a
-public Electrum server. A wallet with keys received coins, and sent them
-through <code>bs</code> with Sparrow's send max.</p>
-<p>While a transaction and its replacement were both pending, Sparrow listed
-both, counted the outputs of both in its balance (99,067 sat, where the
-public server gave 49,425), and its send max spent both, which cannot
-confirm. <code>bs</code> reports both sides of a conflict by design (see
-<a href="#electrum">Electrum</a>), and Sparrow does not resolve them
-(<a href="https://github.com/sparrowwallet/sparrow/issues/2140">sparrowwallet/sparrow#2140</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
-replacement confirmed, the wallet was correct.</p>
-<h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
-wallet.</p>
-<p>In Spectrum mode (Spectrum 0.8.0), Specter negotiates protocol 1.4. A
-watch-only BIP84 wallet imported by descriptor, with 600 receive and
-change addresses, synced 285 confirmed transactions, every one at the
-same height as a public Electrum server reports for the same addresses,
-and the same balance. Spectrum makes its requests one at a time, so its
-sync time grows with the round trip time to the server. In Core mode
-Specter keeps its wallets in the node, which requires bitcoind's wallet
-methods.</p>
-<h3 id="electrum">Electrum<a class="anchor" href="#electrum" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works.</p>
-<p>A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
-from 2015 to the pool, up to 150 transactions each) synced in 30
-seconds. All 541 transactions it shared with a public Electrum server
-were identical in amount, fee, height, position and confirmations, the
-confirmed balance matched, and the wallet verified every header and
-merkle proof. Retested over TLS, with the wallet pinning the
-self-signed certificate of <code>bs</code>: all 615 transactions and 69 unspent
-outputs of the wallet, and its balance, were identical to a public
-Electrum server.</p>
-<p>Sending was tested on testnet5, with testnet5 added to Electrum
-(<a href="https://github.com/eynhaender/electrum/tree/feature/testnet5">eynhaender/electrum</a>).
-The wallet received coins, broadcast a payment through <code>bs</code>, which
-relayed it to other nodes within 20 seconds, and replaced it with a
-higher fee (RBF). The wallet showed the correct history and balance
-after the replacement confirmed.</p>
-<p><code>blockchain.scripthash.get_balance</code> reports as unconfirmed the change
-the pool makes to the confirmed balance, negative where a pool
-transaction spends a confirmed output, in the outcome of least value
-where pool transactions conflict. Of 54 addresses with pool
-transactions, each whose pool transactions were the same on both servers
-had the same unconfirmed amount as a public Electrum server, 17 of them
-negative.</p>
-<p><code>bs</code> reports every confirmable pool transaction, which includes
-transactions that conflict with each other, such as a transaction and
-its replacement: <code>get_mempool</code> lists both and <code>listunspent</code> returns the
-outputs of both, until one of them confirms. This is by design, as the
-wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). A transaction
-that conflicts with a confirmed one, such as the loser of a double
-spend, is no longer reported. <a href="../developers/wallets.html#1-unconfirmed-conflicts">Wallets: Unconfirmed conflicts</a>
-explains why a wallet sees conflicts with any server, and the choices
-it has for presenting and spending around them.</p>
-<p>Electrum keeps one side of a conflict in its wallet. On regtest, two
-conflicting trees, each a transaction and its child, paid one wallet,
-worth 1.5 BTC to it either way. Electrum showed the side that arrived
-last and changed sides at restarts and history updates. At times it
-showed the child of one side with the other side, a balance of 2.0 BTC,
-and its send max then spent both sides, which cannot confirm. Once one
-side confirmed, the child of the other remained in the wallet as a local
-transaction, counted in its balance
-(<a href="https://github.com/spesmilo/electrum/issues/11319">spesmilo/electrum#11319</a>).</p>
-<h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works.</p>
-<p>A tax and holding period analyzer for xpub wallets. Each interface was
-compared with a public Electrum server, for an address with 127 unspent
-outputs and the history of a BIP84 wallet (300 addresses).</p>
-<p><strong>Native REST:</strong> SatSage recognizes <code>bs</code> by <code>libbitcoin</code> in the
-<code>server.version</code> name and finds the address index in
-<a href="native.html#configuration"><code>configuration</code></a>. The outputs of the address,
-their transactions and their previous outputs were identical, 127 of 127.</p>
-<p><strong>Electrum:</strong> the outputs and transactions of the address, 128 of 128,
-and the history of the wallet, 149 of 149 entries, were identical.</p>
-<p><strong>Bitcoind JSON-RPC:</strong> <code>scantxoutset</code> returned the same 127 outputs, from
-the address index, and <code>getrawtransaction</code> the same transactions.</p>
-<p><strong>P2P:</strong> SatSage scans client filters and fetches the matching blocks
-from <code>bs</code> as its only peer. The scan was stopped after the newest blocks
-and the first 16,000 blocks from the SegWit height. Each of the 7 outputs
-it found is on the public server, and its one false positive was
-discarded.</p>
-<p>Its import of xpubs from a node wallet (<code>listdescriptors</code>) requires a
-node wallet.</p>
-<h3 id="kassiber">kassiber<a class="anchor" href="#kassiber" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum. Esplora fails on a client fault, and
-bitcoind JSON-RPC needs a node wallet.</p>
-<p><strong>Electrum:</strong> 436 of 436 transactions identical to a public Fulcrum
-server, with amounts, fees and timestamps. <strong>Esplora:</strong> a client fault.
-The client computes script hashes in Electrum byte order, reversed, for
-Esplora's <code>/scripthash/</code> paths, which take them unreversed, so it finds
-no transactions on any Esplora server. <strong>Bitcoind JSON-RPC:</strong> requires bitcoind
-wallet methods (<code>createwallet</code>, <code>importdescriptors</code>, <code>listwallets</code>).</p>
-<h3 id="fulcrum">Fulcrum<a class="anchor" href="#fulcrum" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. Worked
-with a test build.</p>
-<p>Fulcrum requires a <code>Content-Length</code> header on each bitcoind JSON-RPC response, and
-<code>bs</code> sends single responses with chunked transfer encoding, which
-HTTP/1.1 allows (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>). With a test build that sized single responses, Fulcrum
-indexed half of mainnet (to height 483,000) at about 9 blocks a second,
-with ZMQ block notifications. <code>bs</code> serves the Electrum interface itself,
-so Fulcrum is not needed in front of it.</p>
-<h3 id="btcpay-server">BTCPay Server<a class="anchor" href="#btcpay-server" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works.</p>
-<p>BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
-and pool over P2P and checks them over bitcoind JSON-RPC. NBXplorer
-synced, and the store, wallet, invoice addresses and the UTXO rescan of
-an xpub (<code>scantxoutset</code>, identical outputs to Bitcoin Core) worked. Every
-five minutes NBXplorer tests its pending transactions with
-<a href="bitcoind-rpc.html#testmempoolaccept"><code>testmempoolaccept</code></a>, and <code>bs</code> gives
-Bitcoin Core's reject reasons for pooled, confirmed and conflicted
-transactions, so pending payments stay pending. NBXplorer warns that it
-is not whitelisted by the node, which is harmless.</p>
-<h3 id="mempool">mempool<a class="anchor" href="#mempool" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works in its <code>electrum</code> mode. Its <code>esplora</code> mode is not
-supported.</p>
-<p>The mempool backend in its <code>electrum</code> mode, which reads blocks,
-transactions and the pool over bitcoind JSON-RPC and addresses over Electrum.
-It indexed the latest blocks, followed new ones, loaded the pool and
-served fee recommendations. Against mempool.space: block headers,
-transaction lists, transactions, their hex and merkle proofs, the
-confirmation status of transactions, fee recommendations, projected
-blocks and the 126 unspent outputs of an address all identical.</p>
-<p>The pool loaded without errors and held the same transactions as the
-<code>bs</code> pool (17,054). For 40 sampled pool transactions the fee, weight,
-size and status matched <a href="bitcoind-rpc.html#getmempoolentry"><code>getmempoolentry</code></a>,
-and the ancestors and descendants matched
-<a href="bitcoind-rpc.html#getmempoolancestors"><code>getmempoolancestors</code></a> and
-<a href="bitcoind-rpc.html#getmempooldescendants"><code>getmempooldescendants</code></a>, except
-where <code>bs</code> holds two spends of one output: mempool links one spender,
-so it lists one relative fewer. Address pool totals were zero, as the
-Electrum balance reported no unconfirmed amount. <code>bs</code> now reports one
-(see <a href="#electrum">Electrum</a>), not yet retested with mempool.</p>
-<p>The differences from mempool.space are those of this backend mode,
-and the same with Bitcoin Core: spent outputs without the spending
-transaction, address totals without output counts (received shows the
-balance, sent shows zero), address histories in pages of 10, and no
-block status. Each page reads the full address history, so an address
-of 462,000 transactions exceeds the frontend's 60 s timeout, although
-<code>bs</code> answers its history in under 4 s. The pool held fewer transactions
-than mempool.space, which reflects the pool of the node, not the
-interface; it was within 10% of the pool of Bitcoin Core 32.1 on the
-same host.</p>
-<p>The <code>esplora</code> mode of mempool, which lifts these limits, is not
-supported. It calls endpoints of mempool's own electrs fork that are not
-part of the <a href="esplora.html">Esplora</a> API. <code>bs</code> serves <code>POST /internal/txs</code>,
-<code>POST /internal/mempool/txs</code> and the two <code>/internal/txs/outspends</code>
-lookups, but not <code>GET /internal/mempool/txs</code> (the pool in pages),
-<code>GET /internal/block/{hash}/txs</code> or <code>GET /address/{address}/txs/summary</code>.</p>
-<p>The backend makes one request per transaction, and per input for its
-previous output, one after another, so it should run close to the node:
-at a round trip of 186 ms one block took several minutes, on the same
-host about a second.</p>
-<h3 id="core-lightning">Core Lightning<a class="anchor" href="#core-lightning" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works, with the same results as on Bitcoin Core.</p>
-<p>Core Lightning calls <code>bitcoin-cli</code> for <code>getnetworkinfo</code>,
-<code>getblockchaininfo</code>, <code>getblockhash</code>, <code>getblock</code>, <code>estimatesmartfee</code>,
-<code>getmempoolinfo</code>, <code>gettxout</code>, <code>sendrawtransaction</code> and <code>getpeerinfo</code>,
-and requires amounts with exactly eight decimal places. Against an
-instance of the same version on Bitcoin Core 32.1: startup, chain
-height, fee rates, <code>newaddr</code>, <code>getrawblockbyheight</code>, <code>getutxout</code> (found
-and spent), <code>getchaininfo</code>, and <code>sendrawtransaction</code> of pooled and
-confirmed transactions all gave the same results. Core Lightning logs
-an unusual fee rate where the <code>bs</code> estimate for 100 blocks exceeds that
-for 12 blocks.</p>
+<h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
+<code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
+with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
+was the channel peer. On each source, Alby Hub received a payment
+on-chain, opened a channel to lnd, paid and was paid over it, saw lnd
+close it cooperatively, accepted a channel from lnd, force-closed it,
+swept its output after lnd's delay of 144 blocks, and sent all its funds
+back on-chain.</p>
+<p>Over bitcoind JSON-RPC every step worked, as it did with Bitcoin Core as
+the source. Over Electrum, LDK Node does not negotiate the protocol
+version, as in <a href="#bitkit">Bitkit</a>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
+step worked.</p>
+<p>Over Esplora every step worked. LDK Node checks each confirmed channel
+transaction with <code>GET /block/:hash/status</code> and requires the block height
+in the reply, which <code>bs</code> sends.</p>
+<p>Alby Hub can also run on an <a href="#lnd">lnd</a> or <a href="#core-lightning">Core Lightning</a>
+node instead of its built-in one. See also <a href="#ldk-node">LDK Node</a>.</p>
 <h3 id="ashigaru">Ashigaru<a class="anchor" href="#ashigaru" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works through its Dojo backend, tested on testnet5.</p>
 <p>Ashigaru Mobile 1.2.0 connects only to a Dojo server (1.29.3), which
@@ -1268,29 +1089,6 @@ sides of a conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
 Once the replacement confirmed, the wallet was correct.</p>
-<h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
-<p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and
-to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
-tests against Bitcoin Core on regtest (depths 1 to 1000, ties, double
-spends, restarts mid-reorganization): 35 of 35 passed.</p>
-<h3 id="wasabi-wallet">Wasabi Wallet<a class="anchor" href="#wasabi-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works on bitcoind JSON-RPC, including a payment received and
-sent with real coins.</p>
-<p>Wasabi 2.8.5 removed its own indexer and reads compact block filters
-from the node with <code>getblockfilter</code>, in batches of 100 with
-<code>getblockhash</code>. It also fetches matching blocks with <code>getblock</code>, fee
-estimates with <code>estimatesmartfee</code>, and broadcasts with
-<code>sendrawtransaction</code>. Requires <code>node.provide_filters</code>. A wallet
-recovered from 2017 history synced 496,000 filters from the SegWit
-height in 17 minutes. All 225 transactions it lists were identical, with
-heights, to a public Electrum server. The others it leaves out are dust
-below its 5,000 sat threshold. A new wallet received a payment, and sent
-it back through <code>bs</code>, which relayed it to the network, where it
-confirmed in the next block. Fee estimates matched Bitcoin Core.</p>
-<p>Wasabi takes unconfirmed transactions and its fallbacks from P2P peers
-it chooses from the network, not from the node, and its coinjoins from a
-coordinator. These were not tested.</p>
 <h3 id="bitboxapp">BitBoxApp<a class="anchor" href="#bitboxapp" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked over Electrum by a client fault. With a two-line
 client change, the app's own end-to-end tests pass.</p>
@@ -1319,24 +1117,77 @@ conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/BitBoxSwiss/bitbox-wallet-app/issues/4651">BitBoxSwiss/bitbox-wallet-app#4651</a>).
 Once the replacement confirmed, the wallet was correct. The app has no
 fee-bump action, so only the receiving side was tested.</p>
-<h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
-wallet</code> requires a node wallet.</p>
-<p>ord reads the chain over bitcoind JSON-RPC (<code>getblockchaininfo</code>,
-<code>getblockcount</code>, <code>getblockhash</code>, <code>getblock</code>, <code>getblockheader</code>,
-<code>getrawtransaction</code> and <code>gettxout</code>) with the Rust <code>jsonrpc</code> crate, which
-does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), so ord
-0.29.1 stops at its first request. Through a proxy that sized the
-responses, ord indexed a regtest chain of 288 blocks, with sats,
-addresses and runes, and its server reported the same block hashes as
-<code>bs</code>.</p>
-<p><code>ord wallet</code> keeps its wallet in the node. It loads a named wallet
-(<code>listwallets</code>, <code>loadwallet</code>) and uses <code>importdescriptors</code>,
-<code>listdescriptors</code>, <code>listunspent</code>, <code>lockunspent</code>,
-<code>signrawtransactionwithwallet</code> and <code>walletprocesspsbt</code>, which <code>bs</code> does
-not serve (see <a href="#node-wallet-clients">Node wallet clients</a>). <code>ord wallet
-create</code> failed with <code>method_not_found</code>.</p>
+<h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
+<p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and
+to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
+tests against Bitcoin Core on regtest (depths 1 to 1000, ties, double
+spends, restarts mid-reorganization): 35 of 35 passed.</p>
+<h3 id="bitkit">Bitkit<a class="anchor" href="#bitkit" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
+which reads the chain only from an Electrum server set in the app.
+Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
+over TCP: Bitkit checks a TLS certificate against the host name. Before
+it switches servers, Bitkit itself opens with <code>server.version</code> and
+checks the genesis hash from <code>server.features</code>, which passes. LDK Node
+then connects with <code>rust-electrum-client</code> 0.24.1, which never
+negotiates the protocol version with <code>server.version</code>, and then relies
+on 1.4 behaviour. A connection that does not negotiate gets the
+configured minimum, by default 1.0, the version that had no negotiation,
+so <code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
+format. LDK Node drops each connection after that reply, and the app
+reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
+which negotiates the version on connect (see
+<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
+Reported to Bitkit in
+<a href="https://github.com/synonymdev/bitkit-android/issues/2206">synonymdev/bitkit-android#2206</a>.</p>
+<p>With <code>server.version</code> sent first on each connection, the wallet synced,
+read fee estimates, and received a payment on mainnet, and Bitkit's own
+send max broadcast a transaction through <code>bs</code> with
+<code>blockchain.transaction.broadcast</code>.</p>
+<p>A BDK wallet paid Bitkit on mainnet and then raised the fee of that
+payment (see <a href="#bdk">BDK</a>). While both were unconfirmed, Bitkit showed
+one incoming payment of the right amount, under the transaction id of
+the original, which the network had dropped, and offered to boost it.
+LDK Node keeps its on-chain wallet in BDK, which chose that side
+(<a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
+Switched to Bitkit's default server, which reports only the
+replacement, Bitkit marked the original as replaced and showed the
+replacement. Switched back to <code>bs</code>, it marked both as removed from the
+mempool and kept the payment in its balance. Once the replacement
+confirmed, the wallet was correct. Reported to Bitkit in
+<a href="https://github.com/synonymdev/bitkit-android/issues/2216">synonymdev/bitkit-android#2216</a>.</p>
+<h3 id="blixt">Blixt<a class="anchor" href="#blixt" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> syncs and receives over P2P. It cannot broadcast through
+<code>bs</code>, because neutrino, the light client inside it, violates BIP144.</p>
+<p>Blixt 0.9.0 runs an embedded lnd (0.20.0 with Blixt's patches) on the
+neutrino backend, the only chain backend of its release builds. Tested
+for Android in an emulator on mainnet, with <code>bs</code> as the only Bitcoin node
+set in the app. The release is built for arm64 only and was repacked to
+extract its native libraries, which the emulator's ARM translation
+needs; its code is unchanged. Blixt starts lnd with its default peers
+before the node setting applies, so the chain data was deleted and
+synced again: headers and filter headers from the genesis block to the
+top came from <code>bs</code> alone in about 5 minutes. A payment to the wallet
+appeared on its on-chain screen once confirmed; neutrino does not see
+unconfirmed transactions. lnd 0.20.0 with the configuration Blixt writes
+also synced from <code>bs</code> alone, in about 4 minutes.</p>
+<p>Sending fails. neutrino announces a transaction with an <code>inv</code> of type
+<code>MSG_WITNESS_TX</code>. BIP144 reserves that type for <code>getdata</code> and requires
+<code>MSG_TX</code> in <code>inv</code>, so <code>bs</code> does not request the transaction, and it never
+leaves the wallet. Bitcoin Core and btcd tolerate the violation, which is
+why it went unnoticed. The bug is in neutrino and therefore in every
+wallet built on it: all neutrino releases up to 0.18.0 announce this way,
+lnd 0.20 and 0.21 pin neutrino 0.16.1 and 0.17.1, and Blixt embeds lnd
+0.20. neutrino has fixed it on its master branch
+(<a href="https://github.com/lightninglabs/neutrino/issues/384">lightninglabs/neutrino#384</a>),
+not yet in a release
+(<a href="https://github.com/libbitcoin/libbitcoin-node/issues/1301">libbitcoin-node#1301</a>).
+With a public btcd node added as a second peer in the app, the stuck
+payment went out within seconds and confirmed.</p>
+<p>Blixt's default fee estimate URL (<code>nodes.lightning.computer</code>) served a
+certificate for another host, as in <a href="#zeus">Zeus</a>.</p>
 <h3 id="blockstream-app">Blockstream app<a class="anchor" href="#blockstream-app" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
 <p>The app's single-sig wallets read the chain over Electrum through its
@@ -1398,6 +1249,424 @@ of a conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/BlueWallet/BlueWallet/issues/9149">BlueWallet/BlueWallet#9149</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<h3 id="btcpay-server">BTCPay Server<a class="anchor" href="#btcpay-server" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works.</p>
+<p>BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
+and pool over P2P and checks them over bitcoind JSON-RPC. NBXplorer
+synced, and the store, wallet, invoice addresses and the UTXO rescan of
+an xpub (<code>scantxoutset</code>, identical outputs to Bitcoin Core) worked. Every
+five minutes NBXplorer tests its pending transactions with
+<a href="bitcoind-rpc.html#testmempoolaccept"><code>testmempoolaccept</code></a>, and <code>bs</code> gives
+Bitcoin Core's reject reasons for pooled, confirmed and conflicted
+transactions, so pending payments stay pending. NBXplorer warns that it
+is not whitelisted by the node, which is harmless.</p>
+<h3 id="btcwallet">btcwallet<a class="anchor" href="#btcwallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over the <a href="btcd.html">btcd</a> interface. Its SPV mode syncs
+and receives over P2P but cannot send.</p>
+<p>Tested with btcwallet 0.18.1 on regtest, alongside btcd 0.27.0 as the
+reference: two wallets from the same seed, one on <code>bs</code> and one on btcd,
+and the same pair in SPV mode (<code>--usespv</code>). Payments to legacy,
+P2SH-SegWit and bech32 addresses, a send broadcast through <code>bs</code>, a
+restart with blocks and a payment mined while the wallet was stopped,
+and a restore from the seed all gave the same transactions, coins and
+balance on <code>bs</code> as on btcd, in both modes. Over the btcd interface the
+wallet shows an incoming payment as soon as it is in the pool, as on
+btcd.</p>
+<p>While a payment and its replacement (Bitcoin Core <code>bumpfee</code>) were both
+unconfirmed, the wallet counted both, twice the amount received. It does
+the same on btcd: btcd sends the replacement and has no notification for
+the replaced transaction, and the wallet does not notice that both spend
+the same input, as the input is not its own. <code>bs</code> reports both sides of
+a conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
+Once the replacement confirmed, the wallet was correct.</p>
+<p>In SPV mode the wallet sees no unconfirmed transactions, and sending
+fails with "insufficient funds" while it shows a confirmed balance,
+against <code>bs</code> and against btcd alike. Its light client is neutrino, which
+announces transactions in a way <code>bs</code> does not request (see
+<a href="#blixt">Blixt</a>).</p>
+<h3 id="core-lightning">Core Lightning<a class="anchor" href="#core-lightning" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works, with the same results as on Bitcoin Core.</p>
+<p>Core Lightning calls <code>bitcoin-cli</code> for <code>getnetworkinfo</code>,
+<code>getblockchaininfo</code>, <code>getblockhash</code>, <code>getblock</code>, <code>estimatesmartfee</code>,
+<code>getmempoolinfo</code>, <code>gettxout</code>, <code>sendrawtransaction</code> and <code>getpeerinfo</code>,
+and requires amounts with exactly eight decimal places. Against an
+instance of the same version on Bitcoin Core 32.1: startup, chain
+height, fee rates, <code>newaddr</code>, <code>getrawblockbyheight</code>, <code>getutxout</code> (found
+and spent), <code>getchaininfo</code>, and <code>sendrawtransaction</code> of pooled and
+confirmed transactions all gave the same results. Core Lightning logs
+an unusual fee rate where the <code>bs</code> estimate for 100 blocks exceeds that
+for 12 blocks.</p>
+<h3 id="electrs">electrs<a class="anchor" href="#electrs" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. Its block
+index works over bitcoind REST with <code>bitcoind.credential</code> unset.</p>
+<p>electrs 0.12.1, built from its release tag, ran on regtest against <code>bs</code>
+alone. It builds its index from bitcoind REST (<code>blockhashbyheight</code>,
+<code>headers</code>, <code>block</code>, <code>spenttxouts</code>, <code>blockpart</code>), which <code>bs</code> serves; the
+REST client sends no credentials, so <code>bitcoind.credential</code> must be
+unset. For everything else, such as the top of the chain, the pool, fee
+estimates and broadcasts, it uses bitcoind JSON-RPC through the
+<code>simple_http</code> transport of the Rust <code>jsonrpc</code> crate (0.21), which does
+not read chunked responses (see <a href="#bdk">BDK</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>,
+<a href="https://github.com/romanz/electrs/issues/1376">romanz/electrs#1376</a>):
+electrs stops at start with "The server replied with a chunked response
+which is not supported". HTTP/1.1 requires every recipient to read
+chunked responses (RFC 9112, section 6.1).</p>
+<p>Through a proxy that sized the responses, electrs indexed the chain and
+answered as expected: the top matched Bitcoin Core, a confirmed payment
+showed the same height and amount, <code>blockchain.transaction.get</code> returned
+the transaction byte for byte, an unconfirmed payment appeared with its
+fee, and a transaction broadcast through electrs reached Bitcoin Core's
+pool. Version 0.12 no longer reads blocks over P2P, and <code>bs</code> reports
+<code>pruned</code> false.</p>
+<h3 id="electrum">Electrum<a class="anchor" href="#electrum" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works.</p>
+<p>A watch-only wallet of 45 addresses (P2PKH, P2SH, P2WPKH, P2WSH, P2TR,
+from 2015 to the pool, up to 150 transactions each) synced in 30
+seconds. All 541 transactions it shared with a public Electrum server
+were identical in amount, fee, height, position and confirmations, the
+confirmed balance matched, and the wallet verified every header and
+merkle proof. Retested over TLS, with the wallet pinning the
+self-signed certificate of <code>bs</code>: all 615 transactions and 69 unspent
+outputs of the wallet, and its balance, were identical to a public
+Electrum server.</p>
+<p>Sending was tested on testnet5, with testnet5 added to Electrum
+(<a href="https://github.com/eynhaender/electrum/tree/feature/testnet5">eynhaender/electrum</a>).
+The wallet received coins, broadcast a payment through <code>bs</code>, which
+relayed it to other nodes within 20 seconds, and replaced it with a
+higher fee (RBF). The wallet showed the correct history and balance
+after the replacement confirmed.</p>
+<p><code>blockchain.scripthash.get_balance</code> reports as unconfirmed the change
+the pool makes to the confirmed balance, negative where a pool
+transaction spends a confirmed output, in the outcome of least value
+where pool transactions conflict. Of 54 addresses with pool
+transactions, each whose pool transactions were the same on both servers
+had the same unconfirmed amount as a public Electrum server, 17 of them
+negative.</p>
+<p><code>bs</code> reports every confirmable pool transaction, which includes
+transactions that conflict with each other, such as a transaction and
+its replacement: <code>get_mempool</code> lists both and <code>listunspent</code> returns the
+outputs of both, until one of them confirms. This is by design, as the
+wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). A transaction
+that conflicts with a confirmed one, such as the loser of a double
+spend, is no longer reported. <a href="../developers/wallets.html#1-unconfirmed-conflicts">Wallets: Unconfirmed conflicts</a>
+explains why a wallet sees conflicts with any server, and the choices
+it has for presenting and spending around them.</p>
+<p>Electrum keeps one side of a conflict in its wallet. On regtest, two
+conflicting trees, each a transaction and its child, paid one wallet,
+worth 1.5 BTC to it either way. Electrum showed the side that arrived
+last and changed sides at restarts and history updates. At times it
+showed the child of one side with the other side, a balance of 2.0 BTC,
+and its send max then spent both sides, which cannot confirm. Once one
+side confirmed, the child of the other remained in the wallet as a local
+transaction, counted in its balance
+(<a href="https://github.com/spesmilo/electrum/issues/11319">spesmilo/electrum#11319</a>).</p>
+<h3 id="fedimint">Fedimint<a class="anchor" href="#fedimint" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Esplora. Blocked on bitcoind JSON-RPC by chunked
+responses.</p>
+<p>Fedimint 0.13.1, from the project's container images, ran on regtest as
+a federation of four guardians, each with <code>bs</code> as its only chain source,
+while Bitcoin Core mined. Only the guardians read the chain: they scan
+blocks six deep and broadcast the federation's transactions. Clients
+get everything from the guardians. A client joined, deposited two
+payments from Bitcoin Core on-chain, sent ecash to a second client,
+which redeemed it, and withdrew to Bitcoin Core on-chain. Over Esplora
+every step worked, with the same amounts as with Bitcoin Core as the
+source.</p>
+<p>Over bitcoind JSON-RPC the guardians use the Rust <code>jsonrpc</code> crate, which
+does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>,
+<a href="https://github.com/fedimint/fedimint/issues/9657">fedimint/fedimint#9657</a>), so
+they never connect. Through a proxy that sized the responses, every step
+worked. Given both, the guardians read bitcoind JSON-RPC first and fall
+back to Esplora, so that setup works through Esplora alone.</p>
+<p>On regtest Fedimint uses a fixed fee rate and does not request fee
+estimates, so fee estimation was not tested. The Lightning gateway
+(<code>gatewayd</code>) was not tested; it runs Fedimint's build of LDK Node 0.7.1
+(see <a href="#ldk-node">LDK Node</a>) or connects to an lnd node (see
+<a href="#lnd">lnd</a>).</p>
+<h3 id="floresta">Floresta<a class="anchor" href="#floresta" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> cannot run on <code>bs</code> alone: it requires Utreexo proofs from
+its peers, which <code>bs</code> does not serve. Alongside a Utreexo peer, <code>bs</code>
+serves it headers and blocks over encrypted (v2) transport.</p>
+<p>Floresta 0.10.0, built from source, ran on mainnet with <code>bs</code> added as a
+peer next to the peers Floresta found itself: Bitcoin Core nodes and
+Utreexo bridges. Floresta connects only over encrypted transport
+(BIP324) unless told otherwise, and every connection to <code>bs</code> was
+encrypted. It took headers from whichever peer was fastest: 430 of its
+490 header requests went to <code>bs</code>, from the genesis block to the top. Of
+the 1,640 blocks it downloaded, 365 came from <code>bs</code>, more than from any
+other peer. The bridges serve only the proofs, not blocks. <code>bs</code> closed
+the connection twice, once for a store snapshot and once at the end of
+its channel lifetime, and Floresta reconnected each time.</p>
+<p>Floresta validates each block with its Utreexo proof, which only the
+bridges provide. The proof for one block was never delivered, so it
+stopped 95 blocks short of the top. Compact block filters, which <code>bs</code>
+serves and Floresta requests once it is synced, were therefore not
+tested.</p>
+<h3 id="fulcrum">Fulcrum<a class="anchor" href="#fulcrum" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. Worked
+with a test build.</p>
+<p>Fulcrum requires a <code>Content-Length</code> header on each bitcoind JSON-RPC response, and
+<code>bs</code> sends single responses with chunked transfer encoding, which
+HTTP/1.1 allows (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>). With a test build that sized single responses, Fulcrum
+indexed half of mainnet (to height 483,000) at about 9 blocks a second,
+with ZMQ block notifications. <code>bs</code> serves the Electrum interface itself,
+so Fulcrum is not needed in front of it.</p>
+<h3 id="kassiber">kassiber<a class="anchor" href="#kassiber" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum. Esplora fails on a client fault, and
+bitcoind JSON-RPC needs a node wallet.</p>
+<p><strong>Electrum:</strong> 436 of 436 transactions identical to a public Fulcrum
+server, with amounts, fees and timestamps. <strong>Esplora:</strong> a client fault.
+The client computes script hashes in Electrum byte order, reversed, for
+Esplora's <code>/scripthash/</code> paths, which take them unreversed, so it finds
+no transactions on any Esplora server. <strong>Bitcoind JSON-RPC:</strong> requires bitcoind
+wallet methods (<code>createwallet</code>, <code>importdescriptors</code>, <code>listwallets</code>).</p>
+<h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
+Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>LDK Node is the Lightning node library built into <a href="#alby-hub">Alby Hub</a>,
+<a href="#bitkit">Bitkit</a> and <a href="#zeus">Zeus</a>. Release 0.7.1 from crates.io ran on
+regtest with <code>bs</code> as its only chain source, in the same test as Alby
+Hub: Bitcoin Core mined, an lnd node was the channel peer, and LDK Node
+received a payment on-chain, opened a channel to lnd, paid and was paid
+over it, saw lnd close it cooperatively, accepted a channel from lnd,
+force-closed it, swept its output after lnd's delay of 144 blocks, and
+sent all its funds back on-chain.</p>
+<p>Over bitcoind JSON-RPC and Esplora every step worked. Over bitcoind REST,
+which LDK Node uses for blocks with JSON-RPC for the rest, every step
+worked. LDK Node's REST client sends no credentials, as Bitcoin Core's
+REST interface has none, while <code>bs</code> requires a configured
+<code>bitcoind.credential</code> on REST requests as well, so REST works when no
+credential is configured.</p>
+<p>Over Electrum, LDK Node does not negotiate the protocol version
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
+<code>electrum.protocol_minimum = 1.4</code> it works.</p>
+<h3 id="liana">Liana<a class="anchor" href="#liana" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.
+Its bitcoind mode needs a node wallet.</p>
+<p>Tested with Liana 16.0, its daemon <code>lianad</code> and <code>liana-cli</code>, on regtest,
+with a wallet that key A spends at any time and key B after 10 blocks.
+Liana opens each Electrum connection with <code>server.ping</code> and does not
+negotiate the protocol version (<code>electrum-client</code> 0.24), as in
+<a href="#bitkit">Bitkit</a>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>,
+<a href="https://github.com/wizardsardine/liana/issues/2420">wizardsardine/liana#2420</a>),
+so with the default settings <code>lianad</code> does not start. With
+<code>electrum.protocol_minimum = 1.4</code> it received payments, spent with key A,
+spent through the recovery path once the timelock had passed, and raised
+the fee of a payment (<code>rbfpsbt</code>), all broadcast through <code>bs</code> and
+confirmed. In bitcoind mode Liana keeps its wallet in the node, which
+requires bitcoind's wallet methods.</p>
+<p>While a payment and its replacement were both unconfirmed, Liana kept
+one side, chosen by transaction id: it gives every unconfirmed
+transaction of a sync the same time, so the choice falls to BDK's
+ordering (see <a href="#bdk">BDK</a>). When the original came first in that order,
+both the wallet that had replaced it and a wallet started fresh listed
+the original's change as a coin. <code>bs</code> reports both sides of a conflict
+by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/wizardsardine/liana/issues/2419">wizardsardine/liana#2419</a>).
+Once the replacement confirmed, the wallet was correct.</p>
+<h3 id="lnd">lnd<a class="anchor" href="#lnd" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works on the bitcoind (JSON-RPC and ZMQ) and btcd backends.
+On the neutrino (P2P) backend it syncs and receives but cannot broadcast
+through <code>bs</code>, a fault of neutrino (see <a href="#blixt">Blixt</a>).</p>
+<p><strong>bitcoind backend:</strong> wallet creation, <code>newaddress</code> (P2WKH, NP2WKH,
+P2TR), restart with addresses, graph sync and channel validation, and
+wallet recovery work. ZMQ blocks arrive within a second of validation.</p>
+<p><strong>neutrino backend:</strong> recovery of a wallet from 2019 (366,000 blocks) took
+about 15 minutes and found every reference transaction. Requires a store
+created with <code>node.provide_filters</code>. lnd 0.20.0 on regtest could not
+send: neutrino announced the transaction with an <code>inv</code> of type
+<code>MSG_WITNESS_TX</code>, <code>bs</code> did not request it, and lnd logged that no peer
+replied. lnd 0.21 uses neutrino 0.17.1, which announces the same way.</p>
+<p><strong>btcd backend:</strong> lnd syncs its wallet with <a href="btcd.html#rescan"><code>rescan</code></a>,
+which <code>bs</code> answers from the address index. A wallet with addresses
+finishes syncing within a second of start, including after a restart,
+and <code>newaddress</code> (P2WKH, NP2WKH, P2TR) works. Recovery of the wallet from
+2019 (370,000 blocks, 228 addresses) took under 5 minutes and found the
+same 403 transactions as the neutrino backend, each at the same height
+and with the same amount. The chain notifier found the past spend of an
+output in 28 ms by outpoint and in 11 seconds by script alone, the same
+spend as the neutrino backend reports. Requires the address index.</p>
+<p><strong>Retest with 0.21.8:</strong> sync, <code>newaddress</code> and restart work on the
+bitcoind and neutrino backends, and the chain notifier delivered every
+confirmation and spend notification for pool transactions when their
+block arrived. Republishing a transaction that is already pooled or
+confirmed (<code>wallet publishtx</code>) succeeds on the bitcoind and btcd
+backends, as the <a href="btcd.html">btcd</a> interface reports btcd's reject reasons.</p>
+<h3 id="mempool">mempool<a class="anchor" href="#mempool" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works in its <code>electrum</code> mode. Its <code>esplora</code> mode is not
+supported.</p>
+<p>The mempool backend in its <code>electrum</code> mode, which reads blocks,
+transactions and the pool over bitcoind JSON-RPC and addresses over Electrum.
+It indexed the latest blocks, followed new ones, loaded the pool and
+served fee recommendations. Against mempool.space: block headers,
+transaction lists, transactions, their hex and merkle proofs, the
+confirmation status of transactions, fee recommendations, projected
+blocks and the 126 unspent outputs of an address all identical.</p>
+<p>The pool loaded without errors and held the same transactions as the
+<code>bs</code> pool (17,054). For 40 sampled pool transactions the fee, weight,
+size and status matched <a href="bitcoind-rpc.html#getmempoolentry"><code>getmempoolentry</code></a>,
+and the ancestors and descendants matched
+<a href="bitcoind-rpc.html#getmempoolancestors"><code>getmempoolancestors</code></a> and
+<a href="bitcoind-rpc.html#getmempooldescendants"><code>getmempooldescendants</code></a>, except
+where <code>bs</code> holds two spends of one output: mempool links one spender,
+so it lists one relative fewer. Address pool totals were zero, as the
+Electrum balance reported no unconfirmed amount. <code>bs</code> now reports one
+(see <a href="#electrum">Electrum</a>), not yet retested with mempool.</p>
+<p>The differences from mempool.space are those of this backend mode,
+and the same with Bitcoin Core: spent outputs without the spending
+transaction, address totals without output counts (received shows the
+balance, sent shows zero), address histories in pages of 10, and no
+block status. Each page reads the full address history, so an address
+of 462,000 transactions exceeds the frontend's 60 s timeout, although
+<code>bs</code> answers its history in under 4 s. The pool held fewer transactions
+than mempool.space, which reflects the pool of the node, not the
+interface; it was within 10% of the pool of Bitcoin Core 32.1 on the
+same host.</p>
+<p>The <code>esplora</code> mode of mempool, which lifts these limits, is not
+supported. It calls endpoints of mempool's own electrs fork that are not
+part of the <a href="esplora.html">Esplora</a> API. <code>bs</code> serves <code>POST /internal/txs</code>,
+<code>POST /internal/mempool/txs</code> and the two <code>/internal/txs/outspends</code>
+lookups, but not <code>GET /internal/mempool/txs</code> (the pool in pages),
+<code>GET /internal/block/{hash}/txs</code> or <code>GET /address/{address}/txs/summary</code>.</p>
+<p>The backend makes one request per transaction, and per input for its
+previous output, one after another, so it should run close to the node:
+at a round trip of 186 ms one block took several minutes, on the same
+host about a second.</p>
+<h3 id="nunchuk">Nunchuk<a class="anchor" href="#nunchuk" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum. Its Core RPC mode needs a node wallet.</p>
+<p>Tested with libnunchuk, the library behind Nunchuk's desktop and mobile
+apps, at the version in desktop 2.9.6. On mainnet, test wallets in all
+four single-sig address types and a 2-of-2 multisig were synced with
+<code>bs</code> as the Electrum server and with Nunchuk's own server. All 201
+transactions, the balances and the coins were the same on both, over TCP
+and TLS. On regtest, a single-sig wallet and a 2-of-3 multisig wallet
+each sent their balance, signed with one and two keys. The transactions
+were broadcast through <code>bs</code>, relayed to the miner and confirmed. In Core
+RPC mode Nunchuk keeps its wallets in the node, which requires
+bitcoind's wallet methods.</p>
+<p>Nunchuk sends batched requests only to servers it knows by name, and
+<code>bs</code> is not yet among them:
+<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
+<p>On regtest, a wallet sent a payment and raised its fee with Nunchuk's
+replace function, and Bitcoin Core paid a second wallet and raised that
+fee (<code>bumpfee</code>). While each payment and its replacement were both
+unconfirmed, the sending wallet was correct, as Nunchuk marks its own
+replaced transaction. The receiving wallet listed both and counted 0.6
+BTC unconfirmed, where 0.3 is correct, and the sending wallet, restored
+from its seed, listed both and counted the change of both. In both, send
+max spent the outputs of both sides, which cannot confirm. Nunchuk
+detects a conflict only once one side confirms. <code>bs</code> reports both sides
+of a conflict by design (see <a href="#electrum">Electrum</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/nunchuk-io/libnunchuk/issues/58">nunchuk-io/libnunchuk#58</a>).
+Once the replacements confirmed, the wallets were correct.</p>
+<h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
+wallet</code> requires a node wallet.</p>
+<p>ord reads the chain over bitcoind JSON-RPC (<code>getblockchaininfo</code>,
+<code>getblockcount</code>, <code>getblockhash</code>, <code>getblock</code>, <code>getblockheader</code>,
+<code>getrawtransaction</code> and <code>gettxout</code>) with the Rust <code>jsonrpc</code> crate, which
+does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), so ord
+0.29.1 stops at its first request. Through a proxy that sized the
+responses, ord indexed a regtest chain of 288 blocks, with sats,
+addresses and runes, and its server reported the same block hashes as
+<code>bs</code>.</p>
+<p><code>ord wallet</code> keeps its wallet in the node. It loads a named wallet
+(<code>listwallets</code>, <code>loadwallet</code>) and uses <code>importdescriptors</code>,
+<code>listdescriptors</code>, <code>listunspent</code>, <code>lockunspent</code>,
+<code>signrawtransactionwithwallet</code> and <code>walletprocesspsbt</code>, which <code>bs</code> does
+not serve (see <a href="#node-wallet-clients">Node wallet clients</a>). <code>ord wallet
+create</code> failed with <code>method_not_found</code>.</p>
+<h3 id="phoenix">Phoenix<a class="anchor" href="#phoenix" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> partial over Electrum: the methods work, but Phoenix for
+Android cannot connect to <code>bs</code> over TLS.</p>
+<p>Phoenix reads the chain only over Electrum, through ACINQ's
+lightning-kmp library, and opens with <code>server.version</code>. The library's
+own Electrum client tests (lightning-kmp master, 21 tests on mainnet)
+were run against ACINQ's Electrum server and against <code>bs</code>. Over TCP,
+<code>bs</code> passed 20: fee estimates, transactions, headers, Merkle proofs,
+header and script hash subscriptions, history, unspent outputs and
+parallel requests. The other test expects the server to name itself
+<code>ElectrumX 1.15.0</code>.</p>
+<p>Over TLS, every connection failed in the handshake. On Android (and on
+the JVM), lightning-kmp uses the TLS client of Ktor, which is limited to
+TLS 1.2, and the TLS of <code>bs</code> speaks only TLS 1.3 and does not downgrade.
+ACINQ's server agreed TLS 1.2. Phoenix for Android requires TLS for a
+custom server on a host name or IP address, so it cannot connect to
+<code>bs</code> (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1255">libbitcoin-server#1255</a>). Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
+and was not tested. The app itself was not tested.</p>
+<h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works.</p>
+<p>A tax and holding period analyzer for xpub wallets. Each interface was
+compared with a public Electrum server, for an address with 127 unspent
+outputs and the history of a BIP84 wallet (300 addresses).</p>
+<p><strong>Native REST:</strong> SatSage recognizes <code>bs</code> by <code>libbitcoin</code> in the
+<code>server.version</code> name and finds the address index in
+<a href="native.html#configuration"><code>configuration</code></a>. The outputs of the address,
+their transactions and their previous outputs were identical, 127 of 127.</p>
+<p><strong>Electrum:</strong> the outputs and transactions of the address, 128 of 128,
+and the history of the wallet, 149 of 149 entries, were identical.</p>
+<p><strong>Bitcoind JSON-RPC:</strong> <code>scantxoutset</code> returned the same 127 outputs, from
+the address index, and <code>getrawtransaction</code> the same transactions.</p>
+<p><strong>P2P:</strong> SatSage scans client filters and fetches the matching blocks
+from <code>bs</code> as its only peer. The scan was stopped after the newest blocks
+and the first 16,000 blocks from the SegWit height. Each of the 7 outputs
+it found is on the public server, and its one false positive was
+discarded.</p>
+<p>Its import of xpubs from a node wallet (<code>listdescriptors</code>) requires a
+node wallet.</p>
+<h3 id="sparrow-wallet">Sparrow Wallet<a class="anchor" href="#sparrow-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works.</p>
+<p>Wallets load, and silent payment wallets are scanned and notified over
+<code>blockchain.silentpayments.subscribe</code>. Requires the address index, and
+for silent payments <code>node.silent_start_height</code>.</p>
+<p>Sparrow 2.5.8's own wallet code, run without its interface, synced a
+BIP84 wallet over both the Electrum and the Sparrow interface: the same
+283 transactions, at the same heights and with the same fees, as from a
+public Electrum server. A wallet with keys received coins, and sent them
+through <code>bs</code> with Sparrow's send max.</p>
+<p>While a transaction and its replacement were both pending, Sparrow listed
+both, counted the outputs of both in its balance (99,067 sat, where the
+public server gave 49,425), and its send max spent both, which cannot
+confirm. <code>bs</code> reports both sides of a conflict by design (see
+<a href="#electrum">Electrum</a>), and Sparrow does not resolve them
+(<a href="https://github.com/sparrowwallet/sparrow/issues/2140">sparrowwallet/sparrow#2140</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
+replacement confirmed, the wallet was correct.</p>
+<h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
+wallet.</p>
+<p>In Spectrum mode (Spectrum 0.8.0), Specter negotiates protocol 1.4. A
+watch-only BIP84 wallet imported by descriptor, with 600 receive and
+change addresses, synced 285 confirmed transactions, every one at the
+same height as a public Electrum server reports for the same addresses,
+and the same balance. Spectrum makes its requests one at a time, so its
+sync time grows with the round trip time to the server. In Core mode
+Specter keeps its wallets in the node, which requires bitcoind's wallet
+methods.</p>
+<h3 id="stack-wallet">Stack Wallet<a class="anchor" href="#stack-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>Stack Wallet 2.7.5 for Linux ran on mainnet against <code>bs</code>, restoring the
+public BIP39 test wallet ("abandon … about"); its Android app uses the
+same Electrum code. Stack Wallet opens each connection with
+<code>server.version</code> without arguments. The protocol defines that call as
+<code>server.version(client_name="", protocol_version="1.4")</code>, so the request
+asks for 1.4. <code>bs</code> negotiates a missing protocol version at
+<code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
+<code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
+fails with "JSON-RPC error 1: bad_request".</p>
+<p>With the request's arguments supplied as <code>["", "1.4"]</code>, the restore
+completed without errors, and the balance and transaction history were
+identical to those from Stack Wallet's own server. With
+<code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
+arguments at 1.4.</p>
 <h3 id="trezor-suite">Trezor Suite<a class="anchor" href="#trezor-suite" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>Tested with the Suite desktop app, which alone takes a custom Electrum
@@ -1422,24 +1691,23 @@ conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/trezor/trezor-suite/issues/35755">trezor/trezor-suite#35755</a>).
 Once the replacements confirmed, the wallet was correct.</p>
-<h3 id="phoenix">Phoenix<a class="anchor" href="#phoenix" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> partial over Electrum: the methods work, but Phoenix for
-Android cannot connect to <code>bs</code> over TLS.</p>
-<p>Phoenix reads the chain only over Electrum, through ACINQ's
-lightning-kmp library, and opens with <code>server.version</code>. The library's
-own Electrum client tests (lightning-kmp master, 21 tests on mainnet)
-were run against ACINQ's Electrum server and against <code>bs</code>. Over TCP,
-<code>bs</code> passed 20: fee estimates, transactions, headers, Merkle proofs,
-header and script hash subscriptions, history, unspent outputs and
-parallel requests. The other test expects the server to name itself
-<code>ElectrumX 1.15.0</code>.</p>
-<p>Over TLS, every connection failed in the handshake. On Android (and on
-the JVM), lightning-kmp uses the TLS client of Ktor, which is limited to
-TLS 1.2, and the TLS of <code>bs</code> speaks only TLS 1.3 and does not downgrade.
-ACINQ's server agreed TLS 1.2. Phoenix for Android requires TLS for a
-custom server on a host name or IP address, so it cannot connect to
-<code>bs</code> (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1255">libbitcoin-server#1255</a>). Phoenix for iOS uses Apple's network stack, which speaks TLS 1.3,
-and was not tested. The app itself was not tested.</p>
+<h3 id="wasabi-wallet">Wasabi Wallet<a class="anchor" href="#wasabi-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works on bitcoind JSON-RPC, including a payment received and
+sent with real coins.</p>
+<p>Wasabi 2.8.5 removed its own indexer and reads compact block filters
+from the node with <code>getblockfilter</code>, in batches of 100 with
+<code>getblockhash</code>. It also fetches matching blocks with <code>getblock</code>, fee
+estimates with <code>estimatesmartfee</code>, and broadcasts with
+<code>sendrawtransaction</code>. Requires <code>node.provide_filters</code>. A wallet
+recovered from 2017 history synced 496,000 filters from the SegWit
+height in 17 minutes. All 225 transactions it lists were identical, with
+heights, to a public Electrum server. The others it leaves out are dust
+below its 5,000 sat threshold. A new wallet received a payment, and sent
+it back through <code>bs</code>, which relayed it to the network, where it
+confirmed in the next block. Fee estimates matched Bitcoin Core.</p>
+<p>Wasabi takes unconfirmed transactions and its fallbacks from P2P peers
+it chooses from the network, not from the node, and its coinjoins from a
+coordinator. These were not tested.</p>
 <h3 id="zeus">Zeus<a class="anchor" href="#zeus" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Esplora (LDK Node) and P2P (embedded lnd).</p>
 <p>New Zeus wallets run an embedded LDK Node, which reads the chain from
@@ -1472,282 +1740,6 @@ default fee estimate URL (<code>nodes.lightning.computer</code>) served a
 certificate for another host. Zeus's peer latency test, an HTTP request
 to port 8333, reports a peer that closes the connection in under 100 ms
 as unreachable, as <code>bs</code> does on a local network.</p>
-<h3 id="bitkit">Bitkit<a class="anchor" href="#bitkit" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
-<p>Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
-which reads the chain only from an Electrum server set in the app.
-Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
-over TCP: Bitkit checks a TLS certificate against the host name. Before
-it switches servers, Bitkit itself opens with <code>server.version</code> and
-checks the genesis hash from <code>server.features</code>, which passes. LDK Node
-then connects with <code>rust-electrum-client</code> 0.24.1, which never
-negotiates the protocol version with <code>server.version</code>, and then relies
-on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-so <code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
-format. LDK Node drops each connection after that reply, and the app
-reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
-which negotiates the version on connect (see
-<a href="#blockstream-app">Blockstream app</a>, <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
-Reported to Bitkit in
-<a href="https://github.com/synonymdev/bitkit-android/issues/2206">synonymdev/bitkit-android#2206</a>.</p>
-<p>With <code>server.version</code> sent first on each connection, the wallet synced,
-read fee estimates, and received a payment on mainnet, and Bitkit's own
-send max broadcast a transaction through <code>bs</code> with
-<code>blockchain.transaction.broadcast</code>.</p>
-<p>A BDK wallet paid Bitkit on mainnet and then raised the fee of that
-payment (see <a href="#bdk">BDK</a>). While both were unconfirmed, Bitkit showed
-one incoming payment of the right amount, under the transaction id of
-the original, which the network had dropped, and offered to boost it.
-LDK Node keeps its on-chain wallet in BDK, which chose that side
-(<a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
-Switched to Bitkit's default server, which reports only the
-replacement, Bitkit marked the original as replaced and showed the
-replacement. Switched back to <code>bs</code>, it marked both as removed from the
-mempool and kept the payment in its balance. Once the replacement
-confirmed, the wallet was correct. Reported to Bitkit in
-<a href="https://github.com/synonymdev/bitkit-android/issues/2216">synonymdev/bitkit-android#2216</a>.</p>
-<h3 id="nunchuk">Nunchuk<a class="anchor" href="#nunchuk" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum. Its Core RPC mode needs a node wallet.</p>
-<p>Tested with libnunchuk, the library behind Nunchuk's desktop and mobile
-apps, at the version in desktop 2.9.6. On mainnet, test wallets in all
-four single-sig address types and a 2-of-2 multisig were synced with
-<code>bs</code> as the Electrum server and with Nunchuk's own server. All 201
-transactions, the balances and the coins were the same on both, over TCP
-and TLS. On regtest, a single-sig wallet and a 2-of-3 multisig wallet
-each sent their balance, signed with one and two keys. The transactions
-were broadcast through <code>bs</code>, relayed to the miner and confirmed. In Core
-RPC mode Nunchuk keeps its wallets in the node, which requires
-bitcoind's wallet methods.</p>
-<p>Nunchuk sends batched requests only to servers it knows by name, and
-<code>bs</code> is not yet among them:
-<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
-<p>On regtest, a wallet sent a payment and raised its fee with Nunchuk's
-replace function, and Bitcoin Core paid a second wallet and raised that
-fee (<code>bumpfee</code>). While each payment and its replacement were both
-unconfirmed, the sending wallet was correct, as Nunchuk marks its own
-replaced transaction. The receiving wallet listed both and counted 0.6
-BTC unconfirmed, where 0.3 is correct, and the sending wallet, restored
-from its seed, listed both and counted the change of both. In both, send
-max spent the outputs of both sides, which cannot confirm. Nunchuk
-detects a conflict only once one side confirms. <code>bs</code> reports both sides
-of a conflict by design (see <a href="#electrum">Electrum</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
-<a href="https://github.com/nunchuk-io/libnunchuk/issues/58">nunchuk-io/libnunchuk#58</a>).
-Once the replacements confirmed, the wallets were correct.</p>
-<h3 id="liana">Liana<a class="anchor" href="#liana" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.
-Its bitcoind mode needs a node wallet.</p>
-<p>Tested with Liana 16.0, its daemon <code>lianad</code> and <code>liana-cli</code>, on regtest,
-with a wallet that key A spends at any time and key B after 10 blocks.
-Liana opens each Electrum connection with <code>server.ping</code> and does not
-negotiate the protocol version (<code>electrum-client</code> 0.24), as in
-<a href="#bitkit">Bitkit</a>
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>,
-<a href="https://github.com/wizardsardine/liana/issues/2420">wizardsardine/liana#2420</a>),
-so with the default settings <code>lianad</code> does not start. With
-<code>electrum.protocol_minimum = 1.4</code> it received payments, spent with key A,
-spent through the recovery path once the timelock had passed, and raised
-the fee of a payment (<code>rbfpsbt</code>), all broadcast through <code>bs</code> and
-confirmed. In bitcoind mode Liana keeps its wallet in the node, which
-requires bitcoind's wallet methods.</p>
-<p>While a payment and its replacement were both unconfirmed, Liana kept
-one side, chosen by transaction id: it gives every unconfirmed
-transaction of a sync the same time, so the choice falls to BDK's
-ordering (see <a href="#bdk">BDK</a>). When the original came first in that order,
-both the wallet that had replaced it and a wallet started fresh listed
-the original's change as a coin. <code>bs</code> reports both sides of a conflict
-by design (see <a href="#electrum">Electrum</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
-<a href="https://github.com/wizardsardine/liana/issues/2419">wizardsardine/liana#2419</a>).
-Once the replacement confirmed, the wallet was correct.</p>
-<h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
-<code>electrum.protocol_minimum = 1.4</code>.</p>
-<p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
-with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
-was the channel peer. On each source, Alby Hub received a payment
-on-chain, opened a channel to lnd, paid and was paid over it, saw lnd
-close it cooperatively, accepted a channel from lnd, force-closed it,
-swept its output after lnd's delay of 144 blocks, and sent all its funds
-back on-chain.</p>
-<p>Over bitcoind JSON-RPC every step worked, as it did with Bitcoin Core as
-the source. Over Electrum, LDK Node does not negotiate the protocol
-version, as in <a href="#bitkit">Bitkit</a>
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
-and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
-step worked.</p>
-<p>Over Esplora every step worked. LDK Node checks each confirmed channel
-transaction with <code>GET /block/:hash/status</code> and requires the block height
-in the reply, which <code>bs</code> sends.</p>
-<p>Alby Hub can also run on an <a href="#lnd">lnd</a> or <a href="#core-lightning">Core Lightning</a>
-node instead of its built-in one. See also <a href="#ldk-node">LDK Node</a>.</p>
-<h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
-Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
-<p>LDK Node is the Lightning node library built into <a href="#alby-hub">Alby Hub</a>,
-<a href="#bitkit">Bitkit</a> and <a href="#zeus">Zeus</a>. Release 0.7.1 from crates.io ran on
-regtest with <code>bs</code> as its only chain source, in the same test as Alby
-Hub: Bitcoin Core mined, an lnd node was the channel peer, and LDK Node
-received a payment on-chain, opened a channel to lnd, paid and was paid
-over it, saw lnd close it cooperatively, accepted a channel from lnd,
-force-closed it, swept its output after lnd's delay of 144 blocks, and
-sent all its funds back on-chain.</p>
-<p>Over bitcoind JSON-RPC and Esplora every step worked. Over bitcoind REST,
-which LDK Node uses for blocks with JSON-RPC for the rest, every step
-worked. LDK Node's REST client sends no credentials, as Bitcoin Core's
-REST interface has none, while <code>bs</code> requires a configured
-<code>bitcoind.credential</code> on REST requests as well, so REST works when no
-credential is configured.</p>
-<p>Over Electrum, LDK Node does not negotiate the protocol version
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
-and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
-<code>electrum.protocol_minimum = 1.4</code> it works.</p>
-<h3 id="stack-wallet">Stack Wallet<a class="anchor" href="#stack-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
-<p>Stack Wallet 2.7.5 for Linux ran on mainnet against <code>bs</code>, restoring the
-public BIP39 test wallet ("abandon … about"); its Android app uses the
-same Electrum code. Stack Wallet opens each connection with
-<code>server.version</code> without arguments. The protocol defines that call as
-<code>server.version(client_name="", protocol_version="1.4")</code>, so the request
-asks for 1.4. <code>bs</code> negotiates a missing protocol version at
-<code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
-<code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
-fails with "JSON-RPC error 1: bad_request".</p>
-<p>With the request's arguments supplied as <code>["", "1.4"]</code>, the restore
-completed without errors, and the balance and transaction history were
-identical to those from Stack Wallet's own server. With
-<code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
-arguments at 1.4.</p>
-<h3 id="blixt">Blixt<a class="anchor" href="#blixt" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> syncs and receives over P2P. It cannot broadcast through
-<code>bs</code>, because neutrino, the light client inside it, violates BIP144.</p>
-<p>Blixt 0.9.0 runs an embedded lnd (0.20.0 with Blixt's patches) on the
-neutrino backend, the only chain backend of its release builds. Tested
-for Android in an emulator on mainnet, with <code>bs</code> as the only Bitcoin node
-set in the app. The release is built for arm64 only and was repacked to
-extract its native libraries, which the emulator's ARM translation
-needs; its code is unchanged. Blixt starts lnd with its default peers
-before the node setting applies, so the chain data was deleted and
-synced again: headers and filter headers from the genesis block to the
-top came from <code>bs</code> alone in about 5 minutes. A payment to the wallet
-appeared on its on-chain screen once confirmed; neutrino does not see
-unconfirmed transactions. lnd 0.20.0 with the configuration Blixt writes
-also synced from <code>bs</code> alone, in about 4 minutes.</p>
-<p>Sending fails. neutrino announces a transaction with an <code>inv</code> of type
-<code>MSG_WITNESS_TX</code>. BIP144 reserves that type for <code>getdata</code> and requires
-<code>MSG_TX</code> in <code>inv</code>, so <code>bs</code> does not request the transaction, and it never
-leaves the wallet. Bitcoin Core and btcd tolerate the violation, which is
-why it went unnoticed. The bug is in neutrino and therefore in every
-wallet built on it: all neutrino releases up to 0.18.0 announce this way,
-lnd 0.20 and 0.21 pin neutrino 0.16.1 and 0.17.1, and Blixt embeds lnd
-0.20. neutrino has fixed it on its master branch
-(<a href="https://github.com/lightninglabs/neutrino/issues/384">lightninglabs/neutrino#384</a>),
-not yet in a release
-(<a href="https://github.com/libbitcoin/libbitcoin-node/issues/1301">libbitcoin-node#1301</a>).
-With a public btcd node added as a second peer in the app, the stuck
-payment went out within seconds and confirmed.</p>
-<p>Blixt's default fee estimate URL (<code>nodes.lightning.computer</code>) served a
-certificate for another host, as in <a href="#zeus">Zeus</a>.</p>
-<h3 id="fedimint">Fedimint<a class="anchor" href="#fedimint" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Esplora. Blocked on bitcoind JSON-RPC by chunked
-responses.</p>
-<p>Fedimint 0.13.1, from the project's container images, ran on regtest as
-a federation of four guardians, each with <code>bs</code> as its only chain source,
-while Bitcoin Core mined. Only the guardians read the chain: they scan
-blocks six deep and broadcast the federation's transactions. Clients
-get everything from the guardians. A client joined, deposited two
-payments from Bitcoin Core on-chain, sent ecash to a second client,
-which redeemed it, and withdrew to Bitcoin Core on-chain. Over Esplora
-every step worked, with the same amounts as with Bitcoin Core as the
-source.</p>
-<p>Over bitcoind JSON-RPC the guardians use the Rust <code>jsonrpc</code> crate, which
-does not read the chunked responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>,
-<a href="https://github.com/fedimint/fedimint/issues/9657">fedimint/fedimint#9657</a>), so
-they never connect. Through a proxy that sized the responses, every step
-worked. Given both, the guardians read bitcoind JSON-RPC first and fall
-back to Esplora, so that setup works through Esplora alone.</p>
-<p>On regtest Fedimint uses a fixed fee rate and does not request fee
-estimates, so fee estimation was not tested. The Lightning gateway
-(<code>gatewayd</code>) was not tested; it runs Fedimint's build of LDK Node 0.7.1
-(see <a href="#ldk-node">LDK Node</a>) or connects to an lnd node (see
-<a href="#lnd">lnd</a>).</p>
-<h3 id="electrs">electrs<a class="anchor" href="#electrs" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. Its block
-index works over bitcoind REST with <code>bitcoind.credential</code> unset.</p>
-<p>electrs 0.12.1, built from its release tag, ran on regtest against <code>bs</code>
-alone. It builds its index from bitcoind REST (<code>blockhashbyheight</code>,
-<code>headers</code>, <code>block</code>, <code>spenttxouts</code>, <code>blockpart</code>), which <code>bs</code> serves; the
-REST client sends no credentials, so <code>bitcoind.credential</code> must be
-unset. For everything else, such as the top of the chain, the pool, fee
-estimates and broadcasts, it uses bitcoind JSON-RPC through the
-<code>simple_http</code> transport of the Rust <code>jsonrpc</code> crate (0.21), which does
-not read chunked responses (see <a href="#bdk">BDK</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>,
-<a href="https://github.com/romanz/electrs/issues/1376">romanz/electrs#1376</a>):
-electrs stops at start with "The server replied with a chunked response
-which is not supported". HTTP/1.1 requires every recipient to read
-chunked responses (RFC 9112, section 6.1).</p>
-<p>Through a proxy that sized the responses, electrs indexed the chain and
-answered as expected: the top matched Bitcoin Core, a confirmed payment
-showed the same height and amount, <code>blockchain.transaction.get</code> returned
-the transaction byte for byte, an unconfirmed payment appeared with its
-fee, and a transaction broadcast through electrs reached Bitcoin Core's
-pool. Version 0.12 no longer reads blocks over P2P, and <code>bs</code> reports
-<code>pruned</code> false.</p>
-<h3 id="btcwallet">btcwallet<a class="anchor" href="#btcwallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over the <a href="btcd.html">btcd</a> interface. Its SPV mode syncs
-and receives over P2P but cannot send.</p>
-<p>Tested with btcwallet 0.18.1 on regtest, alongside btcd 0.27.0 as the
-reference: two wallets from the same seed, one on <code>bs</code> and one on btcd,
-and the same pair in SPV mode (<code>--usespv</code>). Payments to legacy,
-P2SH-SegWit and bech32 addresses, a send broadcast through <code>bs</code>, a
-restart with blocks and a payment mined while the wallet was stopped,
-and a restore from the seed all gave the same transactions, coins and
-balance on <code>bs</code> as on btcd, in both modes. Over the btcd interface the
-wallet shows an incoming payment as soon as it is in the pool, as on
-btcd.</p>
-<p>While a payment and its replacement (Bitcoin Core <code>bumpfee</code>) were both
-unconfirmed, the wallet counted both, twice the amount received. It does
-the same on btcd: btcd sends the replacement and has no notification for
-the replaced transaction, and the wallet does not notice that both spend
-the same input, as the input is not its own. <code>bs</code> reports both sides of
-a conflict by design (see <a href="#electrum">Electrum</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
-Once the replacement confirmed, the wallet was correct.</p>
-<p>In SPV mode the wallet sees no unconfirmed transactions, and sending
-fails with "insufficient funds" while it shows a confirmed balance,
-against <code>bs</code> and against btcd alike. Its light client is neutrino, which
-announces transactions in a way <code>bs</code> does not request (see
-<a href="#blixt">Blixt</a>).</p>
-<h3 id="floresta">Floresta<a class="anchor" href="#floresta" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> cannot run on <code>bs</code> alone: it requires Utreexo proofs from
-its peers, which <code>bs</code> does not serve. Alongside a Utreexo peer, <code>bs</code>
-serves it headers and blocks over encrypted (v2) transport.</p>
-<p>Floresta 0.10.0, built from source, ran on mainnet with <code>bs</code> added as a
-peer next to the peers Floresta found itself: Bitcoin Core nodes and
-Utreexo bridges. Floresta connects only over encrypted transport
-(BIP324) unless told otherwise, and every connection to <code>bs</code> was
-encrypted. It took headers from whichever peer was fastest: 430 of its
-490 header requests went to <code>bs</code>, from the genesis block to the top. Of
-the 1,640 blocks it downloaded, 365 came from <code>bs</code>, more than from any
-other peer. The bridges serve only the proofs, not blocks. <code>bs</code> closed
-the connection twice, once for a store snapshot and once at the end of
-its channel lifetime, and Floresta reconnected each time.</p>
-<p>Floresta validates each block with its Utreexo proof, which only the
-bridges provide. The proof for one block was never delivered, so it
-stopped 95 blocks short of the top. Compact block filters, which <code>bs</code>
-serves and Floresta requests once it is synced, were therefore not
-tested.</p>
-<h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
-<p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
-through 1.7.
-Aqua 0.5.4 cannot be pointed at <code>bs</code>: its
-custom Electrum server setting exists only in debug builds and is not
-yet released. The code requires TLS with a publicly trusted certificate
-for the host name, and its GDK 0.77.9 does not send <code>server.version</code>
-(see <a href="#blockstream-app">Blockstream app</a>).</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
 methods to create it, import descriptors or addresses, list and lock
