@@ -826,10 +826,11 @@ asks for 1.4. `bs` negotiates a missing protocol version at
 `blockchain.scripthash.get_history` requests at 1.0, and the restore
 fails with "JSON-RPC error 1: bad_request".
 
-With `electrum.protocol_minimum = 1.4`, or with the request's arguments
-supplied as `["", "1.4"]`, the restore completed without errors, and the
-balance and transaction history were identical to those from Stack
-Wallet's own server.
+With the request's arguments supplied as `["", "1.4"]`, the restore
+completed without errors, and the balance and transaction history were
+identical to those from Stack Wallet's own server. With
+`electrum.protocol_minimum = 1.4`, `bs` negotiates the request without
+arguments at 1.4.
 
 ### Untested clients
 

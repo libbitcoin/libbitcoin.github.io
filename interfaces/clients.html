@@ -1579,10 +1579,11 @@ asks for 1.4. <code>bs</code> negotiates a missing protocol version at
 <code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
 <code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
 fails with "JSON-RPC error 1: bad_request".</p>
-<p>With <code>electrum.protocol_minimum = 1.4</code>, or with the request's arguments
-supplied as <code>["", "1.4"]</code>, the restore completed without errors, and the
-balance and transaction history were identical to those from Stack
-Wallet's own server.</p>
+<p>With the request's arguments supplied as <code>["", "1.4"]</code>, the restore
+completed without errors, and the balance and transaction history were
+identical to those from Stack Wallet's own server. With
+<code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
+arguments at 1.4.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
