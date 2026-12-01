@@ -805,6 +805,15 @@
         <a href="interfaces/stratum-v2.html">Stratum v2</a></div>
     </div>
   </article>
+  <article class="first" id="first-and-only-node-to-change-its-consensus-forks-without-resync">
+    <div class="when">2026<span>v4</span></div>
+    <div>
+      <h2>First and only node to change its consensus forks without resync<a class="anchor" href="#first-and-only-node-to-change-its-consensus-forks-without-resync" aria-label="Link to this entry">#</a></h2>
+      <p>When its configured soft forks differ from those of its store, Bitcoin Server brings the store into line at startup. Removing a rule takes seconds. Adding one revalidates only the stored blocks it applies to, from the lowest affected block, and bypasses those under a milestone: re-adding BIP16 on mainnet revalidates the 28,162 blocks above the milestone in about 85 seconds. Bitcoin Core does not recheck stored blocks against a new rule, so it "may have let in a block that violates the rule prior to updating the software." Its one exception, segwit, requires a reindex.</p>
+      <div class="refs"><a href="https://github.com/bitcoin/bitcoin/blob/99618d123cc8717e93b0488c182e14827e806fc0/src/validation.cpp#L2305-L2313">bitcoin validation.cpp</a>
+        <a href="https://github.com/bitcoin/bitcoin/blob/99618d123cc8717e93b0488c182e14827e806fc0/src/node/chainstate.cpp#L137-L141">bitcoin chainstate.cpp</a></div>
+    </div>
+  </article>
   </section>
 
   <p class="foot">
