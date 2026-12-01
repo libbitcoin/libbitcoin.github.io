@@ -43,6 +43,7 @@ configured minimum instead of the specified 1.4, which affects
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-01</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
+| [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
@@ -69,7 +70,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
 | [Floresta](https://github.com/getfloresta/Floresta) | Utreexo node | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers">⊘</span> |
 
 Custodial wallets, and wallets bound to their provider's backend, have
@@ -89,7 +89,7 @@ Each has a tracker issue that links the reports made to each client:
 | Fault | Clients | Tracker |
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
-| Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
+| Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#electrs) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
 | [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
@@ -903,6 +903,32 @@ estimates, so fee estimation was not tested. The Lightning gateway
 (see [LDK Node](#ldk-node)) or connects to an lnd node (see
 [lnd](#lnd)).
 
+### electrs
+
+**Status:** blocked on bitcoind JSON-RPC by chunked responses. Its block
+index works over bitcoind REST with `bitcoind.credential` unset.
+
+electrs 0.12.1, built from its release tag, ran on regtest against `bs`
+alone. It builds its index from bitcoind REST (`blockhashbyheight`,
+`headers`, `block`, `spenttxouts`, `blockpart`), which `bs` serves; the
+REST client sends no credentials, so `bitcoind.credential` must be
+unset. For everything else, such as the top of the chain, the pool, fee
+estimates and broadcasts, it uses bitcoind JSON-RPC through the
+`simple_http` transport of the Rust `jsonrpc` crate (0.21), which does
+not read chunked responses (see [BDK](#bdk),
+[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)):
+electrs stops at start with "The server replied with a chunked response
+which is not supported". HTTP/1.1 requires every recipient to read
+chunked responses (RFC 9112, section 6.1).
+
+Through a proxy that sized the responses, electrs indexed the chain and
+answered as expected: the top matched Bitcoin Core, a confirmed payment
+showed the same height and amount, `blockchain.transaction.get` returned
+the transaction byte for byte, an unconfirmed payment appeared with its
+fee, and a transaction broadcast through electrs reached Bitcoin Core's
+pool. Version 0.12 no longer reads blocks over P2P, and `bs` reports
+`pruned` false.
+
 ### btcwallet
 
 **Status:** works over the [btcd](btcd) interface. Its SPV mode syncs
@@ -936,11 +962,7 @@ announces transactions in a way `bs` does not request (see
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
-through 1.7. electrs reads bitcoind JSON-RPC with the `simple_http`
-transport of the Rust `jsonrpc` crate, which does not read the chunked
-responses of `bs` (see [BDK](#bdk),
-[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), and refuses a node that reports
-`pruned`.
+through 1.7.
 Aqua 0.5.4 cannot be pointed at `bs`: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate

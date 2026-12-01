@@ -621,6 +621,21 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#electrs">electrs</a></td>
+<td>Electrum server</td>
+<td>0.12.1</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#electrum">Electrum</a></td>
 <td>Wallet</td>
 <td>4.8.4</td>
@@ -913,19 +928,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/romanz/electrs">electrs</a></td>
-<td>Electrum server</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; every message it uses is served">○</span></td>
-</tr>
-<tr>
 <td><a href="https://github.com/getfloresta/Floresta">Floresta</a></td>
 <td>Utreexo node</td>
 <td style="text-align: center;"></td>
@@ -966,7 +968,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Chunked HTTP responses not read</td>
-<td><a href="#bdk">BDK</a>, <a href="#fulcrum">Fulcrum</a>, <a href="#ord">ord</a>, <a href="#fedimint">Fedimint</a>, <a href="#untested-clients">electrs</a></td>
+<td><a href="#bdk">BDK</a>, <a href="#fulcrum">Fulcrum</a>, <a href="#ord">ord</a>, <a href="#fedimint">Fedimint</a>, <a href="#electrs">electrs</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a></td>
 </tr>
 <tr>
@@ -1656,6 +1658,28 @@ estimates, so fee estimation was not tested. The Lightning gateway
 (<code>gatewayd</code>) was not tested; it runs Fedimint's build of LDK Node 0.7.1
 (see <a href="#ldk-node">LDK Node</a>) or connects to an lnd node (see
 <a href="#lnd">lnd</a>).</p>
+<h3 id="electrs">electrs<a class="anchor" href="#electrs" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. Its block
+index works over bitcoind REST with <code>bitcoind.credential</code> unset.</p>
+<p>electrs 0.12.1, built from its release tag, ran on regtest against <code>bs</code>
+alone. It builds its index from bitcoind REST (<code>blockhashbyheight</code>,
+<code>headers</code>, <code>block</code>, <code>spenttxouts</code>, <code>blockpart</code>), which <code>bs</code> serves; the
+REST client sends no credentials, so <code>bitcoind.credential</code> must be
+unset. For everything else, such as the top of the chain, the pool, fee
+estimates and broadcasts, it uses bitcoind JSON-RPC through the
+<code>simple_http</code> transport of the Rust <code>jsonrpc</code> crate (0.21), which does
+not read chunked responses (see <a href="#bdk">BDK</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>):
+electrs stops at start with "The server replied with a chunked response
+which is not supported". HTTP/1.1 requires every recipient to read
+chunked responses (RFC 9112, section 6.1).</p>
+<p>Through a proxy that sized the responses, electrs indexed the chain and
+answered as expected: the top matched Bitcoin Core, a confirmed payment
+showed the same height and amount, <code>blockchain.transaction.get</code> returned
+the transaction byte for byte, an unconfirmed payment appeared with its
+fee, and a transaction broadcast through electrs reached Bitcoin Core's
+pool. Version 0.12 no longer reads blocks over P2P, and <code>bs</code> reports
+<code>pruned</code> false.</p>
 <h3 id="btcwallet">btcwallet<a class="anchor" href="#btcwallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over the <a href="btcd.html">btcd</a> interface. Its SPV mode syncs
 and receives over P2P but cannot send.</p>
@@ -1683,11 +1707,7 @@ announces transactions in a way <code>bs</code> does not request (see
 <a href="#blixt">Blixt</a>).</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
-through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
-transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
-responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), and refuses a node that reports
-<code>pruned</code>.
+through 1.7.
 Aqua 0.5.4 cannot be pointed at <code>bs</code>: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate
