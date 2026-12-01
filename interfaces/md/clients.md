@@ -41,6 +41,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span> | | | | <span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span> | |
+| [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
 | [Liana](#liana) | Wallet | 16.0 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
@@ -62,7 +63,6 @@ is not a test. Clients are listed with the most widely used first.
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | [Stack Wallet](https://stackwallet.com) | Wallet | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | | | | |
-| [LDK Node](https://lightningdevkit.org) | Lightning library | | <span class="configurable" title="Configurable: does not negotiate the protocol version, as in Alby Hub and Bitkit; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | <span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span> | | | <span class="works" title="Works: as in Alby Hub">✔</span> | |
 | [Blixt](https://blixtwallet.com) | Lightning wallet | | | | | | | | | <span class="expected" title="Expected: untested; requires client filters">○</span> |
 | [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
@@ -781,7 +781,33 @@ transaction with `GET /block/:hash/status` and requires the block height
 in the reply, which `bs` sends.
 
 Alby Hub can also run on an [lnd](#lnd) or [Core Lightning](#core-lightning)
-node instead of its built-in one.
+node instead of its built-in one. See also [LDK Node](#ldk-node).
+
+### LDK Node
+
+**Status:** works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
+Electrum with `electrum.protocol_minimum = 1.4`.
+
+LDK Node is the Lightning node library built into [Alby Hub](#alby-hub),
+[Bitkit](#bitkit) and [Zeus](#zeus). Release 0.7.1 from crates.io ran on
+regtest with `bs` as its only chain source, in the same test as Alby
+Hub: Bitcoin Core mined, an lnd node was the channel peer, and LDK Node
+received a payment on-chain, opened a channel to lnd, paid and was paid
+over it, saw lnd close it cooperatively, accepted a channel from lnd,
+force-closed it, swept its output after lnd's delay of 144 blocks, and
+sent all its funds back on-chain.
+
+Over bitcoind JSON-RPC and Esplora every step worked. Over bitcoind REST,
+which LDK Node uses for blocks with JSON-RPC for the rest, every step
+worked. LDK Node's REST client sends no credentials, as Bitcoin Core's
+REST interface has none, while `bs` requires a configured
+`bitcoind.credential` on REST requests as well, so REST works when no
+credential is configured.
+
+Over Electrum, LDK Node does not negotiate the protocol version
+([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)),
+and it cannot sync with `bs` defaults, as in Alby Hub and Bitkit. With
+`electrum.protocol_minimum = 1.4` it works.
 
 ### Untested clients
 
@@ -790,14 +816,12 @@ through 1.7. electrs reads bitcoind JSON-RPC with the `simple_http`
 transport of the Rust `jsonrpc` crate, which does not read the chunked
 responses of `bs` (see [BDK](#bdk),
 [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253)), and refuses a node that reports
-`pruned`. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+`pruned`. Blixt requires client filters.
 Aqua 0.5.4 cannot be pointed at `bs`: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate
 for the host name, and its GDK 0.77.9 does not send `server.version`
 (see [Blockstream app](#blockstream-app)).
-LDK Node is the node built into Alby Hub, Bitkit and Zeus (see
-[Alby Hub](#alby-hub)).
 Floresta requires Utreexo proofs from its peers.
 
 ### Node wallet clients

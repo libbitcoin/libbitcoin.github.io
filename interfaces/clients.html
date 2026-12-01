@@ -632,6 +632,21 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#ldk-node">LDK Node</a></td>
+<td>Lightning library</td>
+<td>0.7.1</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"><span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#liana">Liana</a></td>
 <td>Wallet</td>
 <td>16.0</td>
@@ -844,19 +859,6 @@ is not a test. Clients are listed with the most widely used first.</p>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-</tr>
-<tr>
-<td><a href="https://lightningdevkit.org">LDK Node</a></td>
-<td>Lightning library</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version, as in Alby Hub and Bitkit; set electrum.protocol_minimum = 1.4">✔</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
-<td style="text-align: center;"><span class="expected" title="Expected: untested; reads blocks over bitcoind REST and the rest over JSON-RPC">○</span></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="works" title="Works: as in Alby Hub">✔</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -1539,21 +1541,40 @@ step worked.</p>
 transaction with <code>GET /block/:hash/status</code> and requires the block height
 in the reply, which <code>bs</code> sends.</p>
 <p>Alby Hub can also run on an <a href="#lnd">lnd</a> or <a href="#core-lightning">Core Lightning</a>
-node instead of its built-in one.</p>
+node instead of its built-in one. See also <a href="#ldk-node">LDK Node</a>.</p>
+<h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
+Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p>LDK Node is the Lightning node library built into <a href="#alby-hub">Alby Hub</a>,
+<a href="#bitkit">Bitkit</a> and <a href="#zeus">Zeus</a>. Release 0.7.1 from crates.io ran on
+regtest with <code>bs</code> as its only chain source, in the same test as Alby
+Hub: Bitcoin Core mined, an lnd node was the channel peer, and LDK Node
+received a payment on-chain, opened a channel to lnd, paid and was paid
+over it, saw lnd close it cooperatively, accepted a channel from lnd,
+force-closed it, swept its output after lnd's delay of 144 blocks, and
+sent all its funds back on-chain.</p>
+<p>Over bitcoind JSON-RPC and Esplora every step worked. Over bitcoind REST,
+which LDK Node uses for blocks with JSON-RPC for the rest, every step
+worked. LDK Node's REST client sends no credentials, as Bitcoin Core's
+REST interface has none, while <code>bs</code> requires a configured
+<code>bitcoind.credential</code> on REST requests as well, so REST works when no
+credential is configured.</p>
+<p>Over Electrum, LDK Node does not negotiate the protocol version
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
+<code>electrum.protocol_minimum = 1.4</code> it works.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7. electrs reads bitcoind JSON-RPC with the <code>simple_http</code>
 transport of the Rust <code>jsonrpc</code> crate, which does not read the chunked
 responses of <code>bs</code> (see <a href="#bdk">BDK</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a>), and refuses a node that reports
-<code>pruned</code>. Blixt requires client filters. LDK Node reads blocks over bitcoind REST with bitcoind JSON-RPC for the rest.
+<code>pruned</code>. Blixt requires client filters.
 Aqua 0.5.4 cannot be pointed at <code>bs</code>: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate
 for the host name, and its GDK 0.77.9 does not send <code>server.version</code>
 (see <a href="#blockstream-app">Blockstream app</a>).
-LDK Node is the node built into Alby Hub, Bitkit and Zeus (see
-<a href="#alby-hub">Alby Hub</a>).
 Floresta requires Utreexo proofs from its peers.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
