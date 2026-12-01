@@ -43,6 +43,7 @@ configured minimum instead of the specified 1.4, which affects
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span> | | | | <span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span> | |
 | [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
@@ -67,7 +68,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Fedimint](https://fedimint.org) | Federation | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | | | | <span class="expected" title="Expected: untested; every method it uses is served">○</span> | |
 | [electrs](https://github.com/romanz/electrs) | Electrum server | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses, and electrs refuses a node that reports pruned">☹</span> | | | | | <span class="expected" title="Expected: untested; every message it uses is served">○</span> |
 | [btcwallet](https://github.com/btcsuite/btcwallet) | Wallet daemon | | | | | | | <span class="expected" title="Expected: untested; every btcd method it uses is served, and lnd uses it on the btcd backend">○</span> | | |
 | [Floresta](https://github.com/getfloresta/Floresta) | Utreexo node | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers">⊘</span> |
@@ -89,7 +89,7 @@ Each has a tracker issue that links the reports made to each client:
 | Fault | Clients | Tracker |
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
-| Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
+| Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
 | [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
@@ -873,6 +873,35 @@ payment went out within seconds and confirmed.
 
 Blixt's default fee estimate URL (`nodes.lightning.computer`) served a
 certificate for another host, as in [Zeus](#zeus).
+
+### Fedimint
+
+**Status:** works over Esplora. Blocked on bitcoind JSON-RPC by chunked
+responses.
+
+Fedimint 0.13.1, from the project's container images, ran on regtest as
+a federation of four guardians, each with `bs` as its only chain source,
+while Bitcoin Core mined. Only the guardians read the chain: they scan
+blocks six deep and broadcast the federation's transactions. Clients
+get everything from the guardians. A client joined, deposited two
+payments from Bitcoin Core on-chain, sent ecash to a second client,
+which redeemed it, and withdrew to Bitcoin Core on-chain. Over Esplora
+every step worked, with the same amounts as with Bitcoin Core as the
+source.
+
+Over bitcoind JSON-RPC the guardians use the Rust `jsonrpc` crate, which
+does not read the chunked responses of `bs` (see [BDK](#bdk),
+[libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253),
+[fedimint/fedimint#9657](https://github.com/fedimint/fedimint/issues/9657)), so
+they never connect. Through a proxy that sized the responses, every step
+worked. Given both, the guardians read bitcoind JSON-RPC first and fall
+back to Esplora, so that setup works through Esplora alone.
+
+On regtest Fedimint uses a fixed fee rate and does not request fee
+estimates, so fee estimation was not tested. The Lightning gateway
+(`gatewayd`) was not tested; it runs Fedimint's build of LDK Node 0.7.1
+(see [LDK Node](#ldk-node)) or connects to an lnd node (see
+[lnd](#lnd)).
 
 ### Untested clients
 
