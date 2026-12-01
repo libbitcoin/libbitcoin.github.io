@@ -457,11 +457,14 @@
     </div>
     <p class="lede after">
       Each mainnet block from organized to template issued, split by Libbitcoin's diagnostic
-      events. The median is 43 ms (29 to 184): pool indexing 12 ms, computation 21 ms and issue 6
-      ms, with chain state and other wait under 0.2 ms. The pool advances its chain state by one
-      header per block, and reads the store only at start or on a reorganization. Measured November
-      25, 2026, before the current parallel template build, with which the regtest mixed pool
-      suggests 12 to 14 ms of computation.
+      events: seven blocks on the master of November 29, 2026, then 97 with the tail check (system
+      620ed70a). The median is 26 ms before and 30 ms with it (at most 88 ms), and template
+      computation 14 and 19 ms, with no block over three times the median. Of all template builds,
+      16 of 257 took more than three times the median before the tail check (up to 115 ms), and
+      none of 749 in its first five hours (up to 47 ms). The two tallest bars are not computation: block
+      978,292 spent 61 ms in its pool transition, and 978,299 ran a second build before the issue.
+      The pool advances its chain state by one header per block, and reads the store only at start
+      or on a reorganization.
     </p>
   </section>
 
