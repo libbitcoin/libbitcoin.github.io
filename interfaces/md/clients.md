@@ -46,6 +46,7 @@ configured minimum instead of the specified 1.4, which affects
 | [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
+| [Floresta](#floresta) | Utreexo node | 0.10.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers; headers, blocks and v2 transport work">⊘</span> |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span> | | | | <span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span> | |
 | [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
@@ -70,7 +71,6 @@ is not a test. Clients are listed with the most widely used first.
 
 | Client | Kind | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Floresta](https://github.com/getfloresta/Floresta) | Utreexo node | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers">⊘</span> |
 
 Custodial wallets, and wallets bound to their provider's backend, have
 no server setting and are not listed. Node platforms such as Umbrel,
@@ -960,6 +960,29 @@ against `bs` and against btcd alike. Its light client is neutrino, which
 announces transactions in a way `bs` does not request (see
 [Blixt](#blixt)).
 
+### Floresta
+
+**Status:** cannot run on `bs` alone: it requires Utreexo proofs from
+its peers, which `bs` does not serve. Alongside a Utreexo peer, `bs`
+serves it headers and blocks over encrypted (v2) transport.
+
+Floresta 0.10.0, built from source, ran on mainnet with `bs` added as a
+peer next to the peers Floresta found itself: Bitcoin Core nodes and
+Utreexo bridges. Floresta connects only over encrypted transport
+(BIP324) unless told otherwise, and every connection to `bs` was
+encrypted. It took headers from whichever peer was fastest: 430 of its
+490 header requests went to `bs`, from the genesis block to the top. Of
+the 1,640 blocks it downloaded, 365 came from `bs`, more than from any
+other peer. The bridges serve only the proofs, not blocks. `bs` closed
+the connection twice, once for a store snapshot and once at the end of
+its channel lifetime, and Floresta reconnected each time.
+
+Floresta validates each block with its Utreexo proof, which only the
+bridges provide. The proof for one block was never delivered, so it
+stopped 95 blocks short of the top. Compact block filters, which `bs`
+serves and Floresta requests once it is synced, were therefore not
+tested.
+
 ### Untested clients
 
 Electrum wallets negotiate protocol 1.4 to 1.6, and `bs` serves 1.0
@@ -969,7 +992,6 @@ custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate
 for the host name, and its GDK 0.77.9 does not send `server.version`
 (see [Blockstream app](#blockstream-app)).
-Floresta requires Utreexo proofs from its peers.
 
 ### Node wallet clients
 
@@ -989,6 +1011,3 @@ and work over Electrum instead, so they stay in the matrices with **No**
 on bitcoind JSON-RPC.
 `ord wallet` also needs a node wallet, where ord's index and server do
 not (see [ord](#ord)).
-
-Floresta's **No** is unrelated: it requires Utreexo proofs from its P2P
-peers, which `bs` does not provide.

@@ -666,6 +666,21 @@ configured minimum instead of the specified 1.4, which affects
 <td style="text-align: center;"></td>
 </tr>
 <tr>
+<td><a href="#floresta">Floresta</a></td>
+<td>Utreexo node</td>
+<td>0.10.0</td>
+<td><span class="nw">2026-12-01</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="no" title="No: requires Utreexo proofs from its peers; headers, blocks and v2 transport work">⊘</span></td>
+</tr>
+<tr>
 <td><a href="#fulcrum">Fulcrum</a></td>
 <td>Electrum server</td>
 <td>2.1.3</td>
@@ -928,17 +943,17 @@ is not a test. Clients are listed with the most widely used first.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/getfloresta/Floresta">Floresta</a></td>
-<td>Utreexo node</td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No: requires Utreexo proofs from its peers">⊘</span></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table></div>
@@ -1706,6 +1721,25 @@ fails with "insufficient funds" while it shows a confirmed balance,
 against <code>bs</code> and against btcd alike. Its light client is neutrino, which
 announces transactions in a way <code>bs</code> does not request (see
 <a href="#blixt">Blixt</a>).</p>
+<h3 id="floresta">Floresta<a class="anchor" href="#floresta" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> cannot run on <code>bs</code> alone: it requires Utreexo proofs from
+its peers, which <code>bs</code> does not serve. Alongside a Utreexo peer, <code>bs</code>
+serves it headers and blocks over encrypted (v2) transport.</p>
+<p>Floresta 0.10.0, built from source, ran on mainnet with <code>bs</code> added as a
+peer next to the peers Floresta found itself: Bitcoin Core nodes and
+Utreexo bridges. Floresta connects only over encrypted transport
+(BIP324) unless told otherwise, and every connection to <code>bs</code> was
+encrypted. It took headers from whichever peer was fastest: 430 of its
+490 header requests went to <code>bs</code>, from the genesis block to the top. Of
+the 1,640 blocks it downloaded, 365 came from <code>bs</code>, more than from any
+other peer. The bridges serve only the proofs, not blocks. <code>bs</code> closed
+the connection twice, once for a store snapshot and once at the end of
+its channel lifetime, and Floresta reconnected each time.</p>
+<p>Floresta validates each block with its Utreexo proof, which only the
+bridges provide. The proof for one block was never delivered, so it
+stopped 95 blocks short of the top. Compact block filters, which <code>bs</code>
+serves and Floresta requests once it is synced, were therefore not
+tested.</p>
 <h3 id="untested-clients">Untested clients<a class="anchor" href="#untested-clients" aria-label="Link to this section">#</a></h3>
 <p>Electrum wallets negotiate protocol 1.4 to 1.6, and <code>bs</code> serves 1.0
 through 1.7.
@@ -1713,8 +1747,7 @@ Aqua 0.5.4 cannot be pointed at <code>bs</code>: its
 custom Electrum server setting exists only in debug builds and is not
 yet released. The code requires TLS with a publicly trusted certificate
 for the host name, and its GDK 0.77.9 does not send <code>server.version</code>
-(see <a href="#blockstream-app">Blockstream app</a>).
-Floresta requires Utreexo proofs from its peers.</p>
+(see <a href="#blockstream-app">Blockstream app</a>).</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
 methods to create it, import descriptors or addresses, list and lock
@@ -1747,8 +1780,6 @@ and work over Electrum instead, so they stay in the matrices with <strong>No</st
 on bitcoind JSON-RPC.
 <code>ord wallet</code> also needs a node wallet, where ord's index and server do
 not (see <a href="#ord">ord</a>).</p>
-<p>Floresta's <strong>No</strong> is unrelated: it requires Utreexo proofs from its P2P
-peers, which <code>bs</code> does not provide.</p>
   </article>
 
   <nav class="pager"><a href="stratum-v2.html">&larr; Stratum v2</a><a href="deviations.html">Standards Deviations &rarr;</a></nav>
