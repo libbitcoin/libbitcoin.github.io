@@ -36,22 +36,8 @@ transaction pool and template chaser references, which were verified at
 | 08 | [`08-block-out-protocols`](block-out-protocols)                  | Block out at 106, 70001, 70012 and 70014; streaming send loop; `not_found` |
 | 09 | [`09-filter-out-protocol`](filter-out-protocol)                        | BIP157/158 client filters; three request types                              |
 | 10 | [`10-tx-protocols`](transaction-protocols)                                | Tx in/out ladder at 106, 60002, 70001, 70013 and 70016                      |
-| 11 | [`11-chaser-transaction`](transaction-chaser)                    | The transaction pool: package submission and coverage, compact block fill, scan starts, templates and fee estimation; 9 `transactionN` fault sites |
+| 11 | [`11-chaser-transaction`](transaction-chaser)                    | Transaction relay, compact block fill, fee estimation, and block template generation; 9 `transactionN` fault sites |
 | 12 | [`12-periphery-chasers`](periphery-chasers)                      | `chaser_snapshot`, `chaser_storage`, `chaser_template`                       |
-
----
-
-## Design sections
-
-Design documents for the transaction subsystems, each a section of its
-own. These are stubs.
-
-| Section                                   | Topic                                                         |
-| ----------------------------------------- | ------------------------------------------------------------- |
-| [Transaction pool](pool/index)            | Pool model, transaction states, conflicts and wallet queries  |
-| [Transaction relay](relay/index)          | Announcing, requesting and serving pooled transactions        |
-| [Fee estimation](fees/index)              | Sources, modes, targets and the pool projection               |
-| [Template generation](template/index)     | Projection, selection, updates and interfaces                 |
 
 ---
 
