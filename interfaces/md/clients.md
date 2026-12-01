@@ -736,7 +736,8 @@ with a wallet that key A spends at any time and key B after 10 blocks.
 Liana opens each Electrum connection with `server.ping` and does not
 negotiate the protocol version (`electrum-client` 0.24), as in
 [Bitkit](#bitkit)
-([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)),
+([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256),
+[wizardsardine/liana#2420](https://github.com/wizardsardine/liana/issues/2420)),
 so with the default settings `lianad` does not start. With
 `electrum.protocol_minimum = 1.4` it received payments, spent with key A,
 spent through the recovery path once the timelock had passed, and raised
@@ -751,7 +752,8 @@ ordering (see [BDK](#bdk)). When the original came first in that order,
 both the wallet that had replaced it and a wallet started fresh listed
 the original's change as a coin. `bs` reports both sides of a conflict
 by design (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[wizardsardine/liana#2419](https://github.com/wizardsardine/liana/issues/2419)).
 Once the replacement confirmed, the wallet was correct.
 
 ### Alby Hub

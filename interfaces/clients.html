@@ -1501,7 +1501,8 @@ with a wallet that key A spends at any time and key B after 10 blocks.
 Liana opens each Electrum connection with <code>server.ping</code> and does not
 negotiate the protocol version (<code>electrum-client</code> 0.24), as in
 <a href="#bitkit">Bitkit</a>
-(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>,
+<a href="https://github.com/wizardsardine/liana/issues/2420">wizardsardine/liana#2420</a>),
 so with the default settings <code>lianad</code> does not start. With
 <code>electrum.protocol_minimum = 1.4</code> it received payments, spent with key A,
 spent through the recovery path once the timelock had passed, and raised
@@ -1515,7 +1516,8 @@ ordering (see <a href="#bdk">BDK</a>). When the original came first in that orde
 both the wallet that had replaced it and a wallet started fresh listed
 the original's change as a coin. <code>bs</code> reports both sides of a conflict
 by design (see <a href="#electrum">Electrum</a>,
-<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
+<a href="https://github.com/wizardsardine/liana/issues/2419">wizardsardine/liana#2419</a>).
 Once the replacement confirmed, the wallet was correct.</p>
 <h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
