@@ -90,7 +90,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [electrs](#untested-clients) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| Conflicting pool transactions misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 
 ### lnd
@@ -195,7 +195,9 @@ its replacement: `get_mempool` lists both and `listunspent` returns the
 outputs of both, until one of them confirms. This is by design, as the
 wallet decides how to present a conflict ([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). A transaction
 that conflicts with a confirmed one, such as the loser of a double
-spend, is no longer reported.
+spend, is no longer reported. [Wallets: Unconfirmed conflicts](../developers/wallets.html#1-unconfirmed-conflicts)
+explains why a wallet sees conflicts with any server, and the choices
+it has for presenting and spending around them.
 
 Electrum keeps one side of a conflict in its wallet. On regtest, two
 conflicting trees, each a transaction and its child, paid one wallet,

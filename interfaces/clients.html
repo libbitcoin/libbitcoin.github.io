@@ -964,7 +964,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1253">libbitcoin-server#1253</a></td>
 </tr>
 <tr>
-<td>Conflicting pool transactions misrepresented</td>
+<td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
 <td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
@@ -1058,7 +1058,9 @@ its replacement: <code>get_mempool</code> lists both and <code>listunspent</code
 outputs of both, until one of them confirms. This is by design, as the
 wallet decides how to present a conflict (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). A transaction
 that conflicts with a confirmed one, such as the loser of a double
-spend, is no longer reported.</p>
+spend, is no longer reported. <a href="../developers/wallets.html#1-unconfirmed-conflicts">Wallets: Unconfirmed conflicts</a>
+explains why a wallet sees conflicts with any server, and the choices
+it has for presenting and spending around them.</p>
 <p>Electrum keeps one side of a conflict in its wallet. On regtest, two
 conflicting trees, each a transaction and its child, paid one wallet,
 worth 1.5 BTC to it either way. Electrum showed the side that arrived
