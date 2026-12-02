@@ -196,3 +196,4 @@ mainnet port plus 50,000 ([Conventional Ports](ports)):
 | Esplora | `[esplora]` | 58780 | 58743 |
 | Stratum v1 | `[stratum_v1]` | 58880 | 58843 |
 | Stratum v2 | `[stratum_v2]` | 58980 | – |
+| Stratum Local | `[stratum_sl]` | 59080 | 59043 |

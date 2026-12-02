@@ -286,18 +286,18 @@ The mining channels of the stratum services, and the blocks they found.
 }
 ```
 
-`channels` has one entry per Stratum v1 connection and per Stratum v2
-channel. `blocks` has the last 10 blocks found through stratum and
+`channels` has one entry per Stratum v1 connection, per Stratum v2
+channel and per Stratum Local connection. `blocks` has the last 10 blocks found through stratum and
 accepted by the node, newest first, each with the `id` of its channel.
 
 | Field | Meaning |
 | ----- | ------- |
-| `id` | The connection, as 16 hex characters, and the channel (0 for Stratum v1) |
-| `service` | `stratum_v1` or `stratum_v2` |
+| `id` | The connection, as 16 hex characters, and the channel (0 for Stratum v1, 1 for Stratum Local) |
+| `service` | `stratum_v1`, `stratum_v2` or `stratum_sl` |
 | `transport` | `tcp`, `tls`, `ws`, `wss` or `noise` |
 | `address` | The miner's address and port |
-| `client` | The user agent of `mining.subscribe` (v1), or the vendor and firmware of `SetupConnection` (v2) |
-| `workers` | The authorized worker names (v1), or the channel's user identity (v2) |
+| `client` | The user agent of `mining.subscribe` (v1), the vendor and firmware of `SetupConnection` (v2), or the user agent of `RegisterRequest` (local) |
+| `workers` | The authorized worker names (v1), or the user identity of the channel (v2) or registration (local) |
 | `connected` | When the channel opened |
 | `difficulty` | The current share difficulty |
 | `hashrate` | Hashes per second, the mean of `history` |

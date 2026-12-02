@@ -1415,3 +1415,71 @@ share_interval_seconds = 10
 # The share difficulty of a new channel, defaults to '0' (automatic).
 start_difficulty = 0
 ```
+
+## 23. `[stratum_sl]`
+
+The Stratum Local mining interface ([Stratum Local](../interfaces/stratum-local)).
+
+```ini
+[stratum_sl]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
+# Allow requests from opaque origin (see CORS), defaults to 'false'.
+allow_opaque_origin = false
+# The seconds to register a connection, defaults to '15' (0 is unlimited).
+authorize_timeout_seconds = 15
+# IP address to bind, multiple allowed, defaults to empty (disabled).
+#bind =
+# The trusted client certificate directory (*.PEM), enables client authentication.
+cert_auth =
+# The path to the server certificate file (.PEM), defaults to empty.
+cert_path =
+# Validate found blocks, otherwise organized as a milestone, defaults to 'false'.
+check_blocks = false
+# The text carried by the coinbase input script, defaults to empty.
+coinbase_tag =
+# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
+compression = true
+# The time limit for connection establishment, defaults to '0' (network controls).
+connect_timeout_seconds = 0
+# The required maximum number of connections, defaults to '0'.
+connections = 0
+# The 'username:password' authorization (not secure), multiple allowed.
+#credential =
+# The maximum connection duration, defaults to '0'.
+expiration_minutes = 0
+# The bytes of coinbase extranonce assigned to each session, defaults to '4'.
+extranonce_prefix_size = 4
+# The bytes of coinbase extranonce rolled by the miner, defaults to '4'.
+extranonce_size = 4
+# The host name (http verification), multiple allowed, defaults to empty (disabled).
+#host =
+# The idle timeout (http keep-alive), defaults to '0'.
+inactivity_minutes = 0
+# The password to decrypt the server private key file (.PEM), optional.
+key_pass =
+# The path to the server private key file (.PEM), defaults to empty.
+key_path =
+# The maximum write backlog of a channel, defaults to '1048576'.
+maximum_backlog = 1048576
+# The maximum json response buffer size, defaults to '65536'.
+maximum_buffer = 65536
+# The maximum allowed request size, defaults to '1048576'.
+maximum_request = 1048576
+# The minimum retained read buffer size, defaults to '4096'.
+minimum_buffer = 4096
+# The share difficulty floor of a channel, defaults to '1'.
+minimum_difficulty = 1
+# The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).
+#origin =
+# The address paid by the coinbase, defaults to empty (the user identity).
+payout_address =
+# The send rate limit in bytes per second, defaults to '0' (network controls).
+rate_limit = 0
+# IP address to secure bind, multiple allowed, defaults to empty (disabled).
+#safe =
+# The target seconds between shares of a channel, defaults to '10' (0 fixes difficulty).
+share_interval_seconds = 10
+# The share difficulty of a new channel, defaults to '0' (automatic).
+start_difficulty = 0
+```

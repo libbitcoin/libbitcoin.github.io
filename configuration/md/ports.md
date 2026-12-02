@@ -24,6 +24,7 @@ conflict.
 | Esplora | `[esplora]` | 8780 | 8743 |
 | Stratum v1 | `[stratum_v1]` | 8880 | 8843 |
 | Stratum v2 | `[stratum_v2]` | 8980 | 8943 |
+| Stratum Local | `[stratum_sl]` | 9080 | 9043 |
 
 P2P has no separate secure port. BIP324 encryption is negotiated on the
 same port, and offered by default (`node.provide_privacy`). ZMQ's secure
@@ -34,12 +35,12 @@ port follows its network's convention:
 
 | Chain | Service offset | Services | P2P |
 | ----- | -------------- | -------- | --- |
-| mainnet | 0 | 8043–8980 | 8333 |
-| testnet3 | +10000 | 18043–18980 | 18333 |
-| regtest | +20000 | 28043–28980 | 18444 |
-| signet | +30000 | 38043–38980 | 38333 |
-| testnet4 | +40000 | 48043–48980 | 48333 |
-| testnet5 | +50000 | 58043–58980 | 18353 |
+| mainnet | 0 | 8043–9080 | 8333 |
+| testnet3 | +10000 | 18043–19080 | 18333 |
+| regtest | +20000 | 28043–29080 | 18444 |
+| signet | +30000 | 38043–39080 | 38333 |
+| testnet4 | +40000 | 48043–49080 | 48333 |
+| testnet5 | +50000 | 58043–59080 | 18353 |
 
 To use a service as a drop-in replacement, bind it to the port its
 clients expect instead:

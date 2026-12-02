@@ -327,6 +327,7 @@
         <a href="../interfaces/esplora.html">Esplora</a>
         <a href="../interfaces/stratum-v1.html">Stratum v1</a>
         <a href="../interfaces/stratum-v2.html">Stratum v2</a>
+        <a href="../interfaces/stratum-local.html">Stratum Local</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -364,6 +365,7 @@
     <a href="esplora.html">Esplora</a>
     <a href="stratum-v1.html">Stratum v1</a>
     <a href="stratum-v2.html">Stratum v2</a>
+    <a href="stratum-local.html">Stratum Local</a>
     <a href="clients.html">Client Compatibility</a>
     <a href="deviations.html">Standards Deviations</a>
   </nav>
@@ -941,8 +943,8 @@ the count of requested transactions that a peer did not send.</p>
     ]
 }
 </code></pre>
-<p><code>channels</code> has one entry per Stratum v1 connection and per Stratum v2
-channel. <code>blocks</code> has the last 10 blocks found through stratum and
+<p><code>channels</code> has one entry per Stratum v1 connection, per Stratum v2
+channel and per Stratum Local connection. <code>blocks</code> has the last 10 blocks found through stratum and
 accepted by the node, newest first, each with the <code>id</code> of its channel.</p>
 <div class="scroller"><table>
 <thead>
@@ -954,11 +956,11 @@ accepted by the node, newest first, each with the <code>id</code> of its channel
 <tbody>
 <tr>
 <td><code>id</code></td>
-<td>The connection, as 16 hex characters, and the channel (0 for Stratum v1)</td>
+<td>The connection, as 16 hex characters, and the channel (0 for Stratum v1, 1 for Stratum Local)</td>
 </tr>
 <tr>
 <td><code>service</code></td>
-<td><code>stratum_v1</code> or <code>stratum_v2</code></td>
+<td><code>stratum_v1</code>, <code>stratum_v2</code> or <code>stratum_sl</code></td>
 </tr>
 <tr>
 <td><code>transport</code></td>
@@ -970,11 +972,11 @@ accepted by the node, newest first, each with the <code>id</code> of its channel
 </tr>
 <tr>
 <td><code>client</code></td>
-<td>The user agent of <code>mining.subscribe</code> (v1), or the vendor and firmware of <code>SetupConnection</code> (v2)</td>
+<td>The user agent of <code>mining.subscribe</code> (v1), the vendor and firmware of <code>SetupConnection</code> (v2), or the user agent of <code>RegisterRequest</code> (local)</td>
 </tr>
 <tr>
 <td><code>workers</code></td>
-<td>The authorized worker names (v1), or the channel's user identity (v2)</td>
+<td>The authorized worker names (v1), or the user identity of the channel (v2) or registration (local)</td>
 </tr>
 <tr>
 <td><code>connected</code></td>
