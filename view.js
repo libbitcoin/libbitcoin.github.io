@@ -13,6 +13,7 @@
     ' border-bottom: 1px solid var(--rule); font-size: 13px; }' +
     '.view-dialog .view-url { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--ink-2);' +
     ' font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }' +
+    '.view-dialog .view-head [hidden] { display: none; }' +
     '.view-dialog .view-head a, .view-dialog .view-head button { flex: none; color: var(--accent);' +
     ' background: none; border: 1px solid var(--rule); border-radius: 4px; padding: 3px 9px;' +
     ' font: inherit; cursor: pointer; text-decoration: none; }' +
@@ -30,6 +31,7 @@
   dialog.innerHTML =
     '<div class="view-head"><span class="view-url"></span>' +
     '<button type="button" class="view-copy">Copy</button>' +
+    '<a class="view-text" target="_blank" rel="noopener" hidden>Text</a>' +
     '<a class="view-raw" target="_blank" rel="noopener">Raw</a>' +
     '<button type="button" class="view-close">Close</button></div>' +
     '<div class="view-note"></div><pre><code></code></pre>';
@@ -37,6 +39,7 @@
 
   var url = dialog.querySelector('.view-url');
   var raw = dialog.querySelector('.view-raw');
+  var text = dialog.querySelector('.view-text');
   var note = dialog.querySelector('.view-note');
   var code = dialog.querySelector('code');
   var controller = null;
@@ -58,7 +61,26 @@
     if (json && !cut && window.hljs) window.hljs.highlightElement(code);
   }
 
-  function open(href) {
+  // The text query of the link, where its method lists a text format.
+  function textOf(link) {
+    var row = link.closest('tr');
+    var method = row && row.querySelector('a[href^="#"]');
+    var node = method && document.getElementById(method.getAttribute('href').slice(1));
+    while (node && (node = node.nextElementSibling) && !/^H[23]$/.test(node.tagName)) {
+      var line = node.textContent;
+      if (/^Formats:/.test(line))
+        return /\btext\b/.test(line) && /format=json/.test(link.href) ?
+          link.href.replace('format=json', 'format=text') : null;
+      if (/^Extensions:/.test(line))
+        return /\.hex\b/.test(line) && /\.json(\?|$)/.test(link.href) ?
+          link.href.replace(/\.json(\?|$)/, '.hex$1') : null;
+    }
+    return null;
+  }
+
+  function open(href, alternate) {
+    text.hidden = !alternate;
+    if (alternate) text.href = alternate;
     if (controller) controller.abort();
     controller = new AbortController();
     url.textContent = href;
@@ -98,6 +120,6 @@
     var link = event.target.closest && event.target.closest('a[href]');
     if (!link || !HOSTS.test(link.href) || !inPaths(link)) return;
     event.preventDefault();
-    open(link.href);
+    open(link.href, textOf(link));
   });
 })();
