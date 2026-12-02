@@ -39,14 +39,40 @@ $ bx settings --config bx.cfg
 | `wallet.pay_to_script_hash_version` | `5` | The pay-to-script-hash address version. |
 | `wallet.transaction_version` | `1` | The version of transactions `bx` creates. |
 | `wallet.rule_fork_flags` | `4294967295` | The consensus rule forks applied to scripts, all by default. |
-| `server.url` | `http://mainnet.libbitcoin.net:8181` | The `bs` native interface used by the `fetch-*` commands. |
-| `server.connect_retries` | `0` | The number of times to retry contacting the server. |
+| `server.url` | `http://wormer.libbitcoin.net:8180`, `http://carmine.libbitcoin.net:8180` | The `bs` native interfaces used by the online commands, tried in order, multiple allowed. |
+| `server.connect_retries` | `0` | The number of times to retry each server. |
 | `server.connect_timeout_seconds` | `5` | The time limit for each step of a request. |
+| `server.cert_auth` | empty | The trusted server certificate directory (`*.PEM`), enables server authentication. |
+| `server.cert_path` | empty | The client certificate file (`.PEM`), enables client authentication. |
+| `server.key_path` | empty | The client private key file (`.PEM`). |
+| `server.key_pass` | empty | The password of the client private key file, optional. |
+| `server.credential` | empty | The `username:password` sent as HTTP Basic authorization. |
 
-A `fetch-*` command also accepts a server URL on its command line, which
-takes precedence over `server.url`.
+By default the online commands use the community servers
+([Community Servers](public)), each tried in turn until one answers. An
+online command also accepts a server URL on its command line, which is
+then the only server used.
 
-## 4. Testnet and a local server
+## 4. Secure and authorized servers
+
+An `https` or `wss` URL connects over TLS. With `cert_auth`, the server's
+certificate must chain to one in that directory and match the URL's host
+name. Without it the connection is encrypted, but the server is not
+authenticated. A client certificate and key are presented where the
+server requires client authentication (`cert_auth` of the `bs`
+service), and a credential where it requires one (`credential` of the
+`bs` service):
+
+```ini
+[server]
+url = https://node.example.com:8143
+cert_auth = certs
+credential = alice:secret
+```
+
+The credential is not encrypted on a clear (`http`) URL.
+
+## 5. Testnet and a local server
 
 The `[wallet]` settings select the encodings of keys and addresses. For
 testnet3, with a local `bs` serving its native interface

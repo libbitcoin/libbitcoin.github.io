@@ -448,24 +448,65 @@ configuration file form:</p>
 </tr>
 <tr>
 <td><code>server.url</code></td>
-<td><code>http://mainnet.libbitcoin.net:8181</code></td>
-<td>The <code>bs</code> native interface used by the <code>fetch-*</code> commands.</td>
+<td><code>http://wormer.libbitcoin.net:8180</code>, <code>http://carmine.libbitcoin.net:8180</code></td>
+<td>The <code>bs</code> native interfaces used by the online commands, tried in order, multiple allowed.</td>
 </tr>
 <tr>
 <td><code>server.connect_retries</code></td>
 <td><code>0</code></td>
-<td>The number of times to retry contacting the server.</td>
+<td>The number of times to retry each server.</td>
 </tr>
 <tr>
 <td><code>server.connect_timeout_seconds</code></td>
 <td><code>5</code></td>
 <td>The time limit for each step of a request.</td>
 </tr>
+<tr>
+<td><code>server.cert_auth</code></td>
+<td>empty</td>
+<td>The trusted server certificate directory (<code>*.PEM</code>), enables server authentication.</td>
+</tr>
+<tr>
+<td><code>server.cert_path</code></td>
+<td>empty</td>
+<td>The client certificate file (<code>.PEM</code>), enables client authentication.</td>
+</tr>
+<tr>
+<td><code>server.key_path</code></td>
+<td>empty</td>
+<td>The client private key file (<code>.PEM</code>).</td>
+</tr>
+<tr>
+<td><code>server.key_pass</code></td>
+<td>empty</td>
+<td>The password of the client private key file, optional.</td>
+</tr>
+<tr>
+<td><code>server.credential</code></td>
+<td>empty</td>
+<td>The <code>username:password</code> sent as HTTP Basic authorization.</td>
+</tr>
 </tbody>
 </table></div>
-<p>A <code>fetch-*</code> command also accepts a server URL on its command line, which
-takes precedence over <code>server.url</code>.</p>
-<h2 id="4-testnet-and-a-local-server">4. Testnet and a local server<a class="anchor" href="#4-testnet-and-a-local-server" aria-label="Link to this section">#</a></h2>
+<p>By default the online commands use the community servers
+(<a href="public.html">Community Servers</a>), each tried in turn until one answers. An
+online command also accepts a server URL on its command line, which is
+then the only server used.</p>
+<h2 id="4-secure-and-authorized-servers">4. Secure and authorized servers<a class="anchor" href="#4-secure-and-authorized-servers" aria-label="Link to this section">#</a></h2>
+<p>An <code>https</code> or <code>wss</code> URL connects over TLS. With <code>cert_auth</code>, the server's
+certificate must chain to one in that directory and match the URL's host
+name. Without it the connection is encrypted, but the server is not
+authenticated. A client certificate and key are presented where the
+server requires client authentication (<code>cert_auth</code> of the <code>bs</code>
+service), and a credential where it requires one (<code>credential</code> of the
+<code>bs</code> service):</p>
+<pre><code class="language-ini"><span class="section">[server]</span>
+url = https://node.example.com:8143
+cert_auth = certs
+credential = alice:secret
+</code></pre>
+<p>The credential is not encrypted on a clear (<code>http</code>) URL.</p>
+<h2 id="5-testnet-and-a-local-server">5. Testnet and a local server<a class="anchor" href="#5-testnet-and-a-local-server" aria-label="Link to this section">#</a></h2>
 <p>The <code>[wallet]</code> settings select the encodings of keys and addresses. For
 testnet3, with a local <code>bs</code> serving its native interface
 (<a href="setups.html#6-block-explorer">Block explorer</a>):</p>

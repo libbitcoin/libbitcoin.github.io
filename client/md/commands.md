@@ -28,20 +28,21 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 
 ## 1. Commands
 
-121 commands, by category:
+178 commands, by category:
 
 | Category | Commands |
 | -------- | -------- |
-| [Wallet](#2-wallet) | 41 |
+| [Wallet](#2-wallet) | 42 |
 | [Key encryption](#3-key-encryption) | 9 |
 | [Stealth](#4-stealth) | 3 |
-| [Transaction](#5-transaction) | 9 |
+| [Transaction](#5-transaction) | 11 |
 | [Messaging](#6-messaging) | 2 |
-| [Online](#7-online) | 20 |
-| [Encoding](#8-encoding) | 12 |
-| [Hash](#9-hash) | 6 |
-| [Math](#10-math) | 15 |
-| [Meta](#11-meta) | 4 |
+| [Online](#7-online) | 30 |
+| [Properties](#8-properties) | 44 |
+| [Encoding](#9-encoding) | 12 |
+| [Hash](#10-hash) | 6 |
+| [Math](#11-math) | 15 |
+| [Meta](#12-meta) | 4 |
 
 ## 2. Wallet
 
@@ -58,6 +59,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `ec-new` | Create a new Base16 EC private key from entropy. |
 | `ec-to-address` | Create a pay-to-public-key-hash address from an EC public key. |
 | `ec-to-public` | Derive the EC public key of an EC private key. Defaults to the compressed public key format. |
+| `ec-to-taproot` | Create a BIP341 pay-to-taproot address from an EC public key, the internal key, committed to an optional script tree merkle root. |
 | `ec-to-wif` | Convert an EC private key to a WIF private key. The result associates with the compressed public key format by default. |
 | `ec-to-witness` | Create a BIP173 pay-to-witness-public-key-hash address from an EC public key. |
 | `electrum-decode` | Convert an Electrum mnemonic to its numeric entropy. Entropy round-trips with the electrum-new command. |
@@ -115,11 +117,13 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 
 | Command | Description |
 | ------- | ----------- |
-| `input-set` | Assign a script, and optionally a witness, to an existing transaction input. |
+| `input-set` | Assign a script to an existing transaction input. |
 | `input-sign` | Create an endorsement for a transaction input. |
 | `input-validate` | Validate a transaction input endorsement. |
 | `script-decode` | Decode a script to plain text tokens. |
 | `script-encode` | Base16 encode a plain text script. |
+| `taproot-control` | Create the BIP341 control block of a tapscript leaf for an internal EC public key, for a script path witness. |
+| `taproot-root` | Calculate the BIP341 script tree merkle root of a tapscript leaf and its path. |
 | `tx-decode` | Decode a Base16 transaction. |
 | `tx-encode` | Encode an unsigned transaction as Base16. |
 | `witness-decode` | Decode a witness to bracketed Base16 data tokens. |
@@ -134,30 +138,107 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 
 ## 7. Online
 
+An online command queries the `bs` native interface
+([Native](../interfaces/native)) and prints its JSON response, which the
+property commands read. The servers are those of `server.url`, tried in
+order, or the URL given on the command line
+([BX Settings](../configuration/bx#3-settings)).
+
+```
+$ bx fetch-height
+978482
+
+$ bx fetch-header --height 0 | bx get-timestamp
+1231006505
+```
+
 | Command | Description |
 | ------- | ----------- |
 | `fetch-balance` | Get the balance in satoshi of a payment address. Requires a Libbitcoin server connection. |
 | `fetch-block` | Get the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
 | `fetch-block-hashes` | Get the transaction hashes of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
 | `fetch-block-height` | Get the block height from the specified hash. Requires a Libbitcoin server connection. |
+| `fetch-block-tx` | Get the transaction at the specified position of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
+| `fetch-configuration` | Get the configuration of the server. Requires a Libbitcoin server connection. |
+| `fetch-fees` | Get the fee estimates and fee histogram of the transaction pool. Requires a Libbitcoin server connection. |
 | `fetch-filter` | Get the compact filter of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
-| `fetch-filter-checkpoint` | Retrieve compact filter checkpoint from a Libbitcoin server. |
-| `fetch-filter-headers` | Retrieve compact filter headers from a Libbitcoin server. The distance between provided height and hash must be strictly less than 2000. |
+| `fetch-filter-hash` | Get the compact filter hash of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
+| `fetch-filter-header` | Get the compact filter header of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
 | `fetch-header` | Get the block header from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection. |
 | `fetch-height` | Get the last block height. Requires a Libbitcoin server connection. |
 | `fetch-history` | Get list of output points, values, and spends for a payment key. Requires a Libbitcoin server connection. |
-| `fetch-public-key` | Get the EC public key of the address, if it exists on the blockchain. Requires a Libbitcoin server connection. |
+| `fetch-pool` | Get the hashes of the unconfirmed transactions of the transaction pool. Requires a Libbitcoin server connection. |
+| `fetch-spend` | Get the input point that spends the output, from the confirmed chain. Requires a Libbitcoin server connection. |
+| `fetch-spenders` | Get the input points of all known transactions that spend the output, confirmed or not. Requires a Libbitcoin server connection. |
+| `fetch-template` | Get the block template for the specified height. Requires a Libbitcoin server connection. |
+| `fetch-top` | Get the checkpoint and header of the top of the confirmed or candidate chain. Requires a Libbitcoin server connection. |
+| `fetch-tops` | Get the checkpoints and headers of the tops of the confirmed and candidate chains. Requires a Libbitcoin server connection. |
 | `fetch-tx` | Get a transaction by its hash. Requires a Libbitcoin server connection. |
 | `fetch-tx-index` | Get the block height and index of a transaction. Requires a Libbitcoin server connection. |
 | `fetch-utxo` | Get enough unspent transaction outputs from a payment address to pay a number of satoshi. Requires a Libbitcoin server connection. |
 | `send-tx` | Broadcast a transaction to the Bitcoin network via a Libbitcoin server. |
 | `subscribe-block` | Watch the network for all blocks. Requires a Libbitcoin server connection. |
+| `subscribe-template` | Watch the server for new block templates, writing the height of each. Requires a Libbitcoin server connection. |
+| `subscribe-top` | Watch the server for changes to the tops of the confirmed and candidate chains. Requires a Libbitcoin server connection. |
 | `subscribe-tx` | Watch the network for all transactions. Requires a Libbitcoin server connection. |
 | `validate-tx` | Determine if a transaction is valid for submission to the blockchain. Requires a Libbitcoin server connection. |
 | `watch-key` | Watch the network for transactions in which a payment key participates. Requires a Libbitcoin server connection. |
 | `watch-tx` | Watch the network for a transaction by hash. Requires a Libbitcoin server connection. |
 
-## 8. Encoding
+## 8. Properties
+
+A property command reads a JSON object from its argument or standard
+input, as printed by the online and decoding commands, and prints one of
+its properties.
+
+| Command | Description |
+| ------- | ----------- |
+| `get-address` | Get the address of a decoded URI. |
+| `get-amount` | Get the amount of a decoded URI. |
+| `get-bits` | Get the bits of a block header. |
+| `get-chain` | Get the chain of a top, confirmed or candidate. |
+| `get-checksum` | Get the checksum of a decoded address or checked value. |
+| `get-coinbase` | Get the coinbase flag of transaction details. |
+| `get-confirmed` | Get the confirmation of header context state or transaction details. |
+| `get-count` | Get the transaction count of block details, header context state or fees. |
+| `get-estimates` | Get the fee estimates of fees. |
+| `get-fee` | Get the fee of transaction details or fees. |
+| `get-fees` | Get the fees of block details. |
+| `get-hash` | Get the hash of a block header, transaction, point, top, header context or block details. |
+| `get-header` | Get the header of a block or top. |
+| `get-height` | Get the height of a top, header context, block details or confirmation. |
+| `get-histogram` | Get the fee histogram of fees. |
+| `get-index` | Get the index of a point. |
+| `get-input` | Get an input of a transaction. |
+| `get-label` | Get the label of a decoded URI. |
+| `get-locktime` | Get the locktime of a transaction. |
+| `get-merkle-root` | Get the merkle root of a block header. |
+| `get-message` | Get the message of a decoded URI. |
+| `get-mtp` | Get the median time past of header context. |
+| `get-nonce` | Get the nonce of a block header. |
+| `get-output` | Get an output of a transaction. |
+| `get-payload` | Get the payload of a decoded address or checked value. |
+| `get-point` | Get the previous output point of an input. |
+| `get-position` | Get the position of a confirmation. |
+| `get-prefix` | Get the prefix of a decoded bech32 address. |
+| `get-previous` | Get the previous block hash of a block header. |
+| `get-program` | Get the program of a decoded bech32 address. |
+| `get-reward` | Get the reward of block details. |
+| `get-scheme` | Get the scheme of a decoded URI. |
+| `get-script` | Get the script of an input or output. |
+| `get-sequence` | Get the sequence of an input. |
+| `get-size` | Get the size of header context state. |
+| `get-spend` | Get the spend of transaction details. |
+| `get-state` | Get the state of header context. |
+| `get-subsidy` | Get the subsidy of block details. |
+| `get-timestamp` | Get the timestamp of a block header. |
+| `get-tx` | Get a transaction of a block. |
+| `get-value` | Get the value in satoshi of an output. |
+| `get-version` | Get the version of a block header, transaction, decoded address, checked value or bech32 address. |
+| `get-weight` | Get the weight of header context state, block details or transaction details. |
+| `get-witness` | Get the witness of an input. |
+
+## 9. Encoding
 
 | Command | Description |
 | ------- | ----------- |
@@ -169,12 +250,12 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `base58-encode` | Convert a Base16 value to Base58. |
 | `base64-decode` | Convert a Base64 value to binary data. |
 | `base64-encode` | Convert binary data to Base64. |
-| `bech32-decode` | Validate the bech32 checksum of Base16 data and recover its witness prefix, version and program. |
-| `bech32-encode` | Add a prefix, version byte and checksum to a Base32 witness program. |
+| `bech32-decode` | Validate the checksum of a bech32 witness address and recover its prefix, version and Base16 program. |
+| `bech32-encode` | Encode a Base16 witness program with a prefix and version as a bech32 witness address, bech32m for version 1 and above. |
 | `checked-decode` | Validate the bitcoin checksum of Base16 data and recover its version and payload. |
 | `checked-encode` | Add a version byte and bitcoin checksum to Base16 data. |
 
-## 9. Hash
+## 10. Hash
 
 | Command | Description |
 | ------- | ----------- |
@@ -185,7 +266,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `sha256` | Perform a SHA256 hash of Base16 data. |
 | `sha512` | Perform a SHA512 hash of Base16 data. |
 
-## 10. Math
+## 11. Math
 
 | Command | Description |
 | ------- | ----------- |
@@ -205,7 +286,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `tls-cert` | Create a self-signed PEM TLS certificate for a P-256 private key, for use with a Libbitcoin server. |
 | `tls-new` | Create a PEM P-256 TLS private key for use with a Libbitcoin server from entropy. |
 
-## 11. Meta
+## 12. Meta
 
 | Command | Description |
 | ------- | ----------- |

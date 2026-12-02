@@ -359,10 +359,11 @@
     <a href="#5-transaction">Transaction</a>
     <a href="#6-messaging">Messaging</a>
     <a href="#7-online">Online</a>
-    <a href="#8-encoding">Encoding</a>
-    <a href="#9-hash">Hash</a>
-    <a href="#10-math">Math</a>
-    <a href="#11-meta">Meta</a>
+    <a href="#8-properties">Properties</a>
+    <a href="#9-encoding">Encoding</a>
+    <a href="#10-hash">Hash</a>
+    <a href="#11-math">Math</a>
+    <a href="#12-meta">Meta</a>
   </nav>
 
   <article class="doc">
@@ -389,7 +390,7 @@ $ bx ec-to-witness bc 03501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bed
 bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </code></pre>
 <h2 id="1-commands">1. Commands<a class="anchor" href="#1-commands" aria-label="Link to this section">#</a></h2>
-<p>121 commands, by category:</p>
+<p>178 commands, by category:</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -400,7 +401,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <tbody>
 <tr>
 <td><a href="#2-wallet">Wallet</a></td>
-<td>41</td>
+<td>42</td>
 </tr>
 <tr>
 <td><a href="#3-key-encryption">Key encryption</a></td>
@@ -412,7 +413,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 <tr>
 <td><a href="#5-transaction">Transaction</a></td>
-<td>9</td>
+<td>11</td>
 </tr>
 <tr>
 <td><a href="#6-messaging">Messaging</a></td>
@@ -420,22 +421,26 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 <tr>
 <td><a href="#7-online">Online</a></td>
-<td>20</td>
+<td>30</td>
 </tr>
 <tr>
-<td><a href="#8-encoding">Encoding</a></td>
+<td><a href="#8-properties">Properties</a></td>
+<td>44</td>
+</tr>
+<tr>
+<td><a href="#9-encoding">Encoding</a></td>
 <td>12</td>
 </tr>
 <tr>
-<td><a href="#9-hash">Hash</a></td>
+<td><a href="#10-hash">Hash</a></td>
 <td>6</td>
 </tr>
 <tr>
-<td><a href="#10-math">Math</a></td>
+<td><a href="#11-math">Math</a></td>
 <td>15</td>
 </tr>
 <tr>
-<td><a href="#11-meta">Meta</a></td>
+<td><a href="#12-meta">Meta</a></td>
 <td>4</td>
 </tr>
 </tbody>
@@ -492,6 +497,10 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <tr>
 <td><code>ec-to-public</code></td>
 <td>Derive the EC public key of an EC private key. Defaults to the compressed public key format.</td>
+</tr>
+<tr>
+<td><code>ec-to-taproot</code></td>
+<td>Create a BIP341 pay-to-taproot address from an EC public key, the internal key, committed to an optional script tree merkle root.</td>
 </tr>
 <tr>
 <td><code>ec-to-wif</code></td>
@@ -696,7 +705,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <tbody>
 <tr>
 <td><code>input-set</code></td>
-<td>Assign a script, and optionally a witness, to an existing transaction input.</td>
+<td>Assign a script to an existing transaction input.</td>
 </tr>
 <tr>
 <td><code>input-sign</code></td>
@@ -713,6 +722,14 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <tr>
 <td><code>script-encode</code></td>
 <td>Base16 encode a plain text script.</td>
+</tr>
+<tr>
+<td><code>taproot-control</code></td>
+<td>Create the BIP341 control block of a tapscript leaf for an internal EC public key, for a script path witness.</td>
+</tr>
+<tr>
+<td><code>taproot-root</code></td>
+<td>Calculate the BIP341 script tree merkle root of a tapscript leaf and its path.</td>
 </tr>
 <tr>
 <td><code>tx-decode</code></td>
@@ -752,6 +769,17 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tbody>
 </table></div>
 <h2 id="7-online">7. Online<a class="anchor" href="#7-online" aria-label="Link to this section">#</a></h2>
+<p>An online command queries the <code>bs</code> native interface
+(<a href="../interfaces/native.html">Native</a>) and prints its JSON response, which the
+property commands read. The servers are those of <code>server.url</code>, tried in
+order, or the URL given on the command line
+(<a href="../configuration/bx.html#3-settings">BX Settings</a>).</p>
+<pre class="console"><code>$ bx fetch-height
+978482
+
+$ bx fetch-header --height 0 | bx get-timestamp
+1231006505
+</code></pre>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -777,16 +805,28 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <td>Get the block height from the specified hash. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
+<td><code>fetch-block-tx</code></td>
+<td>Get the transaction at the specified position of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-configuration</code></td>
+<td>Get the configuration of the server. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-fees</code></td>
+<td>Get the fee estimates and fee histogram of the transaction pool. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
 <td><code>fetch-filter</code></td>
 <td>Get the compact filter of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
-<td><code>fetch-filter-checkpoint</code></td>
-<td>Retrieve compact filter checkpoint from a Libbitcoin server.</td>
+<td><code>fetch-filter-hash</code></td>
+<td>Get the compact filter hash of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
-<td><code>fetch-filter-headers</code></td>
-<td>Retrieve compact filter headers from a Libbitcoin server. The distance between provided height and hash must be strictly less than 2000.</td>
+<td><code>fetch-filter-header</code></td>
+<td>Get the compact filter header of the block from the specified hash or height. Height is ignored if both are specified. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
 <td><code>fetch-header</code></td>
@@ -801,8 +841,28 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <td>Get list of output points, values, and spends for a payment key. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
-<td><code>fetch-public-key</code></td>
-<td>Get the EC public key of the address, if it exists on the blockchain. Requires a Libbitcoin server connection.</td>
+<td><code>fetch-pool</code></td>
+<td>Get the hashes of the unconfirmed transactions of the transaction pool. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-spend</code></td>
+<td>Get the input point that spends the output, from the confirmed chain. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-spenders</code></td>
+<td>Get the input points of all known transactions that spend the output, confirmed or not. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-template</code></td>
+<td>Get the block template for the specified height. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-top</code></td>
+<td>Get the checkpoint and header of the top of the confirmed or candidate chain. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>fetch-tops</code></td>
+<td>Get the checkpoints and headers of the tops of the confirmed and candidate chains. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
 <td><code>fetch-tx</code></td>
@@ -825,6 +885,14 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <td>Watch the network for all blocks. Requires a Libbitcoin server connection.</td>
 </tr>
 <tr>
+<td><code>subscribe-template</code></td>
+<td>Watch the server for new block templates, writing the height of each. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
+<td><code>subscribe-top</code></td>
+<td>Watch the server for changes to the tops of the confirmed and candidate chains. Requires a Libbitcoin server connection.</td>
+</tr>
+<tr>
 <td><code>subscribe-tx</code></td>
 <td>Watch the network for all transactions. Requires a Libbitcoin server connection.</td>
 </tr>
@@ -842,7 +910,197 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 </tbody>
 </table></div>
-<h2 id="8-encoding">8. Encoding<a class="anchor" href="#8-encoding" aria-label="Link to this section">#</a></h2>
+<h2 id="8-properties">8. Properties<a class="anchor" href="#8-properties" aria-label="Link to this section">#</a></h2>
+<p>A property command reads a JSON object from its argument or standard
+input, as printed by the online and decoding commands, and prints one of
+its properties.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>get-address</code></td>
+<td>Get the address of a decoded URI.</td>
+</tr>
+<tr>
+<td><code>get-amount</code></td>
+<td>Get the amount of a decoded URI.</td>
+</tr>
+<tr>
+<td><code>get-bits</code></td>
+<td>Get the bits of a block header.</td>
+</tr>
+<tr>
+<td><code>get-chain</code></td>
+<td>Get the chain of a top, confirmed or candidate.</td>
+</tr>
+<tr>
+<td><code>get-checksum</code></td>
+<td>Get the checksum of a decoded address or checked value.</td>
+</tr>
+<tr>
+<td><code>get-coinbase</code></td>
+<td>Get the coinbase flag of transaction details.</td>
+</tr>
+<tr>
+<td><code>get-confirmed</code></td>
+<td>Get the confirmation of header context state or transaction details.</td>
+</tr>
+<tr>
+<td><code>get-count</code></td>
+<td>Get the transaction count of block details, header context state or fees.</td>
+</tr>
+<tr>
+<td><code>get-estimates</code></td>
+<td>Get the fee estimates of fees.</td>
+</tr>
+<tr>
+<td><code>get-fee</code></td>
+<td>Get the fee of transaction details or fees.</td>
+</tr>
+<tr>
+<td><code>get-fees</code></td>
+<td>Get the fees of block details.</td>
+</tr>
+<tr>
+<td><code>get-hash</code></td>
+<td>Get the hash of a block header, transaction, point, top, header context or block details.</td>
+</tr>
+<tr>
+<td><code>get-header</code></td>
+<td>Get the header of a block or top.</td>
+</tr>
+<tr>
+<td><code>get-height</code></td>
+<td>Get the height of a top, header context, block details or confirmation.</td>
+</tr>
+<tr>
+<td><code>get-histogram</code></td>
+<td>Get the fee histogram of fees.</td>
+</tr>
+<tr>
+<td><code>get-index</code></td>
+<td>Get the index of a point.</td>
+</tr>
+<tr>
+<td><code>get-input</code></td>
+<td>Get an input of a transaction.</td>
+</tr>
+<tr>
+<td><code>get-label</code></td>
+<td>Get the label of a decoded URI.</td>
+</tr>
+<tr>
+<td><code>get-locktime</code></td>
+<td>Get the locktime of a transaction.</td>
+</tr>
+<tr>
+<td><code>get-merkle-root</code></td>
+<td>Get the merkle root of a block header.</td>
+</tr>
+<tr>
+<td><code>get-message</code></td>
+<td>Get the message of a decoded URI.</td>
+</tr>
+<tr>
+<td><code>get-mtp</code></td>
+<td>Get the median time past of header context.</td>
+</tr>
+<tr>
+<td><code>get-nonce</code></td>
+<td>Get the nonce of a block header.</td>
+</tr>
+<tr>
+<td><code>get-output</code></td>
+<td>Get an output of a transaction.</td>
+</tr>
+<tr>
+<td><code>get-payload</code></td>
+<td>Get the payload of a decoded address or checked value.</td>
+</tr>
+<tr>
+<td><code>get-point</code></td>
+<td>Get the previous output point of an input.</td>
+</tr>
+<tr>
+<td><code>get-position</code></td>
+<td>Get the position of a confirmation.</td>
+</tr>
+<tr>
+<td><code>get-prefix</code></td>
+<td>Get the prefix of a decoded bech32 address.</td>
+</tr>
+<tr>
+<td><code>get-previous</code></td>
+<td>Get the previous block hash of a block header.</td>
+</tr>
+<tr>
+<td><code>get-program</code></td>
+<td>Get the program of a decoded bech32 address.</td>
+</tr>
+<tr>
+<td><code>get-reward</code></td>
+<td>Get the reward of block details.</td>
+</tr>
+<tr>
+<td><code>get-scheme</code></td>
+<td>Get the scheme of a decoded URI.</td>
+</tr>
+<tr>
+<td><code>get-script</code></td>
+<td>Get the script of an input or output.</td>
+</tr>
+<tr>
+<td><code>get-sequence</code></td>
+<td>Get the sequence of an input.</td>
+</tr>
+<tr>
+<td><code>get-size</code></td>
+<td>Get the size of header context state.</td>
+</tr>
+<tr>
+<td><code>get-spend</code></td>
+<td>Get the spend of transaction details.</td>
+</tr>
+<tr>
+<td><code>get-state</code></td>
+<td>Get the state of header context.</td>
+</tr>
+<tr>
+<td><code>get-subsidy</code></td>
+<td>Get the subsidy of block details.</td>
+</tr>
+<tr>
+<td><code>get-timestamp</code></td>
+<td>Get the timestamp of a block header.</td>
+</tr>
+<tr>
+<td><code>get-tx</code></td>
+<td>Get a transaction of a block.</td>
+</tr>
+<tr>
+<td><code>get-value</code></td>
+<td>Get the value in satoshi of an output.</td>
+</tr>
+<tr>
+<td><code>get-version</code></td>
+<td>Get the version of a block header, transaction, decoded address, checked value or bech32 address.</td>
+</tr>
+<tr>
+<td><code>get-weight</code></td>
+<td>Get the weight of header context state, block details or transaction details.</td>
+</tr>
+<tr>
+<td><code>get-witness</code></td>
+<td>Get the witness of an input.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="9-encoding">9. Encoding<a class="anchor" href="#9-encoding" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -885,11 +1143,11 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 <tr>
 <td><code>bech32-decode</code></td>
-<td>Validate the bech32 checksum of Base16 data and recover its witness prefix, version and program.</td>
+<td>Validate the checksum of a bech32 witness address and recover its prefix, version and Base16 program.</td>
 </tr>
 <tr>
 <td><code>bech32-encode</code></td>
-<td>Add a prefix, version byte and checksum to a Base32 witness program.</td>
+<td>Encode a Base16 witness program with a prefix and version as a bech32 witness address, bech32m for version 1 and above.</td>
 </tr>
 <tr>
 <td><code>checked-decode</code></td>
@@ -901,7 +1159,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 </tbody>
 </table></div>
-<h2 id="9-hash">9. Hash<a class="anchor" href="#9-hash" aria-label="Link to this section">#</a></h2>
+<h2 id="10-hash">10. Hash<a class="anchor" href="#10-hash" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -936,7 +1194,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 </tbody>
 </table></div>
-<h2 id="10-math">10. Math<a class="anchor" href="#10-math" aria-label="Link to this section">#</a></h2>
+<h2 id="11-math">11. Math<a class="anchor" href="#11-math" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -1007,7 +1265,7 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 </tr>
 </tbody>
 </table></div>
-<h2 id="11-meta">11. Meta<a class="anchor" href="#11-meta" aria-label="Link to this section">#</a></h2>
+<h2 id="12-meta">12. Meta<a class="anchor" href="#12-meta" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>

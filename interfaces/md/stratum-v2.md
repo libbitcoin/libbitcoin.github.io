@@ -99,7 +99,7 @@ reference implementation, so values move between the two unchanged.
 
 The secret keys are made from entropy, and the certificate on the
 authority's machine, so that the authority's secret need never be on the
-server ([BX Commands](../client/commands#10-math)):
+server ([BX Commands](../client/commands#11-math)):
 
 ```
 $ bx noise-new <entropy> > authority.secret
