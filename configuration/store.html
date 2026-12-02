@@ -43,16 +43,16 @@
 <meta property="og:url" content="https://libbitcoin.org/configuration/store.html">
 <meta property="og:title" content="Configuration: Store Settings">
 <meta property="og:description" content="Configuring Bitcoin Server (bs): the command line, the configuration file, common setups, ports, services, performance, the store and the test chains.">
-<meta property="og:image" content="https://libbitcoin.org/card3.png">
-<meta property="og:image:secure_url" content="https://libbitcoin.org/card3.png">
+<meta property="og:image" content="https://libbitcoin.org/card4.png">
+<meta property="og:image:secure_url" content="https://libbitcoin.org/card4.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
-<meta property="og:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server speaking Electrum, bitcoind, btcd, ZeroMQ, Stratum and the peer protocol.">
+<meta property="og:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server speaking Electrum, bitcoind, btcd, ZeroMQ, Stratum v1 and v2, Esplora, Sparrow and P2P.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Configuration: Store Settings">
 <meta name="twitter:description" content="Configuring Bitcoin Server (bs): the command line, the configuration file, common setups, ports, services, performance, the store and the test chains.">
-<meta name="twitter:image" content="https://libbitcoin.org/card3.png">
+<meta name="twitter:image" content="https://libbitcoin.org/card4.png">
 <meta name="twitter:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server.">
 <style>
   :root {
@@ -289,6 +289,7 @@
         <a href="../configuration/ports.html">Conventional Ports</a>
         <a href="../configuration/store.html" class="here">Store Settings</a>
         <a href="../configuration/migration.html">Store Migration</a>
+        <a href="../configuration/forks.html">Soft Forks</a>
         <a href="../configuration/services.html">Service Settings</a>
         <a href="../configuration/performance.html">Performance Settings</a>
         <a href="../configuration/reference.html">Settings Reference</a>
@@ -359,6 +360,7 @@
     <a href="public.html">Community Servers</a>
     <a href="store.html" class="here">Store Settings</a>
     <a href="migration.html">Store Migration</a>
+    <a href="forks.html">Soft Forks</a>
     <a href="services.html">Service Settings</a>
     <a href="performance.html">Performance Settings</a>
     <a href="reference.html">Settings Reference</a>
@@ -456,7 +458,8 @@ envelope, and govern that store from then on. The general rules are that
 hashmap bucket counts cannot be changed (would require table rewrites),
 optional indexation cannot be altered (would result in hidden gaps), and
 consensus rules cannot be modified (would result in an inconsistent
-chain).</p>
+chain). The exception is the soft forks, which <code>bs</code> changes in the store
+to match the configuration (<a href="forks.html">Soft Forks</a>).</p>
 <p>Each time <code>bs</code> opens an existing store (or restores one), it compares the
 captured values with the configuration. Where a setting differs, the
 store's value is used for that run, and the configured value is ignored.
@@ -479,7 +482,7 @@ by name:</p>
 </tr>
 <tr>
 <td><code>[forks]</code></td>
-<td>all</td>
+<td>all but the BIP soft forks (every <code>bip*</code> setting except <code>bip90</code>, a hard fork)</td>
 </tr>
 <tr>
 <td><code>[database]</code></td>

@@ -16,7 +16,7 @@ All options, grouped by purpose:
 | Store | `-m`, `--make` | Create a new store in the configured directory, without running |
 | | `-b`, `--backup` | Snapshot the store (also available live from the console) |
 | | `-r`, `--restore` | Restore from the most recent snapshot |
-| | `-t`, `--transform` | Migrate the store to the compiled schema, snapshot it, and exit ([Store Migration](migration)) |
+| | `-t`, `--transform` | Migrate the store to the compiled schema, change its soft forks to those configured, snapshot it, and exit ([Store Migration](migration), [Soft Forks](forks)) |
 | Service | `-d`, `--daemon <value>` | Install (`true`) or uninstall (`false`) as a daemon/service |
 | | `-u`, `--user <credential>` | Daemon logon credential (defaults to the system account) |
 | Store scans | `-i`, `--information` | Display store information |

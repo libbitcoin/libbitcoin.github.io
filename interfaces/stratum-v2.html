@@ -43,16 +43,16 @@
 <meta property="og:url" content="https://libbitcoin.org/interfaces/stratum-v2.html">
 <meta property="og:title" content="Interfaces: Stratum v2">
 <meta property="og:description" content="Reference documentation for each interface served by Bitcoin Server (bs): calling patterns, examples and responses.">
-<meta property="og:image" content="https://libbitcoin.org/card3.png">
-<meta property="og:image:secure_url" content="https://libbitcoin.org/card3.png">
+<meta property="og:image" content="https://libbitcoin.org/card4.png">
+<meta property="og:image:secure_url" content="https://libbitcoin.org/card4.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
-<meta property="og:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server speaking Electrum, bitcoind, btcd, ZeroMQ, Stratum and the peer protocol.">
+<meta property="og:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server speaking Electrum, bitcoind, btcd, ZeroMQ, Stratum v1 and v2, Esplora, Sparrow and P2P.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Interfaces: Stratum v2">
 <meta name="twitter:description" content="Reference documentation for each interface served by Bitcoin Server (bs): calling patterns, examples and responses.">
-<meta name="twitter:image" content="https://libbitcoin.org/card3.png">
+<meta name="twitter:image" content="https://libbitcoin.org/card4.png">
 <meta name="twitter:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server.">
 <style>
   :root {
@@ -289,6 +289,7 @@
         <a href="../configuration/ports.html">Conventional Ports</a>
         <a href="../configuration/store.html">Store Settings</a>
         <a href="../configuration/migration.html">Store Migration</a>
+        <a href="../configuration/forks.html">Soft Forks</a>
         <a href="../configuration/services.html">Service Settings</a>
         <a href="../configuration/performance.html">Performance Settings</a>
         <a href="../configuration/reference.html">Settings Reference</a>
@@ -440,6 +441,11 @@ Noise with <code>noise_secret</code>, or both on the same port.</p>
 <td><code>stratum_v2.payout_address</code></td>
 <td>empty</td>
 <td>Address paid by the coinbase; empty, the user identity</td>
+</tr>
+<tr>
+<td><code>stratum_v2.check_blocks</code></td>
+<td>false</td>
+<td>Validate found blocks; false, organize them as a milestone</td>
 </tr>
 <tr>
 <td><code>stratum_v2.coinbase_tag</code></td>
@@ -736,7 +742,8 @@ extranonce size it needs.</p>
 size (<code>extranonce_size</code>) and extranonce prefix.</p>
 <h3 id="open_mining_channel_error">open_mining_channel_error<a class="anchor" href="#open_mining_channel_error" aria-label="Link to this section">#</a></h3>
 <p>Refuses either kind of channel: <code>unknown-user</code> if the user identity is
-not an address and no <code>payout_address</code> is configured,
+not a standard address (P2PKH, P2SH, P2WPKH, P2WSH or P2TR, of at most a
+34 byte output script) and no <code>payout_address</code> is configured,
 <code>max-target-out-of-range</code> for a zero maximum target,
 <code>too-many-channels</code> beyond <code>maximum_channels</code>, and
 <code>min-extranonce-size-too-large</code> if an extended channel needs more than

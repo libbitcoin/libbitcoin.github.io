@@ -7,6 +7,7 @@
   --yes: #047857; --partial: #9c4a04; --pending: #1d4ed8;
   --rejected: #be123c; --scope: #7a857a; --wip: #7e22ce;
   --edge: rgba(155, 68, 48, .3);
+  --hover: #ebe8df; --code: #854d0e;
   --shadow: 0 1px 2px rgba(34, 41, 35, .08), 0 8px 24px -16px rgba(34, 41, 35, .3);
 }
 
