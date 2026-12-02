@@ -359,6 +359,7 @@
     <a href="public.html">Community Servers</a>
     <a href="store.html" class="here">Store Settings</a>
     <a href="migration.html">Store Migration</a>
+    <a href="forks.html">Soft Forks</a>
     <a href="services.html">Service Settings</a>
     <a href="performance.html">Performance Settings</a>
     <a href="reference.html">Settings Reference</a>
@@ -456,7 +457,8 @@ envelope, and govern that store from then on. The general rules are that
 hashmap bucket counts cannot be changed (would require table rewrites),
 optional indexation cannot be altered (would result in hidden gaps), and
 consensus rules cannot be modified (would result in an inconsistent
-chain).</p>
+chain). The exception is the soft forks, which <code>bs</code> changes in the store
+to match the configuration (<a href="forks.html">Soft Forks</a>).</p>
 <p>Each time <code>bs</code> opens an existing store (or restores one), it compares the
 captured values with the configuration. Where a setting differs, the
 store's value is used for that run, and the configured value is ignored.
@@ -479,7 +481,7 @@ by name:</p>
 </tr>
 <tr>
 <td><code>[forks]</code></td>
-<td>all</td>
+<td>all but the BIP soft forks (every <code>bip*</code> setting except <code>bip90</code>, a hard fork)</td>
 </tr>
 <tr>
 <td><code>[database]</code></td>

@@ -359,6 +359,7 @@
     <a href="public.html">Community Servers</a>
     <a href="store.html">Store Settings</a>
     <a href="migration.html" class="here">Store Migration</a>
+    <a href="forks.html">Soft Forks</a>
     <a href="services.html">Service Settings</a>
     <a href="performance.html">Performance Settings</a>
     <a href="reference.html">Settings Reference</a>
@@ -412,6 +413,11 @@ store must be recreated.</p>
 <td>4.0.35</td>
 <td>The transaction pool tables are discarded and created empty, sized by the current configuration, as from 4.0.30. The pool refills from the network.</td>
 </tr>
+<tr>
+<td>4.0.35</td>
+<td>4.0.36</td>
+<td>The envelope is rewritten for the BIP54 deployment settings. The tables, including the pool, are unchanged.</td>
+</tr>
 </tbody>
 </table></div>
 <p>A store is migrated through each step in turn. Settings stored at
@@ -448,13 +454,13 @@ compiled schema is reported as current and not changed:</p>
 <code>--backup</code> and so on) first checks its schema. When the store can be
 migrated, an interactive <code>bs</code> prompts:</p>
 <pre><code>Database schema 4.0.30 must be migrated to compiled schema 4.0.32.
-Existing snapshots are deleted and an interruption is not recoverable.
+Existing snapshots will be deleted and interruption is not recoverable.
 Press &lt;enter&gt; to migrate the store now.
 Enter 'c' to stop without changing the store.
 </code></pre>
 <p>Enter migrates the store, opens it, takes a snapshot, and continues. <code>c</code>
 stops without changing the store:</p>
-<pre><code>Database not migrated, start with --accept or run --transform.
+<pre><code>Database requires migration, start with --accept or run --transform.
 </code></pre>
 <p>With <code>-a</code> (<code>--accept</code>), <code>bs</code> migrates without prompting. A daemon or
 service is not interactive, so without <code>-a</code> it stops with the same
@@ -520,7 +526,7 @@ different drive, or a different machine.</p>
 to rejoin the network.</p>
   </article>
 
-  <nav class="pager"><a href="store.html">&larr; Store Settings</a><a href="services.html">Service Settings &rarr;</a></nav>
+  <nav class="pager"><a href="store.html">&larr; Store Settings</a><a href="forks.html">Soft Forks &rarr;</a></nav>
 
   <p class="foot">
     <span>Copyright &copy; 2011-2026 libbitcoin developers</span>

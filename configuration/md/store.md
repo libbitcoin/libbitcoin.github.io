@@ -58,7 +58,8 @@ envelope, and govern that store from then on. The general rules are that
 hashmap bucket counts cannot be changed (would require table rewrites),
 optional indexation cannot be altered (would result in hidden gaps), and
 consensus rules cannot be modified (would result in an inconsistent
-chain).
+chain). The exception is the soft forks, which `bs` changes in the store
+to match the configuration ([Soft Forks](forks)).
 
 Each time `bs` opens an existing store (or restores one), it compares the
 captured values with the configuration. Where a setting differs, the
@@ -75,7 +76,7 @@ The captured settings are:
 | Section | Settings |
 | ------- | -------- |
 | `[bitcoin]` | `network`, the chain parameters, soft fork activations, the milestone, the top checkpoint and `signet_challenge` |
-| `[forks]` | all |
+| `[forks]` | all but the BIP soft forks (every `bip*` setting except `bip90`, a hard fork) |
 | `[database]` | `interval_depth` |
 | `[table.*]` | `buckets` of `header`, `tx`, `ins`, `outs`, `duplicate`, `pool` and `wtxid` |
 | `[node]` | `limited_blocks`, `provide_filters`, `require_witness` and `silent_start_height` |

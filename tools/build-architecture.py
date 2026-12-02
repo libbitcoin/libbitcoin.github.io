@@ -403,6 +403,7 @@ SECTIONS = {
             ("public", "Community Servers"),
             ("store", "Store Settings"),
             ("migration", "Store Migration"),
+            ("forks", "Soft Forks"),
             ("services", "Service Settings"),
             ("performance", "Performance Settings"),
             ("reference", "Settings Reference"),
