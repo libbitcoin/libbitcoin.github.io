@@ -129,6 +129,71 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `witness-decode` | Decode a witness to bracketed Base16 data tokens. |
 | `witness-encode` | Base16 encode a witness of bracketed Base16 data tokens. |
 
+### Taproot signing
+
+`input-sign --taproot` (`-t`) creates the BIP341 Schnorr signature of a
+taproot input, for a key path or a script path spend:
+
+| Option | Purpose |
+| ------ | ------- |
+| `-t`, `--taproot` | Sign a taproot input. The CONTRACT is the tapscript leaf of a script path spend, or empty (`""`) for a key path spend. |
+| `-p`, `--prevout` | The previous output of each input, in input order, as `SCRIPT:SATOSHI`. Required, one for every input of the transaction, since a taproot signature commits to them all. |
+| `-r`, `--root` | The script tree merkle root committed by the output, for a key path spend of an output that has one. |
+| `-x`, `--auxiliary` | The 32 bytes of auxiliary randomness (BIP340), defaults to zero, so the signature is deterministic. |
+| `-s`, `--sign_type` | `default`, `all`, `none` or `single`, defaults to `all`. |
+| `-a`, `--anyone` | Add anyone can pay to `all`, `none` or `single`. |
+| `-i`, `--index` | The input to sign, defaults to 0. |
+
+The signature is 64 bytes with `default`, which commits to the whole
+transaction as `all` does, and 65 bytes otherwise, the sighash type
+appended. `default` cannot be combined with `--anyone`. The `--segwit`
+and `--value` options are of version 0 witness inputs, and are not used.
+
+For a key path spend, the private key is the internal key, which the
+command tweaks to the output key, with the merkle root where there is
+one. The witness is the signature alone:
+
+```
+$ bx ec-to-public e8f32e723decf4051aefac8e2c93c9c5b214313817cdb01a1494b917c8436b35
+0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2
+
+$ bx ec-to-taproot bc 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2 | bx bech32-decode | bx get-program
+f1ab61b4cb4b994dbb8abdc1a228330d370c1f73c0ad418dfa1439f1ce25a084
+
+$ bx tx-encode -v 2 -i 6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d:0 -o "1 [f1ab61b4cb4b994dbb8abdc1a228330d370c1f73c0ad418dfa1439f1ce25a084]:99000"
+02000000011da0af1706a31185763837b33f1d90782c0a78bbe644a59c987ab3ff9c0b346e0000000000ffffffff01b882010000000000225120f1ab61b4cb4b994dbb8abdc1a228330d370c1f73c0ad418dfa1439f1ce25a08400000000
+
+$ bx input-sign -t -s default -p "1 [f1ab61b4cb4b994dbb8abdc1a228330d370c1f73c0ad418dfa1439f1ce25a084]:100000" e8f32e723decf4051aefac8e2c93c9c5b214313817cdb01a1494b917c8436b35 "" <tx>
+794812d5b280260fea7dbcfd568b2f7bca2508c5f391a61d2b9e374e0eda313aa4a3771eaf0f5b7a7d876ff2a6b33f55eb612c9830198f567c93cb14493967c5
+
+$ bx input-set -w "[<signature>]" "" <tx>
+```
+
+For a script path spend, the private key is that of the leaf, and the
+CONTRACT is the leaf script. `taproot-root` gives the merkle root that
+`ec-to-taproot --root` commits to, and `taproot-control` the control
+block, each with `--path` for the hashes of a leaf's path in a larger
+tree. The witness is the signature, the encoded leaf script and the
+control block:
+
+```
+$ bx taproot-root "[46d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3] checksig"
+722fa633ac8ea27156b70b6b3372d5e30be4970de56f7d6f725fbbbf053559b3
+
+$ bx ec-to-taproot -r 722fa633ac8ea27156b70b6b3372d5e30be4970de56f7d6f725fbbbf053559b3 bc 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2
+bc1p9zd3tq058hhmtzguuneu02r8kxr8xaq82wk9h243856z5knypfjsrkxsp0
+
+$ bx taproot-control 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2 "[46d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3] checksig"
+c139a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2
+
+$ bx script-encode "[46d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3] checksig"
+2046d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3ac
+
+$ bx input-sign -t -s default -p "1 [289b1581f43defb5891ce4f3c7a867b18673740753ac5baab13d342a5a640a65]:100000" 4fc6ae5c33415fd18790365b8ef664010d8b0291d6cc316f0f25d06144917dc7 "[46d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3] checksig" <tx>
+
+$ bx input-set -w "[<signature>] [2046d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3ac] [c139a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2]" "" <tx>
+```
+
 ## 6. Messaging
 
 | Command | Description |
