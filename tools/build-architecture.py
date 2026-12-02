@@ -813,16 +813,16 @@ def render(key, name, md, guard, logo, mermaid_src):
 <meta property="og:url" content="https://libbitcoin.org/%(key)s/%(name)s.html">
 <meta property="og:title" content="%(page_title)s">
 <meta property="og:description" content="%(description)s">
-<meta property="og:image" content="https://libbitcoin.org/card3.png">
-<meta property="og:image:secure_url" content="https://libbitcoin.org/card3.png">
+<meta property="og:image" content="https://libbitcoin.org/card4.png">
+<meta property="og:image:secure_url" content="https://libbitcoin.org/card4.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
-<meta property="og:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server speaking Electrum, bitcoind, btcd, ZeroMQ, Stratum and the peer protocol.">
+<meta property="og:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server speaking Electrum, bitcoind, btcd, ZeroMQ, Stratum v1 and v2, Esplora, Sparrow and P2P.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="%(page_title)s">
 <meta name="twitter:description" content="%(description)s">
-<meta name="twitter:image" content="https://libbitcoin.org/card3.png">
+<meta name="twitter:image" content="https://libbitcoin.org/card4.png">
 <meta name="twitter:image:alt" content="Libbitcoin is Coming &mdash; a Bitcoin full node and query server.">
 <style>%(style)s</style>
 <script src="%(root)sskins/skins.js"></script>
