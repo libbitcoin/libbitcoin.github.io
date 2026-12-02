@@ -829,6 +829,16 @@
         <a href="https://github.com/bitcoin/bitcoin/blob/99618d123cc8717e93b0488c182e14827e806fc0/src/node/chainstate.cpp#L137-L141">bitcoin chainstate.cpp</a></div>
     </div>
   </article>
+  <article class="first" id="first-and-only-node-with-stratum-local">
+    <div class="when">2026<span>v4</span></div>
+    <div>
+      <h2>First and only node with stratum local<a class="anchor" href="#first-and-only-node-with-stratum-local" aria-label="Link to this entry">#</a></h2>
+      <p>Bitcoin Server serves the stratum local mining protocol directly, from its own block template, to local miners such as the Bitaxe over framed TCP and to browser and gateway clients over WebSocket, with no companion daemon between the node and the miner. Each message is an unpacked Cap'n Proto structure that a microcontroller reads at fixed offsets.</p>
+      <div class="refs"><a href="https://github.com/libbitcoin/libbitcoin-server/commit/415cafed6">server 415cafed6</a>
+        <a href="interfaces/stratum-local.html">Stratum Local</a>
+        <a href="https://github.com/mutatrum/stratum-local">stratum local</a></div>
+    </div>
+  </article>
   </section>
 
   <p class="foot">
