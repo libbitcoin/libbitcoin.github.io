@@ -861,7 +861,7 @@ wif_prefix = 128
 <span class="comment"># The witness address prefix, defaults to 'bc' (use 'tb' for testnet).</span>
 witness_prefix = bc
 </code></pre>
-<h2 id="7-node-pool-and-stats">7. <code>[node]</code>, <code>[pool]</code> and <code>[stats]</code><a class="anchor" href="#7-node-pool-and-stats" aria-label="Link to this section">#</a></h2>
+<h2 id="7-node-pool-and-metrics">7. <code>[node]</code>, <code>[pool]</code> and <code>[metrics]</code><a class="anchor" href="#7-node-pool-and-metrics" aria-label="Link to this section">#</a></h2>
 <p>The node: validation threads, batching and GPU use, the download window, and what is served to peers.</p>
 <pre><code class="language-ini"><span class="section">[node]</span>
 <span class="comment"># Allowable underperformance standard deviation, defaults to '1.5' (0 disables).</span>
@@ -936,11 +936,11 @@ template_interval_seconds = 30
 <span class="comment"># Set the transaction pool thread to high processing priority, defaults to 'true'.</span>
 thread_priority = true
 </code></pre>
-<p>Statistics of the node, served as metrics by the admin interface (<a href="../interfaces/admin.html#metrics">Admin Console</a>).</p>
-<pre><code class="language-ini"><span class="section">[stats]</span>
+<p>Metrics of the node, served by the admin interface (<a href="../interfaces/admin.html#metrics">Admin Console</a>).</p>
+<pre><code class="language-ini"><span class="section">[metrics]</span>
 <span class="comment"># Seconds between peer channel diagnostics collections, defaults to '60'.</span>
 diagnostics_seconds = 60
-<span class="comment"># Collect node statistics, served by admin at /v1/metrics, defaults to 'false'.</span>
+<span class="comment"># Collect node metrics, served by admin at /v1/metrics, defaults to 'false'.</span>
 enable = false
 <span class="comment"># Seconds between network totals collections, defaults to '10'.</span>
 totals_seconds = 10

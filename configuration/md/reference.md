@@ -515,7 +515,7 @@ wif_prefix = 128
 witness_prefix = bc
 ```
 
-## 7. `[node]`, `[pool]` and `[stats]`
+## 7. `[node]`, `[pool]` and `[metrics]`
 
 The node: validation threads, batching and GPU use, the download window, and what is served to peers.
 
@@ -597,13 +597,13 @@ template_interval_seconds = 30
 thread_priority = true
 ```
 
-Statistics of the node, served as metrics by the admin interface ([Admin Console](../interfaces/admin#metrics)).
+Metrics of the node, served by the admin interface ([Admin Console](../interfaces/admin#metrics)).
 
 ```ini
-[stats]
+[metrics]
 # Seconds between peer channel diagnostics collections, defaults to '60'.
 diagnostics_seconds = 60
-# Collect node statistics, served by admin at /v1/metrics, defaults to 'false'.
+# Collect node metrics, served by admin at /v1/metrics, defaults to 'false'.
 enable = false
 # Seconds between network totals collections, defaults to '10'.
 totals_seconds = 10

@@ -128,7 +128,7 @@ Each response carries one of these statuses
 | 400 | Invalid filter or format |
 | 401 | Credentials are configured and none were given |
 | 403 | The credential does not permit the method, or the origin is not allowed |
-| 404 | A console file was not found, or `metrics` without `stats.enable` |
+| 404 | A console file was not found, or `metrics` without `metrics.enable` |
 | 405 | Any method other than `GET` |
 | 406 | The method's format was not requested, `mining_subscribe` was not over a websocket, or `metrics` was |
 
@@ -336,12 +336,12 @@ The node's statistics, in the Prometheus text format.
 /v1/metrics
 ```
 
-Statistics are collected only with `stats.enable`, otherwise the method
+Metrics are collected only with `metrics.enable`, otherwise the method
 returns 404. It is served over HTTP/S only, as text: a request asks for it
 with `format=text` or an `Accept: text/plain` header.
 
 ```ini
-[stats]
+[metrics]
 enable = true
 ```
 
@@ -367,8 +367,8 @@ scrape_configs:
 ```
 
 Event counts and timings accumulate from the node's start. Peer
-statistics are collected every `stats.diagnostics_seconds` (default 60),
-and network totals every `stats.totals_seconds` (default 10). The rest is
+statistics are collected every `metrics.diagnostics_seconds` (default 60),
+and network totals every `metrics.totals_seconds` (default 10). The rest is
 read at each request.
 
 The console shows these metrics on its Metrics page (`/v1/metrics` in

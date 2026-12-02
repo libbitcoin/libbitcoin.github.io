@@ -570,7 +570,7 @@ is JSON by default.</p>
 </tr>
 <tr>
 <td>404</td>
-<td>A console file was not found, or <code>metrics</code> without <code>stats.enable</code></td>
+<td>A console file was not found, or <code>metrics</code> without <code>metrics.enable</code></td>
 </tr>
 <tr>
 <td>405</td>
@@ -1030,10 +1030,10 @@ or within a second of a mining channel opening or closing.</p>
 <p>The node's statistics, in the Prometheus text format.</p>
 <pre><code>/v1/metrics
 </code></pre>
-<p>Statistics are collected only with <code>stats.enable</code>, otherwise the method
+<p>Metrics are collected only with <code>metrics.enable</code>, otherwise the method
 returns 404. It is served over HTTP/S only, as text: a request asks for it
 with <code>format=text</code> or an <code>Accept: text/plain</code> header.</p>
-<pre><code class="language-ini"><span class="section">[stats]</span>
+<pre><code class="language-ini"><span class="section">[metrics]</span>
 enable = true
 </code></pre>
 <pre class="console"><code>$ curl &quot;http://localhost:8080/v1/metrics?format=text&quot;
@@ -1053,8 +1053,8 @@ bs_confirmed_height 925000
       - targets: [&quot;localhost:8080&quot;]
 </code></pre>
 <p>Event counts and timings accumulate from the node's start. Peer
-statistics are collected every <code>stats.diagnostics_seconds</code> (default 60),
-and network totals every <code>stats.totals_seconds</code> (default 10). The rest is
+statistics are collected every <code>metrics.diagnostics_seconds</code> (default 60),
+and network totals every <code>metrics.totals_seconds</code> (default 10). The rest is
 read at each request.</p>
 <p>The console shows these metrics on its Metrics page (<code>/v1/metrics</code> in
 the browser), opened from the Lifecycle heights heading of the overview.
