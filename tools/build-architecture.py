@@ -41,6 +41,7 @@ SITE_MENU = [
         ("configuration/ports.html", "Conventional Ports"),
         ("configuration/store.html", "Store Settings"),
         ("configuration/migration.html", "Store Migration"),
+        ("configuration/forks.html", "Soft Forks"),
         ("configuration/services.html", "Service Settings"),
         ("configuration/performance.html", "Performance Settings"),
         ("configuration/reference.html", "Settings Reference"),

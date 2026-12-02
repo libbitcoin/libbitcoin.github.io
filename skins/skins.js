@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   var SKINS = [['classic', 'Classic'], ['light', 'Light'], ['midnight', 'Midnight']];
-  var DEFAULT = 'classic';
+  var DEFAULT = 'midnight';
   var base = document.currentScript.src;
 
   // A skin given in the query (?skin=name) is remembered; ?skin=off forgets it.
