@@ -23,7 +23,7 @@ forms share another:
 | ---- | ------ |
 | `/v1/log/subscribe?filter={levels}` | [`log_subscribe`](#log_subscribe) |
 | `/v1/event/subscribe?filter={events}` | [`event_subscribe`](#event_subscribe) |
-| `/v1/mining` | [`mining`](#mining) |
+| [`/v1/mining`](https://carmine.libbitcoin.net:8043/v1/mining?format=json) | [`mining`](#mining) |
 | `/v1/mining/subscribe` | [`mining_subscribe`](#mining_subscribe) |
 | `/v1/metrics` | [`metrics`](#metrics) |
 

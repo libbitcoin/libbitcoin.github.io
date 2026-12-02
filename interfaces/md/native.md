@@ -49,52 +49,52 @@ Every path, and the method it calls. `{chain}` is `confirmed` or
 
 | Path | Method |
 | ---- | ------ |
-| `/v1/configuration` | [`configuration`](#configuration) |
-| `/v1/top` | [`top`](#top) |
+| [`/v1/configuration`](https://carmine.libbitcoin.net:8143/v1/configuration?format=json) | [`configuration`](#configuration) |
+| [`/v1/top`](https://carmine.libbitcoin.net:8143/v1/top?format=json) | [`top`](#top) |
 | `/v1/top/subscribe` | [`top_subscribe`](#top_subscribe) |
-| `/v1/top/{chain}` | [`top_chain`](#top_chain) |
-| `/v1/top/{chain}/height` | [`top_height`](#top_height) |
-| `/v1/headers/top` | [`headers_top`](#headers_top) |
-| `/v1/headers/{chain}/top` | [`top_chain`](#top_chain) |
-| `/v1/block/{block}` | [`block`](#block) |
-| `/v1/block/{block}/header` | [`block_header`](#block_header) |
-| `/v1/block/{block}/header/context` | [`block_header_context`](#block_header_context) |
-| `/v1/block/{block}/details` | [`block_details`](#block_details) |
-| `/v1/block/{block}/txs` | [`block_txs`](#block_txs) |
-| `/v1/block/{block}/txs/details` | [`block_txs_details`](#block_txs_details) |
-| `/v1/block/{block}/tx/{position}` | [`block_tx`](#block_tx) |
-| `/v1/block/{block}/tx/{position}/input/{index}/script` | [`block_tx_input_script`](#block_tx_input_script) |
-| `/v1/block/{block}/tx/{position}/output/{index}/script` | [`block_tx_output_script`](#block_tx_output_script) |
-| `/v1/block/{block}/filter/{type}` | [`block_filter`](#block_filter) |
-| `/v1/block/{block}/filter/{type}/hash` | [`block_filter_hash`](#block_filter_hash) |
-| `/v1/block/{block}/filter/{type}/header` | [`block_filter_header`](#block_filter_header) |
+| [`/v1/top/{chain}`](https://carmine.libbitcoin.net:8143/v1/top/confirmed?format=json) | [`top_chain`](#top_chain) |
+| [`/v1/top/{chain}/height`](https://carmine.libbitcoin.net:8143/v1/top/confirmed/height?format=json) | [`top_height`](#top_height) |
+| [`/v1/headers/top`](https://carmine.libbitcoin.net:8143/v1/headers/top?format=json) | [`headers_top`](#headers_top) |
+| [`/v1/headers/{chain}/top`](https://carmine.libbitcoin.net:8143/v1/headers/confirmed/top?format=json) | [`top_chain`](#top_chain) |
+| [`/v1/block/{block}`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170?format=json) | [`block`](#block) |
+| [`/v1/block/{block}/header`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/header?format=json) | [`block_header`](#block_header) |
+| [`/v1/block/{block}/header/context`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/header/context?format=json) | [`block_header_context`](#block_header_context) |
+| [`/v1/block/{block}/details`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/details?format=json) | [`block_details`](#block_details) |
+| [`/v1/block/{block}/txs`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/txs?format=json) | [`block_txs`](#block_txs) |
+| [`/v1/block/{block}/txs/details`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/txs/details?format=json) | [`block_txs_details`](#block_txs_details) |
+| [`/v1/block/{block}/tx/{position}`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/tx/1?format=json) | [`block_tx`](#block_tx) |
+| [`/v1/block/{block}/tx/{position}/input/{index}/script`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/tx/1/input/0/script?format=json) | [`block_tx_input_script`](#block_tx_input_script) |
+| [`/v1/block/{block}/tx/{position}/output/{index}/script`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/tx/1/output/0/script?format=json) | [`block_tx_output_script`](#block_tx_output_script) |
+| [`/v1/block/{block}/filter/{type}`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/filter/0?format=json) | [`block_filter`](#block_filter) |
+| [`/v1/block/{block}/filter/{type}/hash`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/filter/0/hash?format=json) | [`block_filter_hash`](#block_filter_hash) |
+| [`/v1/block/{block}/filter/{type}/header`](https://carmine.libbitcoin.net:8143/v1/block/confirmed/170/filter/0/header?format=json) | [`block_filter_header`](#block_filter_header) |
 | `/v1/block/subscribe` | [`block_subscribe`](#block_subscribe) |
-| `/v1/tx/{tx hash}` | [`tx`](#tx) |
-| `/v1/tx/{tx hash}/header` | [`tx_header`](#tx_header) |
-| `/v1/tx/{tx hash}/details` | [`tx_details`](#tx_details) |
+| [`/v1/tx/{tx hash}`](https://carmine.libbitcoin.net:8143/v1/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16?format=json) | [`tx`](#tx) |
+| [`/v1/tx/{tx hash}/header`](https://carmine.libbitcoin.net:8143/v1/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/header?format=json) | [`tx_header`](#tx_header) |
+| [`/v1/tx/{tx hash}/details`](https://carmine.libbitcoin.net:8143/v1/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/details?format=json) | [`tx_details`](#tx_details) |
 | `/v1/tx/subscribe` | [`tx_subscribe`](#tx_subscribe) |
-| `/v1/input/{tx hash}` | [`inputs`](#inputs) |
-| `/v1/input/{tx hash}/{index}` | [`input`](#input) |
-| `/v1/input/{tx hash}/{index}/script` | [`input_script`](#input_script) |
-| `/v1/input/{tx hash}/{index}/witness` | [`input_witness`](#input_witness) |
-| `/v1/output/{tx hash}` | [`outputs`](#outputs) |
-| `/v1/output/{tx hash}/{index}` | [`output`](#output) |
-| `/v1/output/{tx hash}/{index}/script` | [`output_script`](#output_script) |
-| `/v1/output/{tx hash}/{index}/spender` | [`output_spender`](#output_spender) |
-| `/v1/output/{tx hash}/{index}/spenders` | [`output_spenders`](#output_spenders) |
+| [`/v1/input/{tx hash}`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16?format=json) | [`inputs`](#inputs) |
+| [`/v1/input/{tx hash}/{index}`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0?format=json) | [`input`](#input) |
+| [`/v1/input/{tx hash}/{index}/script`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0/script?format=json) | [`input_script`](#input_script) |
+| [`/v1/input/{tx hash}/{index}/witness`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0/witness?format=json) | [`input_witness`](#input_witness) |
+| [`/v1/output/{tx hash}`](https://carmine.libbitcoin.net:8143/v1/output/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16?format=json) | [`outputs`](#outputs) |
+| [`/v1/output/{tx hash}/{index}`](https://carmine.libbitcoin.net:8143/v1/output/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0?format=json) | [`output`](#output) |
+| [`/v1/output/{tx hash}/{index}/script`](https://carmine.libbitcoin.net:8143/v1/output/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0/script?format=json) | [`output_script`](#output_script) |
+| [`/v1/output/{tx hash}/{index}/spender`](https://carmine.libbitcoin.net:8143/v1/output/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0/spender?format=json) | [`output_spender`](#output_spender) |
+| [`/v1/output/{tx hash}/{index}/spenders`](https://carmine.libbitcoin.net:8143/v1/output/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0/spenders?format=json) | [`output_spenders`](#output_spenders) |
 | `/v1/output/{tx hash}/{index}/subscribe` | [`output_subscribe`](#output_subscribe) |
-| `/v1/address/{script hash}` | [`address`](#address) |
-| `/v1/address/{script hash}/confirmed` | [`address_confirmed`](#address_confirmed) |
+| [`/v1/address/{script hash}`](https://carmine.libbitcoin.net:8143/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34?format=json) | [`address`](#address) |
+| [`/v1/address/{script hash}/confirmed`](https://carmine.libbitcoin.net:8143/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34/confirmed?format=json) | [`address_confirmed`](#address_confirmed) |
 | `/v1/address/{script hash}/unconfirmed` | [`address_unconfirmed`](#address_unconfirmed) |
-| `/v1/address/{script hash}/balance` | [`address_balance`](#address_balance) |
+| [`/v1/address/{script hash}/balance`](https://carmine.libbitcoin.net:8143/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34/balance?format=json) | [`address_balance`](#address_balance) |
 | `/v1/address/{script hash}/subscribe` | [`address_subscribe`](#address_subscribe) |
-| `/v1/fees` | [`fees`](#fees) |
+| [`/v1/fees`](https://carmine.libbitcoin.net:8143/v1/fees?format=json) | [`fees`](#fees) |
 | `/v1/template/{height}` | [`template`](#template) |
 | `/v1/template/{height}/txs` | [`template_txs`](#template_txs) |
 | `/v1/template/{height}/txs/details` | [`template_txs_details`](#template_txs_details) |
 | `/v1/template/subscribe` | [`template_subscribe`](#template_subscribe) |
-| `/v1/txs/unconfirmed` | [`txs_unconfirmed`](#txs_unconfirmed) |
-| `/v1/txs/unconfirmed/details` | [`txs_unconfirmed_details`](#txs_unconfirmed_details) |
+| [`/v1/txs/unconfirmed`](https://carmine.libbitcoin.net:8143/v1/txs/unconfirmed?format=json) | [`txs_unconfirmed`](#txs_unconfirmed) |
+| [`/v1/txs/unconfirmed/details`](https://carmine.libbitcoin.net:8143/v1/txs/unconfirmed/details?format=json) | [`txs_unconfirmed_details`](#txs_unconfirmed_details) |
 
 `/v1/headers`, `/v1/headers/{chain}`, `/v1/txs`, `/v1/txs/details`,
 `/v1/txs/confirmed` and `/v1/txs/confirmed/details` are reserved and

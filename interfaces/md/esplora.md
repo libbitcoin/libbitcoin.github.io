@@ -19,39 +19,39 @@ Every path, and the method it calls. A `{key}` is `address/{address}` or
 
 | Path | Method |
 | ---- | ------ |
-| `/tx/{txid}` | [`tx`](#tx) |
-| `/tx/{txid}/hex` | [`tx`](#tx) |
+| [`/tx/{txid}`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16) | [`tx`](#tx) |
+| [`/tx/{txid}/hex`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/hex) | [`tx`](#tx) |
 | `/tx/{txid}/raw` | [`tx`](#tx) |
-| `/tx/{txid}/status` | [`tx_status`](#tx_status) |
-| `/tx/{txid}/merkleblock-proof` | [`tx_merkleblock_proof`](#tx_merkleblock_proof) |
-| `/tx/{txid}/merkle-proof` | [`tx_merkle_proof`](#tx_merkle_proof) |
-| `/tx/{txid}/outspend/{vout}` | [`tx_outspend`](#tx_outspend) |
-| `/tx/{txid}/outspends` | [`tx_outspends`](#tx_outspends) |
+| [`/tx/{txid}/status`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/status) | [`tx_status`](#tx_status) |
+| [`/tx/{txid}/merkleblock-proof`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/merkleblock-proof) | [`tx_merkleblock_proof`](#tx_merkleblock_proof) |
+| [`/tx/{txid}/merkle-proof`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/merkle-proof) | [`tx_merkle_proof`](#tx_merkle_proof) |
+| [`/tx/{txid}/outspend/{vout}`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/outspend/0) | [`tx_outspend`](#tx_outspend) |
+| [`/tx/{txid}/outspends`](https://carmine.libbitcoin.net:8743/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/outspends) | [`tx_outspends`](#tx_outspends) |
 | `POST /tx` | [`broadcast`](#broadcast) |
 | `POST /txs/package` | [`broadcast_package`](#broadcast_package) |
-| `/{key}` | [`address`](#address) |
-| `/{key}/txs` | [`address_txs`](#address_txs) |
-| `/{key}/txs/chain` | [`address_txs_chain`](#address_txs_chain) |
-| `/{key}/txs/chain/{txid}` | [`address_txs_chain`](#address_txs_chain) |
-| `/{key}/txs/mempool` | [`address_txs_mempool`](#address_txs_mempool) |
-| `/{key}/utxo` | [`address_utxo`](#address_utxo) |
-| `/block/{hash}` | [`block`](#block) |
+| [`/{key}`](https://carmine.libbitcoin.net:8743/address/1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3) | [`address`](#address) |
+| [`/{key}/txs`](https://carmine.libbitcoin.net:8743/address/1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3/txs) | [`address_txs`](#address_txs) |
+| [`/{key}/txs/chain`](https://carmine.libbitcoin.net:8743/address/1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3/txs/chain) | [`address_txs_chain`](#address_txs_chain) |
+| [`/{key}/txs/chain/{txid}`](https://carmine.libbitcoin.net:8743/address/1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3/txs/chain/d376babe7e1ce9b4fedb252cbe69a050bdb2bb6aa2ea40a1d7a141f19ba45807) | [`address_txs_chain`](#address_txs_chain) |
+| [`/{key}/txs/mempool`](https://carmine.libbitcoin.net:8743/address/1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3/txs/mempool) | [`address_txs_mempool`](#address_txs_mempool) |
+| [`/{key}/utxo`](https://carmine.libbitcoin.net:8743/address/1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3/utxo) | [`address_utxo`](#address_utxo) |
+| [`/block/{hash}`](https://carmine.libbitcoin.net:8743/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee) | [`block`](#block) |
 | `/block/{hash}/raw` | [`block`](#block) |
-| `/block/{hash}/header` | [`block_header`](#block_header) |
-| `/block/{hash}/status` | [`block_status`](#block_status) |
-| `/block/{hash}/txs` | [`block_txs`](#block_txs) |
-| `/block/{hash}/txs/{start}` | [`block_txs`](#block_txs) |
-| `/block/{hash}/txids` | [`block_txids`](#block_txids) |
-| `/block/{hash}/txid/{index}` | [`block_txid`](#block_txid) |
-| `/block-height/{height}` | [`block_height`](#block_height) |
-| `/blocks` | [`blocks`](#blocks) |
-| `/blocks/{height}` | [`blocks`](#blocks) |
-| `/blocks/tip/height` | [`tip_height`](#tip_height) |
-| `/blocks/tip/hash` | [`tip_hash`](#tip_hash) |
-| `/mempool` | [`mempool`](#mempool) |
-| `/mempool/txids` | [`mempool_txids`](#mempool_txids) |
-| `/mempool/recent` | [`mempool_recent`](#mempool_recent) |
-| `/fee-estimates` | [`fee_estimates`](#fee_estimates) |
+| [`/block/{hash}/header`](https://carmine.libbitcoin.net:8743/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee/header) | [`block_header`](#block_header) |
+| [`/block/{hash}/status`](https://carmine.libbitcoin.net:8743/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee/status) | [`block_status`](#block_status) |
+| [`/block/{hash}/txs`](https://carmine.libbitcoin.net:8743/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee/txs) | [`block_txs`](#block_txs) |
+| [`/block/{hash}/txs/{start}`](https://carmine.libbitcoin.net:8743/block/000000000000034a7dedef4a161fa058a2d67a173a90155f3a2fe6fc132e0ebf/txs/25) | [`block_txs`](#block_txs) |
+| [`/block/{hash}/txids`](https://carmine.libbitcoin.net:8743/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee/txids) | [`block_txids`](#block_txids) |
+| [`/block/{hash}/txid/{index}`](https://carmine.libbitcoin.net:8743/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee/txid/1) | [`block_txid`](#block_txid) |
+| [`/block-height/{height}`](https://carmine.libbitcoin.net:8743/block-height/170) | [`block_height`](#block_height) |
+| [`/blocks`](https://carmine.libbitcoin.net:8743/blocks) | [`blocks`](#blocks) |
+| [`/blocks/{height}`](https://carmine.libbitcoin.net:8743/blocks/170) | [`blocks`](#blocks) |
+| [`/blocks/tip/height`](https://carmine.libbitcoin.net:8743/blocks/tip/height) | [`tip_height`](#tip_height) |
+| [`/blocks/tip/hash`](https://carmine.libbitcoin.net:8743/blocks/tip/hash) | [`tip_hash`](#tip_hash) |
+| [`/mempool`](https://carmine.libbitcoin.net:8743/mempool) | [`mempool`](#mempool) |
+| [`/mempool/txids`](https://carmine.libbitcoin.net:8743/mempool/txids) | [`mempool_txids`](#mempool_txids) |
+| [`/mempool/recent`](https://carmine.libbitcoin.net:8743/mempool/recent) | [`mempool_recent`](#mempool_recent) |
+| [`/fee-estimates`](https://carmine.libbitcoin.net:8743/fee-estimates) | [`fee_estimates`](#fee_estimates) |
 
 ## 2. Calling pattern
 

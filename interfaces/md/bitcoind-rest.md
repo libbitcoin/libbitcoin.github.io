@@ -19,20 +19,20 @@ Every path, and the method it calls. The extension selects the format
 
 | Path | Method |
 | ---- | ------ |
-| `/rest/chaininfo.json` | [`chaininfo`](#chaininfo) |
-| `/rest/block/{hash}.{ext}` | [`block`](#block) |
-| `/rest/block/notxdetails/{hash}.{ext}` | [`block/notxdetails`](#blocknotxdetails) |
-| `/rest/blockhashbyheight/{height}.{ext}` | [`blockhashbyheight`](#blockhashbyheight) |
-| `/rest/headers/{hash}.{ext}?count={count}` | [`headers`](#headers) |
-| `/rest/blockpart/{hash}.{ext}?offset={offset}&size={size}` | [`blockpart`](#blockpart) |
-| `/rest/spenttxouts/{hash}.{ext}` | [`spenttxouts`](#spenttxouts) |
-| `/rest/getutxos/{txid}-{n}/....{ext}` | [`getutxos`](#getutxos) |
-| `/rest/tx/{txid}.{ext}` | [`tx`](#tx) |
-| `/rest/deploymentinfo/{hash}.json` | [`deploymentinfo`](#deploymentinfo) |
-| `/rest/blockfilter/basic/{hash}.{ext}` | [`blockfilter`](#blockfilter) |
-| `/rest/blockfilterheaders/basic/{hash}.{ext}?count={count}` | [`blockfilterheaders`](#blockfilterheaders) |
-| `/rest/mempool/contents.json` | [`mempool`](#mempool) |
-| `/rest/mempool/info.json` | [`mempool/info`](#mempoolinfo) |
+| [`/rest/chaininfo.json`](https://carmine.libbitcoin.net:8243/rest/chaininfo.json) | [`chaininfo`](#chaininfo) |
+| [`/rest/block/{hash}.{ext}`](https://carmine.libbitcoin.net:8243/rest/block/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json) | [`block`](#block) |
+| [`/rest/block/notxdetails/{hash}.{ext}`](https://carmine.libbitcoin.net:8243/rest/block/notxdetails/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json) | [`block/notxdetails`](#blocknotxdetails) |
+| [`/rest/blockhashbyheight/{height}.{ext}`](https://carmine.libbitcoin.net:8243/rest/blockhashbyheight/170.json) | [`blockhashbyheight`](#blockhashbyheight) |
+| [`/rest/headers/{hash}.{ext}?count={count}`](https://carmine.libbitcoin.net:8243/rest/headers/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json?count=5) | [`headers`](#headers) |
+| [`/rest/blockpart/{hash}.{ext}?offset={offset}&size={size}`](https://carmine.libbitcoin.net:8243/rest/blockpart/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.hex?offset=0&size=80) | [`blockpart`](#blockpart) |
+| [`/rest/spenttxouts/{hash}.{ext}`](https://carmine.libbitcoin.net:8243/rest/spenttxouts/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json) | [`spenttxouts`](#spenttxouts) |
+| [`/rest/getutxos/{txid}-{n}/....{ext}`](https://carmine.libbitcoin.net:8243/rest/getutxos/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16-0.json) | [`getutxos`](#getutxos) |
+| [`/rest/tx/{txid}.{ext}`](https://carmine.libbitcoin.net:8243/rest/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16.json) | [`tx`](#tx) |
+| [`/rest/deploymentinfo/{hash}.json`](https://carmine.libbitcoin.net:8243/rest/deploymentinfo/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json) | [`deploymentinfo`](#deploymentinfo) |
+| [`/rest/blockfilter/basic/{hash}.{ext}`](https://carmine.libbitcoin.net:8243/rest/blockfilter/basic/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json) | [`blockfilter`](#blockfilter) |
+| [`/rest/blockfilterheaders/basic/{hash}.{ext}?count={count}`](https://carmine.libbitcoin.net:8243/rest/blockfilterheaders/basic/00000000d1145790a8694403d4063f323d499e655c83426834d4ce2f8dd4a2ee.json?count=5) | [`blockfilterheaders`](#blockfilterheaders) |
+| [`/rest/mempool/contents.json`](https://carmine.libbitcoin.net:8243/rest/mempool/contents.json) | [`mempool`](#mempool) |
+| [`/rest/mempool/info.json`](https://carmine.libbitcoin.net:8243/rest/mempool/info.json) | [`mempool/info`](#mempoolinfo) |
 
 ## 2. Calling pattern
 
