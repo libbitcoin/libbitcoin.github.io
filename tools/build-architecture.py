@@ -871,6 +871,7 @@ document.querySelectorAll('.doc pre > code').forEach(function (code) {
   code.innerHTML = code.innerHTML.replace(/\\u2063/g, '<span class="proposed-line">').replace(/\\u2064/g, '</span>');
 });
 </script>
+<script src="%(root)sview.js"></script>
 <script src="%(mermaid)s"%(mermaid_sri)s></script>
 <script>
 mermaid.initialize({
