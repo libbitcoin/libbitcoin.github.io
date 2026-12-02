@@ -209,6 +209,11 @@ identity, nominal hash rate and maximum target.
 Accepts the standard channel, with its identifier, target and
 extranonce prefix, which is the channel's whole extranonce.
 
+Either success is sent once the channel's first job is ready, just
+before that job, and carries the job's target: the channel's difficulty,
+bounded by that of the block and by the maximum target. A later
+[`set_target`](#set_target) is sent only when the target changes.
+
 ### open_extended_mining_channel
 
 Opens a channel in which the miner also rolls part of the coinbase, with
@@ -218,7 +223,8 @@ extranonce size it needs.
 ### open_extended_mining_channel_success
 
 Accepts the extended channel, with its identifier, target, extranonce
-size (`extranonce_size`) and extranonce prefix.
+size (`extranonce_size`) and extranonce prefix, sent as for a standard
+channel.
 
 ### open_mining_channel_error
 
