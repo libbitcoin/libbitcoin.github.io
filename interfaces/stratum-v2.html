@@ -442,6 +442,11 @@ Noise with <code>noise_secret</code>, or both on the same port.</p>
 <td>Address paid by the coinbase; empty, the user identity</td>
 </tr>
 <tr>
+<td><code>stratum_v2.check_blocks</code></td>
+<td>false</td>
+<td>Validate found blocks; false, organize them as a milestone</td>
+</tr>
+<tr>
 <td><code>stratum_v2.coinbase_tag</code></td>
 <td>empty</td>
 <td>Text carried by the coinbase input script (at most 75 bytes)</td>
@@ -736,7 +741,8 @@ extranonce size it needs.</p>
 size (<code>extranonce_size</code>) and extranonce prefix.</p>
 <h3 id="open_mining_channel_error">open_mining_channel_error<a class="anchor" href="#open_mining_channel_error" aria-label="Link to this section">#</a></h3>
 <p>Refuses either kind of channel: <code>unknown-user</code> if the user identity is
-not an address and no <code>payout_address</code> is configured,
+not a standard address (P2PKH, P2SH, P2WPKH, P2WSH or P2TR, of at most a
+34 byte output script) and no <code>payout_address</code> is configured,
 <code>max-target-out-of-range</code> for a zero maximum target,
 <code>too-many-channels</code> beyond <code>maximum_channels</code>, and
 <code>min-extranonce-size-too-large</code> if an extended channel needs more than

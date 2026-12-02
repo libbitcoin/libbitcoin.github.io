@@ -55,6 +55,7 @@ Noise with `noise_secret`, or both on the same port.
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
 | `stratum_v2.payout_address` | empty | Address paid by the coinbase; empty, the user identity |
+| `stratum_v2.check_blocks` | false | Validate found blocks; false, organize them as a milestone |
 | `stratum_v2.coinbase_tag` | empty | Text carried by the coinbase input script (at most 75 bytes) |
 | `stratum_v2.extranonce_prefix_size` | 4 | Coinbase extranonce bytes assigned to each extended channel (at least 4) |
 | `stratum_v2.extranonce_size` | 8 | Coinbase extranonce bytes rolled by an extended channel miner |
@@ -222,7 +223,8 @@ size (`extranonce_size`) and extranonce prefix.
 ### open_mining_channel_error
 
 Refuses either kind of channel: `unknown-user` if the user identity is
-not an address and no `payout_address` is configured,
+not a standard address (P2PKH, P2SH, P2WPKH, P2WSH or P2TR, of at most a
+34 byte output script) and no `payout_address` is configured,
 `max-target-out-of-range` for a zero maximum target,
 `too-many-channels` beyond `maximum_channels`, and
 `min-extranonce-size-too-large` if an extended channel needs more than

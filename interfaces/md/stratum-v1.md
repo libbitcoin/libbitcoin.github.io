@@ -43,6 +43,7 @@ and `safe` serves TLS with `cert_path` and `key_path`
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
 | `stratum_v1.payout_address` | empty | Address paid by the coinbase; empty, the worker name |
+| `stratum_v1.check_blocks` | false | Validate found blocks; false, organize them as a milestone |
 | `stratum_v1.coinbase_tag` | empty | Text carried by the coinbase input script (at most 75 bytes) |
 | `stratum_v1.extranonce1_size` | 4 | Coinbase extranonce bytes assigned to each connection (at least 4) |
 | `stratum_v1.extranonce2_size` | 4 | Coinbase extranonce bytes rolled by the miner |
@@ -168,12 +169,17 @@ other connection, and fixed for the life of the connection.
 
 ### mining.authorize
 
-**Parameters:** `username`, `password` (optional or null, not
-checked).
+**Parameters:** `username`, `password` (optional or null). The password
+is checked only if a `credential` is configured
+([Service Settings](../configuration/services)), with the username up to
+its first `.` as the user, unless the connection already authenticated
+at a websocket upgrade.
 **Result:** `true`.
 
 Without `payout_address`, the username up to its first `.` must be an
-address of the chain, which the coinbase pays. The first worker
+address of the chain, which the coinbase pays. Any standard address is
+accepted (P2PKH, P2SH, P2WPKH, P2WSH or P2TR), of at most a 34 byte
+output script. The first worker
 authorized sets the payout of the connection; another worker on the same
 connection must pay the same address. An invalid address, or a different
 one, is answered `24` (Unauthorized worker).
@@ -212,10 +218,12 @@ eight characters, most significant first. **Result:** `true`.
 The header is rebuilt from the job, the coinbase of `coinb1`,
 `extranonce1`, `extranonce2` and `coinb2`, and the submitted time, nonce
 and version. The version bits must lie within the negotiated mask, and
-the header must be valid in the context of the job: `ntime` past the
-median time past of the block, and no more than two hours
+the header must be valid in the context of the job: `ntime` no earlier
+than the job's minimum time (the `mintime` of
+[`getblocktemplate`](bitcoind-rpc#getblocktemplate)), and no more than two hours
 (`bitcoin.timestamp_limit_seconds`) ahead of the present. Since the
-miner sets only header fields, a valid header makes a valid block.
+miner sets only header fields, a valid header makes a valid block, so
+found blocks are organized as a milestone unless `check_blocks` is set.
 
 The share is accepted if its hash does not exceed the target of the
 job's difficulty: the difficulty one target (bits `1d00ffff`) divided by
@@ -288,7 +296,7 @@ from the last sent, and so applies to that job and those that follow.
 | `merkle_branch` | Hashes from the coinbase to the merkle root, in header order |
 | `version` | Block version, eight base16 characters |
 | `nbits` | Network target, compact, eight base16 characters |
-| `ntime` | Current time, at least one second past the median time past |
+| `ntime` | Current time, or the job's minimum time if later (the `mintime` of [`getblocktemplate`](bitcoind-rpc#getblocktemplate)) |
 | `clean_jobs` | `true` if the previous block changed, and earlier jobs are void |
 
 ```json
@@ -308,6 +316,12 @@ from the last sent, and so applies to that job and those that follow.
     ]
 }
 ```
+
+On a network that allows minimum difficulty blocks (`forks.difficult =
+false`, as on testnet), `nbits` is the minimum difficulty once `ntime` is
+more than two block spacings past the parent (other than at a retarget
+height), and the job is sent again
+when that time arrives.
 
 A job is sent for each new template of the block above the confirmed
 top: on each new block, which voids earlier jobs, and while the block is

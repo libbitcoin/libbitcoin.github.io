@@ -771,8 +771,19 @@ higher, as <code>valid-headers</code> or <code>headers-only</code>.</p>
 as the default.</p>
 <h3 id="getdeploymentinfo">getdeploymentinfo<a class="anchor" href="#getdeploymentinfo" aria-label="Link to this section">#</a></h3>
 <p>The deployments at a block. <strong>Parameters:</strong> <code>blockhash</code> (the top).
-<strong>Result:</strong> <code>{"hash", "height", "deployments"}</code>, with the buried
-deployments bip34, bip66, bip65, csv and segwit, as configured.</p>
+<strong>Result:</strong> <code>{"hash", "height", "deployments"}</code>, with each deployment
+whose soft forks are configured (<a href="../configuration/forks.html">Soft Forks</a>):</p>
+<ul>
+<li><strong>bip34, bip66 and bip65</strong> are of type <code>buried</code>, with their activation
+  <code>height</code>.</li>
+<li><strong>csv, segwit and consensuscleanup</strong> (BIP54) are of type <code>bip9</code>, with a
+  <code>bip9</code> object of <code>start_time</code>, <code>timeout</code>, <code>min_activation_height</code> and
+  <code>status</code>, and <code>bit</code> while the deployment is signaled (<code>started</code> or
+  <code>locked_in</code>). A deployment active from genesis has a <code>start_time</code> of
+  -1, and one that is never signaled -2, with status <code>failed</code>.</li>
+</ul>
+<p><code>active</code> is true from the block below activation, as bitcoind reports
+it. Taproot is not reported, as bitcoind no longer reports it.</p>
 <h3 id="getdescriptoractivity">getdescriptoractivity<a class="anchor" href="#getdescriptoractivity" aria-label="Link to this section">#</a></h3>
 <p>The receives and spends of descriptors, in blocks and in the memory
 pool. <strong>Parameters:</strong> <code>blockhashes</code> (<code>[]</code>), <code>scanobjects</code> (<code>[]</code>),
@@ -1027,7 +1038,17 @@ descriptors, to a PSBT. <strong>Parameters:</strong> <code>psbt</code>, <code>de
 <p>A template of the block above the confirmed top, from the pool (BIP22,
 BIP145). <strong>Parameters:</strong> <code>template_request</code>, which must declare the
 <code>segwit</code> rule in <code>rules</code>. Only <code>template</code> mode is served, without
-proposals. A request carrying the <code>longpollid</code> of a previous result
+proposals. <code>version</code> signals the configured deployments
+(<a href="../configuration/forks.html#6-signaling">Signaling</a>). <code>rules</code> lists each
+active deployment (csv, segwit, taproot, consensuscleanup), with <code>!</code> on
+those a client must declare, segwit and consensuscleanup, and
+<code>vbavailable</code> names each one signaled in <code>version</code>, with its bit. An
+active <code>!</code> rule the request does not declare returns -8. <code>mintime</code> is
+the earliest time the block can have: past the median time past, at or
+after the parent's time before BIP113, and within the timewarp limits of
+BIP94 and BIP54 at the edges of a retarget period. On a signet, the
+request must declare <code>signet</code>, and the result carries <code>!signet</code> and
+<code>signet_challenge</code>. A request carrying the <code>longpollid</code> of a previous result
 waits until the template is replaced, then answers with the new one; an
 id of an earlier top or template is answered at once. Each transaction carries <code>data</code>, <code>txid</code>,
 <code>hash</code>, <code>depends</code>, <code>fee</code>, <code>sigops</code> and <code>weight</code>, and the result carries
@@ -1046,7 +1067,9 @@ and <code>blockmintxfee</code> is <code>pool.minimum_fee_rate</code>.</p>
 <code>duplicate-invalid</code>, <code>duplicate-inconclusive</code> or <code>inconclusive</code>, or the
 reject reason. A block that cannot be decoded returns -22. The result is
 sent once the block is found confirmable or not, and a block that does
-not then extend the candidate chain is <code>inconclusive</code>.</p>
+not then extend the candidate chain is <code>inconclusive</code>. With
+<code>bitcoind.trust_blocks = true</code> (default <code>false</code>), a submitted block is
+organized as a milestone, without validation.</p>
 <h3 id="submitheader">submitheader<a class="anchor" href="#submitheader" aria-label="Link to this section">#</a></h3>
 <p>Submits a block header. <strong>Parameters:</strong> <code>hexdata</code>. <strong>Result:</strong> <code>null</code>.</p>
 <h2 id="7-network">7. Network<a class="anchor" href="#7-network" aria-label="Link to this section">#</a></h2>

@@ -305,8 +305,19 @@ as the default.
 ### getdeploymentinfo
 
 The deployments at a block. **Parameters:** `blockhash` (the top).
-**Result:** `{"hash", "height", "deployments"}`, with the buried
-deployments bip34, bip66, bip65, csv and segwit, as configured.
+**Result:** `{"hash", "height", "deployments"}`, with each deployment
+whose soft forks are configured ([Soft Forks](../configuration/forks)):
+
+- **bip34, bip66 and bip65** are of type `buried`, with their activation
+  `height`.
+- **csv, segwit and consensuscleanup** (BIP54) are of type `bip9`, with a
+  `bip9` object of `start_time`, `timeout`, `min_activation_height` and
+  `status`, and `bit` while the deployment is signaled (`started` or
+  `locked_in`). A deployment active from genesis has a `start_time` of
+  -1, and one that is never signaled -2, with status `failed`.
+
+`active` is true from the block below activation, as bitcoind reports
+it. Taproot is not reported, as bitcoind no longer reports it.
 
 ### getdescriptoractivity
 
@@ -577,7 +588,17 @@ descriptors, to a PSBT. **Parameters:** `psbt`, `descriptors` (`[]`).
 A template of the block above the confirmed top, from the pool (BIP22,
 BIP145). **Parameters:** `template_request`, which must declare the
 `segwit` rule in `rules`. Only `template` mode is served, without
-proposals. A request carrying the `longpollid` of a previous result
+proposals. `version` signals the configured deployments
+([Signaling](../configuration/forks#6-signaling)). `rules` lists each
+active deployment (csv, segwit, taproot, consensuscleanup), with `!` on
+those a client must declare, segwit and consensuscleanup, and
+`vbavailable` names each one signaled in `version`, with its bit. An
+active `!` rule the request does not declare returns -8. `mintime` is
+the earliest time the block can have: past the median time past, at or
+after the parent's time before BIP113, and within the timewarp limits of
+BIP94 and BIP54 at the edges of a retarget period. On a signet, the
+request must declare `signet`, and the result carries `!signet` and
+`signet_challenge`. A request carrying the `longpollid` of a previous result
 waits until the template is replaced, then answers with the new one; an
 id of an earlier top or template is answered at once. Each transaction carries `data`, `txid`,
 `hash`, `depends`, `fee`, `sigops` and `weight`, and the result carries
@@ -602,7 +623,9 @@ Submits a block (BIP22). **Parameters:** `hexdata`, `dummy` (ignored).
 `duplicate-invalid`, `duplicate-inconclusive` or `inconclusive`, or the
 reject reason. A block that cannot be decoded returns -22. The result is
 sent once the block is found confirmable or not, and a block that does
-not then extend the candidate chain is `inconclusive`.
+not then extend the candidate chain is `inconclusive`. With
+`bitcoind.trust_blocks = true` (default `false`), a submitted block is
+organized as a milestone, without validation.
 
 ### submitheader
 

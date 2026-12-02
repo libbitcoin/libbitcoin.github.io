@@ -430,6 +430,11 @@ and <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path<
 <td>Address paid by the coinbase; empty, the worker name</td>
 </tr>
 <tr>
+<td><code>stratum_v1.check_blocks</code></td>
+<td>false</td>
+<td>Validate found blocks; false, organize them as a milestone</td>
+</tr>
+<tr>
 <td><code>stratum_v1.coinbase_tag</code></td>
 <td>empty</td>
 <td>Text carried by the coinbase input script (at most 75 bytes)</td>
@@ -626,11 +631,16 @@ rolls (<code>extranonce2</code>).</p>
 <p>The prefix is random, neither a prefix of nor prefixed by that of any
 other connection, and fixed for the life of the connection.</p>
 <h3 id="miningauthorize">mining.authorize<a class="anchor" href="#miningauthorize" aria-label="Link to this section">#</a></h3>
-<p><strong>Parameters:</strong> <code>username</code>, <code>password</code> (optional or null, not
-checked).
+<p><strong>Parameters:</strong> <code>username</code>, <code>password</code> (optional or null). The password
+is checked only if a <code>credential</code> is configured
+(<a href="../configuration/services.html">Service Settings</a>), with the username up to
+its first <code>.</code> as the user, unless the connection already authenticated
+at a websocket upgrade.
 <strong>Result:</strong> <code>true</code>.</p>
 <p>Without <code>payout_address</code>, the username up to its first <code>.</code> must be an
-address of the chain, which the coinbase pays. The first worker
+address of the chain, which the coinbase pays. Any standard address is
+accepted (P2PKH, P2SH, P2WPKH, P2WSH or P2TR), of at most a 34 byte
+output script. The first worker
 authorized sets the payout of the connection; another worker on the same
 connection must pay the same address. An invalid address, or a different
 one, is answered <code>24</code> (Unauthorized worker).</p>
@@ -662,10 +672,12 @@ eight characters, most significant first. <strong>Result:</strong> <code>true</c
 <p>The header is rebuilt from the job, the coinbase of <code>coinb1</code>,
 <code>extranonce1</code>, <code>extranonce2</code> and <code>coinb2</code>, and the submitted time, nonce
 and version. The version bits must lie within the negotiated mask, and
-the header must be valid in the context of the job: <code>ntime</code> past the
-median time past of the block, and no more than two hours
+the header must be valid in the context of the job: <code>ntime</code> no earlier
+than the job's minimum time (the <code>mintime</code> of
+<a href="bitcoind-rpc.html#getblocktemplate"><code>getblocktemplate</code></a>), and no more than two hours
 (<code>bitcoin.timestamp_limit_seconds</code>) ahead of the present. Since the
-miner sets only header fields, a valid header makes a valid block.</p>
+miner sets only header fields, a valid header makes a valid block, so
+found blocks are organized as a milestone unless <code>check_blocks</code> is set.</p>
 <p>The share is accepted if its hash does not exceed the target of the
 job's difficulty: the difficulty one target (bits <code>1d00ffff</code>) divided by
 the difficulty. A share that also meets the network target is submitted
@@ -778,7 +790,7 @@ from the last sent, and so applies to that job and those that follow.</p>
 </tr>
 <tr>
 <td><code>ntime</code></td>
-<td>Current time, at least one second past the median time past</td>
+<td>Current time, or the job's minimum time if later (the <code>mintime</code> of <a href="bitcoind-rpc.html#getblocktemplate"><code>getblocktemplate</code></a>)</td>
 </tr>
 <tr>
 <td><code>clean_jobs</code></td>
@@ -802,6 +814,11 @@ from the last sent, and so applies to that job and those that follow.</p>
     ]
 }
 </code></pre>
+<p>On a network that allows minimum difficulty blocks (<code>forks.difficult =
+false</code>, as on testnet), <code>nbits</code> is the minimum difficulty once <code>ntime</code> is
+more than two block spacings past the parent (other than at a retarget
+height), and the job is sent again
+when that time arrives.</p>
 <p>A job is sent for each new template of the block above the confirmed
 top: on each new block, which voids earlier jobs, and while the block is
 pending, as the pool replaces the template

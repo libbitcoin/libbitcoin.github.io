@@ -545,6 +545,44 @@ signaling setting.</p>
   version as BIP34 requires, and that signal is perpetual: the version
   stays at or above the number each requires.</li>
 </ul>
+<p>Signaling is reported by <a href="../interfaces/bitcoind-rpc.html#getblocktemplate"><code>getblocktemplate</code></a>
+(<code>version</code>, <code>rules</code> and <code>vbavailable</code>) and the state of each deployment
+by <a href="../interfaces/bitcoind-rpc.html#getdeploymentinfo"><code>getdeploymentinfo</code></a>.</p>
+<h2 id="7-compared-with-bitcoin-core">7. Compared with Bitcoin Core<a class="anchor" href="#7-compared-with-bitcoin-core" aria-label="Link to this section">#</a></h2>
+<p>Bitcoin Core follows the same BIP9 model: it sets the bit of each
+deployment it implements while that deployment is started or locked in,
+on the same version base. The differences:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>bs</code></th>
+<th>Bitcoin Core</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deployments</td>
+<td>Configured: each soft fork can be turned on or off, and is then enforced and signaled.</td>
+<td>Compiled in. csv and segwit are buried at fixed heights, and no other deployment is defined for mainnet.</td>
+</tr>
+<tr>
+<td>Version override</td>
+<td>None. The version follows the configured soft forks.</td>
+<td><code>-blockversion</code>, on regtest only.</td>
+</tr>
+<tr>
+<td>Undeclared rules in <code>getblocktemplate</code></td>
+<td>The version is returned as signaled.</td>
+<td>The bit of a <code>!</code> deployment the client does not declare is cleared from the version.</td>
+</tr>
+<tr>
+<td><code>getdeploymentinfo</code></td>
+<td>csv, segwit and consensuscleanup are of type <code>bip9</code>, with their deployment state.</td>
+<td>csv and segwit are of type <code>buried</code>.</td>
+</tr>
+</tbody>
+</table></div>
   </article>
 
   <nav class="pager"><a href="migration.html">&larr; Store Migration</a><a href="services.html">Service Settings &rarr;</a></nav>

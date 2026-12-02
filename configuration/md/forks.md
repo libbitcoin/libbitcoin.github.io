@@ -153,3 +153,20 @@ signaling setting.
 - **BIP34 style soft forks** (`bip34`, `bip66`, `bip65`) are signaled by
   version as BIP34 requires, and that signal is perpetual: the version
   stays at or above the number each requires.
+
+Signaling is reported by [`getblocktemplate`](../interfaces/bitcoind-rpc#getblocktemplate)
+(`version`, `rules` and `vbavailable`) and the state of each deployment
+by [`getdeploymentinfo`](../interfaces/bitcoind-rpc#getdeploymentinfo).
+
+## 7. Compared with Bitcoin Core
+
+Bitcoin Core follows the same BIP9 model: it sets the bit of each
+deployment it implements while that deployment is started or locked in,
+on the same version base. The differences:
+
+| | `bs` | Bitcoin Core |
+| - | ---- | ------------ |
+| Deployments | Configured: each soft fork can be turned on or off, and is then enforced and signaled. | Compiled in. csv and segwit are buried at fixed heights, and no other deployment is defined for mainnet. |
+| Version override | None. The version follows the configured soft forks. | `-blockversion`, on regtest only. |
+| Undeclared rules in `getblocktemplate` | The version is returned as signaled. | The bit of a `!` deployment the client does not declare is cleared from the version. |
+| `getdeploymentinfo` | csv, segwit and consensuscleanup are of type `bip9`, with their deployment state. | csv and segwit are of type `buried`. |
