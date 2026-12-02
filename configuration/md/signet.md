@@ -154,6 +154,141 @@ $ bs -c signet.cfg
 `bitcoin.network` in the file selects the network, so `-n` is not needed.
 The store is the same `signet` store.
 
+## Mining
+
+The public signet can be synced and served, but not mined: its challenge
+is a 1 of 2 multisig of its operators, so only they can sign its blocks.
+To mine, run a signet of your own. Every signet has the same genesis
+block, but its challenge defines its chain, and its network magic is
+derived from the challenge, so a signet with another challenge is a
+separate network.
+
+Configuring a challenge other than the public signet's resets the public
+signet defaults that are of its chain, unless each is configured:
+
+- `bitcoin.milestone` becomes the genesis block.
+- `bitcoin.minimum_work` becomes zero.
+- `outbound.seed` is cleared, so other nodes join by `[manual]` peer or
+  configured seeds.
+- `node.currency_window_minutes` becomes zero, since a new chain is far
+  behind the clock.
+
+The files are kept in the `signet` directory, as for the public signet,
+so a machine that runs both sets a separate `folders.root` for each.
+Signet requires segwit: with `forks.bip141 = false` startup fails with
+`signet requires witness`.
+
+### Open signet
+
+Anyone can mine an open signet. Its challenge is `1` (`OP_TRUE`), which
+an empty solution satisfies:
+
+```ini
+[bitcoin]
+network = signet
+signet_challenge = 1
+```
+
+Every miner works as on any other network: stratum with full extranonce,
+time and version rolling, and `getblocktemplate`.
+
+### Signed signet
+
+Only the holders of its keys can mine a signed signet. Its challenge is a
+public key (P2PK) or a bare multisig, and each node of the signet
+configures the same challenge. The node that mines over stratum also
+holds the keys, in WIF:
+
+```ini
+[bitcoin]
+network = signet
+signet_challenge = [0370f0fbaffdef4f4708a98d5f6ce0ffe8eb41ab914cac7e91f4e63c328c3e1aae] checksig
+
+[signet]
+key = cSi6iP2nLc7cJso3H9C6CRec3nEvEzMP3PhuNqdQaq4HRj5KmcLU
+```
+
+A multisig challenge, such as `1 [key1] [key2] 2 checkmultisig`, takes
+one `signet.key` for each signer, in any order. A key can be made with
+`bx`:
+
+```
+$ bx seed | bx ec-new
+$ bx ec-to-wif --version 239 <secret>
+$ bx ec-to-public <secret>
+```
+
+Startup fails with `invalid configuration [signet]` if the challenge is
+not P2PK or bare multisig, a key is not in the challenge or is repeated,
+the keys are fewer than the multisig requires, or stratum is enabled on
+a signed challenge without a key.
+
+Each kind of miner works as follows on a signed signet:
+
+- **Stratum v1 and v2.** The node signs the coinbase of each job (the
+  BIP325 solution in the witness commitment), so the miner rolls only the
+  nonce. Stratum v1 sends an `extranonce2_size` of zero and a version
+  rolling mask of zero, and stratum v2 extended channels get no
+  extranonce range. Each job is signed and issued again every second,
+  with a later time. A share with a changed time, version or extranonce
+  is rejected (`invalid signet block solution`). CPU, GPU and the web
+  miner fit this. ASICs do not, since they roll the fields that BIP325
+  signs, which no signed signet allows.
+- **`getblocktemplate`.** The miner builds the coinbase, so it signs the
+  solution with its own key, for example with Bitcoin Core's
+  `contrib/signet/miner`. The template carries `signet_challenge`, and the
+  request must declare the `signet` rule
+  ([getblocktemplate](../interfaces/bitcoind-rpc#getblocktemplate)). The
+  node needs no key.
+- **Web miner.** Stratum v1 and v2 work with the jobs the node signs. Its
+  `getblocktemplate` modes stop with `This signet requires block
+  signatures; use stratum (v1 or v2).`, since the browser holds no key.
+
+### Serving miners
+
+Services are off until `connections` is set. This adds stratum v1 and v2,
+the admin console with its mining page, and the native site that serves
+the web miner:
+
+```ini
+[stratum_v1]
+bind = 0.0.0.0:38880
+connections = 10
+advertise = http://localhost:38880
+minimum_difficulty = 0.0001
+start_difficulty = 0.0001
+
+[stratum_v2]
+bind = 0.0.0.0:38980
+connections = 10
+advertise = http://localhost:38980
+minimum_difficulty = 0.0001
+start_difficulty = 0.0001
+
+[admin]
+bind = 0.0.0.0:38080
+connections = 10
+
+[native]
+bind = 0.0.0.0:38180
+connections = 10
+advertise = http://localhost:38180
+```
+
+- `advertise` gives the web miner the URL of each stratum service, and
+  the admin console the URL of the native site. Use the host's public
+  name where miners connect from other machines.
+- `minimum_difficulty` and `start_difficulty` set share difficulty below
+  that of a block, so not every share is a block and progress shows.
+  Share difficulty never exceeds that of the block, and the default floor
+  of 1 is above that of a new signet, so without them every share is a
+  block.
+
+The coinbase pays the miner's account: the stratum v1 username up to its
+first dot, an address of the signet, or `payout_address` where it is set
+([Stratum v1](../interfaces/stratum-v1#miningauthorize),
+[Stratum v2](../interfaces/stratum-v2)).
+
 ## Ports
 
 On signet, each service listens by default on its
