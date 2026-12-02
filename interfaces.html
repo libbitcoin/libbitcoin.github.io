@@ -339,6 +339,7 @@
     <a href="#esplora">Esplora</a>
     <a href="#stratum-v1">Stratum v1</a>
     <a href="#stratum-v2">Stratum v2</a>
+    <a href="#stratum-local">Stratum Local</a>
   </nav>
 
   <section>
@@ -384,7 +385,8 @@ const services = [
     ['log_subscribe', Y, 'filtered live log stream (10 levels)', 'v1'],
     ['event_subscribe', Y, 'filtered live event stream (44 event types)', 'v1'],
     ['mining', Y, 'stratum mining channels and blocks found', 'v1'],
-    ['mining_subscribe', Y, 'mining, pushed periodically and on channel changes', 'v1']
+    ['mining_subscribe', Y, 'mining, pushed periodically and on channel changes', 'v1'],
+    ['metrics', Y, 'node statistics in the Prometheus text format', 'v1']
   ]
 },
 {
@@ -825,6 +827,19 @@ const services = [
     ['set_extranonce_prefix', R, 'Not sent; the prefix does not change.'],
     ['set_group_channel', R, 'Not sent; no group channels.'],
     ['reconnect', R, 'Not sent.']
+  ]
+},
+{
+  id: 'stratum-local', name: 'Stratum Local', label: 'Message', doc: 'interfaces/stratum-local.html',
+  note: 'The Stratum Local mining protocol, served as a solo pool to local miners such as the Bitaxe. Each job is a template of the next block from the transaction pool, its coinbase pays the address of the miner’s user identity or a configured one, and a share that meets the network target is submitted as a block. Each message is an unpacked Cap’n Proto structure, length prefixed over tcp/s or one per binary frame over ws/s, detected on the same port. The coinbase is closed: payouts are managed by the server.',
+  spec: { Transport: 'tcp/s, ws/s', Framing: 'capnp', Auth: 'tls server, mutual; http basic (ws)', Channel: 'full duplex (notifications)' },
+  methods: [
+    ['RegisterRequest', Y, ''],
+    ['RegisterResponse', Y, ''],
+    ['SetTarget', Y, ''],
+    ['MiningJob', Y, ''],
+    ['SubmitShare', Y, ''],
+    ['ShareResponse', Y, '']
   ]
 }
 ];
