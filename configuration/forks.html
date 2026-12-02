@@ -573,9 +573,9 @@ on the same version base. The differences:</p>
 <td><code>-blockversion</code>, on regtest only.</td>
 </tr>
 <tr>
-<td>Undeclared rules in <code>getblocktemplate</code></td>
-<td>The version is returned as signaled.</td>
-<td>The bit of a <code>!</code> deployment the client does not declare is cleared from the version.</td>
+<td>Required rules in <code>getblocktemplate</code></td>
+<td>Derived from what each active rule constrains: a rule of the coinbase or block solution must be declared. The version is returned as signaled.</td>
+<td>Set by name. The bit of a <code>!</code> deployment the client does not declare is cleared from the version.</td>
 </tr>
 <tr>
 <td><code>getdeploymentinfo</code></td>

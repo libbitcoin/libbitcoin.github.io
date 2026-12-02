@@ -1037,19 +1037,22 @@ descriptors, to a PSBT. <strong>Parameters:</strong> <code>psbt</code>, <code>de
 <h2 id="6-mining">6. Mining<a class="anchor" href="#6-mining" aria-label="Link to this section">#</a></h2>
 <h3 id="getblocktemplate">getblocktemplate<a class="anchor" href="#getblocktemplate" aria-label="Link to this section">#</a></h3>
 <p>A template of the block above the confirmed top, from the pool (BIP22,
-BIP145). <strong>Parameters:</strong> <code>template_request</code>, which must declare the
-<code>segwit</code> rule in <code>rules</code>. Only <code>template</code> mode is served, without
-proposals. <code>version</code> signals the configured deployments
+BIP145). <strong>Parameters:</strong> <code>template_request</code>. Only <code>template</code> mode is
+served, without proposals. <code>version</code> signals the configured deployments
 (<a href="../configuration/forks.html#6-signaling">Signaling</a>). <code>rules</code> lists each
-active deployment (csv, segwit, taproot, consensuscleanup), with <code>!</code> on
-those a client must declare, segwit and consensuscleanup, and
-<code>vbavailable</code> names each one signaled in <code>version</code>, with its bit. An
-active <code>!</code> rule the request does not declare returns -8. <code>mintime</code> is
+deployment configured and active at the template (csv, segwit, taproot,
+consensuscleanup), and <code>vbavailable</code> names each one signaled in
+<code>version</code>, with its bit. A rule of what the client builds is marked <code>!</code>
+and must be declared in the request's <code>rules</code>, or the error is -8:
+segwit while <code>bip141</code> is active (the witness commitment), and
+consensuscleanup while <code>bip54_coinbase</code> is active (the coinbase locktime
+and sequence). Other rules apply to the transactions, which the node
+selects, and need not be declared. <code>mintime</code> is
 the earliest time the block can have: past the median time past, at or
 after the parent's time before BIP113, and within the timewarp limits of
 BIP94 and BIP54 at the edges of a retarget period. On a signet, the
-request must declare <code>signet</code>, and the result carries <code>!signet</code> and
-<code>signet_challenge</code>. A request carrying the <code>longpollid</code> of a previous result
+block solution is also built by the client, so the request must declare
+<code>signet</code>, and the result carries <code>!signet</code> and <code>signet_challenge</code>. A request carrying the <code>longpollid</code> of a previous result
 waits until the template is replaced, then answers with the new one; an
 id of an earlier top or template is answered at once. Each transaction carries <code>data</code>, <code>txid</code>,
 <code>hash</code>, <code>depends</code>, <code>fee</code>, <code>sigops</code> and <code>weight</code>, and the result carries

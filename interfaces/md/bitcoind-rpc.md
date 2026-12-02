@@ -586,19 +586,22 @@ descriptors, to a PSBT. **Parameters:** `psbt`, `descriptors` (`[]`).
 ### getblocktemplate
 
 A template of the block above the confirmed top, from the pool (BIP22,
-BIP145). **Parameters:** `template_request`, which must declare the
-`segwit` rule in `rules`. Only `template` mode is served, without
-proposals. `version` signals the configured deployments
+BIP145). **Parameters:** `template_request`. Only `template` mode is
+served, without proposals. `version` signals the configured deployments
 ([Signaling](../configuration/forks#6-signaling)). `rules` lists each
-active deployment (csv, segwit, taproot, consensuscleanup), with `!` on
-those a client must declare, segwit and consensuscleanup, and
-`vbavailable` names each one signaled in `version`, with its bit. An
-active `!` rule the request does not declare returns -8. `mintime` is
+deployment configured and active at the template (csv, segwit, taproot,
+consensuscleanup), and `vbavailable` names each one signaled in
+`version`, with its bit. A rule of what the client builds is marked `!`
+and must be declared in the request's `rules`, or the error is -8:
+segwit while `bip141` is active (the witness commitment), and
+consensuscleanup while `bip54_coinbase` is active (the coinbase locktime
+and sequence). Other rules apply to the transactions, which the node
+selects, and need not be declared. `mintime` is
 the earliest time the block can have: past the median time past, at or
 after the parent's time before BIP113, and within the timewarp limits of
 BIP94 and BIP54 at the edges of a retarget period. On a signet, the
-request must declare `signet`, and the result carries `!signet` and
-`signet_challenge`. A request carrying the `longpollid` of a previous result
+block solution is also built by the client, so the request must declare
+`signet`, and the result carries `!signet` and `signet_challenge`. A request carrying the `longpollid` of a previous result
 waits until the template is replaced, then answers with the new one; an
 id of an earlier top or template is answered at once. Each transaction carries `data`, `txid`,
 `hash`, `depends`, `fee`, `sigops` and `weight`, and the result carries

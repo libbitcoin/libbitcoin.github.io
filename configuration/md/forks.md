@@ -168,5 +168,5 @@ on the same version base. The differences:
 | - | ---- | ------------ |
 | Deployments | Configured: each soft fork can be turned on or off, and is then enforced and signaled. | Compiled in. csv and segwit are buried at fixed heights, and no other deployment is defined for mainnet. |
 | Version override | None. The version follows the configured soft forks. | `-blockversion`, on regtest only. |
-| Undeclared rules in `getblocktemplate` | The version is returned as signaled. | The bit of a `!` deployment the client does not declare is cleared from the version. |
+| Required rules in `getblocktemplate` | Derived from what each active rule constrains: a rule of the coinbase or block solution must be declared. The version is returned as signaled. | Set by name. The bit of a `!` deployment the client does not declare is cleared from the version. |
 | `getdeploymentinfo` | csv, segwit and consensuscleanup are of type `bip9`, with their deployment state. | csv and segwit are of type `buried`. |
