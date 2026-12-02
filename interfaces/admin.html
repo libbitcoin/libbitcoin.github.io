@@ -370,8 +370,8 @@
 
   <article class="doc">
 <p>The admin interface streams the node's log and events, and the mining
-channels of the stratum services, over websocket, served on the
-<code>[admin]</code> binding. It also serves the full
+channels of the stratum services, over websocket, and serves the node's
+statistics as Prometheus metrics, on the <code>[admin]</code> binding. It also serves the full
 <a href="native.html">native interface</a>, so the console needs only this one address.
 The embedded console is a page of this interface, and can be replaced
 with a custom site (see <a href="../configuration/setups.html#5-admin-site">Configuration
@@ -424,6 +424,10 @@ forms share another:</p>
 <tr>
 <td><code>/v1/mining/subscribe</code></td>
 <td><a href="#mining_subscribe"><code>mining_subscribe</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/metrics</code></td>
+<td><a href="#metrics"><code>metrics</code></a></td>
 </tr>
 </tbody>
 </table></div>
@@ -526,9 +530,11 @@ n (§3). To select levels 0 to 6, add their masks:</p>
 </tbody>
 </table></div>
 <h3 id="24-formats">2.4 Formats<a class="anchor" href="#24-formats" aria-label="Link to this section">#</a></h3>
-<p>The admin methods respond in JSON. A request must ask for it, with
-<code>format=json</code> or an <code>Accept: application/json</code> header, or it returns 406.
-A websocket request is JSON by default.</p>
+<p>The admin methods respond in JSON, except <a href="#metrics"><code>metrics</code></a>, which
+responds in text. A request must ask for its format, with <code>format=json</code>
+or an <code>Accept: application/json</code> header (<code>format=text</code> or
+<code>Accept: text/plain</code> for metrics), or it returns 406. A websocket request
+is JSON by default.</p>
 <pre class="console"><code>$ curl &quot;http://localhost:8080/v1/log/subscribe?filter=0&amp;format=json&quot;
 {&quot;previous&quot;:0}
 </code></pre>
@@ -562,7 +568,7 @@ A websocket request is JSON by default.</p>
 </tr>
 <tr>
 <td>404</td>
-<td>A console file was not found</td>
+<td>A console file was not found, or <code>metrics</code> without <code>stats.enabled</code></td>
 </tr>
 <tr>
 <td>405</td>
@@ -570,7 +576,7 @@ A websocket request is JSON by default.</p>
 </tr>
 <tr>
 <td>406</td>
-<td>JSON was not requested, or <code>mining_subscribe</code> was not over a websocket</td>
+<td>The method's format was not requested, <code>mining_subscribe</code> was not over a websocket, or <code>metrics</code> was</td>
 </tr>
 </tbody>
 </table></div>
@@ -579,7 +585,7 @@ is kept. An invalid filter or format, or a method the credential does not
 permit, is answered with an error and closes the connection.</p>
 <h3 id="26-credentials">2.6 Credentials<a class="anchor" href="#26-credentials" aria-label="Link to this section">#</a></h3>
 <p>A credential's method list names <code>log_subscribe</code>, <code>event_subscribe</code>,
-<code>mining</code>, <code>mining_subscribe</code> and the native method names (see
+<code>mining</code>, <code>mining_subscribe</code>, <code>metrics</code> and the native method names (see
 <a href="../configuration/services.html#3-authentication">Configuration §7.3</a>). A
 credential with no method list permits every method. One with a list
 permits only those named, so for the console it names <code>log_subscribe</code>,
@@ -1018,6 +1024,165 @@ or within a second of a mining channel opening or closing.</p>
 <pre><code>/v1/mining/subscribe
 </code></pre>
 <p>It is served over a websocket only. Over HTTP/S it returns 406.</p>
+<h3 id="metrics">metrics<a class="anchor" href="#metrics" aria-label="Link to this section">#</a></h3>
+<p>The node's statistics, in the Prometheus text format.</p>
+<pre><code>/v1/metrics
+</code></pre>
+<p>Statistics are collected only with <code>stats.enabled</code>, otherwise the method
+returns 404. It is served over HTTP/S only, as text: a request asks for it
+with <code>format=text</code> or an <code>Accept: text/plain</code> header.</p>
+<pre><code class="language-ini"><span class="section">[stats]</span>
+enabled = true
+</code></pre>
+<pre class="console"><code>$ curl &quot;http://localhost:8080/v1/metrics?format=text&quot;
+# TYPE bs_block_validated_total counter
+bs_block_validated_total 1024
+...
+# TYPE bs_confirmed_height gauge
+bs_confirmed_height 925000
+</code></pre>
+<p>A Prometheus scrape job names the format:</p>
+<pre><code class="language-yaml">scrape_configs:
+  - job_name: bs
+    metrics_path: /v1/metrics
+    params:
+      format: [text]
+    static_configs:
+      - targets: [&quot;localhost:8080&quot;]
+</code></pre>
+<p>Event counts and timings accumulate from the node's start. Peer
+statistics are collected every <code>stats.diagnostics_seconds</code> (default 60),
+and network totals every <code>stats.totals_seconds</code> (default 10). The rest is
+read at each request.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bs_{event}_total</code></td>
+<td>counter</td>
+<td>Events of each chain event, such as <code>header_archived</code>, <code>block_validated</code>, <code>block_confirmed</code>, <code>block_organized</code> and <code>tx_validated</code></td>
+</tr>
+<tr>
+<td><code>bs_{event}_sum</code>, <code>bs_{event}_count</code></td>
+<td>summary</td>
+<td>The count and summed value of <code>template_issued</code>, <code>tx_dropped</code>, <code>tx_refused</code> and <code>tx_unserved</code></td>
+</tr>
+<tr>
+<td><code>bs_{timing}_seconds</code></td>
+<td>histogram</td>
+<td>Durations of each timed event, such as <code>block</code>, <code>validate</code>, <code>ecdsa</code>, <code>schnorr</code>, <code>snapshot</code> and the <code>pool_*</code> operations, in buckets from 10 µs to 100 s</td>
+</tr>
+<tr>
+<td><code>bs_tx_archived_fee_rate</code></td>
+<td>histogram</td>
+<td>Fee rates of archived transactions, in satoshis per virtual kilobyte, in buckets from 100 to 1,000,000</td>
+</tr>
+<tr>
+<td><code>bs_pool_rows</code></td>
+<td>gauge</td>
+<td>Rows of the transaction pool</td>
+</tr>
+<tr>
+<td><code>bs_channel_opened_total</code></td>
+<td>counter</td>
+<td>Peer channels opened, by <code>direction</code> (<code>inbound</code>, <code>outbound</code>, <code>manual</code>)</td>
+</tr>
+<tr>
+<td><code>bs_channel_closed_total</code></td>
+<td>counter</td>
+<td>Peer channels closed, by <code>reason</code></td>
+</tr>
+<tr>
+<td><code>bs_peers</code></td>
+<td>gauge</td>
+<td>Peer channels, by <code>direction</code></td>
+</tr>
+<tr>
+<td><code>bs_peers_encrypted</code></td>
+<td>gauge</td>
+<td>Peer channels that are encrypted</td>
+</tr>
+<tr>
+<td><code>bs_peer_ping_seconds</code></td>
+<td>gauge</td>
+<td>Peer ping time, by <code>stat</code> (<code>minimum</code>, <code>average</code>, <code>maximum</code>)</td>
+</tr>
+<tr>
+<td><code>bs_bytes_sent_total</code>, <code>bs_bytes_received_total</code></td>
+<td>counter</td>
+<td>Peer network bytes</td>
+</tr>
+<tr>
+<td><code>bs_messages_total</code>, <code>bs_message_bytes_total</code></td>
+<td>counter</td>
+<td>Peer messages and their bytes, by <code>direction</code> and <code>message</code></td>
+</tr>
+<tr>
+<td><code>bs_addresses</code></td>
+<td>gauge</td>
+<td>Pooled peer addresses, by <code>network</code> (<code>ipv4</code>, <code>ipv6</code>, <code>onion</code>, <code>i2p</code>, <code>cjdns</code>)</td>
+</tr>
+<tr>
+<td><code>bs_candidate_height</code>, <code>bs_confirmed_height</code></td>
+<td>gauge</td>
+<td>Tops of the candidate and confirmed chains</td>
+</tr>
+<tr>
+<td><code>bs_current</code></td>
+<td>gauge</td>
+<td>1 while the chain is current, otherwise 0</td>
+</tr>
+<tr>
+<td><code>bs_fee_estimate</code></td>
+<td>gauge</td>
+<td>The basic fee estimate for a confirmation <code>target</code> of 2, 6, 12 and 144 blocks, in satoshis per virtual kilobyte, absent where none is estimable</td>
+</tr>
+<tr>
+<td><code>bs_store_bytes</code>, <code>bs_archive_bytes</code></td>
+<td>gauge</td>
+<td>Sizes of the store and of its archive, by <code>part</code> (<code>head</code>, <code>body</code>)</td>
+</tr>
+<tr>
+<td><code>bs_mining_channels</code></td>
+<td>gauge</td>
+<td>Open stratum mining channels</td>
+</tr>
+<tr>
+<td><code>bs_mining_hashrate</code></td>
+<td>gauge</td>
+<td>Hashes per second of the open channels</td>
+</tr>
+<tr>
+<td><code>bs_mining_shares</code></td>
+<td>gauge</td>
+<td>Shares of the open channels, by <code>result</code> (<code>accepted</code>, <code>rejected</code>)</td>
+</tr>
+<tr>
+<td><code>bs_mining_blocks</code></td>
+<td>gauge</td>
+<td>Blocks found by the open channels</td>
+</tr>
+<tr>
+<td><code>bs_build_info</code></td>
+<td>gauge</td>
+<td>1, with the server <code>version</code></td>
+</tr>
+<tr>
+<td><code>bs_start_time_seconds</code></td>
+<td>gauge</td>
+<td>When the node started, in seconds since the epoch</td>
+</tr>
+</tbody>
+</table></div>
+<p>Peer byte and message counts include those of closed channels. The
+mining gauges are of the channels open at the time, as in
+<a href="#mining"><code>mining</code></a>.</p>
   </article>
 
   <nav class="pager"><a href="index.html">&larr; Interfaces</a><a href="native.html">Native REST &rarr;</a></nav>

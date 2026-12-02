@@ -515,7 +515,7 @@ wif_prefix = 128
 witness_prefix = bc
 ```
 
-## 7. `[node]` and `[pool]`
+## 7. `[node]`, `[pool]` and `[stats]`
 
 The node: validation threads, batching and GPU use, the download window, and what is served to peers.
 
@@ -595,6 +595,18 @@ template_fee_increase = 0
 template_interval_seconds = 30
 # Set the transaction pool thread to high processing priority, defaults to 'true'.
 thread_priority = true
+```
+
+Statistics of the node, served as metrics by the admin interface ([Admin Console](../interfaces/admin#metrics)).
+
+```ini
+[stats]
+# Seconds between peer channel diagnostics collections, defaults to '60'.
+diagnostics_seconds = 60
+# Collect node statistics, served by admin at /v1/metrics, defaults to 'false'.
+enabled = false
+# Seconds between network totals collections, defaults to '10'.
+totals_seconds = 10
 ```
 
 ## 8. `[network]`

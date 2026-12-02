@@ -1,8 +1,8 @@
 # Admin Console
 
 The admin interface streams the node's log and events, and the mining
-channels of the stratum services, over websocket, served on the
-`[admin]` binding. It also serves the full
+channels of the stratum services, over websocket, and serves the node's
+statistics as Prometheus metrics, on the `[admin]` binding. It also serves the full
 [native interface](native), so the console needs only this one address.
 The embedded console is a page of this interface, and can be replaced
 with a custom site (see [Configuration
@@ -25,6 +25,7 @@ forms share another:
 | `/v1/event/subscribe?filter={events}` | [`event_subscribe`](#event_subscribe) |
 | `/v1/mining` | [`mining`](#mining) |
 | `/v1/mining/subscribe` | [`mining_subscribe`](#mining_subscribe) |
+| `/v1/metrics` | [`metrics`](#metrics) |
 
 Every path of the [native interface](native#1-paths) is also served,
 with the same responses and websocket subscriptions. Any other path is a
@@ -103,9 +104,11 @@ n (§3). To select levels 0 to 6, add their masks:
 
 ### 2.4 Formats
 
-The admin methods respond in JSON. A request must ask for it, with
-`format=json` or an `Accept: application/json` header, or it returns 406.
-A websocket request is JSON by default.
+The admin methods respond in JSON, except [`metrics`](#metrics), which
+responds in text. A request must ask for its format, with `format=json`
+or an `Accept: application/json` header (`format=text` or
+`Accept: text/plain` for metrics), or it returns 406. A websocket request
+is JSON by default.
 
 ```
 $ curl "http://localhost:8080/v1/log/subscribe?filter=0&format=json"
@@ -125,9 +128,9 @@ Each response carries one of these statuses
 | 400 | Invalid filter or format |
 | 401 | Credentials are configured and none were given |
 | 403 | The credential does not permit the method, or the origin is not allowed |
-| 404 | A console file was not found |
+| 404 | A console file was not found, or `metrics` without `stats.enabled` |
 | 405 | Any method other than `GET` |
-| 406 | JSON was not requested, or `mining_subscribe` was not over a websocket |
+| 406 | The method's format was not requested, `mining_subscribe` was not over a websocket, or `metrics` was |
 
 Over a websocket, an invalid path is answered with 400 and the connection
 is kept. An invalid filter or format, or a method the credential does not
@@ -136,7 +139,7 @@ permit, is answered with an error and closes the connection.
 ### 2.6 Credentials
 
 A credential's method list names `log_subscribe`, `event_subscribe`,
-`mining`, `mining_subscribe` and the native method names (see
+`mining`, `mining_subscribe`, `metrics` and the native method names (see
 [Configuration §7.3](../configuration/services#3-authentication)). A
 credential with no method list permits every method. One with a list
 permits only those named, so for the console it names `log_subscribe`,
@@ -324,3 +327,76 @@ or within a second of a mining channel opening or closing.
 ```
 
 It is served over a websocket only. Over HTTP/S it returns 406.
+
+### metrics
+
+The node's statistics, in the Prometheus text format.
+
+```
+/v1/metrics
+```
+
+Statistics are collected only with `stats.enabled`, otherwise the method
+returns 404. It is served over HTTP/S only, as text: a request asks for it
+with `format=text` or an `Accept: text/plain` header.
+
+```ini
+[stats]
+enabled = true
+```
+
+```
+$ curl "http://localhost:8080/v1/metrics?format=text"
+# TYPE bs_block_validated_total counter
+bs_block_validated_total 1024
+...
+# TYPE bs_confirmed_height gauge
+bs_confirmed_height 925000
+```
+
+A Prometheus scrape job names the format:
+
+```yaml
+scrape_configs:
+  - job_name: bs
+    metrics_path: /v1/metrics
+    params:
+      format: [text]
+    static_configs:
+      - targets: ["localhost:8080"]
+```
+
+Event counts and timings accumulate from the node's start. Peer
+statistics are collected every `stats.diagnostics_seconds` (default 60),
+and network totals every `stats.totals_seconds` (default 10). The rest is
+read at each request.
+
+| Metric | Type | Value |
+| ------ | ---- | ----- |
+| `bs_{event}_total` | counter | Events of each chain event, such as `header_archived`, `block_validated`, `block_confirmed`, `block_organized` and `tx_validated` |
+| `bs_{event}_sum`, `bs_{event}_count` | summary | The count and summed value of `template_issued`, `tx_dropped`, `tx_refused` and `tx_unserved` |
+| `bs_{timing}_seconds` | histogram | Durations of each timed event, such as `block`, `validate`, `ecdsa`, `schnorr`, `snapshot` and the `pool_*` operations, in buckets from 10 µs to 100 s |
+| `bs_tx_archived_fee_rate` | histogram | Fee rates of archived transactions, in satoshis per virtual kilobyte, in buckets from 100 to 1,000,000 |
+| `bs_pool_rows` | gauge | Rows of the transaction pool |
+| `bs_channel_opened_total` | counter | Peer channels opened, by `direction` (`inbound`, `outbound`, `manual`) |
+| `bs_channel_closed_total` | counter | Peer channels closed, by `reason` |
+| `bs_peers` | gauge | Peer channels, by `direction` |
+| `bs_peers_encrypted` | gauge | Peer channels that are encrypted |
+| `bs_peer_ping_seconds` | gauge | Peer ping time, by `stat` (`minimum`, `average`, `maximum`) |
+| `bs_bytes_sent_total`, `bs_bytes_received_total` | counter | Peer network bytes |
+| `bs_messages_total`, `bs_message_bytes_total` | counter | Peer messages and their bytes, by `direction` and `message` |
+| `bs_addresses` | gauge | Pooled peer addresses, by `network` (`ipv4`, `ipv6`, `onion`, `i2p`, `cjdns`) |
+| `bs_candidate_height`, `bs_confirmed_height` | gauge | Tops of the candidate and confirmed chains |
+| `bs_current` | gauge | 1 while the chain is current, otherwise 0 |
+| `bs_fee_estimate` | gauge | The basic fee estimate for a confirmation `target` of 2, 6, 12 and 144 blocks, in satoshis per virtual kilobyte, absent where none is estimable |
+| `bs_store_bytes`, `bs_archive_bytes` | gauge | Sizes of the store and of its archive, by `part` (`head`, `body`) |
+| `bs_mining_channels` | gauge | Open stratum mining channels |
+| `bs_mining_hashrate` | gauge | Hashes per second of the open channels |
+| `bs_mining_shares` | gauge | Shares of the open channels, by `result` (`accepted`, `rejected`) |
+| `bs_mining_blocks` | gauge | Blocks found by the open channels |
+| `bs_build_info` | gauge | 1, with the server `version` |
+| `bs_start_time_seconds` | gauge | When the node started, in seconds since the epoch |
+
+Peer byte and message counts include those of closed channels. The
+mining gauges are of the channels open at the time, as in
+[`mining`](#mining).
