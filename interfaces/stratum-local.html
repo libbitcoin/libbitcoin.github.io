@@ -380,7 +380,7 @@ daemon beside Bitcoin Core, which reaches the node over IPC. <code>bs</code> ser
 the protocol itself, from the <code>[stratum_sl]</code> service, as a solo pool:
 each job is a template of the next block from the <code>bs</code> transaction pool,
 its coinbase pays the address in the miner's user identity (or the
-configured one), and a share that meets the network target is submitted
+configured one, or outputs of the miner's own), and a share that meets the network target is submitted
 as a block.</p>
 <p>Each connection is detected from its first bytes, so its transports share
 one port, and their secure forms share another:</p>
@@ -422,7 +422,8 @@ payout: the miner registers as <code>&lt;address&gt;</code> or <code>&lt;address
 address being the identity up to its first dot. It may be P2PKH, P2SH,
 P2WPKH, P2WSH or P2TR, of at most a 34 byte output script, on the node's
 network. With <code>payout_address</code>, every block pays that address, and user
-identities are free.</p>
+identities are free. With <code>miner_outputs</code>, the miner pays itself
+(<a href="#open-coinbase">Open coinbase</a>), and user identities are also free.</p>
 <p>As with the other services, connections are refused until the chain is
 current (<a href="../configuration/services.html#until-current">Service Settings</a>).
 <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path</code>
@@ -460,6 +461,16 @@ current (<a href="../configuration/services.html#until-current">Service Settings
 <td><code>stratum_sl.extranonce_size</code></td>
 <td>4</td>
 <td>Coinbase extranonce bytes rolled by the miner (at least 1)</td>
+</tr>
+<tr>
+<td><code>stratum_sl.graffiti_budget</code></td>
+<td>0</td>
+<td>Graffiti bytes the miner may add to the coinbase input script</td>
+</tr>
+<tr>
+<td><code>stratum_sl.miner_outputs</code></td>
+<td>0</td>
+<td>Outputs the miner may add to the coinbase, allocating the reward; 0, the server pays</td>
 </tr>
 <tr>
 <td><code>stratum_sl.minimum_difficulty</code></td>
@@ -500,11 +511,39 @@ current (<a href="../configuration/services.html#until-current">Service Settings
 </table></div>
 <p>Startup fails if <code>extranonce_prefix_size</code> is below 4, <code>extranonce_size</code>
 is zero, the tag exceeds 75 bytes, the coinbase input script would exceed
-100 bytes, or the minimum difficulty is not positive.</p>
+100 bytes, or the minimum difficulty is not positive. An open coinbase
+also fails startup if its input script, with the whole graffiti budget,
+would exceed 100 bytes, or <code>miner_outputs</code> exceeds 250.</p>
 <p>With the service enabled, <code>pool.coinbase_weight</code> and
 <code>pool.coinbase_sigops</code> are derived from this coinbase, as for
 <a href="stratum-v1.html#1-setup">Stratum v1</a>, the largest of the stratum services
-enabled.</p>
+enabled. An open coinbase reserves for the whole graffiti budget and for
+<code>miner_outputs</code> outputs of the largest address script, of one sigop each.</p>
+<h3 id="open-coinbase">Open coinbase<a class="anchor" href="#open-coinbase" aria-label="Link to this section">#</a></h3>
+<p>By default the coinbase is closed: the server pays the reward, and the
+miner rolls only the extranonce. A <code>graffiti_budget</code> or <code>miner_outputs</code>
+opens it to the miner's additions:</p>
+<pre><code class="language-ini"><span class="section">[stratum_sl]</span>
+bind = 0.0.0.0:9080
+connections = 10
+graffiti_budget = 16
+miner_outputs = 2
+</code></pre>
+<ul>
+<li><strong>Graffiti.</strong> The miner may add up to <code>graffiti_budget</code> bytes to the
+  coinbase input script, after its extranonce.</li>
+<li><strong>Miner outputs.</strong> The miner allocates the whole block reward, in up to
+  <code>miner_outputs</code> outputs of its own, and the server adds only the
+  witness commitment. With only graffiti, the server still pays the
+  reward, and the miner may add only zero value outputs that cannot be
+  spent, such as <code>OP_RETURN</code>.</li>
+<li><strong>Extranonce.</strong> The miner chooses the size of its extranonce, which
+  begins with the session's prefix.</li>
+</ul>
+<p>The input script given the miner ends in a one byte push of 255 bytes,
+which takes in the rest of the script, so the miner's bytes are never
+counted as sigops. On a signed signet the coinbase stays closed, since
+the signature cannot cover the miner's additions.</p>
 <h3 id="credentials">Credentials<a class="anchor" href="#credentials" aria-label="Link to this section">#</a></h3>
 <p>The protocol carries no credential, and leaves authentication to the
 transport. With a <code>credential</code> configured, a WS connection presents it as
@@ -568,8 +607,8 @@ nominal hash rate. It is sent once, first.</p>
 node's network and the session's extranonce prefix. It is sent once the
 first job is ready, followed by <code>SetTarget</code> and that job.</p>
 <p>A registration is rejected, and the connection closed, with
-<code>invalid-identity</code> if the user identity is not such an address and no
-<code>payout_address</code> is configured, or <code>extranonce-exhausted</code> if no prefix
+<code>invalid-identity</code> if the user identity is not such an address and
+neither <code>payout_address</code> nor <code>miner_outputs</code> is configured, or <code>extranonce-exhausted</code> if no prefix
 is free.</p>
 <h3 id="settarget">SetTarget<a class="anchor" href="#settarget" aria-label="Link to this section">#</a></h3>
 <p>Sets the target of the shares the session submits: the session's
@@ -580,10 +619,14 @@ job, then only when the target changes.</p>
 and its rolling mask (BIP320, <code>0x1fffe000</code>), the previous block, time,
 bits and height. A new previous block, or a replacement template, issues
 a new job.</p>
-<p>The coinbase is closed: payouts are managed by the server, so
-<code>unallocatedSats</code> and <code>graffitiBudget</code> are zero, the miner adds no
-outputs or graffiti, and its coinbase weight budget is only the
-extranonce.</p>
+<p>A closed coinbase is managed by the server: <code>unallocatedSats</code> and
+<code>graffitiBudget</code> are zero, the miner adds no outputs or graffiti, and
+its coinbase weight budget is only the extranonce. An open coinbase
+gives <code>graffitiBudget</code>, a <code>scriptSigLen</code> of zero (the miner sizes its
+extranonce), and a <code>coinbaseWeightBudget</code> of the reserved coinbase
+weight less that of the coinbase without additions. With miner outputs,
+<code>unallocatedSats</code> is the whole reward, and the template outputs are only
+the witness commitment.</p>
 <h3 id="submitshare">SubmitShare<a class="anchor" href="#submitshare" aria-label="Link to this section">#</a></h3>
 <p>Submits a share: its job, extranonce, version, time and nonce.</p>
 <h3 id="shareresponse">ShareResponse<a class="anchor" href="#shareresponse" aria-label="Link to this section">#</a></h3>
@@ -595,14 +638,62 @@ answered as <code>rejected</code> and the connection closed: <code>invalid-sessi
 <code>coinbase-weight-exceeded</code>, <code>invalid-scriptsig-length</code>,
 <code>invalid-extranonce-prefix</code>, <code>invalid-version-mask</code> or
 <code>consensus-invalid</code>.</p>
+<p>An open coinbase adds the rules of the miner's additions, each also
+rejected with the connection closed:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>graffiti-budget-exceeded</code></td>
+<td>Graffiti exceeds <code>graffiti_budget</code></td>
+</tr>
+<tr>
+<td><code>malformed-payout-output</code>, <code>payout-output-size-mismatch</code>, <code>unexpected-miner-vouts</code></td>
+<td>Outputs do not parse as the count given</td>
+</tr>
+<tr>
+<td><code>script0-prohibited</code></td>
+<td>An output has an empty script</td>
+</tr>
+<tr>
+<td><code>dust-output</code></td>
+<td>A spendable output is below 546 satoshis</td>
+</tr>
+<tr>
+<td><code>reward-overclaim</code></td>
+<td>Outputs exceed the unallocated value</td>
+</tr>
+<tr>
+<td><code>unallocated-funds-prohibited</code></td>
+<td>Outputs fall short of it, which would burn part of the reward</td>
+</tr>
+<tr>
+<td><code>invalid-scriptsig-length</code></td>
+<td>The input script is not 2 to 100 bytes</td>
+</tr>
+<tr>
+<td><code>coinbase-weight-exceeded</code></td>
+<td>Additions exceed <code>coinbaseWeightBudget</code></td>
+</tr>
+<tr>
+<td><code>coinbase-sigops-exceeded</code></td>
+<td>Output sigops exceed the reserved coinbase sigops</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="3-miners">3. Miners<a class="anchor" href="#3-miners" aria-label="Link to this section">#</a></h2>
 <p>Miners that implement the protocol connect with
 <code>stratum-local://&lt;host&gt;:9080</code>, such as the ESP-Miner firmware of the
 Bitaxe built from its <code>stratum-local</code> branch. The web miner mines it over
 WS, as "Stratum local", at the URL given by <code>stratum_sl.advertise</code>.</p>
 <p>On a signed signet the node signs each job's coinbase, so the miner may
-roll only the nonce: the session's extranonce is assigned whole and the
-version rolling mask is zero
+roll only the nonce: the session's extranonce is assigned whole, the
+version rolling mask is zero, and the coinbase stays closed
 (<a href="../configuration/signet.html#mining">Signet mining</a>).</p>
 <p>The session appears in the admin <a href="admin.html#mining"><code>mining</code></a> registry as
 service <code>stratum_sl</code>, channel 1 of its connection, with the user agent

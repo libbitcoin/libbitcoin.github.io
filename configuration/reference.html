@@ -941,7 +941,7 @@ thread_priority = true
 <span class="comment"># Seconds between peer channel diagnostics collections, defaults to '60'.</span>
 diagnostics_seconds = 60
 <span class="comment"># Collect node statistics, served by admin at /v1/metrics, defaults to 'false'.</span>
-enabled = false
+enable = false
 <span class="comment"># Seconds between network totals collections, defaults to '10'.</span>
 totals_seconds = 10
 </code></pre>
@@ -1725,6 +1725,8 @@ expiration_minutes = 0
 extranonce_prefix_size = 4
 <span class="comment"># The bytes of coinbase extranonce rolled by the miner, defaults to '4'.</span>
 extranonce_size = 4
+<span class="comment"># The bytes of graffiti the miner may add to the coinbase, defaults to '0' (none).</span>
+graffiti_budget = 0
 <span class="comment"># The host name (http verification), multiple allowed, defaults to empty (disabled).</span>
 <span class="comment">#host =</span>
 <span class="comment"># The idle timeout (http keep-alive), defaults to '0'.</span>
@@ -1739,6 +1741,8 @@ maximum_backlog = 1048576
 maximum_buffer = 65536
 <span class="comment"># The maximum allowed request size, defaults to '1048576'.</span>
 maximum_request = 1048576
+<span class="comment"># The outputs the miner may add to the coinbase, allocating the reward, defaults to '0' (server payout).</span>
+miner_outputs = 0
 <span class="comment"># The minimum retained read buffer size, defaults to '4096'.</span>
 minimum_buffer = 4096
 <span class="comment"># The share difficulty floor of a channel, defaults to '1'.</span>

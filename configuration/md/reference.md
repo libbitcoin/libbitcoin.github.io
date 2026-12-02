@@ -604,7 +604,7 @@ Statistics of the node, served as metrics by the admin interface ([Admin Console
 # Seconds between peer channel diagnostics collections, defaults to '60'.
 diagnostics_seconds = 60
 # Collect node statistics, served by admin at /v1/metrics, defaults to 'false'.
-enabled = false
+enable = false
 # Seconds between network totals collections, defaults to '10'.
 totals_seconds = 10
 ```
@@ -1452,6 +1452,8 @@ expiration_minutes = 0
 extranonce_prefix_size = 4
 # The bytes of coinbase extranonce rolled by the miner, defaults to '4'.
 extranonce_size = 4
+# The bytes of graffiti the miner may add to the coinbase, defaults to '0' (none).
+graffiti_budget = 0
 # The host name (http verification), multiple allowed, defaults to empty (disabled).
 #host =
 # The idle timeout (http keep-alive), defaults to '0'.
@@ -1466,6 +1468,8 @@ maximum_backlog = 1048576
 maximum_buffer = 65536
 # The maximum allowed request size, defaults to '1048576'.
 maximum_request = 1048576
+# The outputs the miner may add to the coinbase, allocating the reward, defaults to '0' (server payout).
+miner_outputs = 0
 # The minimum retained read buffer size, defaults to '4096'.
 minimum_buffer = 4096
 # The share difficulty floor of a channel, defaults to '1'.
