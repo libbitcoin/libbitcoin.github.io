@@ -582,7 +582,7 @@ a signed challenge without a key.</p>
   request must declare the <code>signet</code> rule
   (<a href="../interfaces/bitcoind-rpc.html#getblocktemplate">getblocktemplate</a>). The
   node needs no key.</li>
-<li><strong>Web miner.</strong> Stratum v1 and v2 work with the jobs the node signs. Its
+<li><strong>Web miner.</strong> Stratum v1, v2 and local work with the jobs the node signs. Its
   <code>getblocktemplate</code> modes stop with <code>This signet requires block
   signatures; use stratum (v1 or v2).</code>, since the browser holds no key.</li>
 </ul>

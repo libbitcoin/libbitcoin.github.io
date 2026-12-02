@@ -390,6 +390,7 @@ read at each request.
 | `bs_current` | gauge | 1 while the chain is current, otherwise 0 |
 | `bs_fee_estimate` | gauge | The basic fee estimate for a confirmation `target` of 2, 6, 12 and 144 blocks, in satoshis per virtual kilobyte, absent where none is estimable |
 | `bs_store_bytes`, `bs_archive_bytes` | gauge | Sizes of the store and of its archive, by `part` (`head`, `body`) |
+| `bs_connections` | gauge | Connected channels of each client `service`: `admin`, `native`, `bitcoind`, `btcd`, `electrum`, `sparrow`, `esplora`, `stratum_v1`, `stratum_v2`, `stratum_sl` and `zmq` |
 | `bs_mining_channels` | gauge | Open stratum mining channels |
 | `bs_mining_hashrate` | gauge | Hashes per second of the open channels |
 | `bs_mining_shares` | gauge | Shares of the open channels, by `result` (`accepted`, `rejected`) |

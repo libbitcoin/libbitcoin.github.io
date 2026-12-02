@@ -240,7 +240,7 @@ Each kind of miner works as follows on a signed signet:
   request must declare the `signet` rule
   ([getblocktemplate](../interfaces/bitcoind-rpc#getblocktemplate)). The
   node needs no key.
-- **Web miner.** Stratum v1 and v2 work with the jobs the node signs. Its
+- **Web miner.** Stratum v1, v2 and local work with the jobs the node signs. Its
   `getblocktemplate` modes stop with `This signet requires block
   signatures; use stratum (v1 or v2).`, since the browser holds no key.
 

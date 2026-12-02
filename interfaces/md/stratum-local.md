@@ -155,8 +155,8 @@ answered as `rejected` and the connection closed: `invalid-session`,
 
 Miners that implement the protocol connect with
 `stratum-local://<host>:9080`, such as the ESP-Miner firmware of the
-Bitaxe built from its `stratum-local` branch. The web miner does not
-speak it.
+Bitaxe built from its `stratum-local` branch. The web miner mines it over
+WS, as "Stratum local", at the URL given by `stratum_sl.advertise`.
 
 On a signed signet the node signs each job's coinbase, so the miner may
 roll only the nonce: the session's extranonce is assigned whole and the

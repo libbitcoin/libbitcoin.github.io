@@ -598,8 +598,8 @@ answered as <code>rejected</code> and the connection closed: <code>invalid-sessi
 <h2 id="3-miners">3. Miners<a class="anchor" href="#3-miners" aria-label="Link to this section">#</a></h2>
 <p>Miners that implement the protocol connect with
 <code>stratum-local://&lt;host&gt;:9080</code>, such as the ESP-Miner firmware of the
-Bitaxe built from its <code>stratum-local</code> branch. The web miner does not
-speak it.</p>
+Bitaxe built from its <code>stratum-local</code> branch. The web miner mines it over
+WS, as "Stratum local", at the URL given by <code>stratum_sl.advertise</code>.</p>
 <p>On a signed signet the node signs each job's coinbase, so the miner may
 roll only the nonce: the session's extranonce is assigned whole and the
 version rolling mask is zero

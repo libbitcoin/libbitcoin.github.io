@@ -1151,6 +1151,11 @@ read at each request.</p>
 <td>Sizes of the store and of its archive, by <code>part</code> (<code>head</code>, <code>body</code>)</td>
 </tr>
 <tr>
+<td><code>bs_connections</code></td>
+<td>gauge</td>
+<td>Connected channels of each client <code>service</code>: <code>admin</code>, <code>native</code>, <code>bitcoind</code>, <code>btcd</code>, <code>electrum</code>, <code>sparrow</code>, <code>esplora</code>, <code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code> and <code>zmq</code></td>
+</tr>
+<tr>
 <td><code>bs_mining_channels</code></td>
 <td>gauge</td>
 <td>Open stratum mining channels</td>
