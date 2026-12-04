@@ -467,7 +467,7 @@ machine, then:
 
 ```
 $ sudo certbot certonly --standalone --key-type ecdsa \
-    --elliptic-curve secp256r1 -d node.example.com
+    --elliptic-curve secp384r1 -d node.example.com
 ```
 
 `bs` accepts ECDSA keys on P-256 or P-384, not RSA. Certbot writes the

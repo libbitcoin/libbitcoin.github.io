@@ -1189,7 +1189,7 @@ issues free certificates that clients trust without configuration.
 answering on port 80, which <code>bs</code> does not use. Open port 80 to the
 machine, then:</p>
 <pre class="console"><code>$ sudo certbot certonly --standalone --key-type ecdsa \
-    --elliptic-curve secp256r1 -d node.example.com
+    --elliptic-curve secp384r1 -d node.example.com
 </code></pre>
 <p><code>bs</code> accepts ECDSA keys on P-256 or P-384, not RSA. Certbot writes the
 certificate chain and its key to <code>/etc/letsencrypt/live/node.example.com/</code>,
