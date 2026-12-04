@@ -468,15 +468,17 @@ server's secret key (<code>zmq.key</code>, Z85 encoded), made by
 yet available in a <code>bx</code> release.</p>
 </blockquote>
 <p>A service that is not public, such as <code>[admin]</code>, needs no certificate
-authority. <code>bx tls-new</code> makes a P-256 private key from 256 bits of
-entropy, from coin flips or dice (<a href="public.html#2-running-a-community-server">Running a community server</a>, step 3), and <code>bx tls-cert</code> makes
-a self-signed certificate for it, naming the server by each host name
-and address its clients use:</p>
+authority. <code>bx tls-new</code> makes a P-384 private key from 384 bits of
+entropy, from coin flips or dice (<a href="public.html#2-running-a-community-server">Running a community server</a>, step 3, with <code>--bits 384</code>), and <code>bx tls-cert</code>
+makes a self-signed certificate for it, naming the server by each host
+name and address its clients use:</p>
 <pre class="console"><code>$ bx tls-new &lt;entropy&gt; &gt; server.key
 $ bx tls-cert --host localhost --ip 127.0.0.1 --ip ::1 &lt; server.key &gt; server.pem
 </code></pre>
-<p>The certificate is valid from now for 365 days, or <code>--days</code> days, and
-<code>--name</code> sets its common name. Set the two files as <code>cert_path</code> and
+<p>With <code>--curve p256</code>, <code>tls-new</code> makes a P-256 key from 256 bits of
+entropy instead. <code>tls-cert</code> signs with SHA-384 for a P-384 key and with
+SHA-256 for a P-256 key. The certificate is valid from now for 365 days,
+or <code>--days</code> days, and <code>--name</code> sets its common name. Set the two files as <code>cert_path</code> and
 <code>key_path</code>. A client trusts the server by holding <code>server.pem</code>, which
 contains no secret, as a trusted certificate (for example, <code>curl
 --cacert server.pem</code>). A browser shows a warning for a certificate it

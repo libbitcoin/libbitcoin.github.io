@@ -348,8 +348,8 @@ its properties.
 | `noise-new` | Create a Base58Check Stratum v2 Noise private key from entropy, for a server static key or an authority key. |
 | `noise-public` | Derive the Base58Check Stratum v2 Noise public key of a Noise private key, of a server static key or of an authority key for use by Stratum v2 miners. |
 | `satoshi-to-btc` | Convert satoshi to BTC. |
-| `tls-cert` | Create a self-signed PEM TLS certificate for a P-256 private key, for use with a Libbitcoin server. |
-| `tls-new` | Create a PEM P-256 TLS private key for use with a Libbitcoin server from entropy. |
+| `tls-cert` | Create a self-signed PEM TLS certificate for a P-384 or P-256 private key, for use with a Libbitcoin server. |
+| `tls-new` | Create a PEM P-384 or P-256 TLS private key for use with a Libbitcoin server from entropy. |
 
 ## 12. Meta
 
