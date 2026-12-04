@@ -378,12 +378,12 @@
     </p>
     <p class="lede after">
       A Libbitcoin job is the held template's coinbase parts and merkle branch. ckpool must fetch
-      and parse a full getblocktemplate. On 36 mainnet blocks (977,508 to 977,543), Libbitcoin's
-      first job followed its block organized by a median 47 ms, and ckpool's (polling) followed
-      Bitcoin Core's tip update by 480 ms, from about 260 ms to 1,650 ms with Bitcoin Core's block
-      handling. Each is timed on one probe clock from its own node's organize point, so neither
-      includes block validation. Measured November 25, 2026, before the current parallel template
-      build.
+      and parse a full getblocktemplate. On 142 mainnet blocks (978,373 to 978,514), over 24 hours
+      from December 1, 2026, 19:51Z, Libbitcoin's first job followed its block organized by a median
+      35 ms, and ckpool's, by Bitcoin Core's IPC mining interface, followed Bitcoin Core's tip update
+      by 78 ms. Libbitcoin's was the shorter on 117 of the 142. Each is timed on one probe clock from
+      its own node's organize point, so neither includes block validation. Bitcoin Core's low period
+      (978,395 to 978,418) is blocks whose new template held few transactions, about 1,000 or fewer.
     </p>
   </section>
 
@@ -459,9 +459,10 @@
     </div>
     <p class="lede after">
       Each mainnet block from organized to template issued, split by Libbitcoin's diagnostic
-      events: seven blocks on the master of November 29, 2026, then 97 with the tail check (system
-      620ed70a). The median is 26 ms before and 30 ms with it (at most 88 ms), and template
-      computation 14 and 19 ms, with no block over three times the median. Of all template builds,
+      events, over 24 hours from December 1, 2026, 01:37Z: seven blocks on the master of November 29,
+      2026, then 131 with the tail check (system 620ed70a). The median is 26 ms before and 30 ms with
+      it (at most 88 ms), and template computation 14 and 20 ms, with no block over three times the
+      median. Of all template builds,
       16 of 257 took more than three times the median before the tail check (up to 115 ms), and
       none of 749 in its first five hours (up to 47 ms). The two tallest bars are not computation: block
       978,292 spent 61 ms in its pool transition, and 978,299 ran a second build before the issue.
@@ -496,12 +497,11 @@
       </figure>
     </div>
     <p class="lede after">
-      The median getblocktemplate time at the client over 606 rounds is 95.5 ms for Libbitcoin and
-      108.0 ms for Bitcoin Core. Both nodes answer from a template already built, so the time is RPC
-      and serialization, not template computation. Each call opened a new connection, which is
-      included. On a new connection with the default receive buffer, the client takes 27 to 43 ms
-      longer to read Bitcoin Core's multi-megabyte replies, but not Libbitcoin's, so these times do
-      not show which node is faster.
+      The median getblocktemplate time at the client over 145 rounds, the 24 hours from November 29,
+      2026, 18:18Z, is 63.2 ms for Libbitcoin and 75.4 ms for Bitcoin Core, Libbitcoin lower in 107.
+      Both nodes answer from a template already built, so the time is RPC and serialization, not
+      template computation. The calls of a round share one connection, opened with a 4 MB receive
+      buffer, so connection setup is not included.
     </p>
     <h3 class="subhead">Pool queries</h3>
     <div class="gallery">
@@ -511,14 +511,11 @@
       </figure>
     </div>
     <p class="lede after">
-      Median times over the same rounds: getrawmempool 45.3 ms Libbitcoin and 176.0 ms Bitcoin
-      Core, getmempoolinfo 5.1 and 0.7 ms, and estimatesmartfee 44.8 and 5.6 ms. These also include
-      a new connection per call, which adds about 1.2 ms on Libbitcoin and 0.3 ms on Bitcoin Core,
-      and the longer read above on Bitcoin Core's getrawmempool. Bitcoin Core answers
-      getmempoolinfo from totals it maintains, while Libbitcoin scans the pool on each call. Bitcoin
-      Core returns estimatesmartfee from a cached estimate, while Libbitcoin computes it from the
-      pool on each call. Timing rounds in the 30 minutes after a Libbitcoin restart on November 28
-      are left out.
+      Median times over the same rounds: getrawmempool 60.6 ms Libbitcoin and 195.5 ms Bitcoin
+      Core, getmempoolinfo 3.0 and 0.6 ms, and estimatesmartfee 17.4 and 4.6 ms. Bitcoin Core
+      answers getmempoolinfo from totals it maintains, while Libbitcoin scans the pool on each call.
+      Bitcoin Core returns estimatesmartfee from a cached estimate, while Libbitcoin computes it
+      from the pool on each call.
     </p>
   </section>
 
