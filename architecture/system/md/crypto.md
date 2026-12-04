@@ -77,7 +77,7 @@ static constexpr auto use_512 = Vector && bc::have_512;
 Secret key operations are constant time: the bitsliced AES, the GHASH
 multiplication, signing and key derivation on the NIST curves, field
 and scalar inversion on secp256k1 by fixed exponent, and ML-KEM key
-generation and decapsulation.
+generation, encapsulation and decapsulation.
 
 Constant time is tested only in part. The secp256k1 secret key operations
 (key derivation, secret and point tweaks, ECDSA and Schnorr signing, and

@@ -497,14 +497,15 @@ cuda ecc.... platform:0 enabled:0.</pre></figure>
         <tr><td class="m">TLS record layer</td><td class="no">session keys</td><td>AES-GCM, hardware</td><td class="no">yes</td><td class="no"></td></tr>
         <tr><td class="m"></td><td class="no"></td><td>AES-GCM, no AES instructions</td><td class="no">yes, bitsliced AES and portable GHASH</td><td class="no">table lookups</td></tr>
         <tr><td class="m"></td><td class="no"></td><td>ChaCha20-Poly1305</td><td class="no">yes, by construction</td><td class="no"></td></tr>
-        <tr><td class="m">TLS key exchange</td><td class="no">ephemeral private key</td><td>X25519</td><td class="no">yes, conditional swap ladder, fixed exponent inversion</td><td class="no">variable time inversion</td></tr>
+        <tr><td class="m">TLS key exchange</td><td class="no">ephemeral private key</td><td>X25519MLKEM768: ML-KEM-768 key generation, encapsulation and decapsulation</td><td class="no">yes, branchless reduction, masked implicit rejection</td><td class="no">reduction by division, early exit ciphertext comparison</td></tr>
+        <tr><td class="m"></td><td class="no"></td><td>X25519MLKEM768: X25519, and X25519 alone</td><td class="no">yes, conditional swap ladder, fixed exponent inversion</td><td class="no">variable time inversion</td></tr>
         <tr><td class="m"></td><td class="no"></td><td>ECDHE P-256, P-384</td><td class="no">yes, full table reads</td><td class="no">variable time windowed multiply</td></tr>
         <tr><td class="m">TLS key schedule</td><td class="no">shared and traffic secrets</td><td>HKDF with HMAC-SHA-256/384</td><td class="no">yes, by construction</td><td class="no"></td></tr>
-        <tr><td class="m">TLS server signature</td><td class="no">certificate private key</td><td>ECDSA P-256, P-384, RFC 6979 nonce</td><td class="no">yes, full table reads</td><td class="no">variable time windowed multiply</td></tr>
+        <tr><td class="m">TLS certificate signature</td><td class="no">certificate private key</td><td>ECDSA P-256, P-384, RFC 6979 nonce</td><td class="no">yes, full table reads</td><td class="no">variable time windowed multiply</td></tr>
         <tr><td class="m">HTTP basic auth</td><td class="no">configured password</td><td>SHA-256 of the header, digest comparison</td><td class="no">no, early exit reveals only the hash</td><td class="no"></td></tr>
       </tbody>
     </table></div>
-    <p class="lede after">GPU silent payment scanning is left variable time, as it is a server scenario in which the scan key is already disclosed to the server. Authentication tag and TLS Finished comparisons are constant time. Operations on public values, including block and transaction signature verification, TLS client certificate verification, and ElligatorSwift decoding, use the faster variable time paths.</p>
+    <p class="lede after">GPU silent payment scanning is left variable time, as it is a server scenario in which the scan key is already disclosed to the server. Authentication tag and TLS Finished comparisons are constant time. Operations on public values, including block and transaction signature verification, TLS certificate verification, and ElligatorSwift decoding, use the faster variable time paths.</p>
   </section>
 
 
