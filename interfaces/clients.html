@@ -577,7 +577,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#btcpay-server">BTCPay Server</a></td>
 <td>Payment processor</td>
 <td>2.4.7</td>
-<td><span class="nw">2026-11-22</span></td>
+<td><span class="nw">2026-12-04</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -1206,7 +1206,7 @@ of a conflict by design (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/BlueWallet/BlueWallet/issues/9149">BlueWallet/BlueWallet#9149</a>).
 Once the replacement confirmed, the wallet was correct.</p>
 <h3 id="btcpay-server">BTCPay Server<a class="anchor" href="#btcpay-server" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works.</p>
+<p><strong>Status:</strong> works. Invoices are paid and settle.</p>
 <p>BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
 and pool over P2P and checks them over bitcoind JSON-RPC. NBXplorer
 synced, and the store, wallet, invoice addresses and the UTXO rescan of
@@ -1216,6 +1216,22 @@ five minutes NBXplorer tests its pending transactions with
 Bitcoin Core's reject reasons for pooled, confirmed and conflicted
 transactions, so pending payments stay pending. NBXplorer warns that it
 is not whitelisted by the node, which is harmless.</p>
+<p>Invoices were tested on regtest with BTCPay Server and NBXplorer on <code>bs</code>,
+which followed Bitcoin Core 32.1 over P2P, and the same pair on Bitcoin
+Core as the reference, both with the same wallet. Paid and overpaid
+invoices went through the same states on both: an unconfirmed payment
+marked the invoice processing, it stayed processing across NBXplorer's
+five-minute pool check, and the next block settled it. An invoice paid
+in two parts was marked partially paid on both, with BTCPay's network
+fee for the second payment added to the amount due.</p>
+<p>An invoice paid by a transaction that the payer then replaced
+(<code>bumpfee</code>) settled on both with the replacement only. <code>bs</code> does not
+replace pooled transactions, so it keeps the original in its pool next
+to the replacement, and until the replacement is confirmed BTCPay counts
+both payments and shows the invoice as overpaid. Once the replacement is
+confirmed, <code>bs</code> rejects the original as Bitcoin Core does
+(<a href="bitcoind-rpc.html#testmempoolaccept"><code>testmempoolaccept</code></a> <code>missing-inputs</code>,
+<code>sendrawtransaction</code> error -25), and BTCPay drops that payment.</p>
 <h3 id="btcwallet">btcwallet<a class="anchor" href="#btcwallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over the <a href="btcd.html">btcd</a> interface. Its SPV mode syncs
 and receives over P2P but cannot send.</p>

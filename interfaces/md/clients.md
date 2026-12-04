@@ -38,7 +38,7 @@ configured minimum instead of the specified 1.4, which affects
 | [Blixt](#blixt) | Lightning wallet | 0.9.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
 | [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
-| [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
+| [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-12-04</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-01</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
@@ -368,7 +368,7 @@ Once the replacement confirmed, the wallet was correct.
 
 ### BTCPay Server
 
-**Status:** works.
+**Status:** works. Invoices are paid and settle.
 
 BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
 and pool over P2P and checks them over bitcoind JSON-RPC. NBXplorer
@@ -379,6 +379,24 @@ five minutes NBXplorer tests its pending transactions with
 Bitcoin Core's reject reasons for pooled, confirmed and conflicted
 transactions, so pending payments stay pending. NBXplorer warns that it
 is not whitelisted by the node, which is harmless.
+
+Invoices were tested on regtest with BTCPay Server and NBXplorer on `bs`,
+which followed Bitcoin Core 32.1 over P2P, and the same pair on Bitcoin
+Core as the reference, both with the same wallet. Paid and overpaid
+invoices went through the same states on both: an unconfirmed payment
+marked the invoice processing, it stayed processing across NBXplorer's
+five-minute pool check, and the next block settled it. An invoice paid
+in two parts was marked partially paid on both, with BTCPay's network
+fee for the second payment added to the amount due.
+
+An invoice paid by a transaction that the payer then replaced
+(`bumpfee`) settled on both with the replacement only. `bs` does not
+replace pooled transactions, so it keeps the original in its pool next
+to the replacement, and until the replacement is confirmed BTCPay counts
+both payments and shows the invoice as overpaid. Once the replacement is
+confirmed, `bs` rejects the original as Bitcoin Core does
+([`testmempoolaccept`](bitcoind-rpc#testmempoolaccept) `missing-inputs`,
+`sendrawtransaction` error -25), and BTCPay drops that payment.
 
 ### btcwallet
 
