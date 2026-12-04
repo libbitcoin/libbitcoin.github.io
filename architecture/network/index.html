@@ -1427,7 +1427,7 @@ from the first bytes.</p>
 <tr>
 <td>TCP/S</td>
 <td>TLS 1.3</td>
-<td><code>tls::stream</code> over <code>tls::server</code></td>
+<td><code>tls::stream</code> over <code>tls::server</code> or <code>tls::client</code></td>
 <td>The same, encrypted</td>
 </tr>
 <tr>
@@ -1567,18 +1567,31 @@ the caller as <code>channel_stopped</code>.</p>
 </tbody>
 </table></div>
 <h3 id="63-tls-tcps">6.3 TLS (TCP/S)<a class="anchor" href="#63-tls-tcps" aria-label="Link to this section">#</a></h3>
-<p><code>tls/</code> implements the server side of TLS 1.3 (RFC 8446). <code>tls::server</code> is a
-state machine that consumes transport bytes with <code>receive()</code> and produces
-them into <code>output()</code>, with x25519, P-256 or P-384 key exchange, ECDSA P-256
-or P-384 server authentication, optional client authentication, and
-AES-128-GCM, AES-256-GCM or ChaCha20-Poly1305. It has no pre-shared keys or
-early data. <code>tls::context</code> holds the certificate chain, private key and
-verification policy shared by a server's connections, <code>tls::schedule</code> and
-<code>tls::transcript</code> the key schedule and handshake hash, <code>tls::record</code> the
-protection of one direction, and <code>tls/codec.hpp</code> the presentation language
-reader and writer.</p>
+<p><code>tls/</code> implements TLS 1.3 (RFC 8446), server and client, with no
+pre-shared keys or early data. <code>tls::connection</code> is the record layer
+shared by both roles: it consumes transport bytes with <code>receive()</code> and
+produces them into <code>output()</code>, and handles alerts, key updates and
+application data. <code>tls::server</code> and <code>tls::client</code> derive from it, each a
+handshake state machine. Both support AES-128-GCM, AES-256-GCM and
+ChaCha20-Poly1305, and the key exchange groups X25519MLKEM768 (<code>0x11ec</code>,
+the hybrid of X25519 and ML-KEM-768), x25519, P-256 and P-384. The server
+authenticates by ECDSA P-256 or P-384, and optionally requires a client
+certificate. The client verifies an ECDSA P-256 or P-384 or RSA-PSS
+server, and presents a certificate where one is requested.
+<code>tls::context</code> holds the certificate chain, private key, verification
+anchors and policy, and the client's offer, shared by a service's
+connections. <code>tls::schedule</code> is the key schedule, <code>tls::record</code> the
+protection of one direction, and <code>tls/codec.hpp</code> the presentation
+language reader and writer.</p>
+<p>The server prefers X25519MLKEM768, then x25519, P-256 and P-384. It
+chooses the most preferred group, of those the client supports, for
+which the client sent a key share, so a share of a less preferred group
+is accepted without a retry. It sends HelloRetryRequest, for its most
+preferred mutual group, only when the client sent no share of a mutual
+group. The client's default offer (<code>tls::context::offer</code>) lists the groups
+in the same order and sends shares for X25519MLKEM768 and x25519.</p>
 <p><code>tls::stream</code> (<code>tls/stream.hpp</code>) is the TLS socket. It takes ownership of
-the connected <code>io::socket</code> and holds one <code>tls::server</code> per connection,
+the connected <code>io::socket</code> and holds a <code>tls::server</code> or a <code>tls::client</code>,
 constructed from the context. A read receives socket bytes into an input
 buffer of one record (<code>record_header_size</code> plus <code>maximum_ciphertext</code>),
 passes them to <code>receive()</code>, and returns the readable application bytes. A
@@ -1586,9 +1599,7 @@ write protects at most one record (<code>maximum_plaintext</code>, 16 KiB) and s
 <code>output()</code>. Records produced by reads (alerts and key updates) are sent in
 order with written records, and a closure of the transport without
 <code>close_notify</code> is reported as <code>tls_stream_truncated</code> (<code>src/tls/stream.cpp</code>).
-The client role is not implemented: <code>do_upgrade()</code> fails an outbound TLS
-socket with <code>tls_alert_handshake_failure</code>, so TLS is a server transport
-only.</p>
+Bitcoin Explorer (<code>bx</code>) is a TLS client over <code>tls::stream</code>.</p>
 <p><code>settings::tls_server::initialize_context()</code> creates the <code>tls::context</code>,
 loads the certificate chain (<code>cert_path</code>, a P-256 or P-384 leaf) and PEM
 private key (<code>key_path</code>, with <code>key_pass</code> if set), and, when <code>cert_auth</code> is

@@ -8,7 +8,7 @@ vector code over the extensions the build targets.
 
 Paths are relative to `include/bitcoin/system/` in
 [libbitcoin-system](https://github.com/libbitcoin/libbitcoin-system), at
-master `0cd57fcf` (2026-10-27).
+master `d8331ecf` (2026-12-04).
 
 ## 1. Algorithms
 
@@ -18,6 +18,7 @@ master `0cd57fcf` (2026-10-27).
 | Authentication | Poly1305, GHASH | `crypto/poly1305.hpp`, `crypto/aes/ghash.hpp` |
 | Authenticated encryption | AES-GCM, ChaCha20-Poly1305, FSChaCha20-Poly1305, XSalsa20-Poly1305 | `crypto/` |
 | Elliptic curves | secp256k1 (ECDSA, Schnorr, ElligatorSwift, batch verification, silent payment scanning), secp256r1, secp384r1, X25519 | `crypto/secp256k1/`, `crypto/nist/`, `crypto/x25519.hpp` |
+| Key encapsulation | ML-KEM-768 (FIPS 203) | `crypto/mlkem/` |
 | Signature parsing | DER and lax DER (BIP66) | `crypto/der_parser.hpp` |
 | Secret sharing | Shamir over GF(256), RS1024 checksum (SLIP-0039) | `crypto/shamir/` |
 | Entropy | `maybe_random` (`std::random_device`) | `crypto/maybe_random.hpp` |
@@ -29,6 +30,9 @@ The template families are instantiated by specification
 // FIPS 197 (AES)
 using aes128     = aes::algorithm<aes::k128>;
 using aes256     = aes::algorithm<aes::k256>;
+
+// FIPS 203 (ML-KEM)
+using mlkem768   = mlkem::algorithm<mlkem::p768>;
 
 // SEC 1, RFC 6979 (NIST curves)
 using secp256r1  = nist::algorithm<nist::p256>;
@@ -71,8 +75,9 @@ static constexpr auto use_512 = Vector && bc::have_512;
 ## 3. Constant time
 
 Secret key operations are constant time: the bitsliced AES, the GHASH
-multiplication, signing and key derivation on the NIST curves, and field
-and scalar inversion on secp256k1 by fixed exponent.
+multiplication, signing and key derivation on the NIST curves, field
+and scalar inversion on secp256k1 by fixed exponent, and ML-KEM key
+generation and decapsulation.
 
 Constant time is tested only in part. The secp256k1 secret key operations
 (key derivation, secret and point tweaks, ECDSA and Schnorr signing, and
@@ -90,8 +95,8 @@ AVX-512, and the arm64 builds have the AES and SHA-2 intrinsics on. The
 check does not run on macOS or Windows, where Valgrind is not available,
 or on MSVC, 32-bit or CUDA builds.
 
-The other constant time code, including AES, GHASH and the
-NIST curves, is constant time by construction and not tested under
+The other constant time code, including AES, GHASH, the
+NIST curves and ML-KEM, is constant time by construction and not tested under
 Valgrind; Welch t-tests of the NIST curves found no measurable timing
 difference with GCC, Clang or MSVC.
 
@@ -127,7 +132,29 @@ a = -3, secp256r1 and secp384r1, with deterministic nonces (RFC 6979), for
 the X.509 certificate support (`x509/`). X25519 implements the
 Diffie-Hellman function over Curve25519 (RFC 7748).
 
-## 6. Entropy
+## 6. Key encapsulation
+
+`mlkem::algorithm` implements the ML-KEM key encapsulation mechanism
+(FIPS 203), instantiated at ML-KEM-768 for the hybrid TLS key exchange
+([Network](../network/index#63-tls-tcps)). It generates a key pair from two
+32 byte seeds, encapsulates a shared secret to a public key, and
+decapsulates it from the ciphertext with the private key:
+
+| Value | Bytes |
+| ----- | ----- |
+| Public (encapsulation) key | 1,184 |
+| Private (decapsulation) key | 2,400 |
+| Ciphertext | 1,088 |
+| Shared secret | 32 |
+
+Encapsulation and decapsulation first check the key, the public key by
+its modulus check and the private key by its hash check, and fail on an
+invalid key. Decapsulation re-encrypts the recovered message and, where
+the ciphertext does not match, returns the implicit rejection secret
+instead, selected by mask. Field reduction is by multiplication and
+masking, without branches or division.
+
+## 7. Entropy
 
 `maybe_random` draws on `std::random_device`, which may or may not obtain
 its values from the operating system or hardware, and whose values may or

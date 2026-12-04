@@ -375,7 +375,7 @@ the <code>f</code> operators, so that the same source compiles to scalar code or
 vector code over the extensions the build targets.</p>
 <p>Paths are relative to <code>include/bitcoin/system/</code> in
 <a href="https://github.com/libbitcoin/libbitcoin-system">libbitcoin-system</a>, at
-master <code>0cd57fcf</code> (2026-10-27).</p>
+master <code>d8331ecf</code> (2026-12-04).</p>
 <h2 id="1-algorithms">1. Algorithms<a class="anchor" href="#1-algorithms" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
@@ -407,6 +407,11 @@ master <code>0cd57fcf</code> (2026-10-27).</p>
 <td><code>crypto/secp256k1/</code>, <code>crypto/nist/</code>, <code>crypto/x25519.hpp</code></td>
 </tr>
 <tr>
+<td>Key encapsulation</td>
+<td>ML-KEM-768 (FIPS 203)</td>
+<td><code>crypto/mlkem/</code></td>
+</tr>
+<tr>
 <td>Signature parsing</td>
 <td>DER and lax DER (BIP66)</td>
 <td><code>crypto/der_parser.hpp</code></td>
@@ -428,6 +433,9 @@ master <code>0cd57fcf</code> (2026-10-27).</p>
 <pre><code class="language-cpp">// FIPS 197 (AES)
 using aes128     = aes::algorithm&lt;aes::k128&gt;;
 using aes256     = aes::algorithm&lt;aes::k256&gt;;
+
+// FIPS 203 (ML-KEM)
+using mlkem768   = mlkem::algorithm&lt;mlkem::p768&gt;;
 
 // SEC 1, RFC 6979 (NIST curves)
 using secp256r1  = nist::algorithm&lt;nist::p256&gt;;
@@ -487,8 +495,9 @@ static constexpr auto use_512 = Vector &amp;&amp; bc::have_512;
 </code></pre>
 <h2 id="3-constant-time">3. Constant time<a class="anchor" href="#3-constant-time" aria-label="Link to this section">#</a></h2>
 <p>Secret key operations are constant time: the bitsliced AES, the GHASH
-multiplication, signing and key derivation on the NIST curves, and field
-and scalar inversion on secp256k1 by fixed exponent.</p>
+multiplication, signing and key derivation on the NIST curves, field
+and scalar inversion on secp256k1 by fixed exponent, and ML-KEM key
+generation and decapsulation.</p>
 <p>Constant time is tested only in part. The secp256k1 secret key operations
 (key derivation, secret and point tweaks, ECDSA and Schnorr signing, and
 ElligatorSwift key creation and exchange) are tested under Valgrind
@@ -503,8 +512,8 @@ x64 builds have intrinsics off, since Valgrind cannot execute SHA-NI or
 AVX-512, and the arm64 builds have the AES and SHA-2 intrinsics on. The
 check does not run on macOS or Windows, where Valgrind is not available,
 or on MSVC, 32-bit or CUDA builds.</p>
-<p>The other constant time code, including AES, GHASH and the
-NIST curves, is constant time by construction and not tested under
+<p>The other constant time code, including AES, GHASH, the
+NIST curves and ML-KEM, is constant time by construction and not tested under
 Valgrind; Welch t-tests of the NIST curves found no measurable timing
 difference with GCC, Clang or MSVC.</p>
 <h2 id="4-secp256k1">4. secp256k1<a class="anchor" href="#4-secp256k1" aria-label="Link to this section">#</a></h2>
@@ -531,7 +540,45 @@ of the extended words. Script execution feeds them through
 a = -3, secp256r1 and secp384r1, with deterministic nonces (RFC 6979), for
 the X.509 certificate support (<code>x509/</code>). X25519 implements the
 Diffie-Hellman function over Curve25519 (RFC 7748).</p>
-<h2 id="6-entropy">6. Entropy<a class="anchor" href="#6-entropy" aria-label="Link to this section">#</a></h2>
+<h2 id="6-key-encapsulation">6. Key encapsulation<a class="anchor" href="#6-key-encapsulation" aria-label="Link to this section">#</a></h2>
+<p><code>mlkem::algorithm</code> implements the ML-KEM key encapsulation mechanism
+(FIPS 203), instantiated at ML-KEM-768 for the hybrid TLS key exchange
+(<a href="../network/index.html#63-tls-tcps">Network</a>). It generates a key pair from two
+32 byte seeds, encapsulates a shared secret to a public key, and
+decapsulates it from the ciphertext with the private key:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public (encapsulation) key</td>
+<td>1,184</td>
+</tr>
+<tr>
+<td>Private (decapsulation) key</td>
+<td>2,400</td>
+</tr>
+<tr>
+<td>Ciphertext</td>
+<td>1,088</td>
+</tr>
+<tr>
+<td>Shared secret</td>
+<td>32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Encapsulation and decapsulation first check the key, the public key by
+its modulus check and the private key by its hash check, and fail on an
+invalid key. Decapsulation re-encrypts the recovered message and, where
+the ciphertext does not match, returns the implicit rejection secret
+instead, selected by mask. Field reduction is by multiplication and
+masking, without branches or division.</p>
+<h2 id="7-entropy">7. Entropy<a class="anchor" href="#7-entropy" aria-label="Link to this section">#</a></h2>
 <p><code>maybe_random</code> draws on <code>std::random_device</code>, which may or may not obtain
 its values from the operating system or hardware, and whose values may or
 may not be random. The standard permits a deterministic implementation, and

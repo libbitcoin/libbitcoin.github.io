@@ -71,6 +71,7 @@ Tests establish correctness, using reference vectors wherever they exist.
 | FIPS 180-4, CAVP | SHA-1 and SHA-2, including SHA-512/224 and SHA-512/256 | system, explorer |
 | FIPS 197, SP 800-38A | AES and its modes | system |
 | FIPS 202 | SHA-3 | system |
+| FIPS 203, ACVP | ML-KEM-768 key generation, encapsulation and decapsulation | system |
 | Wycheproof | secp256k1 ECDSA, P-256 and P-384 ECDSA and ECDH, AES-GCM | system |
 | SLIP-39 | Shamir mnemonics (trezor python-shamir-mnemonic) | system |
 | Unicode | `NormalizationTest.txt` | system |

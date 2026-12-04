@@ -732,7 +732,7 @@ from the first bytes.
 | Transport | Over | Implementation | Carries |
 | --------- | ---- | -------------- | ------- |
 | TCP | | `io::socket` | Bitcoin P2P (v1), JSON-RPC over TCP (Electrum, Stratum v1) |
-| TCP/S | TLS 1.3 | `tls::stream` over `tls::server` | The same, encrypted |
+| TCP/S | TLS 1.3 | `tls::stream` over `tls::server` or `tls::client` | The same, encrypted |
 | HTTP, HTTP/S | TCP, TLS | `http::parser` and `http::serializer` over the socket | REST, JSON-RPC over HTTP |
 | WS, WS/S | HTTP upgrade | `ws::reader` and `ws::serialize_header` framing over the socket | JSON-RPC over WebSocket |
 | P2PS | TCP | `p2ps::stream` | Bitcoin P2P, BIP324 (v2) encrypted |
@@ -800,19 +800,33 @@ the caller as `channel_stopped`.
 
 ### 6.3 TLS (TCP/S)
 
-`tls/` implements the server side of TLS 1.3 (RFC 8446). `tls::server` is a
-state machine that consumes transport bytes with `receive()` and produces
-them into `output()`, with x25519, P-256 or P-384 key exchange, ECDSA P-256
-or P-384 server authentication, optional client authentication, and
-AES-128-GCM, AES-256-GCM or ChaCha20-Poly1305. It has no pre-shared keys or
-early data. `tls::context` holds the certificate chain, private key and
-verification policy shared by a server's connections, `tls::schedule` and
-`tls::transcript` the key schedule and handshake hash, `tls::record` the
-protection of one direction, and `tls/codec.hpp` the presentation language
-reader and writer.
+`tls/` implements TLS 1.3 (RFC 8446), server and client, with no
+pre-shared keys or early data. `tls::connection` is the record layer
+shared by both roles: it consumes transport bytes with `receive()` and
+produces them into `output()`, and handles alerts, key updates and
+application data. `tls::server` and `tls::client` derive from it, each a
+handshake state machine. Both support AES-128-GCM, AES-256-GCM and
+ChaCha20-Poly1305, and the key exchange groups X25519MLKEM768 (`0x11ec`,
+the hybrid of X25519 and ML-KEM-768), x25519, P-256 and P-384. The server
+authenticates by ECDSA P-256 or P-384, and optionally requires a client
+certificate. The client verifies an ECDSA P-256 or P-384 or RSA-PSS
+server, and presents a certificate where one is requested.
+`tls::context` holds the certificate chain, private key, verification
+anchors and policy, and the client's offer, shared by a service's
+connections. `tls::schedule` is the key schedule, `tls::record` the
+protection of one direction, and `tls/codec.hpp` the presentation
+language reader and writer.
+
+The server prefers X25519MLKEM768, then x25519, P-256 and P-384. It
+chooses the most preferred group, of those the client supports, for
+which the client sent a key share, so a share of a less preferred group
+is accepted without a retry. It sends HelloRetryRequest, for its most
+preferred mutual group, only when the client sent no share of a mutual
+group. The client's default offer (`tls::context::offer`) lists the groups
+in the same order and sends shares for X25519MLKEM768 and x25519.
 
 `tls::stream` (`tls/stream.hpp`) is the TLS socket. It takes ownership of
-the connected `io::socket` and holds one `tls::server` per connection,
+the connected `io::socket` and holds a `tls::server` or a `tls::client`,
 constructed from the context. A read receives socket bytes into an input
 buffer of one record (`record_header_size` plus `maximum_ciphertext`),
 passes them to `receive()`, and returns the readable application bytes. A
@@ -820,9 +834,7 @@ write protects at most one record (`maximum_plaintext`, 16 KiB) and sends
 `output()`. Records produced by reads (alerts and key updates) are sent in
 order with written records, and a closure of the transport without
 `close_notify` is reported as `tls_stream_truncated` (`src/tls/stream.cpp`).
-The client role is not implemented: `do_upgrade()` fails an outbound TLS
-socket with `tls_alert_handshake_failure`, so TLS is a server transport
-only.
+Bitcoin Explorer (`bx`) is a TLS client over `tls::stream`.
 
 `settings::tls_server::initialize_context()` creates the `tls::context`,
 loads the certificate chain (`cert_path`, a P-256 or P-384 leaf) and PEM
