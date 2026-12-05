@@ -1349,6 +1349,13 @@ and its send max then spent both sides, which cannot confirm. Once one
 side confirmed, the child of the other remained in the wallet as a local
 transaction, counted in its balance
 (<a href="https://github.com/spesmilo/electrum/issues/11319">spesmilo/electrum#11319</a>).</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test showed the side of the higher fee once it arrived, 1.5 BTC,
+and a payment to an address of the other side no longer changed sides.
+Once that side confirmed, no local transaction remained. After one of
+four restarts the wallet showed the other side again, next to the child
+of the higher fee, 2.0 BTC: this came from its own stored history, as
+<code>bs</code> no longer reported the other side.</p>
 <h3 id="fedimint">Fedimint<a class="anchor" href="#fedimint" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Esplora. Blocked on bitcoind JSON-RPC by chunked
 responses.</p>
