@@ -948,7 +948,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a>, <a href="#btcwallet">btcwallet</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a>, <a href="#btcwallet">btcwallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1048,6 +1048,13 @@ time, so the side kept is decided by transaction id. <code>bs</code> then report
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same case on regtest was correct. A wallet paid with replace-by-fee
+signaled and raised the fee at a rate where the original wins BDK's
+order. The wallet that had synced the original and a wallet scanned
+afresh both showed only the replacement, its change in the balance and
+the unspent list. Against <code>bs</code> with <code>esplora.conflicts = true</code>, both
+kept the original, as on mainnet.</p>
 <h3 id="bitboxapp">BitBoxApp<a class="anchor" href="#bitboxapp" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked over Electrum by a client fault. With a two-line
 client change, the app's own end-to-end tests pass.</p>
