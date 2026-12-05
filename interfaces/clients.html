@@ -948,7 +948,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
-<td><a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#zeus">Zeus</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#btcwallet">btcwallet</a></td>
+<td><a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#zeus">Zeus</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#btcwallet">btcwallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1710,6 +1710,10 @@ above the balance that it then refused. <code>bs</code> then reported both sides
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/trezor/trezor-suite/issues/35755">trezor/trezor-suite#35755</a>).
 Once the replacements confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test listed only the two replacements as pending, also after a
+fresh profile rediscovered the account, and composed send max from
+their outputs.</p>
 <h3 id="wasabi-wallet">Wasabi Wallet<a class="anchor" href="#wasabi-wallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works on bitcoind JSON-RPC, including a payment received and
 sent with real coins.</p>
