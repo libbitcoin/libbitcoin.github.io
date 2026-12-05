@@ -71,7 +71,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#electrs) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [Zeus](#zeus), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Electrum](#electrum), [Nunchuk](#nunchuk), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
 
@@ -270,6 +270,12 @@ mempool and kept the payment in its balance. Once the replacement
 confirmed, the wallet was correct. Reported to Bitkit in
 [synonymdev/bitkit-android#2216](https://github.com/synonymdev/bitkit-android/issues/2216).
 
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the payment under the transaction id of the replacement, with nothing
+marked as replaced or removed, and its coins could be sent once it
+confirmed.
+
 ### Blixt
 
 **Status:** syncs and receives over P2P. It cannot broadcast through
@@ -343,6 +349,10 @@ change of both in its balance (35,874 sat, where the correct balance was
 [Blockstream/gdk#236](https://github.com/Blockstream/gdk/issues/236)).
 Once the replacement confirmed, the wallet was correct.
 
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as outgoing, also after a
+second replacement, and the balance counted only its change.
+
 ### BlueWallet
 
 **Status:** works.
@@ -374,6 +384,11 @@ address, where at least 16,337 sat would remain. `bs` then reported both sides o
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [BlueWallet/BlueWallet#9149](https://github.com/BlueWallet/BlueWallet/issues/9149)).
 Once the replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as pending, the balance
+was its change (1,416 sat), coin control listed only that coin, and it
+could be sent once the replacement confirmed.
 
 ### BTCPay Server
 
@@ -1026,6 +1041,11 @@ which the network had dropped. LDK Node keeps its on-chain wallet in
 BDK, which chose that side
 ([bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
 Once the replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the incoming coin as an output of the replacement, and its coins could
+be sent through `bs` once it confirmed.
 
 The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to `bs` over P2P,

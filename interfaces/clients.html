@@ -948,7 +948,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
-<td><a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#zeus">Zeus</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#btcwallet">btcwallet</a></td>
+<td><a href="#electrum">Electrum</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#btcwallet">btcwallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1126,6 +1126,11 @@ replacement. Switched back to <code>bs</code>, it marked both as removed from th
 mempool and kept the payment in its balance. Once the replacement
 confirmed, the wallet was correct. Reported to Bitkit in
 <a href="https://github.com/synonymdev/bitkit-android/issues/2216">synonymdev/bitkit-android#2216</a>.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the payment under the transaction id of the replacement, with nothing
+marked as replaced or removed, and its coins could be sent once it
+confirmed.</p>
 <h3 id="blixt">Blixt<a class="anchor" href="#blixt" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> syncs and receives over P2P. It cannot broadcast through
 <code>bs</code>, because neutrino, the light client inside it, violates BIP144.</p>
@@ -1189,6 +1194,9 @@ change of both in its balance (35,874 sat, where the correct balance was
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/Blockstream/gdk/issues/236">Blockstream/gdk#236</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as outgoing, also after a
+second replacement, and the balance counted only its change.</p>
 <h3 id="bluewallet">BlueWallet<a class="anchor" href="#bluewallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>BlueWallet's own integration tests, which check balances, histories and
@@ -1216,6 +1224,10 @@ address, where at least 16,337 sat would remain. <code>bs</code> then reported b
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/BlueWallet/BlueWallet/issues/9149">BlueWallet/BlueWallet#9149</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as pending, the balance
+was its change (1,416 sat), coin control listed only that coin, and it
+could be sent once the replacement confirmed.</p>
 <h3 id="btcpay-server">BTCPay Server<a class="anchor" href="#btcpay-server" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works. Invoices are paid and settle.</p>
 <p>BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
@@ -1755,6 +1767,10 @@ which the network had dropped. LDK Node keeps its on-chain wallet in
 BDK, which chose that side
 (<a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the incoming coin as an output of the replacement, and its coins could
+be sent through <code>bs</code> once it confirmed.</p>
 <p>The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to <code>bs</code> over P2P,
 synced to the top in about a minute, passed the two filter header
