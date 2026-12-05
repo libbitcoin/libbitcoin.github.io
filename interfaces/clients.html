@@ -1528,9 +1528,14 @@ each sent their balance, signed with one and two keys. The transactions
 were broadcast through <code>bs</code>, relayed to the miner and confirmed. In Core
 RPC mode Nunchuk keeps its wallets in the node, which requires
 bitcoind's wallet methods.</p>
-<p>Nunchuk sends batched requests only to servers it knows by name, and
-<code>bs</code> is not yet among them:
-<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
+<p>Nunchuk sends batched requests only to servers it knows by name. Desktop
+2.9.6 does not know <code>bs</code> and sends one request at a time. libnunchuk
+recognizes <code>bs</code> since
+<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>,
+which is not yet in a release. With libnunchuk main (8e64806), the same
+mainnet sync sent <code>bs</code> 106 messages, 90 of them batches, as many
+batches as to Nunchuk's own server, and the results were the same over TCP
+and TLS.</p>
 <p>On regtest, a wallet sent a payment and raised its fee with Nunchuk's
 replace function, and Bitcoin Core paid a second wallet and raised that
 fee (<code>bumpfee</code>). While each payment and its replacement were both
@@ -1543,6 +1548,14 @@ detects a conflict only once one side confirms. <code>bs</code> then reported bo
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/nunchuk-io/libnunchuk/issues/58">nunchuk-io/libnunchuk#58</a>).
 Once the replacements confirmed, the wallets were correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test with desktop 2.9.6 and with libnunchuk main showed only the
+replacements in the wallets restored from their seeds, with the correct
+balances, and send max spent one side. The receiving wallet, which had
+synced the payment before its fee was raised, still listed both and
+counted 0.6 BTC unconfirmed: <code>bs</code> reported only the replacement from
+then on, and Nunchuk keeps a pending transaction the server no longer
+reports.</p>
 <h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
 wallet</code> requires a node wallet.</p>
