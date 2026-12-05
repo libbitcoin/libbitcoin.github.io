@@ -71,7 +71,7 @@ Each has a tracker issue that links the reports made to each client:
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#electrs) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
 | Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
 
@@ -898,6 +898,13 @@ confirm. `bs` then reported both sides of a conflict (see
 ([sparrowwallet/sparrow#2140](https://github.com/sparrowwallet/sparrow/issues/2140),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
 replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, the
+same wallet code synced over the Sparrow interface while a transaction
+and its replacement were both pending listed only the replacement, with
+its output as the balance, and its send max spent only that output.
+With `sparrow.conflicts = true` it again listed both and its send max
+spent both. Once the replacement confirmed, both were correct.
 
 ### Specter Desktop
 

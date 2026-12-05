@@ -948,7 +948,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
-<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#btcwallet">btcwallet</a></td>
+<td><a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#btcwallet">btcwallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
@@ -1651,6 +1651,12 @@ confirm. <code>bs</code> then reported both sides of a conflict (see
 (<a href="https://github.com/sparrowwallet/sparrow/issues/2140">sparrowwallet/sparrow#2140</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
 replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same wallet code synced over the Sparrow interface while a transaction
+and its replacement were both pending listed only the replacement, with
+its output as the balance, and its send max spent only that output.
+With <code>sparrow.conflicts = true</code> it again listed both and its send max
+spent both. Once the replacement confirmed, both were correct.</p>
 <h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
 wallet.</p>
