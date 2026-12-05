@@ -425,7 +425,8 @@ the replaced transaction, and the wallet does not notice that both spend
 the same input, as the input is not its own. `bs` notifies both sides
 of a conflict by design, whatever `btcd.conflicts` (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
-Once the replacement confirmed, the wallet was correct.
+Once the replacement confirmed, the wallet was correct. A retest with the
+default settings gave the same result, on `bs` as on btcd.
 
 In SPV mode the wallet sees no unconfirmed transactions, and sending
 fails with "insufficient funds" while it shows a confirmed balance,
