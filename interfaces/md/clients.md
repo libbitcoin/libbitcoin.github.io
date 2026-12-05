@@ -749,9 +749,14 @@ were broadcast through `bs`, relayed to the miner and confirmed. In Core
 RPC mode Nunchuk keeps its wallets in the node, which requires
 bitcoind's wallet methods.
 
-Nunchuk sends batched requests only to servers it knows by name, and
-`bs` is not yet among them:
-[nunchuk-io/libnunchuk#54](https://github.com/nunchuk-io/libnunchuk/pull/54).
+Nunchuk sends batched requests only to servers it knows by name. Desktop
+2.9.6 does not know `bs` and sends one request at a time. libnunchuk
+recognizes `bs` since
+[nunchuk-io/libnunchuk#54](https://github.com/nunchuk-io/libnunchuk/pull/54),
+which is not yet in a release. With libnunchuk main (8e64806), the same
+mainnet sync sent `bs` 106 messages, 90 of them batches, as many
+batches as to Nunchuk's own server, and the results were the same over TCP
+and TLS.
 
 On regtest, a wallet sent a payment and raised its fee with Nunchuk's
 replace function, and Bitcoin Core paid a second wallet and raised that
@@ -765,6 +770,15 @@ detects a conflict only once one side confirms. `bs` then reported both sides of
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [nunchuk-io/libnunchuk#58](https://github.com/nunchuk-io/libnunchuk/issues/58)).
 Once the replacements confirmed, the wallets were correct.
+
+With `bs` presenting one outcome of each conflict, the default, the
+same test with desktop 2.9.6 and with libnunchuk main showed only the
+replacements in the wallets restored from their seeds, with the correct
+balances, and send max spent one side. The receiving wallet, which had
+synced the payment before its fee was raised, still listed both and
+counted 0.6 BTC unconfirmed: `bs` reported only the replacement from
+then on, and Nunchuk keeps a pending transaction the server no longer
+reports.
 
 ### ord
 
