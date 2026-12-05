@@ -418,11 +418,8 @@ and how it fares on each.</p>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with two exceptions: <a href="#phoenix">Phoenix</a> is limited to
-TLS 1.2, which <code>bs</code> does not support for security reasons, and <code>bs</code>
-negotiates a <code>server.version</code> without a protocol version at its
-configured minimum instead of the specified 1.4, which affects
-<a href="#stack-wallet">Stack Wallet</a>.</p>
+non-compliance, with one exception: <a href="#phoenix">Phoenix</a> is limited to
+TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -448,7 +445,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>1.24.8</td>
 <td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -476,7 +473,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#bdk">BDK</a></td>
 <td>Wallet library</td>
 <td>4.0.0</td>
-<td><span class="nw">2026-11-22</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -491,7 +488,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#bitboxapp">BitBoxApp</a></td>
 <td>Hardware wallet app</td>
 <td>4.53.1</td>
-<td><span class="nw">2026-11-30</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span></td>
 <td style="text-align: center;"></td>
@@ -521,9 +518,9 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#bitkit">Bitkit</a></td>
 <td>Lightning wallet</td>
 <td>3.1.1</td>
-<td><span class="nw">2026-11-30</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -551,9 +548,9 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#blockstream-app">Blockstream app</a></td>
 <td>Wallet</td>
 <td>5.8.0</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -566,7 +563,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#bluewallet">BlueWallet</a></td>
 <td>Wallet</td>
 <td>8.0.4</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -596,7 +593,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#btcwallet">btcwallet</a></td>
 <td>Wallet daemon</td>
 <td>0.18.1</td>
-<td><span class="nw">2026-12-01</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -641,7 +638,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#electrum">Electrum</a></td>
 <td>Wallet</td>
 <td>4.8.4</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -718,7 +715,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>0.7.1</td>
 <td><span class="nw">2026-12-01</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"><span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span></td>
@@ -731,9 +728,9 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#liana">Liana</a></td>
 <td>Wallet</td>
 <td>16.0</td>
-<td><span class="nw">2026-12-01</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
 <td style="text-align: center;"></td>
@@ -776,7 +773,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#nunchuk">Nunchuk</a></td>
 <td>Wallet</td>
 <td>2.9.6</td>
-<td><span class="nw">2026-11-30</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -836,7 +833,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#sparrow-wallet">Sparrow Wallet</a></td>
 <td>Wallet</td>
 <td>2.5.8</td>
-<td><span class="nw">2026-11-29</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
@@ -868,7 +865,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>2.7.5</td>
 <td><span class="nw">2026-12-01</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: opens with server.version without a protocol version, which bs negotiates at its minimum instead of 1.4; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -881,7 +878,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#trezor-suite">Trezor Suite</a></td>
 <td>Hardware wallet app</td>
 <td>26.11.2</td>
-<td><span class="nw">2026-11-30</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -911,7 +908,7 @@ configured minimum instead of the specified 1.4, which affects
 <td><a href="#zeus">Zeus</a></td>
 <td>Lightning wallet</td>
 <td>13.2.5</td>
-<td><span class="nw">2026-11-30</span></td>
+<td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -964,8 +961,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tbody>
 </table></div>
 <h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
-<code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum.</p>
 <p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
 with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
 was the channel peer. On each source, Alby Hub received a payment
@@ -977,8 +973,9 @@ back on-chain.</p>
 the source. Over Electrum, LDK Node does not negotiate the protocol
 version, as in <a href="#bitkit">Bitkit</a>
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
-and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
-step worked.</p>
+and with a protocol minimum of 1.0, the earlier default, Alby Hub did
+not start. With <code>electrum.protocol_minimum = 1.4</code>, the default since
+<a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>, every step worked.</p>
 <p>Over Esplora every step worked. LDK Node checks each confirmed channel
 transaction with <code>GET /block/:hash/status</code> and requires the block height
 in the reply, which <code>bs</code> sends.</p>
@@ -1048,6 +1045,13 @@ time, so the side kept is decided by transaction id. <code>bs</code> then report
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same case on regtest was correct. A wallet paid with replace-by-fee
+signaled and raised the fee at a rate where the original wins BDK's
+order. The wallet that had synced the original and a wallet scanned
+afresh both showed only the replacement, its change in the balance and
+the unspent list. Against <code>bs</code> with <code>esplora.conflicts = true</code>, both
+kept the original, as on mainnet.</p>
 <h3 id="bitboxapp">BitBoxApp<a class="anchor" href="#bitboxapp" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked over Electrum by a client fault. With a two-line
 client change, the app's own end-to-end tests pass.</p>
@@ -1075,6 +1079,9 @@ spent, without detecting conflicts. <code>bs</code> then reported both sides of 
 <a href="https://github.com/BitBoxSwiss/bitbox-wallet-app/issues/4651">BitBoxSwiss/bitbox-wallet-app#4651</a>).
 Once the replacement confirmed, the wallet was correct. The app has no
 fee-bump action, so only the receiving side was tested.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test listed only the replacement while both were unconfirmed, and
+showed 1 BTC incoming.</p>
 <h3 id="bitcoin-core">Bitcoin Core<a class="anchor" href="#bitcoin-core" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with identical block decisions and reorganizations.</p>
 <p>A differential test fed the same blocks, valid and invalid, to <code>bs</code> and
@@ -1082,7 +1089,7 @@ to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
 tests against Bitcoin Core on regtest (depths 1 to 1000, ties, double
 spends, restarts mid-reorganization): 35 of 35 passed.</p>
 <h3 id="bitkit">Bitkit<a class="anchor" href="#bitkit" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over Electrum.</p>
 <p>Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
 which reads the chain only from an Electrum server set in the app.
 Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
@@ -1092,8 +1099,9 @@ checks the genesis hash from <code>server.features</code>, which passes. LDK Nod
 then connects with <code>rust-electrum-client</code> 0.24.1, which never
 negotiates the protocol version with <code>server.version</code>, and then relies
 on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-so <code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
+configured minimum, 1.4 by default since <a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>.
+At 1.0, the earlier default and the version that had no negotiation,
+<code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
 format. LDK Node drops each connection after that reply, and the app
 reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
@@ -1116,6 +1124,11 @@ replacement. Switched back to <code>bs</code>, it marked both as removed from th
 mempool and kept the payment in its balance. Once the replacement
 confirmed, the wallet was correct. Reported to Bitkit in
 <a href="https://github.com/synonymdev/bitkit-android/issues/2216">synonymdev/bitkit-android#2216</a>.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the payment under the transaction id of the replacement, with nothing
+marked as replaced or removed, and its coins could be sent once it
+confirmed.</p>
 <h3 id="blixt">Blixt<a class="anchor" href="#blixt" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> syncs and receives over P2P. It cannot broadcast through
 <code>bs</code>, because neutrino, the light client inside it, violates BIP144.</p>
@@ -1147,7 +1160,7 @@ payment went out within seconds and confirmed.</p>
 <p>Blixt's default fee estimate URL (<code>nodes.lightning.computer</code>) served a
 certificate for another host, as in <a href="#zeus">Zeus</a>.</p>
 <h3 id="blockstream-app">Blockstream app<a class="anchor" href="#blockstream-app" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over Electrum.</p>
 <p>The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
 server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
@@ -1155,9 +1168,10 @@ server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
 test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
 never negotiates the protocol version with <code>server.version</code>, and then
 relies on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-where <code>server.ping</code> and the script hash methods are unknown, so GDK
-reports the server as down. GDK uses
+configured minimum, 1.4 by default since <a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>.
+At 1.0, the earlier default and the version that had no negotiation,
+<code>server.ping</code> and the script hash methods are unknown, so GDK reports
+the server as down. GDK uses
 <code>rust-electrum-client</code> 0.24.2, and version 0.25.0 of that library
 negotiates the version on connect
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
@@ -1179,6 +1193,9 @@ change of both in its balance (35,874 sat, where the correct balance was
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/Blockstream/gdk/issues/236">Blockstream/gdk#236</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as outgoing, also after a
+second replacement, and the balance counted only its change.</p>
 <h3 id="bluewallet">BlueWallet<a class="anchor" href="#bluewallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>BlueWallet's own integration tests, which check balances, histories and
@@ -1206,6 +1223,10 @@ address, where at least 16,337 sat would remain. <code>bs</code> then reported b
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/BlueWallet/BlueWallet/issues/9149">BlueWallet/BlueWallet#9149</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as pending, the balance
+was its change (1,416 sat), coin control listed only that coin, and it
+could be sent once the replacement confirmed.</p>
 <h3 id="btcpay-server">BTCPay Server<a class="anchor" href="#btcpay-server" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works. Invoices are paid and settle.</p>
 <p>BTCPay Server 2.4.7 with NBXplorer 2.6.23, whose indexer reads the chain
@@ -1252,7 +1273,8 @@ the replaced transaction, and the wallet does not notice that both spend
 the same input, as the input is not its own. <code>bs</code> notifies both sides
 of a conflict by design, whatever <code>btcd.conflicts</code> (see <a href="#electrum">Electrum</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>).
-Once the replacement confirmed, the wallet was correct.</p>
+Once the replacement confirmed, the wallet was correct. A retest with the
+default settings gave the same result, on <code>bs</code> as on btcd.</p>
 <p>In SPV mode the wallet sees no unconfirmed transactions, and sending
 fails with "insufficient funds" while it shows a confirmed balance,
 against <code>bs</code> and against btcd alike. Its light client is neutrino, which
@@ -1341,6 +1363,13 @@ and its send max then spent both sides, which cannot confirm. Once one
 side confirmed, the child of the other remained in the wallet as a local
 transaction, counted in its balance
 (<a href="https://github.com/spesmilo/electrum/issues/11319">spesmilo/electrum#11319</a>).</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test showed the side of the higher fee once it arrived, 1.5 BTC,
+and a payment to an address of the other side no longer changed sides.
+Once that side confirmed, no local transaction remained. After one of
+four restarts the wallet showed the other side again, next to the child
+of the higher fee, 2.0 BTC: this came from its own stored history, as
+<code>bs</code> no longer reported the other side.</p>
 <h3 id="fedimint">Fedimint<a class="anchor" href="#fedimint" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Esplora. Blocked on bitcoind JSON-RPC by chunked
 responses.</p>
@@ -1404,7 +1433,7 @@ no transactions on any Esplora server. <strong>Bitcoind JSON-RPC:</strong> requi
 wallet methods (<code>createwallet</code>, <code>importdescriptors</code>, <code>listwallets</code>).</p>
 <h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
-Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+Electrum.</p>
 <p>LDK Node is the Lightning node library built into <a href="#alby-hub">Alby Hub</a>,
 <a href="#bitkit">Bitkit</a> and <a href="#zeus">Zeus</a>. Release 0.7.1 from crates.io ran on
 regtest with <code>bs</code> as its only chain source, in the same test as Alby
@@ -1421,11 +1450,11 @@ REST interface has none, while <code>bs</code> requires a configured
 credential is configured.</p>
 <p>Over Electrum, LDK Node does not negotiate the protocol version
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
-and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
-<code>electrum.protocol_minimum = 1.4</code> it works.</p>
+and with a protocol minimum of 1.0, the earlier default, it cannot sync,
+as in Alby Hub and Bitkit. With <code>electrum.protocol_minimum = 1.4</code>, the
+default since <a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>, it works.</p>
 <h3 id="liana">Liana<a class="anchor" href="#liana" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.
-Its bitcoind mode needs a node wallet.</p>
+<p><strong>Status:</strong> works over Electrum. Its bitcoind mode needs a node wallet.</p>
 <p>Tested with Liana 16.0, its daemon <code>lianad</code> and <code>liana-cli</code>, on regtest,
 with a wallet that key A spends at any time and key B after 10 blocks.
 Liana opens each Electrum connection with <code>server.ping</code> and does not
@@ -1433,8 +1462,10 @@ negotiate the protocol version (<code>electrum-client</code> 0.24), as in
 <a href="#bitkit">Bitkit</a>
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>,
 <a href="https://github.com/wizardsardine/liana/issues/2420">wizardsardine/liana#2420</a>),
-so with the default settings <code>lianad</code> does not start. With
-<code>electrum.protocol_minimum = 1.4</code> it received payments, spent with key A,
+so with a protocol minimum of 1.0, the earlier default, <code>lianad</code> does
+not start. With <code>electrum.protocol_minimum = 1.4</code>, the default since
+<a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>,
+it starts and received payments, spent with key A,
 spent through the recovery path once the timelock had passed, and raised
 the fee of a payment (<code>rbfpsbt</code>), all broadcast through <code>bs</code> and
 confirmed. In bitcoind mode Liana keeps its wallet in the node, which
@@ -1448,6 +1479,11 @@ the original's change as a coin. <code>bs</code> then reported both sides of a c
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/wizardsardine/liana/issues/2419">wizardsardine/liana#2419</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test with the original first in that order was correct: the wallet
+that had replaced it and a wallet started fresh both listed only the
+replacement's change, and their own coin selection spent it in a
+transaction Bitcoin Core accepted.</p>
 <h3 id="lnd">lnd<a class="anchor" href="#lnd" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works on the bitcoind (JSON-RPC and ZMQ) and btcd backends.
 On the neutrino (P2P) backend it syncs and receives but cannot broadcast
@@ -1630,6 +1666,12 @@ confirm. <code>bs</code> then reported both sides of a conflict (see
 (<a href="https://github.com/sparrowwallet/sparrow/issues/2140">sparrowwallet/sparrow#2140</a>,
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>). Once the
 replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same wallet code synced over the Sparrow interface while a transaction
+and its replacement were both pending listed only the replacement, with
+its output as the balance, and its send max spent only that output.
+With <code>sparrow.conflicts = true</code> it again listed both and its send max
+spent both. Once the replacement confirmed, both were correct.</p>
 <h3 id="specter-desktop">Specter Desktop<a class="anchor" href="#specter-desktop" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works in Spectrum mode over Electrum. Core mode needs a node
 wallet.</p>
@@ -1642,21 +1684,22 @@ sync time grows with the round trip time to the server. In Core mode
 Specter keeps its wallets in the node, which requires bitcoind's wallet
 methods.</p>
 <h3 id="stack-wallet">Stack Wallet<a class="anchor" href="#stack-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over Electrum.</p>
 <p>Stack Wallet 2.7.5 for Linux ran on mainnet against <code>bs</code>, restoring the
 public BIP39 test wallet ("abandon … about"); its Android app uses the
 same Electrum code. Stack Wallet opens each connection with
 <code>server.version</code> without arguments. The protocol defines that call as
 <code>server.version(client_name="", protocol_version="1.4")</code>, so the request
 asks for 1.4. <code>bs</code> negotiates a missing protocol version at
-<code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
-<code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
+<code>electrum.protocol_minimum</code>. At 1.0, the earlier default, it rejects the
+wallet's <code>blockchain.scripthash.get_history</code> requests, and the restore
 fails with "JSON-RPC error 1: bad_request".</p>
 <p>With the request's arguments supplied as <code>["", "1.4"]</code>, the restore
 completed without errors, and the balance and transaction history were
 identical to those from Stack Wallet's own server. With
-<code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
-arguments at 1.4.</p>
+<code>electrum.protocol_minimum = 1.4</code>, the default since
+<a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>, <code>bs</code> negotiates
+the request without arguments at 1.4.</p>
 <h3 id="trezor-suite">Trezor Suite<a class="anchor" href="#trezor-suite" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>Tested with the Suite desktop app, which alone takes a custom Electrum
@@ -1680,6 +1723,10 @@ above the balance that it then refused. <code>bs</code> then reported both sides
 <a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a>,
 <a href="https://github.com/trezor/trezor-suite/issues/35755">trezor/trezor-suite#35755</a>).
 Once the replacements confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, the
+same test listed only the two replacements as pending, also after a
+fresh profile rediscovered the account, and composed send max from
+their outputs.</p>
 <h3 id="wasabi-wallet">Wasabi Wallet<a class="anchor" href="#wasabi-wallet" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works on bitcoind JSON-RPC, including a payment received and
 sent with real coins.</p>
@@ -1721,6 +1768,10 @@ which the network had dropped. LDK Node keeps its on-chain wallet in
 BDK, which chose that side
 (<a href="https://github.com/bitcoindevkit/bdk/issues/2481">bitcoindevkit/bdk#2481</a>).
 Once the replacement confirmed, the wallet was correct.</p>
+<p>With <code>bs</code> presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the incoming coin as an output of the replacement, and its coins could
+be sent through <code>bs</code> once it confirmed.</p>
 <p>The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to <code>bs</code> over P2P,
 synced to the top in about a minute, passed the two filter header

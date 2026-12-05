@@ -21,46 +21,43 @@ A blank cell is an interface the client does not use. Hover over a mark other th
 Results are for the `bs` master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with two exceptions: [Phoenix](#phoenix) is limited to
-TLS 1.2, which `bs` does not support for security reasons, and `bs`
-negotiates a `server.version` without a protocol version at its
-configured minimum instead of the specified 1.4, which affects
-[Stack Wallet](#stack-wallet).
+non-compliance, with one exception: [Phoenix](#phoenix) is limited to
+TLS 1.2, which `bs` does not support for security reasons.
 
 | Client | Kind | Version | Date | [Native](native) | [Electrum](electrum) | [Sparrow](sparrow) | [Bitcoind<br>JSON-RPC](bitcoind-rpc) | [Bitcoind<br>REST](bitcoind-rest) | [ZMQ](zeromq) | [BTCD](btcd) | [Esplora](esplora) | [P2P](p2p) |
 | ------ | ---- | ------- | ---- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| [Alby Hub](#alby-hub) | Lightning node | 1.24.8 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | | | | <span class="works" title="Works">✔</span> | |
+| [Alby Hub](#alby-hub) | Lightning node | 1.24.8 | <span class="nw">2026-11-30</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Ashigaru](#ashigaru) | Wallet | 1.2.0 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | |
-| [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-11-22</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">☹</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
-| [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-11-30</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
+| [BDK](#bdk) | Wallet library | 4.0.0 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: the Rust jsonrpc transport of bitcoincore-rpc does not read chunked responses (fix in bdk-cli#393)">☹</span> | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
+| [BitBoxApp](#bitboxapp) | Hardware wallet app | 4.53.1 | <span class="nw">2026-12-05</span> | | <span class="blocked" title="Blocked: the client sends JSON-RPC 1.0 requests but drops responses not marked 2.0 (block-client-go#11)">☹</span> | | | | | | | |
 | [Bitcoin Core](#bitcoin-core) | Peer | 31.0 | <span class="nw">2026-10-17</span> | | | | | | | | | <span class="works" title="Works">✔</span> |
-| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-11-30</span> | | <span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
+| [Bitkit](#bitkit) | Lightning wallet | 3.1.1 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Blixt](#blixt) | Lightning wallet | 0.9.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
-| [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-11-29</span> | | <span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
-| [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [Blockstream app](#blockstream-app) | Wallet | 5.8.0 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-12-04</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
-| [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-01</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
+| [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-05</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
-| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Floresta](#floresta) | Utreexo node | 0.10.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers; headers, blocks and v2 transport work">⊘</span> |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
 | [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span> | | | | <span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span> | |
-| [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
-| [Liana](#liana) | Wallet | 16.0 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
+| [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
+| [Liana](#liana) | Wallet | 16.0 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
-| [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-11-30</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
+| [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | | |
 | [Phoenix](#phoenix) | Lightning wallet | master | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial: the methods work, but Phoenix for Android requires TLS and its TLS client is limited to TLS 1.2; bs speaks only TLS 1.3">◑</span> | | | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
-| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-11-29</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
+| [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
-| [Stack Wallet](#stack-wallet) | Wallet | 2.7.5 | <span class="nw">2026-12-01</span> | | <span class="configurable" title="Configurable: opens with server.version without a protocol version, which bs negotiates at its minimum instead of 1.4; set electrum.protocol_minimum = 1.4">✔</span> | | | | | | | |
-| [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-11-30</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [Stack Wallet](#stack-wallet) | Wallet | 2.7.5 | <span class="nw">2026-12-01</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [Trezor Suite](#trezor-suite) | Hardware wallet app | 26.11.2 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Wasabi Wallet](#wasabi-wallet) | Wallet | 2.8.5 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
-| [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-11-30</span> | | | | | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
+| [Zeus](#zeus) | Lightning wallet | 13.2.5 | <span class="nw">2026-12-05</span> | | | | | | | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> |
 
 ## 2. Notes
 
@@ -77,8 +74,7 @@ Each has a tracker issue that links the reports made to each client:
 
 ### Alby Hub
 
-**Status:** works over bitcoind JSON-RPC, Esplora, and Electrum with
-`electrum.protocol_minimum = 1.4`.
+**Status:** works over bitcoind JSON-RPC, Esplora, and Electrum.
 
 Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
 with `bs` as its only chain source. Bitcoin Core mined, and an lnd node
@@ -92,8 +88,9 @@ Over bitcoind JSON-RPC every step worked, as it did with Bitcoin Core as
 the source. Over Electrum, LDK Node does not negotiate the protocol
 version, as in [Bitkit](#bitkit)
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)),
-and Alby Hub did not start; with `electrum.protocol_minimum = 1.4` every
-step worked.
+and with a protocol minimum of 1.0, the earlier default, Alby Hub did
+not start. With `electrum.protocol_minimum = 1.4`, the default since
+[libbitcoin-server#1285](https://github.com/libbitcoin/libbitcoin-server/pull/1285), every step worked.
 
 Over Esplora every step worked. LDK Node checks each confirmed channel
 transaction with `GET /block/:hash/status` and requires the block height
@@ -177,6 +174,14 @@ time, so the side kept is decided by transaction id. `bs` then reported both sid
 [bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
 Once the replacement confirmed, the wallet was correct.
 
+With `bs` presenting one outcome of each conflict, the default, the
+same case on regtest was correct. A wallet paid with replace-by-fee
+signaled and raised the fee at a rate where the original wins BDK's
+order. The wallet that had synced the original and a wallet scanned
+afresh both showed only the replacement, its change in the balance and
+the unspent list. Against `bs` with `esplora.conflicts = true`, both
+kept the original, as on mainnet.
+
 ### BitBoxApp
 
 **Status:** blocked over Electrum by a client fault. With a two-line
@@ -209,6 +214,10 @@ spent, without detecting conflicts. `bs` then reported both sides of a conflict 
 Once the replacement confirmed, the wallet was correct. The app has no
 fee-bump action, so only the receiving side was tested.
 
+With `bs` presenting one outcome of each conflict, the default, the
+same test listed only the replacement while both were unconfirmed, and
+showed 1 BTC incoming.
+
 ### Bitcoin Core
 
 **Status:** works, with identical block decisions and reorganizations.
@@ -220,7 +229,7 @@ spends, restarts mid-reorganization): 35 of 35 passed.
 
 ### Bitkit
 
-**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
+**Status:** works over Electrum.
 
 Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
 which reads the chain only from an Electrum server set in the app.
@@ -231,8 +240,9 @@ checks the genesis hash from `server.features`, which passes. LDK Node
 then connects with `rust-electrum-client` 0.24.1, which never
 negotiates the protocol version with `server.version`, and then relies
 on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-so `bs` returns headers from `blockchain.headers.subscribe` in the 1.0
+configured minimum, 1.4 by default since [libbitcoin-server#1285](https://github.com/libbitcoin/libbitcoin-server/pull/1285).
+At 1.0, the earlier default and the version that had no negotiation,
+`bs` returns headers from `blockchain.headers.subscribe` in the 1.0
 format. LDK Node drops each connection after that reply, and the app
 reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
@@ -257,6 +267,12 @@ replacement. Switched back to `bs`, it marked both as removed from the
 mempool and kept the payment in its balance. Once the replacement
 confirmed, the wallet was correct. Reported to Bitkit in
 [synonymdev/bitkit-android#2216](https://github.com/synonymdev/bitkit-android/issues/2216).
+
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the payment under the transaction id of the replacement, with nothing
+marked as replaced or removed, and its coins could be sent once it
+confirmed.
 
 ### Blixt
 
@@ -295,7 +311,7 @@ certificate for another host, as in [Zeus](#zeus).
 
 ### Blockstream app
 
-**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
+**Status:** works over Electrum.
 
 The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
@@ -304,9 +320,10 @@ server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
 test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
 never negotiates the protocol version with `server.version`, and then
 relies on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-where `server.ping` and the script hash methods are unknown, so GDK
-reports the server as down. GDK uses
+configured minimum, 1.4 by default since [libbitcoin-server#1285](https://github.com/libbitcoin/libbitcoin-server/pull/1285).
+At 1.0, the earlier default and the version that had no negotiation,
+`server.ping` and the script hash methods are unknown, so GDK reports
+the server as down. GDK uses
 `rust-electrum-client` 0.24.2, and version 0.25.0 of that library
 negotiates the version on connect
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)).
@@ -330,6 +347,10 @@ change of both in its balance (35,874 sat, where the correct balance was
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [Blockstream/gdk#236](https://github.com/Blockstream/gdk/issues/236)).
 Once the replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as outgoing, also after a
+second replacement, and the balance counted only its change.
 
 ### BlueWallet
 
@@ -362,6 +383,11 @@ address, where at least 16,337 sat would remain. `bs` then reported both sides o
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [BlueWallet/BlueWallet#9149](https://github.com/BlueWallet/BlueWallet/issues/9149)).
 Once the replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet listed only the replacement as pending, the balance
+was its change (1,416 sat), coin control listed only that coin, and it
+could be sent once the replacement confirmed.
 
 ### BTCPay Server
 
@@ -417,7 +443,8 @@ the replaced transaction, and the wallet does not notice that both spend
 the same input, as the input is not its own. `bs` notifies both sides
 of a conflict by design, whatever `btcd.conflicts` (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
-Once the replacement confirmed, the wallet was correct.
+Once the replacement confirmed, the wallet was correct. A retest with the
+default settings gave the same result, on `bs` as on btcd.
 
 In SPV mode the wallet sees no unconfirmed transactions, and sending
 fails with "insufficient funds" while it shows a confirmed balance,
@@ -522,6 +549,14 @@ side confirmed, the child of the other remained in the wallet as a local
 transaction, counted in its balance
 ([spesmilo/electrum#11319](https://github.com/spesmilo/electrum/issues/11319)).
 
+With `bs` presenting one outcome of each conflict, the default, the
+same test showed the side of the higher fee once it arrived, 1.5 BTC,
+and a payment to an address of the other side no longer changed sides.
+Once that side confirmed, no local transaction remained. After one of
+four restarts the wallet showed the other side again, next to the child
+of the higher fee, 2.0 BTC: this came from its own stored history, as
+`bs` no longer reported the other side.
+
 ### Fedimint
 
 **Status:** works over Esplora. Blocked on bitcoind JSON-RPC by chunked
@@ -601,7 +636,7 @@ wallet methods (`createwallet`, `importdescriptors`, `listwallets`).
 ### LDK Node
 
 **Status:** works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
-Electrum with `electrum.protocol_minimum = 1.4`.
+Electrum.
 
 LDK Node is the Lightning node library built into [Alby Hub](#alby-hub),
 [Bitkit](#bitkit) and [Zeus](#zeus). Release 0.7.1 from crates.io ran on
@@ -621,13 +656,13 @@ credential is configured.
 
 Over Electrum, LDK Node does not negotiate the protocol version
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)),
-and it cannot sync with `bs` defaults, as in Alby Hub and Bitkit. With
-`electrum.protocol_minimum = 1.4` it works.
+and with a protocol minimum of 1.0, the earlier default, it cannot sync,
+as in Alby Hub and Bitkit. With `electrum.protocol_minimum = 1.4`, the
+default since [libbitcoin-server#1285](https://github.com/libbitcoin/libbitcoin-server/pull/1285), it works.
 
 ### Liana
 
-**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
-Its bitcoind mode needs a node wallet.
+**Status:** works over Electrum. Its bitcoind mode needs a node wallet.
 
 Tested with Liana 16.0, its daemon `lianad` and `liana-cli`, on regtest,
 with a wallet that key A spends at any time and key B after 10 blocks.
@@ -636,8 +671,10 @@ negotiate the protocol version (`electrum-client` 0.24), as in
 [Bitkit](#bitkit)
 ([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256),
 [wizardsardine/liana#2420](https://github.com/wizardsardine/liana/issues/2420)),
-so with the default settings `lianad` does not start. With
-`electrum.protocol_minimum = 1.4` it received payments, spent with key A,
+so with a protocol minimum of 1.0, the earlier default, `lianad` does
+not start. With `electrum.protocol_minimum = 1.4`, the default since
+[libbitcoin-server#1285](https://github.com/libbitcoin/libbitcoin-server/pull/1285),
+it starts and received payments, spent with key A,
 spent through the recovery path once the timelock had passed, and raised
 the fee of a payment (`rbfpsbt`), all broadcast through `bs` and
 confirmed. In bitcoind mode Liana keeps its wallet in the node, which
@@ -652,6 +689,12 @@ the original's change as a coin. `bs` then reported both sides of a conflict (se
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [wizardsardine/liana#2419](https://github.com/wizardsardine/liana/issues/2419)).
 Once the replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, the
+same test with the original first in that order was correct: the wallet
+that had replaced it and a wallet started fresh both listed only the
+replacement's change, and their own coin selection spent it in a
+transaction Bitcoin Core accepted.
 
 ### lnd
 
@@ -749,9 +792,14 @@ were broadcast through `bs`, relayed to the miner and confirmed. In Core
 RPC mode Nunchuk keeps its wallets in the node, which requires
 bitcoind's wallet methods.
 
-Nunchuk sends batched requests only to servers it knows by name, and
-`bs` is not yet among them:
-[nunchuk-io/libnunchuk#54](https://github.com/nunchuk-io/libnunchuk/pull/54).
+Nunchuk sends batched requests only to servers it knows by name. Desktop
+2.9.6 does not know `bs` and sends one request at a time. libnunchuk
+recognizes `bs` since
+[nunchuk-io/libnunchuk#54](https://github.com/nunchuk-io/libnunchuk/pull/54),
+which is not yet in a release. With libnunchuk main (8e64806), the same
+mainnet sync sent `bs` 106 messages, 90 of them batches, as many
+batches as to Nunchuk's own server, and the results were the same over TCP
+and TLS.
 
 On regtest, a wallet sent a payment and raised its fee with Nunchuk's
 replace function, and Bitcoin Core paid a second wallet and raised that
@@ -765,6 +813,15 @@ detects a conflict only once one side confirms. `bs` then reported both sides of
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [nunchuk-io/libnunchuk#58](https://github.com/nunchuk-io/libnunchuk/issues/58)).
 Once the replacements confirmed, the wallets were correct.
+
+With `bs` presenting one outcome of each conflict, the default, the
+same test with desktop 2.9.6 and with libnunchuk main showed only the
+replacements in the wallets restored from their seeds, with the correct
+balances, and send max spent one side. The receiving wallet, which had
+synced the payment before its fee was raised, still listed both and
+counted 0.6 BTC unconfirmed: `bs` reported only the replacement from
+then on, and Nunchuk keeps a pending transaction the server no longer
+reports.
 
 ### ord
 
@@ -861,6 +918,13 @@ confirm. `bs` then reported both sides of a conflict (see
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
 replacement confirmed, the wallet was correct.
 
+With `bs` presenting one outcome of each conflict, the default, the
+same wallet code synced over the Sparrow interface while a transaction
+and its replacement were both pending listed only the replacement, with
+its output as the balance, and its send max spent only that output.
+With `sparrow.conflicts = true` it again listed both and its send max
+spent both. Once the replacement confirmed, both were correct.
+
 ### Specter Desktop
 
 **Status:** works in Spectrum mode over Electrum. Core mode needs a node
@@ -877,7 +941,7 @@ methods.
 
 ### Stack Wallet
 
-**Status:** works over Electrum with `electrum.protocol_minimum = 1.4`.
+**Status:** works over Electrum.
 
 Stack Wallet 2.7.5 for Linux ran on mainnet against `bs`, restoring the
 public BIP39 test wallet ("abandon … about"); its Android app uses the
@@ -885,15 +949,16 @@ same Electrum code. Stack Wallet opens each connection with
 `server.version` without arguments. The protocol defines that call as
 `server.version(client_name="", protocol_version="1.4")`, so the request
 asks for 1.4. `bs` negotiates a missing protocol version at
-`electrum.protocol_minimum`, 1.0 by default, rejects the wallet's
-`blockchain.scripthash.get_history` requests at 1.0, and the restore
+`electrum.protocol_minimum`. At 1.0, the earlier default, it rejects the
+wallet's `blockchain.scripthash.get_history` requests, and the restore
 fails with "JSON-RPC error 1: bad_request".
 
 With the request's arguments supplied as `["", "1.4"]`, the restore
 completed without errors, and the balance and transaction history were
 identical to those from Stack Wallet's own server. With
-`electrum.protocol_minimum = 1.4`, `bs` negotiates the request without
-arguments at 1.4.
+`electrum.protocol_minimum = 1.4`, the default since
+[libbitcoin-server#1285](https://github.com/libbitcoin/libbitcoin-server/pull/1285), `bs` negotiates
+the request without arguments at 1.4.
 
 ### Trezor Suite
 
@@ -922,6 +987,11 @@ above the balance that it then refused. `bs` then reported both sides of a confl
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [trezor/trezor-suite#35755](https://github.com/trezor/trezor-suite/issues/35755)).
 Once the replacements confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, the
+same test listed only the two replacements as pending, also after a
+fresh profile rediscovered the account, and composed send max from
+their outputs.
 
 ### Wasabi Wallet
 
@@ -972,6 +1042,11 @@ which the network had dropped. LDK Node keeps its on-chain wallet in
 BDK, which chose that side
 ([bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
 Once the replacement confirmed, the wallet was correct.
+
+With `bs` presenting one outcome of each conflict, the default, a
+repeat on mainnet, with the original chosen to win BDK's tie, showed
+the incoming coin as an output of the replacement, and its coins could
+be sent through `bs` once it confirmed.
 
 The other wallet type, an embedded lnd node, uses Neutrino. lnd 0.21.8
 with the configuration Zeus writes, connected only to `bs` over P2P,
