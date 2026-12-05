@@ -1524,9 +1524,14 @@ each sent their balance, signed with one and two keys. The transactions
 were broadcast through <code>bs</code>, relayed to the miner and confirmed. In Core
 RPC mode Nunchuk keeps its wallets in the node, which requires
 bitcoind's wallet methods.</p>
-<p>Nunchuk sends batched requests only to servers it knows by name, and
-<code>bs</code> is not yet among them:
-<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>.</p>
+<p>Nunchuk sends batched requests only to servers it knows by name. Desktop
+2.9.6 does not know <code>bs</code> and sends one request at a time. libnunchuk
+recognizes <code>bs</code> since
+<a href="https://github.com/nunchuk-io/libnunchuk/pull/54">nunchuk-io/libnunchuk#54</a>,
+which is not yet in a release. With libnunchuk main (8e64806), the same
+mainnet sync sent <code>bs</code> 106 messages, 90 of them batches, as many
+batches as to Nunchuk's own server, and the results were the same over TCP
+and TLS.</p>
 <p>On regtest, a wallet sent a payment and raised its fee with Nunchuk's
 replace function, and Bitcoin Core paid a second wallet and raised that
 fee (<code>bumpfee</code>). While each payment and its replacement were both
