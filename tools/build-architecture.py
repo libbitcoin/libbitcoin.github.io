@@ -94,8 +94,11 @@ SITE_MENU = [
         ("developers/testing.html", "Test Practices"),
         ("developers/wallets.html", "Wallets"),
     ]),
-    ("news/index.html", "News"),
-    ("about.html", "About"),
+    ("About", [
+        ("about.html", "Overview"),
+        ("news/index.html", "News"),
+        ("firsts.html", "Firsts"),
+    ]),
 ]
 
 RELEASE = "v4.0.3627-preview"
