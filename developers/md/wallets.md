@@ -2,11 +2,13 @@
 
 ## 1. Unconfirmed conflicts
 
-Bitcoin Server (`bs`) reports every transaction it has seen that meets
+Bitcoin Server (`bs`) holds every transaction it has seen that meets
 its fee rate policy and can still confirm, including unconfirmed
-transactions that conflict with each other. This section sets out the
-choices a wallet has for presenting and spending around such conflicts,
-and what each one costs.
+transactions that conflict with each other. Its services present either
+all of them or one outcome of each conflict
+([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)).
+This section sets out the choices a wallet has for presenting and
+spending around such conflicts, and what each one costs.
 
 ### 1.1 Why wallets see conflicts
 
@@ -35,11 +37,13 @@ not written to expect them.
 
 `bs` keeps every transaction it has seen that meets its fee rate policy
 and can still be mined in a future block. Transactions that conflict
-cannot all confirm, but until a block decides, each is a valid candidate
-and each is reported: in address history, in pool listings, and as
-spenders of the coins they share. When a block confirms one, every
-transaction that conflicts with it can no longer confirm and leaves the
-wallet-facing answers.
+cannot all confirm, but until a block decides, each is a valid
+candidate. With `conflicts = true` each is reported, in address history
+and in pool listings, and by default one outcome of each conflict is
+reported, the one the node's own block template takes. Notifications
+report each, such as every spender of a coin. When a block confirms one,
+every transaction that conflicts with it can no longer confirm and
+leaves the wallet-facing answers.
 
 ### 1.2 Conflicts are not just pairs
 
@@ -109,17 +113,22 @@ outcomes. There are three reasonable choices.
 | Predicted outcome | The balance if the transactions the wallet expects to confirm do, for example those with the higher fee rate, or the ones the wallet itself signed last. | Matches what users usually expect. Wrong if the prediction fails, for example when a miner already has another transaction in its template, or when the conflict comes from someone else. |
 | Range | Confirmed balance plus a separate pending figure, shown as its lowest and highest value. | Most accurate. Takes more space, and users need to understand it. |
 
-The balance answers of `bs` use the worst outcome: Electrum
-`blockchain.scripthash.get_balance` reports it in `unconfirmed`, and the
-Esplora address unconfirmed totals (its `mempool_stats` field) do the
-same. A wallet that takes its balance from these calls gets that choice
-already made.
+The balance answers of `bs` use the outcome its `balance` setting
+selects: Electrum `blockchain.scripthash.get_balance` reports it in
+`unconfirmed`, and the Esplora address unconfirmed totals (its
+`mempool_stats` field) do the same. The default, `expected`, is the
+outcome the node's own block template takes, a predicted outcome;
+`pessimistic` is the worst outcome and `optimistic` the best. A wallet
+that takes its balance from these calls gets that choice already made.
 
-These answers are per script. When conflicting transactions pay
-different addresses in the same wallet, each script's worst case is
-taken on its own, and adding them up can come out lower than any real
-outcome. A wallet that wants an exact wallet-wide figure computes it
-from its own conflict groups.
+These answers are per script. The expected outcome is the same for
+every script, so at any one moment the balances of a wallet's addresses
+add up to an outcome the chain can reach. The worst and best outcomes
+are taken for each script on its own, and when conflicting transactions
+pay different addresses in the same wallet, adding them up can come out
+lower or higher than any real outcome. A wallet that wants an exact
+wallet-wide figure of its own choice computes it from its own conflict
+groups.
 
 ### 1.6 Spending
 
@@ -176,7 +185,7 @@ one unconfirmed incoming payment and no conflict.
   unconfirmed incoming payment, and it stays correct.
 - **Watch the sender's coins.** Electrum
   [`blockchain.outpoint.subscribe`](../interfaces/electrum#blockchainoutpointsubscribe) (protocol
-  1.7) on `bs` reports every spender of a coin, conflicting ones
+  1.7) on `bs` notifies every spender of a coin, conflicting ones
   included. A wallet that subscribes to the inputs of an unconfirmed
   incoming payment learns when a conflict appears.
 

@@ -172,8 +172,7 @@ list held the original, its balance counted the original's change
 (20,603 sat, where the replacement left 19,901), and its unspent list
 offered that change. BDK keeps one side of a conflict, the one seen
 last; its Esplora sync gives every unconfirmed transaction the same
-time, so the side kept is decided by transaction id. `bs` reports both
-sides of a conflict by design (see [Electrum](#electrum),
+time, so the side kept is decided by transaction id. `bs` then reported both sides of a conflict (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [bitcoindevkit/bdk#2481](https://github.com/bitcoindevkit/bdk/issues/2481)).
 Once the replacement confirmed, the wallet was correct.
@@ -204,8 +203,7 @@ replace-by-fee and then raise the fee (`bumpfee`). While the payment and
 its replacement were both unconfirmed, the app listed both as received
 and showed 2 BTC incoming, where 1 BTC is correct; `get_balance` from
 `bs` reported 1 BTC. The app counts every output it holds that is not
-spent, without detecting conflicts. `bs` reports both sides of a
-conflict by design (see [Electrum](#electrum),
+spent, without detecting conflicts. `bs` then reported both sides of a conflict (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [BitBoxSwiss/bitbox-wallet-app#4651](https://github.com/BitBoxSwiss/bitbox-wallet-app/issues/4651)).
 Once the replacement confirmed, the wallet was correct. The app has no
@@ -327,7 +325,7 @@ up Transaction"), and returned the rest with send max, all broadcast
 through `bs` and confirmed. While the original send and its replacement
 were both unconfirmed, the app listed both as outgoing and counted the
 change of both in its balance (35,874 sat, where the correct balance was
-17,523). `bs` reports both sides of a conflict by design (see
+17,523). `bs` then reported both sides of a conflict (see
 [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [Blockstream/gdk#236](https://github.com/Blockstream/gdk/issues/236)).
@@ -359,9 +357,8 @@ Balance", all broadcast through `bs` and confirmed. While the original
 send and its replacement were both unconfirmed, the app listed both as
 pending, Coin Control offered the change of both, and with both selected
 it built a transaction spending both, which cannot confirm. The wallet
-balance showed 0, the sum of the worst case `bs` reports for each
-address, where at least 16,337 sat would remain. `bs` reports both sides
-of a conflict by design (see [Electrum](#electrum),
+balance showed 0, the sum of the worst case `bs` then reported for each
+address, where at least 16,337 sat would remain. `bs` then reported both sides of a conflict (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [BlueWallet/BlueWallet#9149](https://github.com/BlueWallet/BlueWallet/issues/9149)).
 Once the replacement confirmed, the wallet was correct.
@@ -417,8 +414,8 @@ While a payment and its replacement (Bitcoin Core `bumpfee`) were both
 unconfirmed, the wallet counted both, twice the amount received. It does
 the same on btcd: btcd sends the replacement and has no notification for
 the replaced transaction, and the wallet does not notice that both spend
-the same input, as the input is not its own. `bs` reports both sides of
-a conflict by design (see [Electrum](#electrum),
+the same input, as the input is not its own. `bs` notifies both sides
+of a conflict by design, whatever `btcd.conflicts` (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
 Once the replacement confirmed, the wallet was correct.
 
@@ -493,19 +490,25 @@ after the replacement confirmed.
 
 `blockchain.scripthash.get_balance` reports as unconfirmed the change
 the pool makes to the confirmed balance, negative where a pool
-transaction spends a confirmed output, in the outcome of least value
-where pool transactions conflict. Of 54 addresses with pool
+transaction spends a confirmed output. Where pool transactions
+conflicted, it then reported the outcome of least value, as
+`electrum.balance = pessimistic` now does. Of 54 addresses with pool
 transactions, each whose pool transactions were the same on both servers
 had the same unconfirmed amount as a public Electrum server, 17 of them
 negative.
 
-`bs` reports every confirmable pool transaction, which includes
-transactions that conflict with each other, such as a transaction and
-its replacement: `get_mempool` lists both and `listunspent` returns the
-outputs of both, until one of them confirms. This is by design, as the
-wallet decides how to present a conflict ([libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). A transaction
-that conflicts with a confirmed one, such as the loser of a double
-spend, is no longer reported. [Wallets: Unconfirmed conflicts](../developers/wallets.html#1-unconfirmed-conflicts)
+The conflict tests on this page ran with `bs` reporting every
+confirmable pool transaction, which includes transactions that conflict
+with each other, such as a transaction and its replacement:
+`get_mempool` listed both and `listunspent` returned the outputs of
+both, until one of them confirmed. By default `bs` now presents one
+outcome of each conflict, the one its own block template takes, and
+`electrum.conflicts = true` presents them all
+([Service Settings](../configuration/services#6-unconfirmed-conflicts),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+A transaction that conflicts with a confirmed one, such as the loser of
+a double spend, is not reported either way.
+[Wallets: Unconfirmed conflicts](../developers/wallets.html#1-unconfirmed-conflicts)
 explains why a wallet sees conflicts with any server, and the choices
 it has for presenting and spending around them.
 
@@ -645,8 +648,7 @@ one side, chosen by transaction id: it gives every unconfirmed
 transaction of a sync the same time, so the choice falls to BDK's
 ordering (see [BDK](#bdk)). When the original came first in that order,
 both the wallet that had replaced it and a wallet started fresh listed
-the original's change as a coin. `bs` reports both sides of a conflict
-by design (see [Electrum](#electrum),
+the original's change as a coin. `bs` then reported both sides of a conflict (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [wizardsardine/liana#2419](https://github.com/wizardsardine/liana/issues/2419)).
 Once the replacement confirmed, the wallet was correct.
@@ -759,8 +761,7 @@ replaced transaction. The receiving wallet listed both and counted 0.6
 BTC unconfirmed, where 0.3 is correct, and the sending wallet, restored
 from its seed, listed both and counted the change of both. In both, send
 max spent the outputs of both sides, which cannot confirm. Nunchuk
-detects a conflict only once one side confirms. `bs` reports both sides
-of a conflict by design (see [Electrum](#electrum),
+detects a conflict only once one side confirms. `bs` then reported both sides of a conflict (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [nunchuk-io/libnunchuk#58](https://github.com/nunchuk-io/libnunchuk/issues/58)).
 Once the replacements confirmed, the wallets were correct.
@@ -854,7 +855,7 @@ through `bs` with Sparrow's send max.
 While a transaction and its replacement were both pending, Sparrow listed
 both, counted the outputs of both in its balance (99,067 sat, where the
 public server gave 49,425), and its send max spent both, which cannot
-confirm. `bs` reports both sides of a conflict by design (see
+confirm. `bs` then reported both sides of a conflict (see
 [Electrum](#electrum)), and Sparrow does not resolve them
 ([sparrowwallet/sparrow#2140](https://github.com/sparrowwallet/sparrow/issues/2140),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)). Once the
@@ -917,8 +918,7 @@ fee (`bumpfee`). While each payment and its replacement were both
 unconfirmed, the account balance was correct, but Suite listed all four
 as pending, offered to speed up or cancel the replaced payment, and
 composed send max from the outputs of both sides of each, an amount
-above the balance that it then refused. `bs` reports both sides of a
-conflict by design (see [Electrum](#electrum),
+above the balance that it then refused. `bs` then reported both sides of a conflict (see [Electrum](#electrum),
 [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
 [trezor/trezor-suite#35755](https://github.com/trezor/trezor-suite/issues/35755)).
 Once the replacements confirmed, the wallet was correct.

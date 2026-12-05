@@ -930,6 +930,8 @@ The bitcoind JSON-RPC and REST interface.
 [bitcoind]
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
+# The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
+balance = expected
 # IP address to bind, multiple allowed, defaults to empty (disabled).
 #bind =
 # The trusted client certificate directory (*.PEM), enables client authentication.
@@ -938,6 +940,8 @@ cert_auth =
 cert_path =
 # Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
 compression = true
+# Present conflicting unconfirmed transactions together, defaults to 'false'.
+conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.
@@ -1018,6 +1022,8 @@ The btcd JSON-RPC and websocket interface.
 [btcd]
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
+# The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
+balance = expected
 # IP address to bind, multiple allowed, defaults to empty (disabled).
 #bind =
 # The trusted client certificate directory (*.PEM), enables client authentication.
@@ -1026,6 +1032,8 @@ cert_auth =
 cert_path =
 # Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
 compression = true
+# Present conflicting unconfirmed transactions together, defaults to 'false'.
+conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.
@@ -1074,6 +1082,8 @@ The Electrum protocol server.
 [electrum]
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
+# The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
+balance = expected
 # String returned by server.banner, defaults to empty.
 banner_message =
 # IP address to bind, multiple allowed, defaults to empty (disabled).
@@ -1084,6 +1094,8 @@ cert_auth =
 cert_path =
 # Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
 compression = true
+# Present conflicting unconfirmed transactions together, defaults to 'false'.
+conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.
@@ -1150,6 +1162,8 @@ The Electrum protocol server with silent payment extensions, for Sparrow.
 [sparrow]
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
+# The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
+balance = expected
 # String returned by server.banner, defaults to empty.
 banner_message =
 # IP address to bind, multiple allowed, defaults to empty (disabled).
@@ -1160,6 +1174,8 @@ cert_auth =
 cert_path =
 # Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
 compression = true
+# Present conflicting unconfirmed transactions together, defaults to 'false'.
+conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.
@@ -1226,6 +1242,8 @@ The Esplora interface.
 [esplora]
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
+# The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
+balance = expected
 # IP address to bind, multiple allowed, defaults to empty (disabled).
 #bind =
 # The trusted client certificate directory (*.PEM), enables client authentication.
@@ -1234,6 +1252,8 @@ cert_auth =
 cert_path =
 # Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
 compression = true
+# Present conflicting unconfirmed transactions together, defaults to 'false'.
+conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.

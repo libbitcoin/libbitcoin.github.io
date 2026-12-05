@@ -154,9 +154,17 @@ formats, and an unsupported one is refused with 406.
 | `witness` | `true` | block, transaction and input methods | `false` omits witness data |
 | `turbo` | `true` | address methods | `false` runs the query on one thread, as when `database.turbo` is off |
 | `stop` | `false` | subscribe methods | `true` ends the subscription |
+| `conflicts` | `true` | methods that read the pool | `false` presents one outcome of each set of conflicting pool transactions |
+| `balance` | `expected` | address methods that read the pool | The outcome of address results where `conflicts` is `false`: `pessimistic`, `optimistic` or `expected` |
 
-Each option takes only `true` or `false`. An option the method does not
-take, or any other value, is refused with 400.
+Each option but `balance` takes only `true` or `false`. An option the
+method does not take, or any other value, is refused with 400.
+
+`conflicts` and `balance` select as the settings of the same names do
+for the other services
+([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)),
+and results without an address take the expected outcome where
+`conflicts` is `false`.
 
 ### 2.4 HTTP status codes
 
@@ -979,7 +987,7 @@ Sizes, value and fee of a transaction, and where it is confirmed.
 /v1/tx/{tx hash}/details
 ```
 
-Formats: `json`.
+Formats: `json`. Options: `conflicts`.
 
 ```
 $ curl "http://localhost:8180/v1/tx/0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098/details?format=json"
@@ -1239,7 +1247,7 @@ unconfirmed.
 /v1/address/{script hash}
 ```
 
-Formats: `json`, `data`, `text`. Options: `turbo`.
+Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`.
 
 ```
 $ curl "http://localhost:8180/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34?format=json"
@@ -1280,7 +1288,7 @@ The address's unconfirmed unspent outputs.
 /v1/address/{script hash}/unconfirmed
 ```
 
-Formats: `json`, `data`, `text`. Options: `turbo`.
+Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`.
 
 The response has the same form as [`address`](#address).
 
@@ -1309,7 +1317,10 @@ The address's outputs, as for [`address`](#address).
 /v1/address/{script hash}/subscribe
 ```
 
-Formats: `json`, `data`, `text`. Options: `turbo`, `stop`.
+Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`, `stop`.
+
+The first reply follows `conflicts` and `balance`, and notifications
+present every conflict.
 
 ## 9. Pool
 
@@ -1325,7 +1336,7 @@ The fee rates of the confirmable transactions of the pool.
 /v1/fees
 ```
 
-Formats: `json`.
+Formats: `json`. Options: `conflicts`.
 
 ```json
 {
@@ -1438,7 +1449,7 @@ pool order.
 /v1/txs/unconfirmed
 ```
 
-Formats: `json`, `data`, `text`.
+Formats: `json`, `data`, `text`. Options: `conflicts`.
 
 `data` is the 32 byte hashes concatenated, in internal order.
 
@@ -1452,7 +1463,7 @@ The details of each confirmable transaction of the pool, in the order of
 /v1/txs/unconfirmed/details
 ```
 
-Formats: `json`, `data`, `text`.
+Formats: `json`, `data`, `text`. Options: `conflicts`.
 
 There is no coinbase entry. Each object adds `time`, when the
 transaction was pooled, in Unix seconds. Its `data` record adds `time`

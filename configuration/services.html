@@ -665,6 +665,70 @@ each connection separately.</p>
 </tr>
 </tbody>
 </table></div>
+<h2 id="6-unconfirmed-conflicts">6. Unconfirmed conflicts<a class="anchor" href="#6-unconfirmed-conflicts" aria-label="Link to this section">#</a></h2>
+<p>The pool holds every confirmable transaction, including transactions
+that conflict with each other, such as a transaction and its replacement
+(<a href="../developers/wallets.html#1-unconfirmed-conflicts">Wallets: Unconfirmed conflicts</a>).
+<code>[electrum]</code>, <code>[sparrow]</code>, <code>[bitcoind]</code>, <code>[btcd]</code> and <code>[esplora]</code> each
+select how their answers present them:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>conflicts</code></td>
+<td><code>false</code></td>
+<td><code>true</code> presents every confirmable transaction, conflicting transactions together. <code>false</code> presents one outcome of each set of conflicting transactions.</td>
+</tr>
+<tr>
+<td><code>balance</code></td>
+<td><code>expected</code></td>
+<td>The outcome of balances, and of address results where <code>conflicts</code> is <code>false</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th><code>balance</code></th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pessimistic</code></td>
+<td>The outcome of least value to the address.</td>
+</tr>
+<tr>
+<td><code>optimistic</code></td>
+<td>The outcome of greatest value to the address.</td>
+</tr>
+<tr>
+<td><code>expected</code></td>
+<td>The outcome the node's own block template takes.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The expected outcome does not depend on the address, so it is the only
+one that agrees across a wallet's separate requests for its addresses.
+Answers with no address, such as the pool's transactions or a
+transaction's details, take the expected outcome where <code>conflicts</code> is
+<code>false</code>, and <code>balance</code> does not apply to them.</p>
+<p>Notifications present every conflict, whatever these settings: the btcd
+websocket transaction notifications, ZMQ, P2P, Sparrow silent payment
+matches and the Electrum outpoint status notification. The replies of
+Electrum <code>blockchain.outpoint.get_status</code> and
+<code>blockchain.outpoint.subscribe</code> follow the settings, as does the
+Electrum scripthash status, the hash of the address history the client
+reads.</p>
+<p><code>[native]</code> and <code>[admin]</code> have no such settings. Each request selects
+with its <code>conflicts</code> and <code>balance</code> options, and <code>conflicts</code> there
+defaults to <code>true</code> (<a href="../interfaces/native.html#23-options">Native REST §2.3</a>).</p>
   </article>
 
   <nav class="pager"><a href="forks.html">&larr; Soft Forks</a><a href="performance.html">Performance Settings &rarr;</a></nav>

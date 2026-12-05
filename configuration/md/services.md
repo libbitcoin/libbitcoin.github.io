@@ -207,3 +207,40 @@ each connection separately.
 | `maximum_request` | Largest request accepted, in bytes, by every service: an HTTP body, a websocket message, an Electrum JSON-RPC message, a ZMQ frame, or a P2P message (`[inbound]`, `[outbound]` and `[manual]`). A larger request closes the connection. This protects against denial of service by bounding the memory a client can make the server allocate. |
 | `minimum_buffer` | Buffer memory a connection keeps for reading requests, and for writing responses. A buffer expanded beyond this by a large request or response is trimmed back to this size once it is idle. While more messages are waiting to be sent to a connection, small ones are held in the write buffer, up to this size, and sent together in one write, each still a whole message in order. |
 | `maximum_buffer` | Size of the buffer a JSON response is written through. A larger response is sent in pieces of this size, so it limits the memory per connection, not the response size. |
+
+## 6. Unconfirmed conflicts
+
+The pool holds every confirmable transaction, including transactions
+that conflict with each other, such as a transaction and its replacement
+([Wallets: Unconfirmed conflicts](../developers/wallets#1-unconfirmed-conflicts)).
+`[electrum]`, `[sparrow]`, `[bitcoind]`, `[btcd]` and `[esplora]` each
+select how their answers present them:
+
+| Setting | Default | Purpose |
+| ------- | ------- | ------- |
+| `conflicts` | `false` | `true` presents every confirmable transaction, conflicting transactions together. `false` presents one outcome of each set of conflicting transactions. |
+| `balance` | `expected` | The outcome of balances, and of address results where `conflicts` is `false`. |
+
+| `balance` | Outcome |
+| --------- | ------- |
+| `pessimistic` | The outcome of least value to the address. |
+| `optimistic` | The outcome of greatest value to the address. |
+| `expected` | The outcome the node's own block template takes. |
+
+The expected outcome does not depend on the address, so it is the only
+one that agrees across a wallet's separate requests for its addresses.
+Answers with no address, such as the pool's transactions or a
+transaction's details, take the expected outcome where `conflicts` is
+`false`, and `balance` does not apply to them.
+
+Notifications present every conflict, whatever these settings: the btcd
+websocket transaction notifications, ZMQ, P2P, Sparrow silent payment
+matches and the Electrum outpoint status notification. The replies of
+Electrum `blockchain.outpoint.get_status` and
+`blockchain.outpoint.subscribe` follow the settings, as does the
+Electrum scripthash status, the hash of the address history the client
+reads.
+
+`[native]` and `[admin]` have no such settings. Each request selects
+with its `conflicts` and `balance` options, and `conflicts` there
+defaults to `true` ([Native REST §2.3](../interfaces/native#23-options)).

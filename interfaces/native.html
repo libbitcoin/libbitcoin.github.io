@@ -733,10 +733,27 @@ formats, and an unsupported one is refused with 406.</p>
 <td>subscribe methods</td>
 <td><code>true</code> ends the subscription</td>
 </tr>
+<tr>
+<td><code>conflicts</code></td>
+<td><code>true</code></td>
+<td>methods that read the pool</td>
+<td><code>false</code> presents one outcome of each set of conflicting pool transactions</td>
+</tr>
+<tr>
+<td><code>balance</code></td>
+<td><code>expected</code></td>
+<td>address methods that read the pool</td>
+<td>The outcome of address results where <code>conflicts</code> is <code>false</code>: <code>pessimistic</code>, <code>optimistic</code> or <code>expected</code></td>
+</tr>
 </tbody>
 </table></div>
-<p>Each option takes only <code>true</code> or <code>false</code>. An option the method does not
-take, or any other value, is refused with 400.</p>
+<p>Each option but <code>balance</code> takes only <code>true</code> or <code>false</code>. An option the
+method does not take, or any other value, is refused with 400.</p>
+<p><code>conflicts</code> and <code>balance</code> select as the settings of the same names do
+for the other services
+(<a href="../configuration/services.html#6-unconfirmed-conflicts">Service Settings §6</a>),
+and results without an address take the expected outcome where
+<code>conflicts</code> is <code>false</code>.</p>
 <h3 id="24-http-status-codes">2.4 HTTP status codes<a class="anchor" href="#24-http-status-codes" aria-label="Link to this section">#</a></h3>
 <p>Over HTTP, each response carries one of these statuses
 (<a href="https://www.rfc-editor.org/rfc/rfc9110.txt">RFC 9110 §15</a>). Over a websocket
@@ -1575,7 +1592,7 @@ unconfirmed transaction returns 404.</p>
 <p>Sizes, value and fee of a transaction, and where it is confirmed.</p>
 <pre><code>/v1/tx/{tx hash}/details
 </code></pre>
-<p>Formats: <code>json</code>.</p>
+<p>Formats: <code>json</code>. Options: <code>conflicts</code>.</p>
 <pre class="console"><code>$ curl &quot;http://localhost:8180/v1/tx/0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098/details?format=json&quot;
 </code></pre>
 <pre><code class="language-json">{
@@ -1734,7 +1751,7 @@ and return 501 without it.</p>
 unconfirmed.</p>
 <pre><code>/v1/address/{script hash}
 </code></pre>
-<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>.</p>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>, <code>conflicts</code>, <code>balance</code>.</p>
 <pre class="console"><code>$ curl &quot;http://localhost:8180/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34?format=json&quot;
 </code></pre>
 <pre><code class="language-json">[
@@ -1759,7 +1776,7 @@ concatenated. An address with no outputs returns 404.</p>
 <p>The address's unconfirmed unspent outputs.</p>
 <pre><code>/v1/address/{script hash}/unconfirmed
 </code></pre>
-<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>.</p>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>, <code>conflicts</code>, <code>balance</code>.</p>
 <p>The response has the same form as <a href="#address"><code>address</code></a>.</p>
 <h3 id="address_balance">address_balance<a class="anchor" href="#address_balance" aria-label="Link to this section">#</a></h3>
 <p>The total value of the address's confirmed unspent outputs.</p>
@@ -1789,7 +1806,9 @@ concatenated. An address with no outputs returns 404.</p>
 <p>The address's outputs, as for <a href="#address"><code>address</code></a>.</p>
 <pre><code>/v1/address/{script hash}/subscribe
 </code></pre>
-<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>, <code>stop</code>.</p>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>, <code>conflicts</code>, <code>balance</code>, <code>stop</code>.</p>
+<p>The first reply follows <code>conflicts</code> and <code>balance</code>, and notifications
+present every conflict.</p>
 <h2 id="9-pool">9. Pool<a class="anchor" href="#9-pool" aria-label="Link to this section">#</a></h2>
 <p>These answer from the transaction pool, so they require transaction
 relay (<code>peer.enable_relay</code>): without it they return 501, and until the
@@ -1798,7 +1817,7 @@ pool opens, 503.</p>
 <p>The fee rates of the confirmable transactions of the pool.</p>
 <pre><code>/v1/fees
 </code></pre>
-<p>Formats: <code>json</code>.</p>
+<p>Formats: <code>json</code>. Options: <code>conflicts</code>.</p>
 <pre><code class="language-json">{
     &quot;count&quot;: 17054,
     &quot;virtual&quot;: 9734212,
@@ -1917,7 +1936,7 @@ each new block and as the pool changes (<code>pool.template_interval_seconds</co
 pool order.</p>
 <pre><code>/v1/txs/unconfirmed
 </code></pre>
-<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>.</p>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>conflicts</code>.</p>
 <p><code>data</code> is the 32 byte hashes concatenated, in internal order.</p>
 <h3 id="txs_unconfirmed_details">txs_unconfirmed_details<a class="anchor" href="#txs_unconfirmed_details" aria-label="Link to this section">#</a></h3>
 <p>The details of each confirmable transaction of the pool, in the order of
@@ -1925,7 +1944,7 @@ pool order.</p>
 <a href="#block_txs_details"><code>block_txs_details</code></a>, with the time each was pooled.</p>
 <pre><code>/v1/txs/unconfirmed/details
 </code></pre>
-<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>.</p>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>conflicts</code>.</p>
 <p>There is no coinbase entry. Each object adds <code>time</code>, when the
 transaction was pooled, in Unix seconds. Its <code>data</code> record adds <code>time</code>
 as 4 more bytes, little-endian, 40 bytes in all.</p>

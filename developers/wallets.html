@@ -361,11 +361,13 @@
 
   <article class="doc">
 <h2 id="1-unconfirmed-conflicts">1. Unconfirmed conflicts<a class="anchor" href="#1-unconfirmed-conflicts" aria-label="Link to this section">#</a></h2>
-<p>Bitcoin Server (<code>bs</code>) reports every transaction it has seen that meets
+<p>Bitcoin Server (<code>bs</code>) holds every transaction it has seen that meets
 its fee rate policy and can still confirm, including unconfirmed
-transactions that conflict with each other. This section sets out the
-choices a wallet has for presenting and spending around such conflicts,
-and what each one costs.</p>
+transactions that conflict with each other. Its services present either
+all of them or one outcome of each conflict
+(<a href="../configuration/services.html#6-unconfirmed-conflicts">Service Settings §6</a>).
+This section sets out the choices a wallet has for presenting and
+spending around such conflicts, and what each one costs.</p>
 <h3 id="11-why-wallets-see-conflicts">1.1 Why wallets see conflicts<a class="anchor" href="#11-why-wallets-see-conflicts" aria-label="Link to this section">#</a></h3>
 <p>A single Bitcoin Core node holds one linearization of the transactions
 it has seen: when two transactions spend the same coin, it keeps at most
@@ -391,11 +393,13 @@ deal with conflicts somehow, whichever server it uses. Most wallets were
 not written to expect them.</p>
 <p><code>bs</code> keeps every transaction it has seen that meets its fee rate policy
 and can still be mined in a future block. Transactions that conflict
-cannot all confirm, but until a block decides, each is a valid candidate
-and each is reported: in address history, in pool listings, and as
-spenders of the coins they share. When a block confirms one, every
-transaction that conflicts with it can no longer confirm and leaves the
-wallet-facing answers.</p>
+cannot all confirm, but until a block decides, each is a valid
+candidate. With <code>conflicts = true</code> each is reported, in address history
+and in pool listings, and by default one outcome of each conflict is
+reported, the one the node's own block template takes. Notifications
+report each, such as every spender of a coin. When a block confirms one,
+every transaction that conflicts with it can no longer confirm and
+leaves the wallet-facing answers.</p>
 <h3 id="12-conflicts-are-not-just-pairs">1.2 Conflicts are not just pairs<a class="anchor" href="#12-conflicts-are-not-just-pairs" aria-label="Link to this section">#</a></h3>
 <p>Two transactions conflict when they spend a common coin. A transaction
 also inherits every conflict of its ancestors: if a parent cannot
@@ -475,16 +479,21 @@ outcomes. There are three reasonable choices.</p>
 </tr>
 </tbody>
 </table></div>
-<p>The balance answers of <code>bs</code> use the worst outcome: Electrum
-<code>blockchain.scripthash.get_balance</code> reports it in <code>unconfirmed</code>, and the
-Esplora address unconfirmed totals (its <code>mempool_stats</code> field) do the
-same. A wallet that takes its balance from these calls gets that choice
-already made.</p>
-<p>These answers are per script. When conflicting transactions pay
-different addresses in the same wallet, each script's worst case is
-taken on its own, and adding them up can come out lower than any real
-outcome. A wallet that wants an exact wallet-wide figure computes it
-from its own conflict groups.</p>
+<p>The balance answers of <code>bs</code> use the outcome its <code>balance</code> setting
+selects: Electrum <code>blockchain.scripthash.get_balance</code> reports it in
+<code>unconfirmed</code>, and the Esplora address unconfirmed totals (its
+<code>mempool_stats</code> field) do the same. The default, <code>expected</code>, is the
+outcome the node's own block template takes, a predicted outcome;
+<code>pessimistic</code> is the worst outcome and <code>optimistic</code> the best. A wallet
+that takes its balance from these calls gets that choice already made.</p>
+<p>These answers are per script. The expected outcome is the same for
+every script, so at any one moment the balances of a wallet's addresses
+add up to an outcome the chain can reach. The worst and best outcomes
+are taken for each script on its own, and when conflicting transactions
+pay different addresses in the same wallet, adding them up can come out
+lower or higher than any real outcome. A wallet that wants an exact
+wallet-wide figure of its own choice computes it from its own conflict
+groups.</p>
 <h3 id="16-spending">1.6 Spending<a class="anchor" href="#16-spending" aria-label="Link to this section">#</a></h3>
 <p>Coin selection is where one rule is not optional: <strong>a new transaction
 must never spend outputs of two transactions that conflict with each
@@ -552,7 +561,7 @@ one unconfirmed incoming payment and no conflict.</p>
   unconfirmed incoming payment, and it stays correct.</li>
 <li><strong>Watch the sender's coins.</strong> Electrum
   <a href="../interfaces/electrum.html#blockchainoutpointsubscribe"><code>blockchain.outpoint.subscribe</code></a> (protocol
-  1.7) on <code>bs</code> reports every spender of a coin, conflicting ones
+  1.7) on <code>bs</code> notifies every spender of a coin, conflicting ones
   included. A wallet that subscribes to the inputs of an unconfirmed
   incoming payment learns when a conflict appears.</li>
 </ul>
