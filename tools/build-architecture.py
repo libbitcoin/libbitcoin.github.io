@@ -94,6 +94,7 @@ SITE_MENU = [
         ("developers/testing.html", "Test Practices"),
         ("developers/wallets.html", "Wallets"),
     ]),
+    ("news/index.html", "News"),
     ("about.html", "About"),
 ]
 
@@ -368,6 +369,16 @@ SECTIONS = {
         "foot": "",
         "pages": [
             ("index", "Versions and Migration"),
+        ],
+    },
+    "news": {
+        "title": "News",
+        "h1": "News",
+        "description": "Announcements of Bitcoin Server (bs), Bitcoin Explorer (bx) and the libbitcoin libraries.",
+        "lede": "Announcements of <strong>Bitcoin Server</strong> (bs),\n      <strong>Bitcoin Explorer</strong> (bx) and the libbitcoin libraries.",
+        "foot": "",
+        "pages": [
+            ("index", "News"),
         ],
     },
     "security": {
