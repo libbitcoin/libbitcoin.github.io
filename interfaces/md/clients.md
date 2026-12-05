@@ -61,14 +61,15 @@ TLS 1.2, which `bs` does not support for security reasons.
 
 ## 2. Notes
 
-Four faults recur across clients and have to be fixed in the clients.
+Five faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:
 
 | Fault | Clients | Tracker |
 | ----- | ------- | ------- |
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#electrs) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
-| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Electrum](#electrum), [Nunchuk](#nunchuk), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
+| Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
 
 ### Alby Hub

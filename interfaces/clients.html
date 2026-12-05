@@ -922,7 +922,7 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 </tbody>
 </table></div>
 <h2 id="2-notes">2. Notes<a class="anchor" href="#2-notes" aria-label="Link to this section">#</a></h2>
-<p>Four faults recur across clients and have to be fixed in the clients.
+<p>Five faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:</p>
 <div class="scroller"><table>
 <thead>
@@ -945,8 +945,13 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td><a href="../developers/wallets.html#1-unconfirmed-conflicts">Conflicting pool transactions</a> misrepresented</td>
-<td><a href="#electrum">Electrum</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#btcwallet">btcwallet</a></td>
+<td><a href="#sparrow-wallet">Sparrow Wallet</a>, <a href="#electrum">Electrum</a>, <a href="#blockstream-app">Blockstream app</a>, <a href="#bluewallet">BlueWallet</a>, <a href="#bdk">BDK</a>, <a href="#zeus">Zeus</a>, <a href="#bitboxapp">BitBoxApp</a>, <a href="#bitkit">Bitkit</a>, <a href="#nunchuk">Nunchuk</a>, <a href="#trezor-suite">Trezor Suite</a>, <a href="#liana">Liana</a>, <a href="#btcwallet">btcwallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
+</tr>
+<tr>
+<td>Electrum connection not opened with <code>server.version</code></td>
+<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a>, <a href="#liana">Liana</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
 <tr>
 <td>Transactions announced with <code>MSG_WITNESS_TX</code> in <code>inv</code>, which BIP144 reserves for <code>getdata</code> (neutrino)</td>
