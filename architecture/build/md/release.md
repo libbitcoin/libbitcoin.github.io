@@ -115,10 +115,10 @@ After the build, each builder:
 3. records the runner image, the Guix commit and any SDK versions in
    `toolchain.txt`, and hashes its files,
 4. uploads its files for the comparison. Builder a also uploads the build
-   and its symbols for signing, kept for one day.
+   for signing, and its symbols, kept for one day.
 
 Every build is compiled with debug information, and its symbols are
-published beside it:
+published beside it, unsigned:
 
 | Platform | Symbols | Linked to the binary by |
 | -------- | ------- | ----------------------- |
@@ -131,8 +131,8 @@ published beside it:
 Runs in the `release` environment, which holds the signing key and its
 passphrase as secrets, and does not start until a maintainer approves it.
 It downloads every build, imports the key into a temporary keyring, and
-writes a detached, armored signature beside each build and symbols file
-(`<file>.asc`). It then deletes the key and the keyring, imports the
+writes a detached, armored signature beside each build
+(`<build>.asc`). Symbols are not signed. It then deletes the key and the keyring, imports the
 public key, and fails unless every signature verifies as a good
 signature. The builds, symbols and signatures are uploaded as one artifact.
 

@@ -725,10 +725,10 @@ Windows builds end in <code>.exe</code>.</p>
 <li>records the runner image, the Guix commit and any SDK versions in
    <code>toolchain.txt</code>, and hashes its files,</li>
 <li>uploads its files for the comparison. Builder a also uploads the build
-   and its symbols for signing, kept for one day.</li>
+   for signing, and its symbols, kept for one day.</li>
 </ol>
 <p>Every build is compiled with debug information, and its symbols are
-published beside it:</p>
+published beside it, unsigned:</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -759,8 +759,8 @@ published beside it:</p>
 <p>Runs in the <code>release</code> environment, which holds the signing key and its
 passphrase as secrets, and does not start until a maintainer approves it.
 It downloads every build, imports the key into a temporary keyring, and
-writes a detached, armored signature beside each build and symbols file
-(<code>&lt;file&gt;.asc</code>). It then deletes the key and the keyring, imports the
+writes a detached, armored signature beside each build
+(<code>&lt;build&gt;.asc</code>). Symbols are not signed. It then deletes the key and the keyring, imports the
 public key, and fails unless every signature verifies as a good
 signature. The builds, symbols and signatures are uploaded as one artifact.</p>
 <h3 id="24-publish">2.4 publish<a class="anchor" href="#24-publish" aria-label="Link to this section">#</a></h3>
