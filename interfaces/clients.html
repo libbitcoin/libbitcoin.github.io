@@ -418,11 +418,8 @@ and how it fares on each.</p>
 <p>Results are for the <code>bs</code> master branch on the date given, on mainnet.
 Each client links to its notes (§3).
 All known incompatibilities are a result of client protocol
-non-compliance, with two exceptions: <a href="#phoenix">Phoenix</a> is limited to
-TLS 1.2, which <code>bs</code> does not support for security reasons, and <code>bs</code>
-negotiates a <code>server.version</code> without a protocol version at its
-configured minimum instead of the specified 1.4, which affects
-<a href="#stack-wallet">Stack Wallet</a>.</p>
+non-compliance, with one exception: <a href="#phoenix">Phoenix</a> is limited to
+TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -448,7 +445,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>1.24.8</td>
 <td><span class="nw">2026-11-30</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -523,7 +520,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>3.1.1</td>
 <td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: LDK Node does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -553,7 +550,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>5.8.0</td>
 <td><span class="nw">2026-12-05</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: GDK does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -718,7 +715,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>0.7.1</td>
 <td><span class="nw">2026-12-01</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: does not negotiate the protocol version; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"><span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span></td>
@@ -868,7 +865,7 @@ configured minimum instead of the specified 1.4, which affects
 <td>2.7.5</td>
 <td><span class="nw">2026-12-01</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="configurable" title="Configurable: opens with server.version without a protocol version, which bs negotiates at its minimum instead of 1.4; set electrum.protocol_minimum = 1.4">✔</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -925,7 +922,7 @@ configured minimum instead of the specified 1.4, which affects
 </tbody>
 </table></div>
 <h2 id="2-notes">2. Notes<a class="anchor" href="#2-notes" aria-label="Link to this section">#</a></h2>
-<p>Five faults recur across clients and have to be fixed in the clients.
+<p>Four faults recur across clients and have to be fixed in the clients.
 Each has a tracker issue that links the reports made to each client:</p>
 <div class="scroller"><table>
 <thead>
@@ -952,11 +949,6 @@ Each has a tracker issue that links the reports made to each client:</p>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1254">libbitcoin-server#1254</a></td>
 </tr>
 <tr>
-<td>Electrum connection not opened with <code>server.version</code></td>
-<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a></td>
-<td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
-</tr>
-<tr>
 <td>Transactions announced with <code>MSG_WITNESS_TX</code> in <code>inv</code>, which BIP144 reserves for <code>getdata</code> (neutrino)</td>
 <td><a href="#blixt">Blixt</a>, <a href="#lnd">lnd</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-node/issues/1301">libbitcoin-node#1301</a></td>
@@ -964,8 +956,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tbody>
 </table></div>
 <h3 id="alby-hub">Alby Hub<a class="anchor" href="#alby-hub" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum with
-<code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over bitcoind JSON-RPC, Esplora, and Electrum.</p>
 <p>Alby Hub 1.24.8 for Linux, with its built-in LDK Node, ran on regtest
 with <code>bs</code> as its only chain source. Bitcoin Core mined, and an lnd node
 was the channel peer. On each source, Alby Hub received a payment
@@ -977,8 +968,9 @@ back on-chain.</p>
 the source. Over Electrum, LDK Node does not negotiate the protocol
 version, as in <a href="#bitkit">Bitkit</a>
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
-and Alby Hub did not start; with <code>electrum.protocol_minimum = 1.4</code> every
-step worked.</p>
+and with a protocol minimum of 1.0, the earlier default, Alby Hub did
+not start. With <code>electrum.protocol_minimum = 1.4</code>, the default since
+<a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>, every step worked.</p>
 <p>Over Esplora every step worked. LDK Node checks each confirmed channel
 transaction with <code>GET /block/:hash/status</code> and requires the block height
 in the reply, which <code>bs</code> sends.</p>
@@ -1092,7 +1084,7 @@ to Bitcoin Core over P2P: 15 of 15 decisions identical. Reorganization
 tests against Bitcoin Core on regtest (depths 1 to 1000, ties, double
 spends, restarts mid-reorganization): 35 of 35 passed.</p>
 <h3 id="bitkit">Bitkit<a class="anchor" href="#bitkit" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over Electrum.</p>
 <p>Bitkit's wallet is an embedded LDK Node (Synonym's build 0.7.0-rc.83),
 which reads the chain only from an Electrum server set in the app.
 Bitkit 3.1.1 for Android ran in an emulator with <code>bs</code> as that server,
@@ -1102,8 +1094,9 @@ checks the genesis hash from <code>server.features</code>, which passes. LDK Nod
 then connects with <code>rust-electrum-client</code> 0.24.1, which never
 negotiates the protocol version with <code>server.version</code>, and then relies
 on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-so <code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
+configured minimum, 1.4 by default since <a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>.
+At 1.0, the earlier default and the version that had no negotiation,
+<code>bs</code> returns headers from <code>blockchain.headers.subscribe</code> in the 1.0
 format. LDK Node drops each connection after that reply, and the app
 reports the server as disconnected. LDK Node's current code uses version 0.25 of that library,
 which negotiates the version on connect (see
@@ -1162,7 +1155,7 @@ payment went out within seconds and confirmed.</p>
 <p>Blixt's default fee estimate URL (<code>nodes.lightning.computer</code>) served a
 certificate for another host, as in <a href="#zeus">Zeus</a>.</p>
 <h3 id="blockstream-app">Blockstream app<a class="anchor" href="#blockstream-app" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over Electrum.</p>
 <p>The app's single-sig wallets read the chain over Electrum through its
 wallet library, GDK. Its multisig wallets also require Blockstream's own
 server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
@@ -1170,9 +1163,10 @@ server, so they were not tested. GDK 0.78.2, the library of app 3.7.0
 test mnemonic, and app 5.8.0 for Android was run with real coins. GDK
 never negotiates the protocol version with <code>server.version</code>, and then
 relies on 1.4 behaviour. A connection that does not negotiate gets the
-configured minimum, by default 1.0, the version that had no negotiation,
-where <code>server.ping</code> and the script hash methods are unknown, so GDK
-reports the server as down. GDK uses
+configured minimum, 1.4 by default since <a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>.
+At 1.0, the earlier default and the version that had no negotiation,
+<code>server.ping</code> and the script hash methods are unknown, so GDK reports
+the server as down. GDK uses
 <code>rust-electrum-client</code> 0.24.2, and version 0.25.0 of that library
 negotiates the version on connect
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>).
@@ -1434,7 +1428,7 @@ no transactions on any Esplora server. <strong>Bitcoind JSON-RPC:</strong> requi
 wallet methods (<code>createwallet</code>, <code>importdescriptors</code>, <code>listwallets</code>).</p>
 <h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
-Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+Electrum.</p>
 <p>LDK Node is the Lightning node library built into <a href="#alby-hub">Alby Hub</a>,
 <a href="#bitkit">Bitkit</a> and <a href="#zeus">Zeus</a>. Release 0.7.1 from crates.io ran on
 regtest with <code>bs</code> as its only chain source, in the same test as Alby
@@ -1451,8 +1445,9 @@ REST interface has none, while <code>bs</code> requires a configured
 credential is configured.</p>
 <p>Over Electrum, LDK Node does not negotiate the protocol version
 (<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
-and it cannot sync with <code>bs</code> defaults, as in Alby Hub and Bitkit. With
-<code>electrum.protocol_minimum = 1.4</code> it works.</p>
+and with a protocol minimum of 1.0, the earlier default, it cannot sync,
+as in Alby Hub and Bitkit. With <code>electrum.protocol_minimum = 1.4</code>, the
+default since <a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>, it works.</p>
 <h3 id="liana">Liana<a class="anchor" href="#liana" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Electrum. Its bitcoind mode needs a node wallet.</p>
 <p>Tested with Liana 16.0, its daemon <code>lianad</code> and <code>liana-cli</code>, on regtest,
@@ -1684,21 +1679,22 @@ sync time grows with the round trip time to the server. In Core mode
 Specter keeps its wallets in the node, which requires bitcoind's wallet
 methods.</p>
 <h3 id="stack-wallet">Stack Wallet<a class="anchor" href="#stack-wallet" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum with <code>electrum.protocol_minimum = 1.4</code>.</p>
+<p><strong>Status:</strong> works over Electrum.</p>
 <p>Stack Wallet 2.7.5 for Linux ran on mainnet against <code>bs</code>, restoring the
 public BIP39 test wallet ("abandon … about"); its Android app uses the
 same Electrum code. Stack Wallet opens each connection with
 <code>server.version</code> without arguments. The protocol defines that call as
 <code>server.version(client_name="", protocol_version="1.4")</code>, so the request
 asks for 1.4. <code>bs</code> negotiates a missing protocol version at
-<code>electrum.protocol_minimum</code>, 1.0 by default, rejects the wallet's
-<code>blockchain.scripthash.get_history</code> requests at 1.0, and the restore
+<code>electrum.protocol_minimum</code>. At 1.0, the earlier default, it rejects the
+wallet's <code>blockchain.scripthash.get_history</code> requests, and the restore
 fails with "JSON-RPC error 1: bad_request".</p>
 <p>With the request's arguments supplied as <code>["", "1.4"]</code>, the restore
 completed without errors, and the balance and transaction history were
 identical to those from Stack Wallet's own server. With
-<code>electrum.protocol_minimum = 1.4</code>, <code>bs</code> negotiates the request without
-arguments at 1.4.</p>
+<code>electrum.protocol_minimum = 1.4</code>, the default since
+<a href="https://github.com/libbitcoin/libbitcoin-server/pull/1285">libbitcoin-server#1285</a>, <code>bs</code> negotiates
+the request without arguments at 1.4.</p>
 <h3 id="trezor-suite">Trezor Suite<a class="anchor" href="#trezor-suite" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>Tested with the Suite desktop app, which alone takes a custom Electrum
