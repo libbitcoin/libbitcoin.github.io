@@ -93,3 +93,22 @@ bind = 192.168.0.10:8280
 connections = 10
 credential = user:password
 ```
+
+## Behind a router
+
+`bs` does not open ports on a router. Unlike `bitcoind`, it has no UPnP
+or NAT-PMP to map its P2P port. Behind NAT the node connects out to
+peers without configuration, but accepts inbound peers only once the
+router forwards the P2P port to it. Peers learn its address only from
+`inbound.self`, its public address:
+
+```ini
+[inbound]
+bind = 0.0.0.0:8333
+self = <public IP address>
+```
+
+`self` takes the `bind` port unless it gives one, so a router that
+forwards from another public port is written
+`self = <public IP address>:<port>`. A service that clients reach from
+outside needs the same forwarding of its port.

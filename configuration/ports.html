@@ -568,6 +568,20 @@ bind = 192.168.0.10:8280
 connections = 10
 credential = user:password
 </code></pre>
+<h2 id="behind-a-router">Behind a router<a class="anchor" href="#behind-a-router" aria-label="Link to this section">#</a></h2>
+<p><code>bs</code> does not open ports on a router. Unlike <code>bitcoind</code>, it has no UPnP
+or NAT-PMP to map its P2P port. Behind NAT the node connects out to
+peers without configuration, but accepts inbound peers only once the
+router forwards the P2P port to it. Peers learn its address only from
+<code>inbound.self</code>, its public address:</p>
+<pre><code class="language-ini"><span class="section">[inbound]</span>
+bind = 0.0.0.0:8333
+self = &lt;public IP address&gt;
+</code></pre>
+<p><code>self</code> takes the <code>bind</code> port unless it gives one, so a router that
+forwards from another public port is written
+<code>self = &lt;public IP address&gt;:&lt;port&gt;</code>. A service that clients reach from
+outside needs the same forwarding of its port.</p>
   </article>
 
   <nav class="pager"><a href="setups.html">&larr; Common Setups</a><a href="public.html">Community Servers &rarr;</a></nav>
