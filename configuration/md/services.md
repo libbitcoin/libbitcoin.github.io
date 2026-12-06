@@ -239,7 +239,8 @@ matches and the Electrum outpoint status notification. The replies of
 Electrum `blockchain.outpoint.get_status` and
 `blockchain.outpoint.subscribe` follow the settings, as does the
 Electrum scripthash status, the hash of the address history the client
-reads.
+reads. Electrum `blockchain.transaction.get` serves an unconfirmed
+transaction only when the settings present it.
 
 `[native]` and `[admin]` have no such settings. Each request selects
 with its `conflicts` and `balance` options, and `conflicts` there

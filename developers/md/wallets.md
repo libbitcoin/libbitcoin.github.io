@@ -38,12 +38,21 @@ not written to expect them.
 `bs` keeps every transaction it has seen that meets its fee rate policy
 and can still be mined in a future block. Transactions that conflict
 cannot all confirm, but until a block decides, each is a valid
-candidate. With `conflicts = true` each is reported, in address history
-and in pool listings, and by default one outcome of each conflict is
-reported, the one the node's own block template takes. Notifications
-report each, such as every spender of a coin. When a block confirms one,
-every transaction that conflicts with it can no longer confirm and
-leaves the wallet-facing answers.
+candidate. By default its services present one outcome of each
+conflict: address history and balances take the outcome the `balance`
+setting selects, and answers with no address, such as pool listings,
+take the outcome the node's own block template takes. With
+`conflicts = true` they present every candidate. Electrum
+`blockchain.transaction.get` serves an unconfirmed transaction only when
+it is presented. Notifications such as ZMQ and the Electrum outpoint
+notification report every candidate, whatever the settings. When a
+block confirms one, every transaction that conflicts with it can no
+longer confirm and leaves the wallet-facing answers.
+
+So a wallet behind `bs` with its default settings is not shown a
+conflict in its history. It can still hold one: from another server, or
+from an earlier answer, since the outcome a server presents can change
+before a block decides.
 
 ### 1.2 Conflicts are not just pairs
 
@@ -120,6 +129,8 @@ selects: Electrum `blockchain.scripthash.get_balance` reports it in
 outcome the node's own block template takes, a predicted outcome;
 `pessimistic` is the worst outcome and `optimistic` the best. A wallet
 that takes its balance from these calls gets that choice already made.
+With `conflicts = false`, the default, address history takes the same
+outcome, so the history a wallet reads adds up to the balance it reads.
 
 These answers are per script. The expected outcome is the same for
 every script, so at any one moment the balances of a wallet's addresses
@@ -163,12 +174,23 @@ independent payments.
 - **Show the expected outcome.** List the transactions the wallet
   expects to confirm, and put the rest behind a toggle or detail view.
 
+With `conflicts = false`, the default, `bs` makes this choice itself:
+address history lists only the outcome its `balance` setting selects.
+With `conflicts = true` it lists every candidate, and the wallet marks
+or groups them.
+
 ### 1.8 When a block decides
 
 Once a transaction confirms, everything that conflicts with it can no
 longer confirm, and `bs` stops including those transactions in history,
 pool listings and balances. The same applies to anything that spends
 their outputs.
+
+The same happens before a block decides, when the outcome `bs`
+presents changes. A replacement that takes the place of a transaction
+in the presented outcome also takes its place in history. An Electrum
+scripthash subscription is notified whenever the history changes,
+including when it empties, with a null status.
 
 A wallet that caches transactions locally needs to drop entries the
 server no longer reports. Kept forever, they stay in the balance and in
@@ -186,8 +208,9 @@ one unconfirmed incoming payment and no conflict.
 - **Watch the sender's coins.** Electrum
   [`blockchain.outpoint.subscribe`](../interfaces/electrum#blockchainoutpointsubscribe) (protocol
   1.7) on `bs` notifies every spender of a coin, conflicting ones
-  included. A wallet that subscribes to the inputs of an unconfirmed
-  incoming payment learns when a conflict appears.
+  included, whatever the settings. Its reply follows them. A wallet that
+  subscribes to the inputs of an unconfirmed incoming payment learns
+  when a conflict appears.
 
 ### 1.10 Summary
 

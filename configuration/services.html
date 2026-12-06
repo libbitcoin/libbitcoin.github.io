@@ -730,7 +730,8 @@ matches and the Electrum outpoint status notification. The replies of
 Electrum <code>blockchain.outpoint.get_status</code> and
 <code>blockchain.outpoint.subscribe</code> follow the settings, as does the
 Electrum scripthash status, the hash of the address history the client
-reads.</p>
+reads. Electrum <code>blockchain.transaction.get</code> serves an unconfirmed
+transaction only when the settings present it.</p>
 <p><code>[native]</code> and <code>[admin]</code> have no such settings. Each request selects
 with its <code>conflicts</code> and <code>balance</code> options, and <code>conflicts</code> there
 defaults to <code>true</code> (<a href="../interfaces/native.html#23-options">Native REST §2.3</a>).</p>
