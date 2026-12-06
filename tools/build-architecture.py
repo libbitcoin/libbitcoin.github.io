@@ -388,8 +388,8 @@ SECTIONS = {
     "proposals": {
         "title": "Proposals",
         "h1": "Proposals",
-        "description": "Proposals of the libbitcoin project: informal, BIP, RFC and others.",
-        "lede": "Proposals of the libbitcoin project: informal, BIP, RFC and others.",
+        "description": "Proposals of the libbitcoin project.",
+        "lede": "Proposals of the libbitcoin project.",
         "foot": "",
         "draft": True,
         "pages": [
