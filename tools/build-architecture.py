@@ -92,6 +92,7 @@ SITE_MENU = [
         ("developers/contributing.html", "Contributing"),
         ("developers/style.html", "Style Guide"),
         ("developers/testing.html", "Test Practices"),
+        ("proposals/index.html", "Proposals"),
         ("developers/wallets.html", "Wallets"),
     ]),
     ("About", [
