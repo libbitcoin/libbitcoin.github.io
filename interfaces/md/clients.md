@@ -39,7 +39,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-05</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
-| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
+| [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-12-06</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Floresta](#floresta) | Utreexo node | 0.10.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers; headers, blocks and v2 transport work">⊘</span> |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
@@ -48,7 +48,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [Liana](#liana) | Wallet | 16.0 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
 | [mempool](#mempool) | Explorer | 3.3.2 | <span class="nw">2026-11-21</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | |
-| [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
+| [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-12-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | | |
 | [Phoenix](#phoenix) | Lightning wallet | master | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial: the methods work, but Phoenix for Android requires TLS and its TLS client is limited to TLS 1.2; bs speaks only TLS 1.3">◑</span> | | | | | | | |
 | [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
@@ -552,10 +552,16 @@ transaction, counted in its balance
 With `bs` presenting one outcome of each conflict, the default, the
 same test showed the side of the higher fee once it arrived, 1.5 BTC,
 and a payment to an address of the other side no longer changed sides.
-Once that side confirmed, no local transaction remained. After one of
-four restarts the wallet showed the other side again, next to the child
-of the higher fee, 2.0 BTC: this came from its own stored history, as
-`bs` no longer reported the other side.
+Once that side confirmed, no local transaction remained. `bs` now also
+notifies the addresses of the side that loses a conflict, and answers
+`blockchain.transaction.get` for that side with an error, as for a
+transaction it does not have
+([libbitcoin-server#1303](https://github.com/libbitcoin/libbitcoin-server/issues/1303),
+[libbitcoin-server#1302](https://github.com/libbitcoin/libbitcoin-server/issues/1302)).
+In 49 restarts over four repeats the wallet always showed the side of
+the higher fee, 1.5 BTC. Before, its stored history brought the other
+side back after the first restart, next to the child of the higher fee,
+2.0 BTC.
 
 ### Fedimint
 
@@ -817,11 +823,16 @@ Once the replacements confirmed, the wallets were correct.
 With `bs` presenting one outcome of each conflict, the default, the
 same test with desktop 2.9.6 and with libnunchuk main showed only the
 replacements in the wallets restored from their seeds, with the correct
-balances, and send max spent one side. The receiving wallet, which had
-synced the payment before its fee was raised, still listed both and
-counted 0.6 BTC unconfirmed: `bs` reported only the replacement from
-then on, and Nunchuk keeps a pending transaction the server no longer
-reports.
+balances, and send max spent one side. The receiving wallet had synced
+the payment before its fee was raised. After a history update, Nunchuk
+requests each of its pending transactions with
+`blockchain.transaction.get` and drops one the server cannot return.
+`bs` now answers that request with an error for a replaced transaction
+([libbitcoin-server#1302](https://github.com/libbitcoin/libbitcoin-server/issues/1302)).
+With libnunchuk main the receiving wallet then dropped the original,
+counted 0.3 BTC unconfirmed and send max spent the replacement, as
+against Fulcrum. Desktop 2.9.6 keeps the original despite the error,
+and still listed both and counted 0.6 BTC.
 
 ### ord
 
