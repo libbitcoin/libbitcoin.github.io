@@ -384,6 +384,18 @@ SECTIONS = {
             ("index", "News"),
         ],
     },
+    "proposals": {
+        "title": "Proposals",
+        "h1": "Proposals",
+        "description": "Proposals of the libbitcoin project: informal, BIP, RFC and others.",
+        "lede": "Proposals of the libbitcoin project: informal, BIP, RFC and others.",
+        "foot": "",
+        "draft": True,
+        "pages": [
+            ("index", "Proposals"),
+            ("template", "Template"),
+        ],
+    },
     "security": {
         "title": "Vulnerability Reporting",
         "h1": "Vulnerability Reporting",
@@ -821,7 +833,7 @@ def render(key, name, md, guard, logo, mermaid_src):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(page_title)s</title>
 <meta name="description" content="%(description)s">
-<link rel="icon" type="image/svg+xml" href="%(root)sfavicon.svg">
+%(robots)s<link rel="icon" type="image/svg+xml" href="%(root)sfavicon.svg">
 <link rel="canonical" href="https://libbitcoin.org/%(key)s/%(name)s.html">
 %(guard)s
 <meta property="og:type" content="website">
@@ -1001,7 +1013,7 @@ document.querySelectorAll('.doc pre > code').forEach(function (code) {
 </html>
 """ % dict(page_title=page_title, description=description, name=name, guard=guard, logo=logo,
            style=STYLE, h1=h1, menu=menu(pages, name) if len(pages) > 1 else section_menu(body), body=body, pager=pager(pages, name),
-           mermaid=mermaid_src, mermaid_sri=' integrity="%s" crossorigin="anonymous"' % MERMAID_SRI if mermaid_src == MERMAID else "", key=key, root=root(key), site=site_menu(key, name), lede=section["lede"], top='\n    <div class="doc top">\n%s\n    </div>' % section["top"] if "top" in section else "", foot=foot)
+           mermaid=mermaid_src, mermaid_sri=' integrity="%s" crossorigin="anonymous"' % MERMAID_SRI if mermaid_src == MERMAID else "", key=key, root=root(key), site=site_menu(key, name), lede=section["lede"], robots='<meta name="robots" content="noindex">\n' if section.get("draft") else "", top='\n    <div class="doc top">\n%s\n    </div>' % section["top"] if "top" in section else "", foot=foot)
 
 
 def check_links(key, pages):
