@@ -638,7 +638,7 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td><a href="#electrum">Electrum</a></td>
 <td>Wallet</td>
 <td>4.8.4</td>
-<td><span class="nw">2026-12-05</span></td>
+<td><span class="nw">2026-12-06</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -773,7 +773,7 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td><a href="#nunchuk">Nunchuk</a></td>
 <td>Wallet</td>
 <td>2.9.6</td>
-<td><span class="nw">2026-12-05</span></td>
+<td><span class="nw">2026-12-06</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -1366,10 +1366,16 @@ transaction, counted in its balance
 <p>With <code>bs</code> presenting one outcome of each conflict, the default, the
 same test showed the side of the higher fee once it arrived, 1.5 BTC,
 and a payment to an address of the other side no longer changed sides.
-Once that side confirmed, no local transaction remained. After one of
-four restarts the wallet showed the other side again, next to the child
-of the higher fee, 2.0 BTC: this came from its own stored history, as
-<code>bs</code> no longer reported the other side.</p>
+Once that side confirmed, no local transaction remained. <code>bs</code> now also
+notifies the addresses of the side that loses a conflict, and answers
+<code>blockchain.transaction.get</code> for that side with an error, as for a
+transaction it does not have
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1303">libbitcoin-server#1303</a>,
+<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1302">libbitcoin-server#1302</a>).
+In 49 restarts over four repeats the wallet always showed the side of
+the higher fee, 1.5 BTC. Before, its stored history brought the other
+side back after the first restart, next to the child of the higher fee,
+2.0 BTC.</p>
 <h3 id="fedimint">Fedimint<a class="anchor" href="#fedimint" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over Esplora. Blocked on bitcoind JSON-RPC by chunked
 responses.</p>
@@ -1587,11 +1593,16 @@ Once the replacements confirmed, the wallets were correct.</p>
 <p>With <code>bs</code> presenting one outcome of each conflict, the default, the
 same test with desktop 2.9.6 and with libnunchuk main showed only the
 replacements in the wallets restored from their seeds, with the correct
-balances, and send max spent one side. The receiving wallet, which had
-synced the payment before its fee was raised, still listed both and
-counted 0.6 BTC unconfirmed: <code>bs</code> reported only the replacement from
-then on, and Nunchuk keeps a pending transaction the server no longer
-reports.</p>
+balances, and send max spent one side. The receiving wallet had synced
+the payment before its fee was raised. After a history update, Nunchuk
+requests each of its pending transactions with
+<code>blockchain.transaction.get</code> and drops one the server cannot return.
+<code>bs</code> now answers that request with an error for a replaced transaction
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1302">libbitcoin-server#1302</a>).
+With libnunchuk main the receiving wallet then dropped the original,
+counted 0.3 BTC unconfirmed and send max spent the replacement, as
+against Fulcrum. Desktop 2.9.6 keeps the original despite the error,
+and still listed both and counted 0.6 BTC.</p>
 <h3 id="ord">ord<a class="anchor" href="#ord" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> blocked on bitcoind JSON-RPC by chunked responses. <code>ord
 wallet</code> requires a node wallet.</p>
