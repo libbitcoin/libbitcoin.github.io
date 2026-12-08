@@ -439,12 +439,15 @@ btcd.
 While a payment and its replacement (Bitcoin Core `bumpfee`) were both
 unconfirmed, the wallet counted both, twice the amount received. It does
 the same on btcd: btcd sends the replacement and has no notification for
-the replaced transaction, and the wallet does not notice that both spend
-the same input, as the input is not its own. `bs` notifies both sides
-of a conflict by design, whatever `btcd.conflicts` (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+the replaced transaction, and the wallet, which records that both spend
+the same input, removes one only once the other confirms. `bs` notifies
+both sides of a conflict by design, whatever `btcd.conflicts` (see
+[Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[btcsuite/btcwallet#1595](https://github.com/btcsuite/btcwallet/issues/1595)).
 Once the replacement confirmed, the wallet was correct. A retest with the
-default settings gave the same result, on `bs` as on btcd.
+default settings gave the same result, on `bs` as on btcd, and so did
+btcwallet master (095f368).
 
 In SPV mode the wallet sees no unconfirmed transactions, and sending
 fails with "insufficient funds" while it shows a confirmed balance,
