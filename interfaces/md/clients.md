@@ -43,7 +43,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [Fedimint](#fedimint) | Federation | 0.13.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | <span class="works" title="Works">✔</span> | |
 | [Floresta](#floresta) | Utreexo node | 0.10.0 | <span class="nw">2026-12-01</span> | | | | | | | | | <span class="no" title="No: requires Utreexo proofs from its peers; headers, blocks and v2 transport work">⊘</span> |
 | [Fulcrum](#fulcrum) | Electrum server | 2.1.3 | <span class="nw">2026-10-16</span> | | | | <span class="blocked" title="Blocked: Fulcrum requires a Content-Length header, and bs sends chunked responses">☹</span> | | <span class="works" title="Works">✔</span> | | | |
-| [kassiber](#kassiber) | Accounting | 0.22.78 | <span class="nw">2026-11-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span> | | | | <span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span> | |
+| [kassiber](#kassiber) | Accounting | 1.0.0-alpha.3 | <span class="nw">2026-12-08</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | <span class="works" title="Works">✔</span> | |
 | [LDK Node](#ldk-node) | Lightning library | 0.7.1 | <span class="nw">2026-12-01</span> | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | <span class="works" title="Works">✔</span> | |
 | [Liana](#liana) | Wallet | 16.0 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [lnd](#lnd) | Lightning node | 0.21.8 | <span class="nw">2026-11-29</span> | | | | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="blocked" title="Blocked: neutrino announces transactions with MSG_WITNESS_TX in inv, which BIP144 reserves for getdata, so bs does not request them (lightninglabs/neutrino#384); syncing and receiving work">☹</span> |
@@ -51,7 +51,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [Nunchuk](#nunchuk) | Wallet | 2.9.6 | <span class="nw">2026-12-06</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core RPC mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [ord](#ord) | Index | 0.29.1 | <span class="nw">2026-11-29</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses">☹</span> | | | | | |
 | [Phoenix](#phoenix) | Lightning wallet | master | <span class="nw">2026-11-29</span> | | <span class="partial" title="Partial: the methods work, but Phoenix for Android requires TLS and its TLS client is limited to TLS 1.2; bs speaks only TLS 1.3">◑</span> | | | | | | | |
-| [SatSage](#satsage) | Wallet analysis | 1.0.2 | <span class="nw">2026-11-29</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
+| [SatSage](#satsage) | Wallet analysis | 1.0.3 | <span class="nw">2026-12-08</span> | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [Sparrow Wallet](#sparrow-wallet) | Wallet | 2.5.8 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | <span class="works" title="Works">✔</span> | | | | | | |
 | [Specter Desktop](#specter-desktop) | Wallet | 2.3.0 | <span class="nw">2026-11-16</span> | | <span class="works" title="Works">✔</span> | | <span class="no" title="No: Core mode keeps the wallet in the node and requires bitcoind wallet methods">⊘</span> | | | | | |
 | [Stack Wallet](#stack-wallet) | Wallet | 2.7.5 | <span class="nw">2026-12-01</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -439,12 +439,15 @@ btcd.
 While a payment and its replacement (Bitcoin Core `bumpfee`) were both
 unconfirmed, the wallet counted both, twice the amount received. It does
 the same on btcd: btcd sends the replacement and has no notification for
-the replaced transaction, and the wallet does not notice that both spend
-the same input, as the input is not its own. `bs` notifies both sides
-of a conflict by design, whatever `btcd.conflicts` (see [Electrum](#electrum),
-[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254)).
+the replaced transaction, and the wallet, which records that both spend
+the same input, removes one only once the other confirms. `bs` notifies
+both sides of a conflict by design, whatever `btcd.conflicts` (see
+[Electrum](#electrum),
+[libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254),
+[btcsuite/btcwallet#1595](https://github.com/btcsuite/btcwallet/issues/1595)).
 Once the replacement confirmed, the wallet was correct. A retest with the
-default settings gave the same result, on `bs` as on btcd.
+default settings gave the same result, on `bs` as on btcd, and so did
+btcwallet master (095f368).
 
 In SPV mode the wallet sees no unconfirmed transactions, and sending
 fails with "insufficient funds" while it shows a confirmed balance,
@@ -629,15 +632,20 @@ so Fulcrum is not needed in front of it.
 
 ### kassiber
 
-**Status:** works over Electrum. Esplora fails on a client fault, and
-bitcoind JSON-RPC needs a node wallet.
+**Status:** works over Electrum and Esplora. Bitcoind JSON-RPC needs a
+node wallet.
 
-**Electrum:** 436 of 436 transactions identical to a public Fulcrum
-server, with amounts, fees and timestamps. **Esplora:** a client fault.
-The client computes script hashes in Electrum byte order, reversed, for
-Esplora's `/scripthash/` paths, which take them unreversed, so it finds
-no transactions on any Esplora server. **Bitcoind JSON-RPC:** requires bitcoind
-wallet methods (`createwallet`, `importdescriptors`, `listwallets`).
+**Electrum** and **Esplora:** 458 of 458 transactions of an address, a
+BIP84 and a BIP86 wallet were identical to a public Fulcrum server, with
+amounts, fees and timestamps. Version 0.22.78 finds no transactions on
+any Esplora server, which is fixed in the 1.0 pre-release tested
+([kassiber#811](https://github.com/bitcoinaustria/kassiber/issues/811)).
+
+**Bitcoind JSON-RPC:** requires a wallet in the node. The watch-only
+wallets of `bs` exist only on the connection that created them, and
+kassiber imports descriptors on another. It also requires `importmulti`,
+`listsinceblock`, `listtransactions` and `gettransaction`, which `bs`
+does not implement.
 
 ### LDK Node
 
@@ -883,25 +891,27 @@ and was not tested. The app itself was not tested.
 **Status:** works.
 
 A tax and holding period analyzer for xpub wallets. Each interface was
-compared with a public Electrum server, for an address with 127 unspent
+compared with a public Electrum server, for an address with 131 unspent
 outputs and the history of a BIP84 wallet (300 addresses).
 
 **Native REST:** SatSage recognizes `bs` by `libbitcoin` in the
 `server.version` name and finds the address index in
 [`configuration`](native#configuration). The outputs of the address,
-their transactions and their previous outputs were identical, 127 of 127.
+their transactions and their previous outputs were identical, 131 of 131.
+Version 1.0.3 also asks for block times at `block/height/<height>/header`,
+which is `block/confirmed/<height>/header` on `bs`, and then gets them
+over Electrum.
 
-**Electrum:** the outputs and transactions of the address, 128 of 128,
-and the history of the wallet, 149 of 149 entries, were identical.
+**Electrum:** the outputs and transactions of the address, 131 of 131,
+and the history of the wallet, 150 of 150 entries, were identical.
 
-**Bitcoind JSON-RPC:** `scantxoutset` returned the same 127 outputs, from
+**Bitcoind JSON-RPC:** `scantxoutset` returned the same 131 outputs, from
 the address index, and `getrawtransaction` the same transactions.
 
 **P2P:** SatSage scans client filters and fetches the matching blocks
-from `bs` as its only peer. The scan was stopped after the newest blocks
-and the first 16,000 blocks from the SegWit height. Each of the 7 outputs
-it found is on the public server, and its one false positive was
-discarded.
+from `bs` as its only peer. The newest 2,016 blocks and the first 15,000
+from the SegWit height were compared. The scan found the 6 outputs the
+public server has there, and discarded its two false positives.
 
 Its import of xpubs from a node wallet (`listdescriptors`) requires a
 node wallet.
@@ -1072,8 +1082,9 @@ as unreachable, as `bs` does on a local network.
 
 Some clients keep their wallet in the node, and call bitcoind's wallet
 methods to create it, import descriptors or addresses, list and lock
-unspent outputs, fund, sign and send. `bs` does not implement the
-wallet methods (see [bitcoind JSON-RPC](bitcoind-rpc#11-methods-not-served)), and
+unspent outputs, fund, sign and send. `bs` implements only some of them,
+for watch-only wallets that exist only on the connection that created
+them (see [bitcoind JSON-RPC](bitcoind-rpc#11-methods-not-served)), and
 these clients have no other backend, so they cannot be run on `bs`:
 
 | Client | Kind | Wallet methods required |
