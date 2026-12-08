@@ -698,16 +698,16 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <tr>
 <td><a href="#kassiber">kassiber</a></td>
 <td>Accounting</td>
-<td>0.22.78</td>
-<td><span class="nw">2026-11-06</span></td>
+<td>1.0.0-alpha.3</td>
+<td><span class="nw">2026-12-08</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="no" title="No: requires bitcoind wallet methods (createwallet, importdescriptors, listwallets)">⊘</span></td>
+<td style="text-align: center;"><span class="no" title="No: keeps the wallet in the node and requires bitcoind wallet methods">⊘</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked: the client sends script hashes in reversed (Electrum) byte order (kassiber#811)">☹</span></td>
+<td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
 </tr>
 <tr>
@@ -818,8 +818,8 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <tr>
 <td><a href="#satsage">SatSage</a></td>
 <td>Wallet analysis</td>
-<td>1.0.2</td>
-<td><span class="nw">2026-11-29</span></td>
+<td>1.0.3</td>
+<td><span class="nw">2026-12-08</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"><span class="works" title="Works">✔</span></td>
 <td style="text-align: center;"></td>
@@ -1433,14 +1433,18 @@ indexed half of mainnet (to height 483,000) at about 9 blocks a second,
 with ZMQ block notifications. <code>bs</code> serves the Electrum interface itself,
 so Fulcrum is not needed in front of it.</p>
 <h3 id="kassiber">kassiber<a class="anchor" href="#kassiber" aria-label="Link to this section">#</a></h3>
-<p><strong>Status:</strong> works over Electrum. Esplora fails on a client fault, and
-bitcoind JSON-RPC needs a node wallet.</p>
-<p><strong>Electrum:</strong> 436 of 436 transactions identical to a public Fulcrum
-server, with amounts, fees and timestamps. <strong>Esplora:</strong> a client fault.
-The client computes script hashes in Electrum byte order, reversed, for
-Esplora's <code>/scripthash/</code> paths, which take them unreversed, so it finds
-no transactions on any Esplora server. <strong>Bitcoind JSON-RPC:</strong> requires bitcoind
-wallet methods (<code>createwallet</code>, <code>importdescriptors</code>, <code>listwallets</code>).</p>
+<p><strong>Status:</strong> works over Electrum and Esplora. Bitcoind JSON-RPC needs a
+node wallet.</p>
+<p><strong>Electrum</strong> and <strong>Esplora:</strong> 458 of 458 transactions of an address, a
+BIP84 and a BIP86 wallet were identical to a public Fulcrum server, with
+amounts, fees and timestamps. Version 0.22.78 finds no transactions on
+any Esplora server, which is fixed in the 1.0 pre-release tested
+(<a href="https://github.com/bitcoinaustria/kassiber/issues/811">kassiber#811</a>).</p>
+<p><strong>Bitcoind JSON-RPC:</strong> requires a wallet in the node. The watch-only
+wallets of <code>bs</code> exist only on the connection that created them, and
+kassiber imports descriptors on another. It also requires <code>importmulti</code>,
+<code>listsinceblock</code>, <code>listtransactions</code> and <code>gettransaction</code>, which <code>bs</code>
+does not implement.</p>
 <h3 id="ldk-node">LDK Node<a class="anchor" href="#ldk-node" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works over bitcoind JSON-RPC, bitcoind REST, Esplora, and
 Electrum.</p>
@@ -1646,21 +1650,23 @@ and was not tested. The app itself was not tested.</p>
 <h3 id="satsage">SatSage<a class="anchor" href="#satsage" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works.</p>
 <p>A tax and holding period analyzer for xpub wallets. Each interface was
-compared with a public Electrum server, for an address with 127 unspent
+compared with a public Electrum server, for an address with 131 unspent
 outputs and the history of a BIP84 wallet (300 addresses).</p>
 <p><strong>Native REST:</strong> SatSage recognizes <code>bs</code> by <code>libbitcoin</code> in the
 <code>server.version</code> name and finds the address index in
 <a href="native.html#configuration"><code>configuration</code></a>. The outputs of the address,
-their transactions and their previous outputs were identical, 127 of 127.</p>
-<p><strong>Electrum:</strong> the outputs and transactions of the address, 128 of 128,
-and the history of the wallet, 149 of 149 entries, were identical.</p>
-<p><strong>Bitcoind JSON-RPC:</strong> <code>scantxoutset</code> returned the same 127 outputs, from
+their transactions and their previous outputs were identical, 131 of 131.
+Version 1.0.3 also asks for block times at <code>block/height/&lt;height&gt;/header</code>,
+which is <code>block/confirmed/&lt;height&gt;/header</code> on <code>bs</code>, and then gets them
+over Electrum.</p>
+<p><strong>Electrum:</strong> the outputs and transactions of the address, 131 of 131,
+and the history of the wallet, 150 of 150 entries, were identical.</p>
+<p><strong>Bitcoind JSON-RPC:</strong> <code>scantxoutset</code> returned the same 131 outputs, from
 the address index, and <code>getrawtransaction</code> the same transactions.</p>
 <p><strong>P2P:</strong> SatSage scans client filters and fetches the matching blocks
-from <code>bs</code> as its only peer. The scan was stopped after the newest blocks
-and the first 16,000 blocks from the SegWit height. Each of the 7 outputs
-it found is on the public server, and its one false positive was
-discarded.</p>
+from <code>bs</code> as its only peer. The newest 2,016 blocks and the first 15,000
+from the SegWit height were compared. The scan found the 6 outputs the
+public server has there, and discarded its two false positives.</p>
 <p>Its import of xpubs from a node wallet (<code>listdescriptors</code>) requires a
 node wallet.</p>
 <h3 id="sparrow-wallet">Sparrow Wallet<a class="anchor" href="#sparrow-wallet" aria-label="Link to this section">#</a></h3>
@@ -1798,8 +1804,9 @@ as unreachable, as <code>bs</code> does on a local network.</p>
 <h3 id="node-wallet-clients">Node wallet clients<a class="anchor" href="#node-wallet-clients" aria-label="Link to this section">#</a></h3>
 <p>Some clients keep their wallet in the node, and call bitcoind's wallet
 methods to create it, import descriptors or addresses, list and lock
-unspent outputs, fund, sign and send. <code>bs</code> does not implement the
-wallet methods (see <a href="bitcoind-rpc.html#11-methods-not-served">bitcoind JSON-RPC</a>), and
+unspent outputs, fund, sign and send. <code>bs</code> implements only some of them,
+for watch-only wallets that exist only on the connection that created
+them (see <a href="bitcoind-rpc.html#11-methods-not-served">bitcoind JSON-RPC</a>), and
 these clients have no other backend, so they cannot be run on <code>bs</code>:</p>
 <div class="scroller"><table>
 <thead>
