@@ -384,8 +384,8 @@ offsets, with no JSON or hex to parse. Its reference implementation is a
 daemon beside Bitcoin Core, which reaches the node over IPC. <code>bs</code> serves
 the protocol itself, from the <code>[stratum_sl]</code> service, as a solo pool:
 each job is a template of the next block from the <code>bs</code> transaction pool,
-its coinbase pays the address in the miner's user identity (or the
-configured one, or outputs of the miner's own), and a share that meets the network target is submitted
+its coinbase pays the configured address (or outputs of the miner's
+own), and a share that meets the network target is submitted
 as a block.</p>
 <p>Each connection is detected from its first bytes, so its transports share
 one port, and their secure forms share another:</p>
@@ -416,19 +416,18 @@ and 4332, are not used, so a miner is given the host and port 9080 (or
 9043 for TLS).</p>
 <h2 id="1-setup">1. Setup<a class="anchor" href="#1-setup" aria-label="Link to this section">#</a></h2>
 <p>The service is disabled by default. Bind an address, allow connections,
-and optionally set the payout address:</p>
+and set the payout address:</p>
 <pre><code class="language-ini"><span class="section">[stratum_sl]</span>
 bind = 0.0.0.0:9080
 connections = 10
 payout_address = bc1q...
 </code></pre>
-<p>Without <code>payout_address</code>, the user identity of the registration is the
-payout: the miner registers as <code>&lt;address&gt;</code> or <code>&lt;address&gt;.&lt;worker&gt;</code>, the
-address being the identity up to its first dot. It may be P2PKH, P2SH,
-P2WPKH, P2WSH or P2TR, of at most a 34 byte output script, on the node's
-network. With <code>payout_address</code>, every block pays that address, and user
-identities are free. With <code>miner_outputs</code>, the miner pays itself
-(<a href="#open-coinbase">Open coinbase</a>), and user identities are also free.</p>
+<p>Every block pays <code>payout_address</code>. It may be P2PKH, P2SH, P2WPKH, P2WSH
+or P2TR, of at most a 34 byte output script, on the node's network, and
+without it startup fails with an invalid configuration. With
+<code>miner_outputs</code>, the miner pays itself (<a href="#open-coinbase">Open coinbase</a>),
+and <code>payout_address</code> is not used. The user identity of a registration,
+up to 64 bytes, names its worker.</p>
 <p>As with the other services, connections are refused until the chain is
 current (<a href="../configuration/services.html#until-current">Service Settings</a>).
 <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path</code>
@@ -445,7 +444,7 @@ current (<a href="../configuration/services.html#until-current">Service Settings
 <tr>
 <td><code>stratum_sl.payout_address</code></td>
 <td>empty</td>
-<td>Address paid by the coinbase; empty, the user identity</td>
+<td>Address paid by the coinbase, required without <code>miner_outputs</code></td>
 </tr>
 <tr>
 <td><code>stratum_sl.check_blocks</code></td>
@@ -612,9 +611,8 @@ nominal hash rate. It is sent once, first.</p>
 node's network and the session's extranonce prefix. It is sent once the
 first job is ready, followed by <code>SetTarget</code> and that job.</p>
 <p>A registration is rejected, and the connection closed, with
-<code>invalid-identity</code> if the user identity is not such an address and
-neither <code>payout_address</code> nor <code>miner_outputs</code> is configured, or <code>extranonce-exhausted</code> if no prefix
-is free.</p>
+<code>invalid-identity</code> if the user identity exceeds 64 bytes, or
+<code>extranonce-exhausted</code> if no prefix is free.</p>
 <h3 id="settarget">SetTarget<a class="anchor" href="#settarget" aria-label="Link to this section">#</a></h3>
 <p>Sets the target of the shares the session submits: the session's
 difficulty, bounded by that of the block. It is sent before the first
@@ -700,9 +698,9 @@ WS, as "Stratum local", at the URL given by <code>stratum_sl.advertise</code>.</
 roll only the nonce: the session's extranonce is assigned whole, the
 version rolling mask is zero, and the coinbase stays closed
 (<a href="../configuration/signet.html#mining">Signet mining</a>).</p>
-<p>The session appears in the admin <a href="admin.html#mining"><code>mining</code></a> registry as
-service <code>stratum_sl</code>, channel 1 of its connection, with the user agent
-as <code>client</code> and the user identity as its worker.</p>
+<p>The session is a rig of the mining pool, shown by the admin
+<a href="admin.html#mining"><code>mining</code></a> method as service <code>stratum_sl</code>, with the user
+agent as <code>client</code> and the user identity as its worker.</p>
   </article>
 
   <nav class="pager"><a href="stratum-v2.html">&larr; Stratum v2</a><a href="clients.html">Client Compatibility &rarr;</a></nav>

@@ -8,8 +8,8 @@ offsets, with no JSON or hex to parse. Its reference implementation is a
 daemon beside Bitcoin Core, which reaches the node over IPC. `bs` serves
 the protocol itself, from the `[stratum_sl]` service, as a solo pool:
 each job is a template of the next block from the `bs` transaction pool,
-its coinbase pays the address in the miner's user identity (or the
-configured one, or outputs of the miner's own), and a share that meets the network target is submitted
+its coinbase pays the configured address (or outputs of the miner's
+own), and a share that meets the network target is submitted
 as a block.
 
 Each connection is detected from its first bytes, so its transports share
@@ -28,7 +28,7 @@ and 4332, are not used, so a miner is given the host and port 9080 (or
 ## 1. Setup
 
 The service is disabled by default. Bind an address, allow connections,
-and optionally set the payout address:
+and set the payout address:
 
 ```ini
 [stratum_sl]
@@ -37,13 +37,12 @@ connections = 10
 payout_address = bc1q...
 ```
 
-Without `payout_address`, the user identity of the registration is the
-payout: the miner registers as `<address>` or `<address>.<worker>`, the
-address being the identity up to its first dot. It may be P2PKH, P2SH,
-P2WPKH, P2WSH or P2TR, of at most a 34 byte output script, on the node's
-network. With `payout_address`, every block pays that address, and user
-identities are free. With `miner_outputs`, the miner pays itself
-([Open coinbase](#open-coinbase)), and user identities are also free.
+Every block pays `payout_address`. It may be P2PKH, P2SH, P2WPKH, P2WSH
+or P2TR, of at most a 34 byte output script, on the node's network, and
+without it startup fails with an invalid configuration. With
+`miner_outputs`, the miner pays itself ([Open coinbase](#open-coinbase)),
+and `payout_address` is not used. The user identity of a registration,
+up to 64 bytes, names its worker.
 
 As with the other services, connections are refused until the chain is
 current ([Service Settings](../configuration/services#until-current)).
@@ -52,7 +51,7 @@ current ([Service Settings](../configuration/services#until-current)).
 
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
-| `stratum_sl.payout_address` | empty | Address paid by the coinbase; empty, the user identity |
+| `stratum_sl.payout_address` | empty | Address paid by the coinbase, required without `miner_outputs` |
 | `stratum_sl.check_blocks` | false | Validate found blocks; false, organize them as a milestone |
 | `stratum_sl.coinbase_tag` | empty | Text carried by the coinbase input script (at most 75 bytes) |
 | `stratum_sl.extranonce_prefix_size` | 4 | Coinbase extranonce bytes assigned to each session (at least 4) |
@@ -149,9 +148,8 @@ node's network and the session's extranonce prefix. It is sent once the
 first job is ready, followed by `SetTarget` and that job.
 
 A registration is rejected, and the connection closed, with
-`invalid-identity` if the user identity is not such an address and
-neither `payout_address` nor `miner_outputs` is configured, or `extranonce-exhausted` if no prefix
-is free.
+`invalid-identity` if the user identity exceeds 64 bytes, or
+`extranonce-exhausted` if no prefix is free.
 
 ### SetTarget
 
@@ -217,6 +215,6 @@ roll only the nonce: the session's extranonce is assigned whole, the
 version rolling mask is zero, and the coinbase stays closed
 ([Signet mining](../configuration/signet#mining)).
 
-The session appears in the admin [`mining`](admin#mining) registry as
-service `stratum_sl`, channel 1 of its connection, with the user agent
-as `client` and the user identity as its worker.
+The session is a rig of the mining pool, shown by the admin
+[`mining`](admin#mining) method as service `stratum_sl`, with the user
+agent as `client` and the user identity as its worker.
