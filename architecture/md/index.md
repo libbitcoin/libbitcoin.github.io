@@ -152,7 +152,7 @@ burial heights, checkpoints and BIP9 deployments are all settings of
 switched and deployed independently. See
 [Activation](system/chain#43-activation), and the
 [`[forks]`](../configuration/reference#5-forks) and
-[`[bitcoin]`](../configuration/reference#4-bitcoin) settings.
+[`[bitcoin]`](../configuration/reference#4-bitcoin-and-signet) settings.
 
 ### 5.3 P2P
 

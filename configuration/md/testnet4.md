@@ -71,8 +71,7 @@ witness_prefix = tb
 bind = 0.0.0.0:48333
 
 [outbound]
-seed = carmine.libbitcoin.net:48333
-seed = wormer.libbitcoin.net:48333
+seed = testnet4.libbitcoin.net:48333
 seed = seed.testnet4.bitcoin.sprovoost.nl:48333
 seed = seed.testnet4.wiz.biz:48333
 connect_batch_size = 10
@@ -135,18 +134,14 @@ buckets = 150001
 
 ## Configuration
 
-A configuration file is needed only to change a default. Network
-operation needs none, but the block explorer is off by default. The
-admin console is served locally by default, on port 48080. This
-recommended file serves the block explorer locally:
+A configuration file is needed only to change a default, and network
+operation needs none. The admin console and the block explorer are served
+locally by default, on ports 48080 and 48180. This file selects the
+network:
 
 ```ini
 [bitcoin]
 network = testnet4
-
-[native]
-bind = 127.0.0.1
-connections = 10
 ```
 
 Save it as `testnet4.cfg` and start the node with it:

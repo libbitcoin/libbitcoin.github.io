@@ -49,11 +49,6 @@ bip34_activation_sample = 0
 bip34_activation_threshold = 0
 bip34_enforcement_threshold = 0
 bip34_freeze = 0
-bip54_coinbase_start = 4294967295
-bip54_sigops_start = 4294967295
-bip54_timespan_start = 4294967295
-bip54_timewarp_start = 4294967295
-bip54_txsize_start = 4294967295
 bip65_freeze = 0
 bip66_freeze = 0
 bip9_activation_period = 0
@@ -68,6 +63,7 @@ bip9_bit2_speedy_trial = false
 bip9_bit2_start = 4294967295
 bip9_bit2_threshold = 0
 bip9_bit2_timeout = 0
+bip9_bit3_start = 4294967295
 checkpoint = 00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497:0
 genesis_block = 00c0302200000000000000000000000000000000000000000000000000000000000000008de2a6b556ecb56779c34481ede767f09b2ae214f37ab1ad34085b5cb699588c91ebf76affff0f1a31913d650101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff5b04ffff001d01044c52323032362d31312d3134203937353734342030303030303030303030303030303030303030313233653236383165326638326163646362393433306131356565633234636338356234303036393164343739ffffffff0100f2052a010000000a6a0895ebf76a0200000000000000
 milestone = 00000000000008c1637e7d3252dc1c333d4546fd6fff6a474b200d674a91d497:0
@@ -90,10 +86,9 @@ witness_prefix = tb
 bind = 0.0.0.0:18353
 
 [outbound]
-connect_batch_size = 10
-connections = 50
-seed = carmine.libbitcoin.net:18353
-seed = wormer.libbitcoin.net:18353
+connect_batch_size = 1
+connections = 5
+seed = testnet5.libbitcoin.net:18353
 
 [node]
 maximum_concurrency = 100000
@@ -155,18 +150,13 @@ The `[forks]` settings are those of mainnet: `forks.difficult = true`
 
 ## Configuration
 
-A configuration file is needed only to change a default. The block
-explorer is off by default, and the admin console is served locally by
-default, on port 58080. This recommended file serves the block explorer
-locally:
+A configuration file is needed only to change a default. The admin
+console and the block explorer are served locally by default, on ports
+58080 and 58180. This file selects the network:
 
 ```ini
 [bitcoin]
 network = testnet5
-
-[native]
-bind = 127.0.0.1
-connections = 10
 ```
 
 Save it as `testnet5.cfg` and start the node with it:

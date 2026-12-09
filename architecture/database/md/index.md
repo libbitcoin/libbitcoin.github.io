@@ -26,7 +26,7 @@ at commit `d29fa3df` (2026-10-20). Paths are relative to
 | 02 | [`02-primitives`](primitives) | Links, keys, heads, bodies and maps, with figures of each head type   |
 | 03 | [`03-tables`](tables)       | Every store table: map type, link, row, fields, and relations           |
 | 04 | [`04-storage`](storage)     | Memory maps, growth and remap, disk full, snapshot and restore, locking |
-| 05 | [`05-memory`](memory)       | Backends, staged bodies, managed heads, cold block reads, cache release |
+| 05 | [`05-memory`](memory)       | Backends, staged bodies, managed heads, cache release |
 | 06 | [`06-queries`](queries)     | Query families, archival commit order, block state, confirmation, pool  |
 
 ---

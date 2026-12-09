@@ -107,7 +107,7 @@ A staged body has two parts, divided at the settled size
   worker evicts settled pages in sweeps over the recently settled rows:
   `MADV_PAGEOUT` on Linux, `msync` with `MS_INVALIDATE` elsewhere
   (`impl/memory/mmap_body.ipp:346-380`, `src/memory/mstage.cpp:247-267`).
-  On Linux eviction stops while the store is caught up (§8)
+  On Linux eviction stops while the store is caught up (§7)
   (`impl/memory/mmap_body.ipp:261-266`).
 - **Loading.** A body is loaded by mapping its settled prefix from the
   file and reading the unsettled remainder back into anonymous memory
@@ -165,37 +165,7 @@ nothing assumes 4 KiB pages.
 | 1/32 | Backlog at which settling proceeds in steps |
 | 1/256, at most 256 MiB | Growth chunk of a staged body |
 
-## 7. Cold block reads
-
-A block read that produces wire-serialized bytes (`get_wire_block`)
-first pages in the block (`impl/query/archive/wire_reader.ipp:269,
-291-415`). This is the read used by validation and confirmation and by
-every service that returns a serialized block. A read that builds a
-block object does not page in.
-
-- **Regions.** A block is up to six regions, found from its first and
-  last transaction: its tx rows, its input rows and sequences, its
-  output rows, and its input and output bytes.
-- **Residency check.** The first and last page of each region are
-  checked: `mincore` on POSIX, `QueryWorkingSetEx` on Windows
-  (`src/memory/utilities.cpp:130-147, 386-404`).
-- **Prefetch.** If any region is not resident, all are prefetched:
-  `MADV_WILLNEED` on POSIX, in 128 KiB steps on Linux to match the
-  kernel's readahead window, and one `PrefetchVirtualMemory` call on
-  Windows (`:149-163, 406-429`).
-
-Body files are opened for random access, so a fault on a cold page reads
-one page. Without prefetch a cold block is read a page at a time; with
-it, the block is read in large requests that queue together at the
-device. On Windows the check is for the process working set, so a page
-cached by the system but not in the working set is also prefetched,
-which maps it without a disk read.
-
-`database.cold_reads` limits how many cold blocks may prefetch at once.
-A cold read waits for a slot; a warm read never waits. The default, 0,
-is no limit (`impl/store/store.ipp:206-210`).
-
-## 8. Cache release
+## 7. Cache release
 
 While the store is caught up, the body workers release cached rows until
 neither of two limits is exceeded
@@ -228,7 +198,7 @@ store is not caught up. The store passes each change to every
 map. The limits are a control for sharing a machine with other programs,
 to keep memory free for them or to bound the footprint of `bs`.
 
-## 9. Durability
+## 8. Durability
 
 | Platform | Flush |
 | -------- | ----- |
@@ -239,13 +209,12 @@ Background settling and write-back do not sync. A flush is the only
 point at which a map is durable, and the ordering of flushes across
 maps is the store's ([`04 §5`](storage)).
 
-## 10. Settings
+## 9. Settings
 
 | Setting | Default | Effect |
 | ------- | ------- | ------ |
-| `database.cold_reads` | `0` | Concurrent cold block prefetches, 0 unlimited (§7) |
-| `database.memory_reserve` | `0` | Free memory restored by cache release while caught up, 0 disables (§8) |
-| `database.memory_ceiling` | `0` | Resident memory of `bs` above which cache is released while caught up, 0 disables (§8) |
+| `database.memory_reserve` | `0` | Free memory restored by cache release while caught up, 0 disables (§7) |
+| `database.memory_ceiling` | `0` | Resident memory of `bs` above which cache is released while caught up, 0 disables (§7) |
 | `table.*.size` | per table | Minimum file provision ([`04 §1.1`](storage)) |
 | `table.*.rate` | per table | Growth beyond the requirement ([`04 §1.1`](storage)) |
 

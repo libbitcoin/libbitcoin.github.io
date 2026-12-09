@@ -499,7 +499,7 @@ A refused extension is the disk-full condition of
   worker evicts settled pages in sweeps over the recently settled rows:
   <code>MADV_PAGEOUT</code> on Linux, <code>msync</code> with <code>MS_INVALIDATE</code> elsewhere
   (<code>impl/memory/mmap_body.ipp:346-380</code>, <code>src/memory/mstage.cpp:247-267</code>).
-  On Linux eviction stops while the store is caught up (§8)
+  On Linux eviction stops while the store is caught up (§7)
   (<code>impl/memory/mmap_body.ipp:261-266</code>).</li>
 <li><strong>Loading.</strong> A body is loaded by mapping its settled prefix from the
   file and reading the unsettled remainder back into anonymous memory
@@ -568,34 +568,7 @@ nothing assumes 4 KiB pages.</p>
 </tr>
 </tbody>
 </table></div>
-<h2 id="7-cold-block-reads">7. Cold block reads<a class="anchor" href="#7-cold-block-reads" aria-label="Link to this section">#</a></h2>
-<p>A block read that produces wire-serialized bytes (<code>get_wire_block</code>)
-first pages in the block (<code>impl/query/archive/wire_reader.ipp:269,
-291-415</code>). This is the read used by validation and confirmation and by
-every service that returns a serialized block. A read that builds a
-block object does not page in.</p>
-<ul>
-<li><strong>Regions.</strong> A block is up to six regions, found from its first and
-  last transaction: its tx rows, its input rows and sequences, its
-  output rows, and its input and output bytes.</li>
-<li><strong>Residency check.</strong> The first and last page of each region are
-  checked: <code>mincore</code> on POSIX, <code>QueryWorkingSetEx</code> on Windows
-  (<code>src/memory/utilities.cpp:130-147, 386-404</code>).</li>
-<li><strong>Prefetch.</strong> If any region is not resident, all are prefetched:
-  <code>MADV_WILLNEED</code> on POSIX, in 128 KiB steps on Linux to match the
-  kernel's readahead window, and one <code>PrefetchVirtualMemory</code> call on
-  Windows (<code>:149-163, 406-429</code>).</li>
-</ul>
-<p>Body files are opened for random access, so a fault on a cold page reads
-one page. Without prefetch a cold block is read a page at a time; with
-it, the block is read in large requests that queue together at the
-device. On Windows the check is for the process working set, so a page
-cached by the system but not in the working set is also prefetched,
-which maps it without a disk read.</p>
-<p><code>database.cold_reads</code> limits how many cold blocks may prefetch at once.
-A cold read waits for a slot; a warm read never waits. The default, 0,
-is no limit (<code>impl/store/store.ipp:206-210</code>).</p>
-<h2 id="8-cache-release">8. Cache release<a class="anchor" href="#8-cache-release" aria-label="Link to this section">#</a></h2>
+<h2 id="7-cache-release">7. Cache release<a class="anchor" href="#7-cache-release" aria-label="Link to this section">#</a></h2>
 <p>While the store is caught up, the body workers release cached rows until
 neither of two limits is exceeded
 (<code>impl/memory/mmap_private.ipp:408-451</code>):</p>
@@ -666,7 +639,7 @@ that gates services: the node tests only the top of one chain, against
 store is not caught up. The store passes each change to every
 map. The limits are a control for sharing a machine with other programs,
 to keep memory free for them or to bound the footprint of <code>bs</code>.</p>
-<h2 id="9-durability">9. Durability<a class="anchor" href="#9-durability" aria-label="Link to this section">#</a></h2>
+<h2 id="8-durability">8. Durability<a class="anchor" href="#8-durability" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -688,7 +661,7 @@ to keep memory free for them or to bound the footprint of <code>bs</code>.</p>
 <p>Background settling and write-back do not sync. A flush is the only
 point at which a map is durable, and the ordering of flushes across
 maps is the store's (<a href="storage.html"><code>04 §5</code></a>).</p>
-<h2 id="10-settings">10. Settings<a class="anchor" href="#10-settings" aria-label="Link to this section">#</a></h2>
+<h2 id="9-settings">9. Settings<a class="anchor" href="#9-settings" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -699,19 +672,14 @@ maps is the store's (<a href="storage.html"><code>04 §5</code></a>).</p>
 </thead>
 <tbody>
 <tr>
-<td><code>database.cold_reads</code></td>
-<td><code>0</code></td>
-<td>Concurrent cold block prefetches, 0 unlimited (§7)</td>
-</tr>
-<tr>
 <td><code>database.memory_reserve</code></td>
 <td><code>0</code></td>
-<td>Free memory restored by cache release while caught up, 0 disables (§8)</td>
+<td>Free memory restored by cache release while caught up, 0 disables (§7)</td>
 </tr>
 <tr>
 <td><code>database.memory_ceiling</code></td>
 <td><code>0</code></td>
-<td>Resident memory of <code>bs</code> above which cache is released while caught up, 0 disables (§8)</td>
+<td>Resident memory of <code>bs</code> above which cache is released while caught up, 0 disables (§7)</td>
 </tr>
 <tr>
 <td><code>table.*.size</code></td>

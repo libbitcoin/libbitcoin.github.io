@@ -493,13 +493,12 @@ was loaded from. Its pages
 are admin REST queries rendered as HTML, the default for a browser request.
 The same paths return data when JSON is requested, with <code>format=json</code> or an
 <code>Accept: application/json</code> header.</p>
-<p>The site's navigation is Mining, Logs, Events and Explorer, and its
-title opens the Overview. Mining lists each stratum mining channel by
-service, with its hash rate, shares and rejections, and the blocks found
-(<a href="../interfaces/admin.html#mining_subscribe"><code>mining_subscribe</code></a>). A
-channel's dot is blue while it runs, amber after a rejected share, red
-after an invalid share and green once it has submitted a block, and the
-Mining link turns green on a new block. Faults are always subscribed:
+<p>The site's navigation is Mining, Logs, Events, Explorer and Wallet, and
+its title opens the Overview. Mining lists each rig of the mining pool
+by service, with its hash rate, shares and rejections, and the blocks
+found (<a href="../interfaces/admin.html#mining_subscribe"><code>mining_subscribe</code></a>). A
+rig's dot is blue, and green once it has found a block, and the Mining
+link turns green on a new block. Faults are always subscribed:
 the Logs link turns red while any is uncleared, until Clear faults.
 Logs shows faults only by default, filtered at the server by the
 selected levels. Pausing ends the subscription, and nothing logged while
@@ -508,11 +507,18 @@ each level or event. With browser notifications enabled, which require
 https or localhost, each new block or fault raises one.</p>
 <p>The Explorer link, and the Overview's top, pool size and fee rate, open
 the block explorer at an http or https <code>native.advertise</code> URL, of the
-page's scheme if there is one. Without one, or with <code>[native]</code>
-disabled, they are disabled:</p>
+page's scheme if there is one. The Wallet link opens the explorer's
+wallet page, given the <code>wallet.account</code> descriptors
+(<a href="#6-block-explorer">Block explorer</a>). By default <code>[native]</code> is
+advertised at <code>localhost</code>, which serves a browser on the same machine.
+For a browser elsewhere, advertise the address at which it reaches the
+explorer:</p>
 <pre><code class="language-ini"><span class="section">[native]</span>
-advertise = http://explorer.example.com:8180
+advertise = explorer.example.com
 </code></pre>
+<p>An <code>advertise</code> URL without a scheme is advertised as both http and https,
+each on its port. Without one, or with <code>[native]</code> disabled, the links
+are disabled.</p>
 <p>To serve a custom admin site from a directory instead of the embedded site,
 set <code>folders.admin</code>. A request for <code>/</code> returns <code>admin.default</code>
 (<code>index.html</code>).</p>
@@ -528,16 +534,17 @@ set <code>folders.admin</code>. A request for <code>/</code> returns <code>admin
 <li>Credentials (<a href="services.html#3-authentication">Authentication</a>), restricted by REST method names.</li>
 </ul>
 <h2 id="6-block-explorer">6. Block explorer<a class="anchor" href="#6-block-explorer" aria-label="Link to this section">#</a></h2>
-<p>The native REST interface serves the block explorer. Here its service is
-limited to the local machine:</p>
+<p>The native REST interface serves the block explorer. It is enabled by
+default, for the local machine only (<code>127.0.0.1</code>), on port 8180 on
+mainnet. Setting <code>bind</code> replaces the default address. To also listen on
+the IPv6 loopback:</p>
 <pre><code class="language-ini"><span class="section">[native]</span>
 bind = 127.0.0.1
 bind = [::1]
-connections = 10
 </code></pre>
-<p>To view the block explorer open <code>http://localhost:8180</code> in a browser. By
-default it is available once the chain is current
-(<a href="services.html#until-current">Until current</a>).</p>
+<p>To disable it, set <code>connections = 0</code>. To view the block explorer open
+<code>http://localhost:8180</code> in a browser. By default it is available once the
+chain is current (<a href="services.html#until-current">Until current</a>).</p>
 <p>The explorer is the native REST interface rendered as HTML, the default for a
 browser request. The same paths return each result in any of four formats,
 chosen with <code>format=</code> or the <code>Accept</code> header:</p>
@@ -629,6 +636,14 @@ its transaction's page with that row highlighted. An input or output
 shows its script type, its script as mnemonic or hex, its witness stack
 and its sequence, an OP_RETURN output shows as Unspendable, and clicking
 its number copies its point (<code>{tx hash}:{index}</code>).</p>
+<p>The wallet (<code>/v1/wallet</code>) watches accounts by their public output
+script descriptors (<a href="../interfaces/native.html#account"><code>account</code></a>), entered
+on the page or, when opened from the admin site, its <code>wallet.account</code>
+descriptors. It shows each account's balance, transactions, unconfirmed
+outcomes and conflicts, kept current over a websocket, with a browser
+notification for each change. The accounts are kept for the life of the
+browser tab. An account's page (<code>/v1/account/{descriptor}</code>) shows one
+account the same way. Neither holds a private key.</p>
 <p>The web miner (<code>/v1/miner</code>) mines in the browser over the advertised
 <code>stratum_v1</code> WS/WSS URL, or <code>stratum_v2</code> where it is advertised and
 chosen in its settings. A page served over https can reach only a WSS

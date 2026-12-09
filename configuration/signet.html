@@ -444,8 +444,7 @@ witness_prefix = tb
 bind = 0.0.0.0:38333
 
 <span class="section">[outbound]</span>
-seed = carmine.libbitcoin.net:38333
-seed = wormer.libbitcoin.net:38333
+seed = signet.libbitcoin.net:38333
 seed = seed.signet.bitcoin.sprovoost.nl:38333
 seed = seed.signet.achownodes.xyz:38333
 
@@ -501,16 +500,12 @@ buckets = 330001
   starts every table body empty.</li>
 </ul>
 <h2 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h2>
-<p>A configuration file is needed only to change a default. Network
-operation needs none, but the block explorer is off by default. The
-admin console is served locally by default, on port 38080. This
-recommended file serves the block explorer locally:</p>
+<p>A configuration file is needed only to change a default, and network
+operation needs none. The admin console and the block explorer are served
+locally by default, on ports 38080 and 38180. This file selects the
+network:</p>
 <pre><code class="language-ini"><span class="section">[bitcoin]</span>
 network = signet
-
-<span class="section">[native]</span>
-bind = 127.0.0.1
-connections = 10
 </code></pre>
 <p>Save it as <code>signet.cfg</code> and start the node with it:</p>
 <pre class="console"><code>$ bs -c signet.cfg
@@ -592,9 +587,10 @@ a signed challenge without a key.</p>
   signatures; use stratum (v1 or v2).</code>, since the browser holds no key.</li>
 </ul>
 <h3 id="serving-miners">Serving miners<a class="anchor" href="#serving-miners" aria-label="Link to this section">#</a></h3>
-<p>Services are off until <code>connections</code> is set. This adds stratum v1 and v2,
-the admin console with its mining page, and the native site that serves
-the web miner:</p>
+<p>The stratum services are off until <code>connections</code> is set. This adds
+stratum v1 and v2, and serves the admin console with its mining page and
+the native site with its web miner on every interface, rather than the
+local machine only:</p>
 <pre><code class="language-ini"><span class="section">[stratum_v1]</span>
 bind = 0.0.0.0:38880
 connections = 10

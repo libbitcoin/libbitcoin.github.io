@@ -112,13 +112,12 @@ are admin REST queries rendered as HTML, the default for a browser request.
 The same paths return data when JSON is requested, with `format=json` or an
 `Accept: application/json` header.
 
-The site's navigation is Mining, Logs, Events and Explorer, and its
-title opens the Overview. Mining lists each stratum mining channel by
-service, with its hash rate, shares and rejections, and the blocks found
-([`mining_subscribe`](../interfaces/admin#mining_subscribe)). A
-channel's dot is blue while it runs, amber after a rejected share, red
-after an invalid share and green once it has submitted a block, and the
-Mining link turns green on a new block. Faults are always subscribed:
+The site's navigation is Mining, Logs, Events, Explorer and Wallet, and
+its title opens the Overview. Mining lists each rig of the mining pool
+by service, with its hash rate, shares and rejections, and the blocks
+found ([`mining_subscribe`](../interfaces/admin#mining_subscribe)). A
+rig's dot is blue, and green once it has found a block, and the Mining
+link turns green on a new block. Faults are always subscribed:
 the Logs link turns red while any is uncleared, until Clear faults.
 Logs shows faults only by default, filtered at the server by the
 selected levels. Pausing ends the subscription, and nothing logged while
@@ -128,13 +127,21 @@ https or localhost, each new block or fault raises one.
 
 The Explorer link, and the Overview's top, pool size and fee rate, open
 the block explorer at an http or https `native.advertise` URL, of the
-page's scheme if there is one. Without one, or with `[native]`
-disabled, they are disabled:
+page's scheme if there is one. The Wallet link opens the explorer's
+wallet page, given the `wallet.account` descriptors
+([Block explorer](#6-block-explorer)). By default `[native]` is
+advertised at `localhost`, which serves a browser on the same machine.
+For a browser elsewhere, advertise the address at which it reaches the
+explorer:
 
 ```ini
 [native]
-advertise = http://explorer.example.com:8180
+advertise = explorer.example.com
 ```
+
+An `advertise` URL without a scheme is advertised as both http and https,
+each on its port. Without one, or with `[native]` disabled, the links
+are disabled.
 
 To serve a custom admin site from a directory instead of the embedded site,
 set `folders.admin`. A request for `/` returns `admin.default`
@@ -153,19 +160,20 @@ The admin interface is libbitcoin's own, and provides:
 
 ## 6. Block explorer
 
-The native REST interface serves the block explorer. Here its service is
-limited to the local machine:
+The native REST interface serves the block explorer. It is enabled by
+default, for the local machine only (`127.0.0.1`), on port 8180 on
+mainnet. Setting `bind` replaces the default address. To also listen on
+the IPv6 loopback:
 
 ```ini
 [native]
 bind = 127.0.0.1
 bind = [::1]
-connections = 10
 ```
 
-To view the block explorer open `http://localhost:8180` in a browser. By
-default it is available once the chain is current
-([Until current](services#until-current)).
+To disable it, set `connections = 0`. To view the block explorer open
+`http://localhost:8180` in a browser. By default it is available once the
+chain is current ([Until current](services#until-current)).
 
 The explorer is the native REST interface rendered as HTML, the default for a
 browser request. The same paths return each result in any of four formats,
@@ -224,6 +232,15 @@ its transaction's page with that row highlighted. An input or output
 shows its script type, its script as mnemonic or hex, its witness stack
 and its sequence, an OP_RETURN output shows as Unspendable, and clicking
 its number copies its point (`{tx hash}:{index}`).
+
+The wallet (`/v1/wallet`) watches accounts by their public output
+script descriptors ([`account`](../interfaces/native#account)), entered
+on the page or, when opened from the admin site, its `wallet.account`
+descriptors. It shows each account's balance, transactions, unconfirmed
+outcomes and conflicts, kept current over a websocket, with a browser
+notification for each change. The accounts are kept for the life of the
+browser tab. An account's page (`/v1/account/{descriptor}`) shows one
+account the same way. Neither holds a private key.
 
 The web miner (`/v1/miner`) mines in the browser over the advertised
 `stratum_v1` WS/WSS URL, or `stratum_v2` where it is advertised and

@@ -38,7 +38,7 @@ Logging: which kinds of events are logged (unless changed at the console), and w
 [log]
 # Enable application logging, defaults to 'true'.
 application = true
-# Write the console log to the pair of rotated log files, defaults to 'true'.
+# Write the console log to a pair of rotated log files, defaults to 'true'.
 console = true
 # Write events to the events log file, defaults to 'true'.
 events = true
@@ -70,8 +70,6 @@ The store: store-wide options.
 
 ```ini
 [database]
-# Limit of concurrent prefetched block reads from disk, defaults to '0' (0 unlimited).
-cold_reads = 0
 # Minimum transactions for a silent payment scan to use the GPU, defaults to '65536'.
 gpu_scan_minimum = 65536
 # The interval depth for merkle proof optimization, defaults to '11'.
@@ -274,9 +272,9 @@ rate = 1
 size = 0
 ```
 
-## 4. `[bitcoin]`
+## 4. `[bitcoin]` and `[signet]`
 
-Chain parameters: genesis block, soft fork activation, checkpoints, milestone and minimum work. `network` selects the defaults of every network-dependent setting, including those in other sections (ports, seeds, wallet prefixes and table sizing). The defaults are mainnet.
+Chain parameters: genesis block, soft fork activation, checkpoints, milestone and minimum work. `network` selects the defaults of every network-dependent setting, including those in other sections (ports, seeds, wallet prefixes and table sizing). The defaults are mainnet. `[signet]` holds the keys that sign stratum blocks on a signet whose challenge requires a signature ([Signet](signet)).
 
 ```ini
 [bitcoin]
@@ -290,56 +288,6 @@ bip34_activation_threshold = 750
 bip34_enforcement_threshold = 950
 # The block height to freeze the bip34 softfork for bip90, defaults to '227931'.
 bip34_freeze = 227931
-# The minimum bip54 coinbase activation height, defaults to '0'.
-bip54_coinbase_activation_height = 0
-# Check the bip54 coinbase threshold before timeout (speedy trial), defaults to 'true'.
-bip54_coinbase_speedy_trial = true
-# The median time past to start bip54 coinbase signaling, 4294967295 for always active, defaults to '0'.
-bip54_coinbase_start = 0
-# The signaling blocks per period to lock in bip54 coinbase, zero to disable, defaults to '0'.
-bip54_coinbase_threshold = 0
-# The median time past to time out bip54 coinbase signaling, defaults to '0'.
-bip54_coinbase_timeout = 0
-# The minimum bip54 sigops activation height, defaults to '0'.
-bip54_sigops_activation_height = 0
-# Check the bip54 sigops threshold before timeout (speedy trial), defaults to 'true'.
-bip54_sigops_speedy_trial = true
-# The median time past to start bip54 sigops signaling, 4294967295 for always active, defaults to '0'.
-bip54_sigops_start = 0
-# The signaling blocks per period to lock in bip54 sigops, zero to disable, defaults to '0'.
-bip54_sigops_threshold = 0
-# The median time past to time out bip54 sigops signaling, defaults to '0'.
-bip54_sigops_timeout = 0
-# The minimum bip54 timespan activation height, defaults to '0'.
-bip54_timespan_activation_height = 0
-# Check the bip54 timespan threshold before timeout (speedy trial), defaults to 'true'.
-bip54_timespan_speedy_trial = true
-# The median time past to start bip54 timespan signaling, 4294967295 for always active, defaults to '0'.
-bip54_timespan_start = 0
-# The signaling blocks per period to lock in bip54 timespan, zero to disable, defaults to '0'.
-bip54_timespan_threshold = 0
-# The median time past to time out bip54 timespan signaling, defaults to '0'.
-bip54_timespan_timeout = 0
-# The minimum bip54 timewarp activation height, defaults to '0'.
-bip54_timewarp_activation_height = 0
-# Check the bip54 timewarp threshold before timeout (speedy trial), defaults to 'true'.
-bip54_timewarp_speedy_trial = true
-# The median time past to start bip54 timewarp signaling, 4294967295 for always active, defaults to '0'.
-bip54_timewarp_start = 0
-# The signaling blocks per period to lock in bip54 timewarp, zero to disable, defaults to '0'.
-bip54_timewarp_threshold = 0
-# The median time past to time out bip54 timewarp signaling, defaults to '0'.
-bip54_timewarp_timeout = 0
-# The minimum bip54 txsize activation height, defaults to '0'.
-bip54_txsize_activation_height = 0
-# Check the bip54 txsize threshold before timeout (speedy trial), defaults to 'true'.
-bip54_txsize_speedy_trial = true
-# The median time past to start bip54 txsize signaling, 4294967295 for always active, defaults to '0'.
-bip54_txsize_start = 0
-# The signaling blocks per period to lock in bip54 txsize, zero to disable, defaults to '0'.
-bip54_txsize_threshold = 0
-# The median time past to time out bip54 txsize signaling, defaults to '0'.
-bip54_txsize_timeout = 0
 # The block height to freeze the bip65 softfork for bip90, defaults to '388381'.
 bip65_freeze = 388381
 # The block height to freeze the bip66 softfork for bip90, defaults to '363725'.
@@ -376,6 +324,16 @@ bip9_bit2_start = 1619222400
 bip9_bit2_threshold = 1815
 # The median time past to time out bip9 bit2 signaling, defaults to '1628640000'.
 bip9_bit2_timeout = 1628640000
+# The minimum bip9 bit3 activation height, defaults to '0'.
+bip9_bit3_activation_height = 0
+# Check the bip9 bit3 threshold before timeout (speedy trial), defaults to 'true'.
+bip9_bit3_speedy_trial = true
+# The median time past to start bip9 bit3 signaling, 4294967295 for always active, defaults to '0'.
+bip9_bit3_start = 0
+# The signaling blocks per period to lock in bip9 bit3, zero to disable, defaults to '0'.
+bip9_bit3_threshold = 0
+# The median time past to time out bip9 bit3 signaling, defaults to '0'.
+bip9_bit3_timeout = 0
 # The target block period, defaults to '600'.
 block_spacing_seconds = 600
 # The blockchain checkpoints, defaults to the consensus set.
@@ -414,6 +372,10 @@ signet_challenge =
 subsidy_interval = 210000
 # The future timestamp allowance, defaults to '7200'.
 timestamp_limit_seconds = 7200
+
+[signet]
+# A key (wif) of the signet challenge, signing stratum blocks, multiple allowed.
+#key =
 ```
 
 ## 5. `[forks]`
@@ -493,12 +455,18 @@ addresses, keys and descriptors in client requests and responses:
   [configuration](../interfaces/native#configuration), which the native
   web site uses to read and write addresses.
 
-They do not affect the node or the store. The defaults are mainnet, and a
+`account` gives the descriptors of the admin site's wallet
+([Admin site](setups#5-admin-site)), public output script descriptors
+that are checked at startup.
+
+The prefixes do not affect the node or the store. The defaults are mainnet, and a
 test chain sets its own, as on the [Testnet3](testnet3),
 [Testnet4](testnet4), [Testnet5](testnet5), [Signet](signet) and [Regtest](regtest) pages.
 
 ```ini
 [wallet]
+# An account descriptor of the admin wallet, multiple allowed.
+#account =
 # The extended private key prefix, defaults to '76066276' (use '70615956' for testnet).
 hd_private_prefix = 76066276
 # The extended public key prefix, defaults to '76067358' (use '70617039' for testnet).
@@ -545,7 +513,7 @@ maximum_concurrency = 50000
 maximum_height = 0
 # Serve blocks to network connections, defaults to 'true'.
 provide_blocks = true
-# Serve client filters to network connections, indexed only if set at store creation, defaults to 'false'.
+# Serve client filters to network connections, defaults to 'false'.
 provide_filters = false
 # Provide opportunistic connection encryption, defaults to 'true'.
 provide_privacy = true
@@ -577,8 +545,10 @@ bytes_per_sigop = 20
 coinbase_sigops = 400
 # Declared weight of the miner's coinbase transaction, defaults to '2000'.
 coinbase_weight = 2000
-# Fee rate on space when resolving template conflicts, defaults to '0'.
-cutoff_rate = 0
+# Percentage of pool rows a compaction would drop that triggers it, defaults to '10'.
+compact_ratio = 10
+# Fee rate on space when resolving template conflicts, defaults to '0.0'.
+cutoff_rate = 0.0
 # Seconds that fee estimates share a projection of the pool, defaults to '7' (0 disables).
 estimate_cache_seconds = 7
 # Virtual bytes of block room below a fee estimate's rate, defaults to '1000'.
@@ -721,9 +691,10 @@ minimum_buffer = 4096
 password =
 # The send rate limit in bytes per second, defaults to '0' (network controls).
 rate_limit = 0
+# The relay slots reserved for outbound peers, defaults to '10'.
+relay_slots = 10
 # A seed node for initializing the host pool, multiple allowed.
-seed = carmine.libbitcoin.net:8333
-seed = wormer.libbitcoin.net:8333
+seed = mainnet.libbitcoin.net:8333
 seed = seed.bitcoin.sipa.be:8333
 seed = dnsseed.bluematt.me:8333
 seed = seed.bitcoin.jonasschnelli.ch:8333
@@ -802,10 +773,12 @@ minimum_buffer = 4096
 password =
 # A persistent peer node, multiple allowed.
 #peer =
-# Request the memory pool of manual peers once relaying, defaults to 'false'.
-request_mempool = false
 # The send rate limit in bytes per second, defaults to '0' (network controls).
 rate_limit = 0
+# The relay slots reserved for manual peers, defaults to '0'.
+relay_slots = 0
+# Request the memory pool of manual peers once relaying, defaults to 'false'.
+request_mempool = false
 # The socks5 proxy endpoint (port required).
 socks = localhost
 # The socks5 proxy username (optional).
@@ -818,10 +791,12 @@ The administrative web and websocket interface.
 
 ```ini
 [admin]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
-# IP address to bind, multiple allowed, defaults to '127.0.0.1' (loopback).
-bind = 127.0.0.1
+# IP address to bind, multiple allowed, defaults to '127.0.0.1:8080' (loopback).
+bind = 127.0.0.1:8080
 # The trusted client certificate directory (*.PEM), enables client authentication.
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
@@ -830,8 +805,8 @@ cert_path =
 compression = true
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
-# The required maximum number of connections, defaults to '10'.
-connections = 10
+# The required maximum number of connections, defaults to '100'.
+connections = 100
 # The 'username:password[:method,...]' authorization (not secure), multiple allowed.
 #credential =
 # The path of the default source page, defaults to 'index.html'.
@@ -854,6 +829,8 @@ maximum_buffer = 65536
 maximum_history = 1000000
 # The maximum allowed request size, defaults to '4000000'.
 maximum_request = 4000000
+# The maximum address subscriptions per connection, defaults to '1000000'.
+maximum_subscriptions = 1000000
 # The minimum retained read buffer size, defaults to '4096'.
 minimum_buffer = 4096
 # The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).
@@ -872,10 +849,13 @@ The native libbitcoin REST and websocket interface, and its web pages.
 
 ```ini
 [native]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to 'http://localhost:8180', 'https://localhost:8143'.
+advertise = http://localhost:8180
+advertise = https://localhost:8143
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
-# IP address to bind, multiple allowed, defaults to empty (disabled).
-#bind =
+# IP address to bind, multiple allowed, defaults to '127.0.0.1:8180' (loopback).
+bind = 127.0.0.1:8180
 # The trusted client certificate directory (*.PEM), enables client authentication.
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
@@ -884,8 +864,8 @@ cert_path =
 compression = true
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
-# The required maximum number of connections, defaults to '0'.
-connections = 0
+# The required maximum number of connections, defaults to '100'.
+connections = 100
 # The 'username:password[:method,...]' authorization (not secure), multiple allowed.
 #credential =
 # The path of the default source page, defaults to 'index.html'.
@@ -908,6 +888,8 @@ maximum_buffer = 65536
 maximum_history = 1000000
 # The maximum allowed request size, defaults to '4000000'.
 maximum_request = 4000000
+# The maximum address subscriptions per connection, defaults to '1000000'.
+maximum_subscriptions = 1000000
 # The minimum retained read buffer size, defaults to '4096'.
 minimum_buffer = 4096
 # The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).
@@ -928,6 +910,8 @@ The bitcoind JSON-RPC and REST interface.
 
 ```ini
 [bitcoind]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
 # The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
@@ -1020,6 +1004,8 @@ The btcd JSON-RPC and websocket interface.
 
 ```ini
 [btcd]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
 # The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
@@ -1080,6 +1066,8 @@ The Electrum protocol server.
 
 ```ini
 [electrum]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
 # The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
@@ -1140,8 +1128,8 @@ ping_interval_seconds = 0
 ping_size = 0
 # Maximum protocol version, defaults to '1.7'.
 protocol_maximum = 1.7
-# Minimum protocol version, defaults to '1.0'.
-protocol_minimum = 1.0
+# Minimum protocol version, defaults to '1.4'.
+protocol_minimum = 1.4
 # The send rate limit in bytes per second, defaults to '0' (network controls).
 rate_limit = 0
 # IP address to secure bind, multiple allowed, defaults to empty (disabled).
@@ -1160,6 +1148,8 @@ The Electrum protocol server with silent payment extensions, for Sparrow.
 
 ```ini
 [sparrow]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
 # The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
@@ -1220,8 +1210,8 @@ ping_interval_seconds = 0
 ping_size = 0
 # Maximum protocol version, defaults to '1.7'.
 protocol_maximum = 1.7
-# Minimum protocol version, defaults to '1.0'.
-protocol_minimum = 1.0
+# Minimum protocol version, defaults to '1.4'.
+protocol_minimum = 1.4
 # The send rate limit in bytes per second, defaults to '0' (network controls).
 rate_limit = 0
 # IP address to secure bind, multiple allowed, defaults to empty (disabled).
@@ -1240,6 +1230,8 @@ The Esplora interface.
 
 ```ini
 [esplora]
+# The public [http|https://]host[:port] url, ws on its port, multiple allowed, defaults to empty (none).
+#advertise =
 # Allow requests from opaque origin (see CORS), defaults to 'false'.
 allow_opaque_origin = false
 # The conflict outcome of balances, and of address results without conflicts (pessimistic|optimistic|expected), defaults to 'expected'.
@@ -1338,12 +1330,12 @@ key_path =
 maximum_backlog = 1048576
 # The maximum json response buffer size, defaults to '65536'.
 maximum_buffer = 65536
-# The maximum allowed request size, defaults to '8004096'.
-maximum_request = 8004096
+# The maximum allowed request size, defaults to '4000000'.
+maximum_request = 4000000
 # The minimum retained read buffer size, defaults to '4096'.
 minimum_buffer = 4096
-# The share difficulty floor of a channel, defaults to '1'.
-minimum_difficulty = 1
+# The share difficulty floor of a channel, defaults to '1.0'.
+minimum_difficulty = 1.0
 # The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).
 #origin =
 # The address paid by the coinbase, defaults to empty (the worker name).
@@ -1354,8 +1346,8 @@ rate_limit = 0
 #safe =
 # The target seconds between shares of a channel, defaults to '10' (0 fixes difficulty).
 share_interval_seconds = 10
-# The share difficulty of a new channel, defaults to '0' (automatic).
-start_difficulty = 0
+# The share difficulty of a new channel, defaults to '0.0' (automatic).
+start_difficulty = 0.0
 ```
 
 ## 22. `[stratum_v2]`
@@ -1406,12 +1398,12 @@ maximum_backlog = 1048576
 maximum_buffer = 65536
 # The mining channels open on a connection, defaults to '1024'.
 maximum_channels = 1024
-# The maximum allowed request size, defaults to '8004096'.
-maximum_request = 8004096
+# The maximum allowed request size, defaults to '4000000'.
+maximum_request = 4000000
 # The minimum retained read buffer size, defaults to '4096'.
 minimum_buffer = 4096
-# The share difficulty floor of a channel, defaults to '1'.
-minimum_difficulty = 1
+# The share difficulty floor of a channel, defaults to '1.0'.
+minimum_difficulty = 1.0
 # The base58check Noise authority secret key that issues certificates, defaults to none.
 noise_authority =
 # The base58check Noise authority public key that verifies the certificate, defaults to none.
@@ -1432,8 +1424,8 @@ rate_limit = 0
 #safe =
 # The target seconds between shares of a channel, defaults to '10' (0 fixes difficulty).
 share_interval_seconds = 10
-# The share difficulty of a new channel, defaults to '0' (automatic).
-start_difficulty = 0
+# The share difficulty of a new channel, defaults to '0.0' (automatic).
+start_difficulty = 0.0
 ```
 
 ## 23. `[stratum_sl]`
@@ -1492,18 +1484,18 @@ maximum_request = 1048576
 miner_outputs = 0
 # The minimum retained read buffer size, defaults to '4096'.
 minimum_buffer = 4096
-# The share difficulty floor of a channel, defaults to '1'.
-minimum_difficulty = 1
+# The share difficulty floor of a channel, defaults to '1.0'.
+minimum_difficulty = 1.0
 # The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).
 #origin =
-# The address paid by the coinbase, defaults to empty (the user identity).
+# The address paid by the coinbase, required without miner outputs.
 payout_address =
 # The send rate limit in bytes per second, defaults to '0' (network controls).
 rate_limit = 0
-# IP address to secure bind, multiple allowed, defaults to empty (disabled).
+# IP address to secure bind (tls and/or Noise, detected), multiple allowed, defaults to empty (disabled).
 #safe =
 # The target seconds between shares of a channel, defaults to '10' (0 fixes difficulty).
 share_interval_seconds = 10
-# The share difficulty of a new channel, defaults to '0' (automatic).
-start_difficulty = 0
+# The share difficulty of a new channel, defaults to '0.0' (automatic).
+start_difficulty = 0.0
 ```

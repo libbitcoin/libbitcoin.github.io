@@ -9,9 +9,9 @@ connections using CurveZMQ rather than TLS ([Secure connections](#2-secure-conne
 ## 1. Listening
 
 A service runs only when it has somewhere to listen and is allowed
-connections. Only `[admin]` runs by default, bound to `127.0.0.1` (the
-local machine) with `connections = 10`; the others have no address and no
-connections:
+connections. Only `[admin]` and `[native]` run by default, each bound to
+`127.0.0.1` (the local machine) on its clear port with
+`connections = 100`; the others have no address and no connections:
 
 | Setting | Purpose |
 | ------- | ------- |

@@ -73,8 +73,7 @@ witness_prefix = tb
 bind = 0.0.0.0:38333
 
 [outbound]
-seed = carmine.libbitcoin.net:38333
-seed = wormer.libbitcoin.net:38333
+seed = signet.libbitcoin.net:38333
 seed = seed.signet.bitcoin.sprovoost.nl:38333
 seed = seed.signet.achownodes.xyz:38333
 
@@ -131,18 +130,14 @@ buckets = 330001
 
 ## Configuration
 
-A configuration file is needed only to change a default. Network
-operation needs none, but the block explorer is off by default. The
-admin console is served locally by default, on port 38080. This
-recommended file serves the block explorer locally:
+A configuration file is needed only to change a default, and network
+operation needs none. The admin console and the block explorer are served
+locally by default, on ports 38080 and 38180. This file selects the
+network:
 
 ```ini
 [bitcoin]
 network = signet
-
-[native]
-bind = 127.0.0.1
-connections = 10
 ```
 
 Save it as `signet.cfg` and start the node with it:
@@ -246,9 +241,10 @@ Each kind of miner works as follows on a signed signet:
 
 ### Serving miners
 
-Services are off until `connections` is set. This adds stratum v1 and v2,
-the admin console with its mining page, and the native site that serves
-the web miner:
+The stratum services are off until `connections` is set. This adds
+stratum v1 and v2, and serves the admin console with its mining page and
+the native site with its web miner on every interface, rather than the
+local machine only:
 
 ```ini
 [stratum_v1]

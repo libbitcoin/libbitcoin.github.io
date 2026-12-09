@@ -34,11 +34,6 @@ bip34_activation_sample = 0
 bip34_activation_threshold = 0
 bip34_enforcement_threshold = 0
 bip34_freeze = 100000000
-bip54_coinbase_start = 4294967295
-bip54_sigops_start = 4294967295
-bip54_timespan_start = 4294967295
-bip54_timewarp_start = 4294967295
-bip54_txsize_start = 4294967295
 bip65_freeze = 1351
 bip66_freeze = 1251
 bip9_activation_period = 0
@@ -53,6 +48,7 @@ bip9_bit2_speedy_trial = false
 bip9_bit2_start = 4294967295
 bip9_bit2_threshold = 0
 bip9_bit2_timeout = 0
+bip9_bit3_start = 4294967295
 genesis_block = 0100000000000000000000000000000000000000000000000000000000000000000000003ba3edfd7a7b12b27ac72c3e67768f617fc81bc3888a51323a9fb8aa4b1e5e4adae5494dffff7f20020000000101000000010000000000000000000000000000000000000000000000000000000000000000ffffffff4d04ffff001d0104455468652054696d65732030332f4a616e2f32303039204368616e63656c6c6f72206f6e206272696e6b206f66207365636f6e64206261696c6f757420666f722062616e6b73ffffffff0100f2052a01000000434104678afdb0fe5548271967f1a67130b7105cd6a828e03909a67962e0ea1f61deb649f6bc3f4cef38c4f35504e51ec112de5c384df7ba0b8d578a4c702b6bf11d5fac00000000
 milestone = 0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206:0
 minimum_work = 0000000000000000000000000000000000000000000000000000000000000000
@@ -137,9 +133,9 @@ buckets = 10001
 A configuration file is needed only to change a default. `bs` does not
 mine, and the regtest defaults make no outbound connections, so blocks
 come from a local node that generates them. This recommended file
-connects to one on port 18445, since `bs` listens on 18444, and serves the
-block explorer locally, which is off by default. The admin console is
-served locally by default, on port 28080:
+connects to one on port 18445, since `bs` listens on 18444. The admin
+console and the block explorer are served locally by default, on ports
+28080 and 28180:
 
 ```ini
 [bitcoin]
@@ -147,10 +143,6 @@ network = regtest
 
 [manual]
 peer = 127.0.0.1:18445
-
-[native]
-bind = 127.0.0.1
-connections = 10
 ```
 
 Save it as `regtest.cfg` and start the node with it:

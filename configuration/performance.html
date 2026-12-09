@@ -506,11 +506,6 @@ is nothing to enable.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>database.cold_reads</code></td>
-<td><code>0</code></td>
-<td>Blocks read from disk at once. A block read that is not in memory prefetches the whole block in large reads; this limits how many may prefetch together. <code>0</code> is unlimited, which keeps the most requests queued at the disk.</td>
-</tr>
-<tr>
 <td><code>database.memory_reserve</code></td>
 <td><code>0</code></td>
 <td>Free memory, in bytes, kept for other programs once the store is caught up. While free memory is below it, <code>bs</code> releases cached block data. <code>0</code> disables.</td>
@@ -530,7 +525,7 @@ is at most 20 minutes old. This is stricter than the node being current
 block. A released page is read again from disk when it is next needed
 (on Windows, from the system cache while it remains there). They are
 controls for sharing a machine with other programs, not a speedup
-(<a href="../architecture/database/memory.html#8-cache-release">Database Memory</a>).</p>
+(<a href="../architecture/database/memory.html#7-cache-release">Database Memory</a>).</p>
 <h2 id="5-numa-balancing-multi-socket-linux">5. NUMA balancing (multi-socket Linux)<a class="anchor" href="#5-numa-balancing-multi-socket-linux" aria-label="Link to this section">#</a></h2>
 <p>On a Linux machine with more than one NUMA node (usually a machine with
 more than one CPU socket), disable the kernel's automatic NUMA balancing

@@ -61,16 +61,12 @@ The time a sync takes and the space its store needs are shown on the
 
 ## 3. Serve
 
-The admin console is served by default, on the local machine only. Each
-other service is enabled by an address and a connection limit. This
-configuration also serves the block explorer locally, and Electrum
-wallets on the network:
+The admin console and the block explorer are served by default, on the
+local machine only. Each other service is enabled by an address and a
+connection limit. This configuration also serves Electrum wallets on the
+network:
 
 ```ini
-[native]
-bind = 127.0.0.1
-connections = 10
-
 [electrum]
 bind = 0.0.0.0
 connections = 100

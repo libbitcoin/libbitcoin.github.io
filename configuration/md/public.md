@@ -4,7 +4,9 @@
 
 The libbitcoin community maintains two public `bs` servers. Both have
 two AMD EPYC 7F32 processors (Zen 2), 16 cores and 32 threads in all,
-and no GPU. They are the first default seeds of every network but regtest.
+and no GPU. Each network but regtest has one libbitcoin seed,
+`<network>.libbitcoin.net` (such as `mainnet.libbitcoin.net`), which
+names both servers and is its first default seed.
 
 <div id="server-status"></div>
 
