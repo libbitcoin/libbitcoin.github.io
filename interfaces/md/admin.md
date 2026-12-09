@@ -1,7 +1,7 @@
 # Admin Console
 
-The admin interface streams the node's log and events, and the mining
-channels of the stratum services, over websocket, and serves the node's
+The admin interface streams the node's log and events, and the rigs of
+the mining pool, over websocket, and serves the node's
 statistics as Prometheus metrics, on the `[admin]` binding. It also serves the full
 [native interface](native), so the console needs only this one address.
 The embedded console is a page of this interface, and can be replaced
@@ -9,7 +9,7 @@ with a custom site (see [Configuration
 §5.5](../configuration/setups#5-admin-site)).
 
 The admin service is enabled by default, on the local machine only
-(`127.0.0.1`, clear port). Its protocols share one port, and their secure
+(`127.0.0.1`, clear port), with `connections = 100`. Its protocols share one port, and their secure
 forms share another:
 
 | Port | Default | Protocols |
@@ -33,13 +33,16 @@ page of the console, such as `/`.
 
 Native requests made here are governed by the `[admin]` settings
 (addresses, hosts, origins, TLS and credentials), not by `[native]`, and
-are served whether or not `[native]` is enabled.
+are served whether or not `[native]` is enabled. The native
+[`configuration`](native#configuration) served here also gives the
+`admin` object: the `wallet.account` descriptors and the host's cores,
+memory and store volume capacity.
 
 ## 2. Calling pattern
 
 ### 2.1 Enabling
 
-The service is enabled by default, on `127.0.0.1` with `connections = 10`.
+The service is enabled by default, on `127.0.0.1` with `connections = 100`.
 Setting `bind` replaces the default address. To also listen on the IPv6
 loopback:
 
@@ -61,7 +64,9 @@ A subscription is made over a websocket, which connects on the same port.
   `/v1/log/subscribe?filter=127`.
 - Each log or event request is answered by one frame,
   `{"previous": N}`, the filter it replaced.
-- Matching log messages and events then follow, one per frame.
+- Matching log messages and events then follow, one per frame, each
+  enveloped by its type: `{"notify":"log","data":{…}}` or
+  `{"notify":"event","data":{…}}`.
 - A filter of 0, or no filter, ends the subscription.
 - The log and event subscriptions of a connection are independent.
 
@@ -70,7 +75,7 @@ import asyncio, websockets
 
 async def main():
     async with websockets.connect("ws://localhost:8080/") as ws:
-        await ws.send("/v1/event/subscribe?filter=8192")
+        await ws.send("/v1/event/subscribe?filter=256")
         while True:
             print(await ws.recv())
 
@@ -79,8 +84,8 @@ asyncio.run(main())
 
 ```
 {"previous":0}
-{"event":13,"value":920001,"time":1792987200123}
-{"event":13,"value":920002,"time":1792987201456}
+{"notify":"event","data":{"event":8,"value":920001,"time":1792987200123}}
+{"notify":"event","data":{"event":8,"value":920002,"time":1792987201456}}
 ```
 
 The same request over HTTP/S returns the `previous` object, and the
@@ -170,7 +175,7 @@ Streams the node's log messages, of the levels selected by the filter.
 | 9 | verbose | 512 |
 
 ```json
-{"level": 1, "time": 1792987200000, "message": "Node is current.\n"}
+{"notify": "log", "data": {"level": 1, "time": 1792987200000, "message": "Node is current.\n"}}
 ```
 
 `time` is in milliseconds since the epoch, to the second. A level produces
@@ -190,46 +195,50 @@ Streams the node's events, of the types selected by the filter.
 | 1 | `header_organized` | Height |
 | 2 | `header_reorganized` | Height |
 | 3 | `block_archived` | Height |
-| 4 | `block_buffered` | Height |
-| 5 | `block_validated` | Height |
-| 6 | `block_confirmed` | Height |
-| 7 | `block_unconfirmable` | Height |
-| 8 | `validate_bypassed` | Height |
-| 9 | `confirm_bypassed` | Height |
-| 10 | `tx_archived` | Fee rate, satoshis per virtual kilobyte |
-| 11 | `tx_validated` | Count |
-| 12 | `tx_invalidated` | Count |
-| 13 | `block_organized` | Height |
-| 14 | `block_reorganized` | Height |
-| 15 | `template_issued` | Transaction count |
-| 16 | `snapshot_secs` | Seconds |
-| 17 | `prune_msecs` | Milliseconds |
-| 18 | `reload_msecs` | Milliseconds |
-| 19 | `block_usecs` | Microseconds |
-| 20 | `ancestry_msecs` | Milliseconds |
-| 21 | `filter_msecs` | Milliseconds |
-| 22 | `filterhashes_msecs` | Milliseconds |
-| 23 | `filterchecks_msecs` | Milliseconds |
-| 24 | `ecdsa_secs` | Seconds |
-| 25 | `schnorr_secs` | Seconds |
-| 26 | `silent_secs` | Seconds |
-| 27 | `validate_usecs` | Microseconds |
-| 28 | `top_usecs` | Microseconds |
-| 29 | `pool_rows` | Row count |
-| 30 | `pool_submit_usecs` | Microseconds |
-| 31 | `pool_coverage_usecs` | Microseconds |
-| 32 | `pool_connect_usecs` | Microseconds |
-| 33 | `pool_admit_usecs` | Microseconds |
-| 34 | `pool_compact_usecs` | Microseconds |
-| 35 | `pool_block_in_usecs` | Microseconds |
-| 36 | `pool_block_out_usecs` | Microseconds |
-| 37 | `pool_context_usecs` | Microseconds |
-| 38 | `pool_template_usecs` | Microseconds |
-| 39 | `pool_project_usecs` | Microseconds |
-| 40 | `pool_confirmable_usecs` | Microseconds |
-| 41 | `tx_dropped` | Transaction count |
-| 42 | `tx_refused` | Transaction count |
-| 43 | `tx_unserved` | Transaction count |
+| 4 | `block_validated` | Height |
+| 5 | `block_confirmed` | Height |
+| 6 | `block_unconfirmable` | Height |
+| 7 | `tx_archived` | Fee rate, satoshis per virtual kilobyte |
+| 8 | `block_organized` | Height |
+| 9 | `block_reorganized` | Height |
+| 10 | `template_issued` | Transaction count |
+| 11 | `snapshot_secs` | Seconds |
+| 12 | `trim_msecs` | Milliseconds |
+| 13 | `reload_msecs` | Milliseconds |
+| 14 | `block_usecs` | Microseconds |
+| 15 | `ancestry_msecs` | Milliseconds |
+| 16 | `filter_msecs` | Milliseconds |
+| 17 | `filterhashes_msecs` | Milliseconds |
+| 18 | `filterchecks_msecs` | Milliseconds |
+| 19 | `ecdsa_secs` | Seconds |
+| 20 | `schnorr_secs` | Seconds |
+| 21 | `silent_secs` | Seconds |
+| 22 | `validate_usecs` | Microseconds |
+| 23 | `top_usecs` | Microseconds |
+| 24 | `pool_rows` | Row count |
+| 25 | `pool_submit_usecs` | Microseconds |
+| 26 | `pool_coverage_usecs` | Microseconds |
+| 27 | `pool_connect_usecs` | Microseconds |
+| 28 | `pool_admit_usecs` | Microseconds |
+| 29 | `pool_compact_usecs` | Microseconds |
+| 30 | `pool_block_in_usecs` | Microseconds |
+| 31 | `pool_block_out_usecs` | Microseconds |
+| 32 | `pool_context_usecs` | Microseconds |
+| 33 | `pool_template_usecs` | Microseconds |
+| 34 | `pool_project_usecs` | Microseconds |
+| 35 | `pool_confirmable_usecs` | Microseconds |
+| 36 | `tx_refused` | Transaction count |
+| 37 | `tx_unserved` | Transaction count |
+| 38 | `tx_dropped` | Transaction count |
+| 39 | `channel_opened` | Peer direction |
+| 40 | `channel_closed` | Closure reason |
+| 41 | `pool_compaction_usecs` | Microseconds |
+| 42 | `pool_arrivals_usecs` | Microseconds |
+| 43 | `rig_registered` | Rig |
+| 44 | `rig_deregistered` | Rig |
+| 45 | `share_accepted` | Share |
+| 46 | `share_rejected` | Rig |
+| 47 | `block_found` | Share |
 
 `validate_usecs` is fired only for a block validated alone, and
 `top_usecs`, from a candidate header to its block organized as the
@@ -244,14 +253,17 @@ a set not admitted in full for which the peer was kept, and `tx_unserved`
 the count of requested transactions that a peer did not send.
 
 ```json
-{"event": 3, "value": 920001, "time": 1792987200123}
+{"notify": "event", "data": {"event": 3, "value": 920001, "time": 1792987200123}}
 ```
+
+A rig or share value is the row of the mining pool that the event
+reports, as given by [`mining`](#mining).
 
 `time` is in milliseconds since the epoch.
 
 ### mining
 
-The mining channels of the stratum services, and the blocks they found.
+The active rigs of the mining pool, and the blocks they found.
 
 ```
 /v1/mining
@@ -259,74 +271,95 @@ The mining channels of the stratum services, and the blocks they found.
 
 ```json
 {
-    "channels": [
+    "rigs": [
         {
-            "id": "00000000000000a3:0",
+            "id": "17",
             "service": "stratum_v1",
             "transport": "tcp",
             "address": "192.168.1.20:51234",
             "client": "cgminer/4.11.1",
             "workers": ["bc1q....bitaxe"],
-            "connected": 1792987200123,
+            "connected": 1792987200000,
+            "rejected": 3,
             "difficulty": 4096,
             "hashrate": 1210000000000,
             "accepted": 1712,
-            "rejected": 3,
-            "rejections": {"low_difficulty": 1, "job_not_found": 2},
-            "last_share": 1792990801456,
+            "blocks": 0,
+            "last_share": 1792990801000,
             "shares": [
-                {"time": 1792990801456, "height": 920001, "difficulty": 4096, "result": "accepted"}
+                {"time": 1792990801000, "height": 920001, "difficulty": 4096, "result": "accepted"}
             ],
             "history": [[1792990740000, 1190000000000], [1792990800000, 1230000000000]]
         }
     ],
     "blocks": [
-        {"hash": "00000000000000000001...", "height": 919990, "time": 1792987900000, "channel": "00000000000000a3:0"}
-    ]
+        {"hash": "00000000000000000001...", "height": 919990, "time": 1792987900000, "rig": "17"}
+    ],
+    "next": 48211
 }
 ```
 
-`channels` has one entry per Stratum v1 connection, per Stratum v2
-channel and per Stratum Local connection. `blocks` has the last 10 blocks found through stratum and
-accepted by the node, newest first, each with the `id` of its channel.
+A rig is a Stratum v1 connection, a Stratum v2 channel, a Stratum Local
+connection, or a Bitcoind RPC connection once it submits a block. The
+pool records each rig, its workers and their shares in the store, and
+`rigs` has those registered since the node started, until they close.
+`blocks` has the last 10 blocks found since the node started, newest
+first, each with the `id` of its rig.
 
 | Field | Meaning |
 | ----- | ------- |
-| `id` | The connection, as 16 hex characters, and the channel (0 for Stratum v1, 1 for Stratum Local) |
-| `service` | `stratum_v1`, `stratum_v2` or `stratum_sl` |
-| `transport` | `tcp`, `tls`, `ws`, `wss` or `noise` |
+| `id` | The rig's row in the pool, in decimal |
+| `service` | `stratum_v1`, `stratum_v2`, `stratum_sl` or `bitcoind` |
+| `transport` | `tcp`, `tls`, `ws`, `wss`, `noise`, `http` or `https` |
 | `address` | The miner's address and port |
-| `client` | The user agent of `mining.subscribe` (v1), the vendor and firmware of `SetupConnection` (v2), or the user agent of `RegisterRequest` (local) |
-| `workers` | The authorized worker names (v1), or the user identity of the channel (v2) or registration (local) |
-| `connected` | When the channel opened |
-| `difficulty` | The current share difficulty |
+| `client` | The user agent of `mining.subscribe` (v1), the vendor and firmware of `SetupConnection` (v2), the user agent of `RegisterRequest` (local), or the HTTP user agent (bitcoind) |
+| `workers` | The names of its workers: the authorized worker names (v1), the user identity of the channel (v2) or registration (local), or the credential username (bitcoind) |
+| `connected` | When the rig registered |
+| `rejected` | Shares rejected |
+| `difficulty` | The difficulty of its newest accepted share |
 | `hashrate` | Hashes per second, the mean of `history` |
-| `accepted`, `rejected` | Shares accepted and rejected |
-| `rejections` | Rejected shares, by result |
-| `last_share` | When the last share was received, or `null` |
-| `shares` | The last 20 shares, newest first |
-| `history` | The rate of each completed minute, to 30, as `[minute, hashes per second]` |
+| `accepted` | Shares accepted since the node started |
+| `blocks` | Blocks found since the node started |
+| `last_share` | When its last share was received, or `null` |
+| `shares` | Its last 20 shares, newest first |
+| `history` | The rate of each completed minute since it registered, to 30, as `[minute, hashes per second]` |
+| `next` | The pool row of the next share, those below it having been read |
 
-A share's `result` is `accepted`, `submitted` (accepted, and it mined a
-block), `duplicate`, `low_difficulty`, `invalid`, `stale` (a job
-no longer current, v2 only) or `job_not_found`. A minute's rate is the
-work of its accepted shares, difficulty times 2<sup>32</sup> hashes,
-over 60 seconds, so a channel shows 0 for its first minute.
+A share's `result` is `accepted`, or `submitted` if it is a block found.
+Rejected shares are counted, not listed. A share's `height` is that of
+the block its job builds, and a block's is its own. A minute's rate is
+the work of its accepted shares, difficulty times 2<sup>32</sup> hashes,
+over 60 seconds, so a rig shows 0 for its first minute.
 
-Times are in milliseconds since the epoch. The registry is held in
-memory: a channel is removed when it or its connection closes, and the
-channels and blocks start empty when the node starts.
+Times are in milliseconds since the epoch, to the second.
 
 ### mining_subscribe
 
-Responds with [`mining`](#mining), and pushes it again every 5 seconds,
-or within a second of a mining channel opening or closing.
+Responds with [`mining`](#mining), then pushes each change to the pool
+as it is recorded.
 
 ```
 /v1/mining/subscribe
 ```
 
-It is served over a websocket only. Over HTTP/S it returns 406.
+It is served over a websocket only. Over HTTP/S it returns 406. Each
+change is enveloped as `{"notify":"mining","data":{…}}`, where `data` has
+one member:
+
+| Member | When | Value |
+| ------ | ---- | ----- |
+| `registered` | A rig registers | The rig, with the identity fields of [`mining`](#mining): `id`, `service`, `transport`, `address`, `client`, `workers`, `connected` and `rejected` |
+| `deregistered` | A rig closes | Its `id` |
+| `accepted` | A share is accepted | The share, with its pool row (`share`), `rig` and `worker` |
+| `rejected` | A share is rejected | `rig`, and its `count` of rejected shares |
+| `found` | A block is found | The share, as for `accepted`, with the block `hash` |
+
+```
+{"notify":"mining","data":{"accepted":{"time":1792990802000,"height":920001,"difficulty":4096,"result":"accepted","share":48211,"rig":"17","worker":"bc1q....bitaxe"}}}
+```
+
+A share whose `share` row is below `next` of the snapshot is in it
+already.
 
 ### metrics
 
@@ -387,22 +420,37 @@ and can be searched by name or help text, and paused.
 | `bs_channel_closed_total` | counter | Peer channels closed, by `reason` |
 | `bs_peers` | gauge | Peer channels, by `direction` |
 | `bs_peers_encrypted` | gauge | Peer channels that are encrypted |
+| `bs_peers_inbound_limit` | gauge | `inbound.connections` |
+| `bs_peer_age_seconds` | gauge | Age of the peer channels, by `stat` (`oldest`, `newest`), absent without peers |
 | `bs_peer_ping_seconds` | gauge | Peer ping time, by `stat` (`minimum`, `average`, `maximum`) |
 | `bs_bytes_sent_total`, `bs_bytes_received_total` | counter | Peer network bytes |
 | `bs_messages_total`, `bs_message_bytes_total` | counter | Peer messages and their bytes, by `direction` and `message` |
 | `bs_addresses` | gauge | Pooled peer addresses, by `network` (`ipv4`, `ipv6`, `onion`, `i2p`, `cjdns`) |
 | `bs_candidate_height`, `bs_confirmed_height` | gauge | Tops of the candidate and confirmed chains |
 | `bs_current` | gauge | 1 while the chain is current, otherwise 0 |
+| `bs_difficulty` | gauge | Difficulty of the confirmed top |
 | `bs_fee_estimate` | gauge | The basic fee estimate for a confirmation `target` of 2, 6, 12 and 144 blocks, in satoshis per virtual kilobyte, absent where none is estimable |
 | `bs_store_bytes`, `bs_archive_bytes` | gauge | Sizes of the store and of its archive, by `part` (`head`, `body`) |
+| `bs_pool_bytes` | gauge | Size of the transaction pool and its indexes |
+| `bs_store_disk_free_bytes` | gauge | Free space of the store's volume, absent if unknown |
+| `bs_store_fault`, `bs_store_full` | gauge | 1 while the store is faulted or full, otherwise 0 |
+| `bs_store_space_required_bytes` | gauge | Space the store needs to resume while full |
 | `bs_connections` | gauge | Connected channels of each client `service`: `admin`, `native`, `bitcoind`, `btcd`, `electrum`, `sparrow`, `esplora`, `stratum_v1`, `stratum_v2`, `stratum_sl` and `zmq` |
-| `bs_mining_channels` | gauge | Open stratum mining channels |
-| `bs_mining_hashrate` | gauge | Hashes per second of the open channels |
-| `bs_mining_shares` | gauge | Shares of the open channels, by `result` (`accepted`, `rejected`) |
-| `bs_mining_blocks` | gauge | Blocks found by the open channels |
+| `bs_connections_limit` | gauge | The `connections` setting of each `service` |
+| `bs_mining_rigs` | gauge | Registered rigs of the mining pool |
+| `bs_mining_shares_total` | counter | Shares, by `result` (`accepted`, `rejected`) |
+| `bs_mining_work_total` | counter | Work of the accepted shares, in expected hashes |
+| `bs_mining_blocks_total` | counter | Blocks found |
 | `bs_build_info` | gauge | 1, with the server `version` |
-| `bs_start_time_seconds` | gauge | When the node started, in seconds since the epoch |
+| `process_start_time_seconds` | gauge | When the node started, in seconds since the epoch |
+| `process_cpu_seconds_total` | counter | Processor time of the process |
+| `process_resident_memory_bytes`, `process_virtual_memory_bytes` | gauge | Memory of the process |
+| `process_open_fds`, `process_max_fds` | gauge | Open handles of the process and their limit |
+| `bs_system_memory_bytes` | gauge | Host memory, by `state` (`physical`, `available`, `free`) |
+| `bs_system_memory_pressure` | gauge | Host memory pressure, where the platform reports it |
+| `bs_system_compressed_bytes` | gauge | Host compressed memory, where the platform reports it |
+| `bs_system_cores` | gauge | Host processor cores |
 
 Peer byte and message counts include those of closed channels. The
-mining gauges are of the channels open at the time, as in
-[`mining`](#mining).
+mining counters accumulate from the node's start. The process metrics are
+absent where the platform does not report them.

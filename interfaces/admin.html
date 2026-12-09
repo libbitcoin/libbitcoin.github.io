@@ -376,15 +376,15 @@
   </nav>
 
   <article class="doc">
-<p>The admin interface streams the node's log and events, and the mining
-channels of the stratum services, over websocket, and serves the node's
+<p>The admin interface streams the node's log and events, and the rigs of
+the mining pool, over websocket, and serves the node's
 statistics as Prometheus metrics, on the <code>[admin]</code> binding. It also serves the full
 <a href="native.html">native interface</a>, so the console needs only this one address.
 The embedded console is a page of this interface, and can be replaced
 with a custom site (see <a href="../configuration/setups.html#5-admin-site">Configuration
 §5.5</a>).</p>
 <p>The admin service is enabled by default, on the local machine only
-(<code>127.0.0.1</code>, clear port). Its protocols share one port, and their secure
+(<code>127.0.0.1</code>, clear port), with <code>connections = 100</code>. Its protocols share one port, and their secure
 forms share another:</p>
 <div class="scroller"><table>
 <thead>
@@ -443,10 +443,13 @@ with the same responses and websocket subscriptions. Any other path is a
 page of the console, such as <code>/</code>.</p>
 <p>Native requests made here are governed by the <code>[admin]</code> settings
 (addresses, hosts, origins, TLS and credentials), not by <code>[native]</code>, and
-are served whether or not <code>[native]</code> is enabled.</p>
+are served whether or not <code>[native]</code> is enabled. The native
+<a href="native.html#configuration"><code>configuration</code></a> served here also gives the
+<code>admin</code> object: the <code>wallet.account</code> descriptors and the host's cores,
+memory and store volume capacity.</p>
 <h2 id="2-calling-pattern">2. Calling pattern<a class="anchor" href="#2-calling-pattern" aria-label="Link to this section">#</a></h2>
 <h3 id="21-enabling">2.1 Enabling<a class="anchor" href="#21-enabling" aria-label="Link to this section">#</a></h3>
-<p>The service is enabled by default, on <code>127.0.0.1</code> with <code>connections = 10</code>.
+<p>The service is enabled by default, on <code>127.0.0.1</code> with <code>connections = 100</code>.
 Setting <code>bind</code> replaces the default address. To also listen on the IPv6
 loopback:</p>
 <pre><code class="language-ini"><span class="section">[admin]</span>
@@ -462,7 +465,9 @@ bind = [::1]
   <code>/v1/log/subscribe?filter=127</code>.</li>
 <li>Each log or event request is answered by one frame,
   <code>{"previous": N}</code>, the filter it replaced.</li>
-<li>Matching log messages and events then follow, one per frame.</li>
+<li>Matching log messages and events then follow, one per frame, each
+  enveloped by its type: <code>{"notify":"log","data":{…}}</code> or
+  <code>{"notify":"event","data":{…}}</code>.</li>
 <li>A filter of 0, or no filter, ends the subscription.</li>
 <li>The log and event subscriptions of a connection are independent.</li>
 </ul>
@@ -470,15 +475,15 @@ bind = [::1]
 
 async def main():
     async with websockets.connect(&quot;ws://localhost:8080/&quot;) as ws:
-        await ws.send(&quot;/v1/event/subscribe?filter=8192&quot;)
+        await ws.send(&quot;/v1/event/subscribe?filter=256&quot;)
         while True:
             print(await ws.recv())
 
 asyncio.run(main())
 </code></pre>
 <pre><code>{&quot;previous&quot;:0}
-{&quot;event&quot;:13,&quot;value&quot;:920001,&quot;time&quot;:1792987200123}
-{&quot;event&quot;:13,&quot;value&quot;:920002,&quot;time&quot;:1792987201456}
+{&quot;notify&quot;:&quot;event&quot;,&quot;data&quot;:{&quot;event&quot;:8,&quot;value&quot;:920001,&quot;time&quot;:1792987200123}}
+{&quot;notify&quot;:&quot;event&quot;,&quot;data&quot;:{&quot;event&quot;:8,&quot;value&quot;:920002,&quot;time&quot;:1792987201456}}
 </code></pre>
 <p>The same request over HTTP/S returns the <code>previous</code> object, and the
 subscription is dormant until the connection is upgraded to WS/S.</p>
@@ -664,7 +669,7 @@ permits only those named, so for the console it names <code>log_subscribe</code>
 </tr>
 </tbody>
 </table></div>
-<pre><code class="language-json">{&quot;level&quot;: 1, &quot;time&quot;: 1792987200000, &quot;message&quot;: &quot;Node is current.\n&quot;}
+<pre><code class="language-json">{&quot;notify&quot;: &quot;log&quot;, &quot;data&quot;: {&quot;level&quot;: 1, &quot;time&quot;: 1792987200000, &quot;message&quot;: &quot;Node is current.\n&quot;}}
 </code></pre>
 <p><code>time</code> is in milliseconds since the epoch, to the second. A level produces
 messages only if it was built in. The <code>[log]</code> settings do not apply here.</p>
@@ -703,203 +708,223 @@ messages only if it was built in. The <code>[log]</code> settings do not apply h
 </tr>
 <tr>
 <td>4</td>
-<td><code>block_buffered</code></td>
-<td>Height</td>
-</tr>
-<tr>
-<td>5</td>
 <td><code>block_validated</code></td>
 <td>Height</td>
 </tr>
 <tr>
-<td>6</td>
+<td>5</td>
 <td><code>block_confirmed</code></td>
 <td>Height</td>
 </tr>
 <tr>
-<td>7</td>
+<td>6</td>
 <td><code>block_unconfirmable</code></td>
 <td>Height</td>
 </tr>
 <tr>
-<td>8</td>
-<td><code>validate_bypassed</code></td>
-<td>Height</td>
-</tr>
-<tr>
-<td>9</td>
-<td><code>confirm_bypassed</code></td>
-<td>Height</td>
-</tr>
-<tr>
-<td>10</td>
+<td>7</td>
 <td><code>tx_archived</code></td>
 <td>Fee rate, satoshis per virtual kilobyte</td>
 </tr>
 <tr>
-<td>11</td>
-<td><code>tx_validated</code></td>
-<td>Count</td>
-</tr>
-<tr>
-<td>12</td>
-<td><code>tx_invalidated</code></td>
-<td>Count</td>
-</tr>
-<tr>
-<td>13</td>
+<td>8</td>
 <td><code>block_organized</code></td>
 <td>Height</td>
 </tr>
 <tr>
-<td>14</td>
+<td>9</td>
 <td><code>block_reorganized</code></td>
 <td>Height</td>
 </tr>
 <tr>
-<td>15</td>
+<td>10</td>
 <td><code>template_issued</code></td>
 <td>Transaction count</td>
 </tr>
 <tr>
-<td>16</td>
+<td>11</td>
 <td><code>snapshot_secs</code></td>
 <td>Seconds</td>
 </tr>
 <tr>
-<td>17</td>
-<td><code>prune_msecs</code></td>
+<td>12</td>
+<td><code>trim_msecs</code></td>
 <td>Milliseconds</td>
 </tr>
 <tr>
-<td>18</td>
+<td>13</td>
 <td><code>reload_msecs</code></td>
 <td>Milliseconds</td>
 </tr>
 <tr>
-<td>19</td>
+<td>14</td>
 <td><code>block_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>20</td>
+<td>15</td>
 <td><code>ancestry_msecs</code></td>
 <td>Milliseconds</td>
 </tr>
 <tr>
-<td>21</td>
+<td>16</td>
 <td><code>filter_msecs</code></td>
 <td>Milliseconds</td>
 </tr>
 <tr>
-<td>22</td>
+<td>17</td>
 <td><code>filterhashes_msecs</code></td>
 <td>Milliseconds</td>
 </tr>
 <tr>
-<td>23</td>
+<td>18</td>
 <td><code>filterchecks_msecs</code></td>
 <td>Milliseconds</td>
 </tr>
 <tr>
-<td>24</td>
+<td>19</td>
 <td><code>ecdsa_secs</code></td>
 <td>Seconds</td>
 </tr>
 <tr>
-<td>25</td>
+<td>20</td>
 <td><code>schnorr_secs</code></td>
 <td>Seconds</td>
 </tr>
 <tr>
-<td>26</td>
+<td>21</td>
 <td><code>silent_secs</code></td>
 <td>Seconds</td>
 </tr>
 <tr>
-<td>27</td>
+<td>22</td>
 <td><code>validate_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>28</td>
+<td>23</td>
 <td><code>top_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>29</td>
+<td>24</td>
 <td><code>pool_rows</code></td>
 <td>Row count</td>
 </tr>
 <tr>
-<td>30</td>
+<td>25</td>
 <td><code>pool_submit_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>31</td>
+<td>26</td>
 <td><code>pool_coverage_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>32</td>
+<td>27</td>
 <td><code>pool_connect_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>33</td>
+<td>28</td>
 <td><code>pool_admit_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>34</td>
+<td>29</td>
 <td><code>pool_compact_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>35</td>
+<td>30</td>
 <td><code>pool_block_in_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>36</td>
+<td>31</td>
 <td><code>pool_block_out_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>37</td>
+<td>32</td>
 <td><code>pool_context_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>38</td>
+<td>33</td>
 <td><code>pool_template_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>39</td>
+<td>34</td>
 <td><code>pool_project_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>40</td>
+<td>35</td>
 <td><code>pool_confirmable_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
-<td>41</td>
-<td><code>tx_dropped</code></td>
-<td>Transaction count</td>
-</tr>
-<tr>
-<td>42</td>
+<td>36</td>
 <td><code>tx_refused</code></td>
 <td>Transaction count</td>
 </tr>
 <tr>
-<td>43</td>
+<td>37</td>
 <td><code>tx_unserved</code></td>
 <td>Transaction count</td>
+</tr>
+<tr>
+<td>38</td>
+<td><code>tx_dropped</code></td>
+<td>Transaction count</td>
+</tr>
+<tr>
+<td>39</td>
+<td><code>channel_opened</code></td>
+<td>Peer direction</td>
+</tr>
+<tr>
+<td>40</td>
+<td><code>channel_closed</code></td>
+<td>Closure reason</td>
+</tr>
+<tr>
+<td>41</td>
+<td><code>pool_compaction_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>42</td>
+<td><code>pool_arrivals_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>43</td>
+<td><code>rig_registered</code></td>
+<td>Rig</td>
+</tr>
+<tr>
+<td>44</td>
+<td><code>rig_deregistered</code></td>
+<td>Rig</td>
+</tr>
+<tr>
+<td>45</td>
+<td><code>share_accepted</code></td>
+<td>Share</td>
+</tr>
+<tr>
+<td>46</td>
+<td><code>share_rejected</code></td>
+<td>Rig</td>
+</tr>
+<tr>
+<td>47</td>
+<td><code>block_found</code></td>
+<td>Share</td>
 </tr>
 </tbody>
 </table></div>
@@ -914,43 +939,49 @@ transactions that cannot confirm, so it exceeds the <code>size</code> of
 of a transaction set for which a peer was dropped, <code>tx_refused</code> the size of
 a set not admitted in full for which the peer was kept, and <code>tx_unserved</code>
 the count of requested transactions that a peer did not send.</p>
-<pre><code class="language-json">{&quot;event&quot;: 3, &quot;value&quot;: 920001, &quot;time&quot;: 1792987200123}
+<pre><code class="language-json">{&quot;notify&quot;: &quot;event&quot;, &quot;data&quot;: {&quot;event&quot;: 3, &quot;value&quot;: 920001, &quot;time&quot;: 1792987200123}}
 </code></pre>
+<p>A rig or share value is the row of the mining pool that the event
+reports, as given by <a href="#mining"><code>mining</code></a>.</p>
 <p><code>time</code> is in milliseconds since the epoch.</p>
 <h3 id="mining">mining<a class="anchor" href="#mining" aria-label="Link to this section">#</a></h3>
-<p>The mining channels of the stratum services, and the blocks they found.</p>
+<p>The active rigs of the mining pool, and the blocks they found.</p>
 <pre><code>/v1/mining
 </code></pre>
 <pre><code class="language-json">{
-    &quot;channels&quot;: [
+    &quot;rigs&quot;: [
         {
-            &quot;id&quot;: &quot;00000000000000a3:0&quot;,
+            &quot;id&quot;: &quot;17&quot;,
             &quot;service&quot;: &quot;stratum_v1&quot;,
             &quot;transport&quot;: &quot;tcp&quot;,
             &quot;address&quot;: &quot;192.168.1.20:51234&quot;,
             &quot;client&quot;: &quot;cgminer/4.11.1&quot;,
             &quot;workers&quot;: [&quot;bc1q....bitaxe&quot;],
-            &quot;connected&quot;: 1792987200123,
+            &quot;connected&quot;: 1792987200000,
+            &quot;rejected&quot;: 3,
             &quot;difficulty&quot;: 4096,
             &quot;hashrate&quot;: 1210000000000,
             &quot;accepted&quot;: 1712,
-            &quot;rejected&quot;: 3,
-            &quot;rejections&quot;: {&quot;low_difficulty&quot;: 1, &quot;job_not_found&quot;: 2},
-            &quot;last_share&quot;: 1792990801456,
+            &quot;blocks&quot;: 0,
+            &quot;last_share&quot;: 1792990801000,
             &quot;shares&quot;: [
-                {&quot;time&quot;: 1792990801456, &quot;height&quot;: 920001, &quot;difficulty&quot;: 4096, &quot;result&quot;: &quot;accepted&quot;}
+                {&quot;time&quot;: 1792990801000, &quot;height&quot;: 920001, &quot;difficulty&quot;: 4096, &quot;result&quot;: &quot;accepted&quot;}
             ],
             &quot;history&quot;: [[1792990740000, 1190000000000], [1792990800000, 1230000000000]]
         }
     ],
     &quot;blocks&quot;: [
-        {&quot;hash&quot;: &quot;00000000000000000001...&quot;, &quot;height&quot;: 919990, &quot;time&quot;: 1792987900000, &quot;channel&quot;: &quot;00000000000000a3:0&quot;}
-    ]
+        {&quot;hash&quot;: &quot;00000000000000000001...&quot;, &quot;height&quot;: 919990, &quot;time&quot;: 1792987900000, &quot;rig&quot;: &quot;17&quot;}
+    ],
+    &quot;next&quot;: 48211
 }
 </code></pre>
-<p><code>channels</code> has one entry per Stratum v1 connection, per Stratum v2
-channel and per Stratum Local connection. <code>blocks</code> has the last 10 blocks found through stratum and
-accepted by the node, newest first, each with the <code>id</code> of its channel.</p>
+<p>A rig is a Stratum v1 connection, a Stratum v2 channel, a Stratum Local
+connection, or a Bitcoind RPC connection once it submits a block. The
+pool records each rig, its workers and their shares in the store, and
+<code>rigs</code> has those registered since the node started, until they close.
+<code>blocks</code> has the last 10 blocks found since the node started, newest
+first, each with the <code>id</code> of its rig.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -961,15 +992,15 @@ accepted by the node, newest first, each with the <code>id</code> of its channel
 <tbody>
 <tr>
 <td><code>id</code></td>
-<td>The connection, as 16 hex characters, and the channel (0 for Stratum v1, 1 for Stratum Local)</td>
+<td>The rig's row in the pool, in decimal</td>
 </tr>
 <tr>
 <td><code>service</code></td>
-<td><code>stratum_v1</code>, <code>stratum_v2</code> or <code>stratum_sl</code></td>
+<td><code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code> or <code>bitcoind</code></td>
 </tr>
 <tr>
 <td><code>transport</code></td>
-<td><code>tcp</code>, <code>tls</code>, <code>ws</code>, <code>wss</code> or <code>noise</code></td>
+<td><code>tcp</code>, <code>tls</code>, <code>ws</code>, <code>wss</code>, <code>noise</code>, <code>http</code> or <code>https</code></td>
 </tr>
 <tr>
 <td><code>address</code></td>
@@ -977,60 +1008,108 @@ accepted by the node, newest first, each with the <code>id</code> of its channel
 </tr>
 <tr>
 <td><code>client</code></td>
-<td>The user agent of <code>mining.subscribe</code> (v1), the vendor and firmware of <code>SetupConnection</code> (v2), or the user agent of <code>RegisterRequest</code> (local)</td>
+<td>The user agent of <code>mining.subscribe</code> (v1), the vendor and firmware of <code>SetupConnection</code> (v2), the user agent of <code>RegisterRequest</code> (local), or the HTTP user agent (bitcoind)</td>
 </tr>
 <tr>
 <td><code>workers</code></td>
-<td>The authorized worker names (v1), or the user identity of the channel (v2) or registration (local)</td>
+<td>The names of its workers: the authorized worker names (v1), the user identity of the channel (v2) or registration (local), or the credential username (bitcoind)</td>
 </tr>
 <tr>
 <td><code>connected</code></td>
-<td>When the channel opened</td>
+<td>When the rig registered</td>
+</tr>
+<tr>
+<td><code>rejected</code></td>
+<td>Shares rejected</td>
 </tr>
 <tr>
 <td><code>difficulty</code></td>
-<td>The current share difficulty</td>
+<td>The difficulty of its newest accepted share</td>
 </tr>
 <tr>
 <td><code>hashrate</code></td>
 <td>Hashes per second, the mean of <code>history</code></td>
 </tr>
 <tr>
-<td><code>accepted</code>, <code>rejected</code></td>
-<td>Shares accepted and rejected</td>
+<td><code>accepted</code></td>
+<td>Shares accepted since the node started</td>
 </tr>
 <tr>
-<td><code>rejections</code></td>
-<td>Rejected shares, by result</td>
+<td><code>blocks</code></td>
+<td>Blocks found since the node started</td>
 </tr>
 <tr>
 <td><code>last_share</code></td>
-<td>When the last share was received, or <code>null</code></td>
+<td>When its last share was received, or <code>null</code></td>
 </tr>
 <tr>
 <td><code>shares</code></td>
-<td>The last 20 shares, newest first</td>
+<td>Its last 20 shares, newest first</td>
 </tr>
 <tr>
 <td><code>history</code></td>
-<td>The rate of each completed minute, to 30, as <code>[minute, hashes per second]</code></td>
+<td>The rate of each completed minute since it registered, to 30, as <code>[minute, hashes per second]</code></td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td>The pool row of the next share, those below it having been read</td>
 </tr>
 </tbody>
 </table></div>
-<p>A share's <code>result</code> is <code>accepted</code>, <code>submitted</code> (accepted, and it mined a
-block), <code>duplicate</code>, <code>low_difficulty</code>, <code>invalid</code>, <code>stale</code> (a job
-no longer current, v2 only) or <code>job_not_found</code>. A minute's rate is the
-work of its accepted shares, difficulty times 2<sup>32</sup> hashes,
-over 60 seconds, so a channel shows 0 for its first minute.</p>
-<p>Times are in milliseconds since the epoch. The registry is held in
-memory: a channel is removed when it or its connection closes, and the
-channels and blocks start empty when the node starts.</p>
+<p>A share's <code>result</code> is <code>accepted</code>, or <code>submitted</code> if it is a block found.
+Rejected shares are counted, not listed. A share's <code>height</code> is that of
+the block its job builds, and a block's is its own. A minute's rate is
+the work of its accepted shares, difficulty times 2<sup>32</sup> hashes,
+over 60 seconds, so a rig shows 0 for its first minute.</p>
+<p>Times are in milliseconds since the epoch, to the second.</p>
 <h3 id="mining_subscribe">mining_subscribe<a class="anchor" href="#mining_subscribe" aria-label="Link to this section">#</a></h3>
-<p>Responds with <a href="#mining"><code>mining</code></a>, and pushes it again every 5 seconds,
-or within a second of a mining channel opening or closing.</p>
+<p>Responds with <a href="#mining"><code>mining</code></a>, then pushes each change to the pool
+as it is recorded.</p>
 <pre><code>/v1/mining/subscribe
 </code></pre>
-<p>It is served over a websocket only. Over HTTP/S it returns 406.</p>
+<p>It is served over a websocket only. Over HTTP/S it returns 406. Each
+change is enveloped as <code>{"notify":"mining","data":{…}}</code>, where <code>data</code> has
+one member:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>When</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>registered</code></td>
+<td>A rig registers</td>
+<td>The rig, with the identity fields of <a href="#mining"><code>mining</code></a>: <code>id</code>, <code>service</code>, <code>transport</code>, <code>address</code>, <code>client</code>, <code>workers</code>, <code>connected</code> and <code>rejected</code></td>
+</tr>
+<tr>
+<td><code>deregistered</code></td>
+<td>A rig closes</td>
+<td>Its <code>id</code></td>
+</tr>
+<tr>
+<td><code>accepted</code></td>
+<td>A share is accepted</td>
+<td>The share, with its pool row (<code>share</code>), <code>rig</code> and <code>worker</code></td>
+</tr>
+<tr>
+<td><code>rejected</code></td>
+<td>A share is rejected</td>
+<td><code>rig</code>, and its <code>count</code> of rejected shares</td>
+</tr>
+<tr>
+<td><code>found</code></td>
+<td>A block is found</td>
+<td>The share, as for <code>accepted</code>, with the block <code>hash</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code>{&quot;notify&quot;:&quot;mining&quot;,&quot;data&quot;:{&quot;accepted&quot;:{&quot;time&quot;:1792990802000,&quot;height&quot;:920001,&quot;difficulty&quot;:4096,&quot;result&quot;:&quot;accepted&quot;,&quot;share&quot;:48211,&quot;rig&quot;:&quot;17&quot;,&quot;worker&quot;:&quot;bc1q....bitaxe&quot;}}}
+</code></pre>
+<p>A share whose <code>share</code> row is below <code>next</code> of the snapshot is in it
+already.</p>
 <h3 id="metrics">metrics<a class="anchor" href="#metrics" aria-label="Link to this section">#</a></h3>
 <p>The node's statistics, in the Prometheus text format.</p>
 <pre><code>/v1/metrics
@@ -1120,6 +1199,16 @@ and can be searched by name or help text, and paused.</p>
 <td>Peer channels that are encrypted</td>
 </tr>
 <tr>
+<td><code>bs_peers_inbound_limit</code></td>
+<td>gauge</td>
+<td><code>inbound.connections</code></td>
+</tr>
+<tr>
+<td><code>bs_peer_age_seconds</code></td>
+<td>gauge</td>
+<td>Age of the peer channels, by <code>stat</code> (<code>oldest</code>, <code>newest</code>), absent without peers</td>
+</tr>
+<tr>
 <td><code>bs_peer_ping_seconds</code></td>
 <td>gauge</td>
 <td>Peer ping time, by <code>stat</code> (<code>minimum</code>, <code>average</code>, <code>maximum</code>)</td>
@@ -1150,6 +1239,11 @@ and can be searched by name or help text, and paused.</p>
 <td>1 while the chain is current, otherwise 0</td>
 </tr>
 <tr>
+<td><code>bs_difficulty</code></td>
+<td>gauge</td>
+<td>Difficulty of the confirmed top</td>
+</tr>
+<tr>
 <td><code>bs_fee_estimate</code></td>
 <td>gauge</td>
 <td>The basic fee estimate for a confirmation <code>target</code> of 2, 6, 12 and 144 blocks, in satoshis per virtual kilobyte, absent where none is estimable</td>
@@ -1160,29 +1254,54 @@ and can be searched by name or help text, and paused.</p>
 <td>Sizes of the store and of its archive, by <code>part</code> (<code>head</code>, <code>body</code>)</td>
 </tr>
 <tr>
+<td><code>bs_pool_bytes</code></td>
+<td>gauge</td>
+<td>Size of the transaction pool and its indexes</td>
+</tr>
+<tr>
+<td><code>bs_store_disk_free_bytes</code></td>
+<td>gauge</td>
+<td>Free space of the store's volume, absent if unknown</td>
+</tr>
+<tr>
+<td><code>bs_store_fault</code>, <code>bs_store_full</code></td>
+<td>gauge</td>
+<td>1 while the store is faulted or full, otherwise 0</td>
+</tr>
+<tr>
+<td><code>bs_store_space_required_bytes</code></td>
+<td>gauge</td>
+<td>Space the store needs to resume while full</td>
+</tr>
+<tr>
 <td><code>bs_connections</code></td>
 <td>gauge</td>
 <td>Connected channels of each client <code>service</code>: <code>admin</code>, <code>native</code>, <code>bitcoind</code>, <code>btcd</code>, <code>electrum</code>, <code>sparrow</code>, <code>esplora</code>, <code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code> and <code>zmq</code></td>
 </tr>
 <tr>
-<td><code>bs_mining_channels</code></td>
+<td><code>bs_connections_limit</code></td>
 <td>gauge</td>
-<td>Open stratum mining channels</td>
+<td>The <code>connections</code> setting of each <code>service</code></td>
 </tr>
 <tr>
-<td><code>bs_mining_hashrate</code></td>
+<td><code>bs_mining_rigs</code></td>
 <td>gauge</td>
-<td>Hashes per second of the open channels</td>
+<td>Registered rigs of the mining pool</td>
 </tr>
 <tr>
-<td><code>bs_mining_shares</code></td>
-<td>gauge</td>
-<td>Shares of the open channels, by <code>result</code> (<code>accepted</code>, <code>rejected</code>)</td>
+<td><code>bs_mining_shares_total</code></td>
+<td>counter</td>
+<td>Shares, by <code>result</code> (<code>accepted</code>, <code>rejected</code>)</td>
 </tr>
 <tr>
-<td><code>bs_mining_blocks</code></td>
-<td>gauge</td>
-<td>Blocks found by the open channels</td>
+<td><code>bs_mining_work_total</code></td>
+<td>counter</td>
+<td>Work of the accepted shares, in expected hashes</td>
+</tr>
+<tr>
+<td><code>bs_mining_blocks_total</code></td>
+<td>counter</td>
+<td>Blocks found</td>
 </tr>
 <tr>
 <td><code>bs_build_info</code></td>
@@ -1190,15 +1309,50 @@ and can be searched by name or help text, and paused.</p>
 <td>1, with the server <code>version</code></td>
 </tr>
 <tr>
-<td><code>bs_start_time_seconds</code></td>
+<td><code>process_start_time_seconds</code></td>
 <td>gauge</td>
 <td>When the node started, in seconds since the epoch</td>
+</tr>
+<tr>
+<td><code>process_cpu_seconds_total</code></td>
+<td>counter</td>
+<td>Processor time of the process</td>
+</tr>
+<tr>
+<td><code>process_resident_memory_bytes</code>, <code>process_virtual_memory_bytes</code></td>
+<td>gauge</td>
+<td>Memory of the process</td>
+</tr>
+<tr>
+<td><code>process_open_fds</code>, <code>process_max_fds</code></td>
+<td>gauge</td>
+<td>Open handles of the process and their limit</td>
+</tr>
+<tr>
+<td><code>bs_system_memory_bytes</code></td>
+<td>gauge</td>
+<td>Host memory, by <code>state</code> (<code>physical</code>, <code>available</code>, <code>free</code>)</td>
+</tr>
+<tr>
+<td><code>bs_system_memory_pressure</code></td>
+<td>gauge</td>
+<td>Host memory pressure, where the platform reports it</td>
+</tr>
+<tr>
+<td><code>bs_system_compressed_bytes</code></td>
+<td>gauge</td>
+<td>Host compressed memory, where the platform reports it</td>
+</tr>
+<tr>
+<td><code>bs_system_cores</code></td>
+<td>gauge</td>
+<td>Host processor cores</td>
 </tr>
 </tbody>
 </table></div>
 <p>Peer byte and message counts include those of closed channels. The
-mining gauges are of the channels open at the time, as in
-<a href="#mining"><code>mining</code></a>.</p>
+mining counters accumulate from the node's start. The process metrics are
+absent where the platform does not report them.</p>
   </article>
 
   <nav class="pager"><a href="index.html">&larr; Interfaces</a><a href="native.html">Native REST &rarr;</a></nav>
