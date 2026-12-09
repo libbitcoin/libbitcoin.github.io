@@ -233,15 +233,28 @@ Answers with no address, such as the pool's transactions or a
 transaction's details, take the expected outcome where `conflicts` is
 `false`, and `balance` does not apply to them.
 
-Notifications present every conflict, whatever these settings: the btcd
-websocket transaction notifications, ZMQ, P2P, Sparrow silent payment
-matches and the Electrum outpoint status notification. The replies of
-Electrum `blockchain.outpoint.get_status` and
-`blockchain.outpoint.subscribe` follow the settings, as does the
-Electrum scripthash status, the hash of the address history the client
-reads. Electrum `blockchain.transaction.get` serves an unconfirmed
-transaction only when the settings present it.
+Wallet notifications follow `conflicts`, so that with the default a
+wallet sees one outcome, as from bitcoind, and a conflicting transaction
+that is not chosen is not announced: the btcd websocket transaction
+notifications, Sparrow silent payment matches and the Electrum outpoint
+status notification. The replies of Electrum
+`blockchain.outpoint.get_status` and `blockchain.outpoint.subscribe`
+follow the settings, as does the Electrum scripthash status, the hash of
+the address history the client reads. ZMQ and P2P present every
+conflict, whatever these settings.
+
+An unconfirmed transaction is served by its hash only where these
+settings present it in some address's results: Electrum
+`blockchain.transaction.get`, bitcoind `getrawtransaction` and REST
+`/rest/tx`, and Esplora `/tx` and `/tx/status`. With the default
+(`conflicts = false`, `balance = expected`), that is only the
+transaction the template chooses, and any other is not found. With
+`conflicts = true`, or a `balance` of `pessimistic` or `optimistic`, it
+is every confirmable transaction.
 
 `[native]` and `[admin]` have no such settings. Each request selects
 with its `conflicts` and `balance` options, and `conflicts` there
 defaults to `true` ([Native REST §2.3](../interfaces/native#23-options)).
+An address subscription's notifications follow the options of its
+subscription. Account results, and the notifications of account,
+transaction and block subscriptions, present every conflict.

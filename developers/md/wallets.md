@@ -42,11 +42,11 @@ candidate. By default its services present one outcome of each
 conflict: address history and balances take the outcome the `balance`
 setting selects, and answers with no address, such as pool listings,
 take the outcome the node's own block template takes. With
-`conflicts = true` they present every candidate. Electrum
-`blockchain.transaction.get` serves an unconfirmed transaction only when
-it is presented. Notifications such as ZMQ and the Electrum outpoint
-notification report every candidate, whatever the settings. When a
-block confirms one, every transaction that conflicts with it can no
+`conflicts = true` they present every candidate. Wallet notifications,
+such as the Electrum outpoint notification, follow the same setting, and
+an unconfirmed transaction is served by its hash only when it is
+presented. ZMQ and P2P report every candidate, whatever the settings, as
+does the native interface's account view. When a block confirms one, every transaction that conflicts with it can no
 longer confirm and leaves the wallet-facing answers.
 
 So a wallet behind `bs` with its default settings is not shown a
@@ -207,10 +207,17 @@ one unconfirmed incoming payment and no conflict.
   unconfirmed incoming payment, and it stays correct.
 - **Watch the sender's coins.** Electrum
   [`blockchain.outpoint.subscribe`](../interfaces/electrum#blockchainoutpointsubscribe) (protocol
-  1.7) on `bs` notifies every spender of a coin, conflicting ones
-  included, whatever the settings. Its reply follows them. A wallet that
-  subscribes to the inputs of an unconfirmed incoming payment learns
-  when a conflict appears.
+  1.7) on `bs` notifies the spenders of a coin. With `conflicts = true`
+  they include every conflicting spender, so a wallet that subscribes to
+  the inputs of an unconfirmed incoming payment learns when a conflict
+  appears. With the default it is notified only of the spender
+  presented, as from a single Bitcoin Core node.
+- **Read the account.** The native
+  [`account`](../interfaces/native#account) view of a descriptor gives
+  the pool transactions that conflict with the wallet's unconfirmed
+  transactions, including one that pays someone else, as sets of
+  alternatives, whatever the settings. Its subscription is notified when
+  one appears.
 
 ### 1.10 Summary
 

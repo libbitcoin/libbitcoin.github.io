@@ -386,9 +386,9 @@ share these settings.
 connections using CurveZMQ rather than TLS (<a href="#2-secure-connections">Secure connections</a>).</p>
 <h2 id="1-listening">1. Listening<a class="anchor" href="#1-listening" aria-label="Link to this section">#</a></h2>
 <p>A service runs only when it has somewhere to listen and is allowed
-connections. Only <code>[admin]</code> runs by default, bound to <code>127.0.0.1</code> (the
-local machine) with <code>connections = 10</code>; the others have no address and no
-connections:</p>
+connections. Only <code>[admin]</code> and <code>[native]</code> run by default, each bound to
+<code>127.0.0.1</code> (the local machine) on its clear port with
+<code>connections = 100</code>; the others have no address and no connections:</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -724,17 +724,29 @@ one that agrees across a wallet's separate requests for its addresses.
 Answers with no address, such as the pool's transactions or a
 transaction's details, take the expected outcome where <code>conflicts</code> is
 <code>false</code>, and <code>balance</code> does not apply to them.</p>
-<p>Notifications present every conflict, whatever these settings: the btcd
-websocket transaction notifications, ZMQ, P2P, Sparrow silent payment
-matches and the Electrum outpoint status notification. The replies of
-Electrum <code>blockchain.outpoint.get_status</code> and
-<code>blockchain.outpoint.subscribe</code> follow the settings, as does the
-Electrum scripthash status, the hash of the address history the client
-reads. Electrum <code>blockchain.transaction.get</code> serves an unconfirmed
-transaction only when the settings present it.</p>
+<p>Wallet notifications follow <code>conflicts</code>, so that with the default a
+wallet sees one outcome, as from bitcoind, and a conflicting transaction
+that is not chosen is not announced: the btcd websocket transaction
+notifications, Sparrow silent payment matches and the Electrum outpoint
+status notification. The replies of Electrum
+<code>blockchain.outpoint.get_status</code> and <code>blockchain.outpoint.subscribe</code>
+follow the settings, as does the Electrum scripthash status, the hash of
+the address history the client reads. ZMQ and P2P present every
+conflict, whatever these settings.</p>
+<p>An unconfirmed transaction is served by its hash only where these
+settings present it in some address's results: Electrum
+<code>blockchain.transaction.get</code>, bitcoind <code>getrawtransaction</code> and REST
+<code>/rest/tx</code>, and Esplora <code>/tx</code> and <code>/tx/status</code>. With the default
+(<code>conflicts = false</code>, <code>balance = expected</code>), that is only the
+transaction the template chooses, and any other is not found. With
+<code>conflicts = true</code>, or a <code>balance</code> of <code>pessimistic</code> or <code>optimistic</code>, it
+is every confirmable transaction.</p>
 <p><code>[native]</code> and <code>[admin]</code> have no such settings. Each request selects
 with its <code>conflicts</code> and <code>balance</code> options, and <code>conflicts</code> there
-defaults to <code>true</code> (<a href="../interfaces/native.html#23-options">Native REST §2.3</a>).</p>
+defaults to <code>true</code> (<a href="../interfaces/native.html#23-options">Native REST §2.3</a>).
+An address subscription's notifications follow the options of its
+subscription. Account results, and the notifications of account,
+transaction and block subscriptions, present every conflict.</p>
   </article>
 
   <nav class="pager"><a href="forks.html">&larr; Soft Forks</a><a href="performance.html">Performance Settings &rarr;</a></nav>

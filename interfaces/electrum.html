@@ -1386,7 +1386,9 @@ submitting them.</p>
 </table></div>
 <p><strong>Result:</strong> the transaction as hex, or with <code>verbose</code> as bitcoind's
 <code>getrawtransaction</code> object, with addresses encoded by the
-<a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes.</p>
+<a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes. An
+unconfirmed transaction is served only where the conflict settings
+present it (<a href="../configuration/services.html#6-unconfirmed-conflicts">Service Settings §6</a>).</p>
 <h3 id="blockchaintransactionget_merkle">blockchain.transaction.get_merkle<a class="anchor" href="#blockchaintransactionget_merkle" aria-label="Link to this section">#</a></h3>
 <p>The merkle proof of a confirmed transaction.</p>
 <p><strong>Versions:</strong> 1.0+. <strong>Parameters:</strong> <code>tx_hash</code>, <code>height</code>.</p>
@@ -1414,7 +1416,11 @@ for an output without one.</p>
 <code>{}</code>. <code>spk_hint</code> is the output's script. <code>bs</code> does not require it.</p>
 <h3 id="blockchainoutpointsubscribe">blockchain.outpoint.subscribe<a class="anchor" href="#blockchainoutpointsubscribe" aria-label="Link to this section">#</a></h3>
 <p>As <a href="#blockchainoutpointget_status"><code>blockchain.outpoint.get_status</code></a>, with
-a notification of <code>[tx_hash, txout_idx, status]</code> for each change.</p>
+a notification of <code>[tx_hash, txout_idx, status]</code> for each change: the
+output found or its height changed, a spender added or lost, or the
+output no longer found, which is notified once with <code>{}</code>. The spenders
+follow <code>electrum.conflicts</code>
+(<a href="../configuration/services.html#6-unconfirmed-conflicts">Service Settings §6</a>).</p>
 <p><strong>Versions:</strong> 1.7.</p>
 <h3 id="blockchainoutpointunsubscribe">blockchain.outpoint.unsubscribe<a class="anchor" href="#blockchainoutpointunsubscribe" aria-label="Link to this section">#</a></h3>
 <p>Ends an outpoint subscription.</p>

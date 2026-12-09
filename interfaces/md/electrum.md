@@ -537,7 +537,9 @@ A transaction, confirmed or unconfirmed.
 
 **Result:** the transaction as hex, or with `verbose` as bitcoind's
 `getrawtransaction` object, with addresses encoded by the
-[`[wallet]`](../configuration/reference#6-wallet) prefixes.
+[`[wallet]`](../configuration/reference#6-wallet) prefixes. An
+unconfirmed transaction is served only where the conflict settings
+present it ([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)).
 
 ### blockchain.transaction.get_merkle
 
@@ -586,7 +588,11 @@ An unspent output has only `funder_height`, and an unknown one returns
 ### blockchain.outpoint.subscribe
 
 As [`blockchain.outpoint.get_status`](#blockchainoutpointget_status), with
-a notification of `[tx_hash, txout_idx, status]` for each change.
+a notification of `[tx_hash, txout_idx, status]` for each change: the
+output found or its height changed, a spender added or lost, or the
+output no longer found, which is notified once with `{}`. The spenders
+follow `electrum.conflicts`
+([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)).
 
 **Versions:** 1.7.
 
