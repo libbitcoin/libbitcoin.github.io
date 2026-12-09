@@ -378,8 +378,9 @@
   <article class="doc">
 <p>The bitcoind JSON-RPC interface is a drop-in for the node methods of
 bitcoind's JSON-RPC interface, served by the <code>[bitcoind]</code> service with
-the <a href="bitcoind-rest.html">bitcoind REST</a> interface. It serves no wallet or
-signing methods; keys never reach the server.</p>
+the <a href="bitcoind-rest.html">bitcoind REST</a> interface. Its wallet methods serve
+watch-only descriptor wallets, and it serves no signing methods; private
+keys never reach the server.</p>
 <p>Its protocols share one port, and their secure forms share another:</p>
 <div class="scroller"><table>
 <thead>
@@ -445,12 +446,16 @@ messages (§2.4).</p>
 <td>Help, discovery and server state</td>
 </tr>
 <tr>
-<td><a href="#10-notifications">Notifications</a></td>
+<td><a href="#10-wallet">Wallet</a></td>
+<td>Watch-only descriptor wallets</td>
+</tr>
+<tr>
+<td><a href="#11-notifications">Notifications</a></td>
 <td>ZMQ endpoints</td>
 </tr>
 </tbody>
 </table></div>
-<p>Methods that <code>bs</code> does not serve are listed in §11.</p>
+<p>Methods that <code>bs</code> does not serve are listed in §12.</p>
 <h2 id="2-calling-pattern">2. Calling pattern<a class="anchor" href="#2-calling-pattern" aria-label="Link to this section">#</a></h2>
 <h3 id="21-requests">2.1 Requests<a class="anchor" href="#21-requests" aria-label="Link to this section">#</a></h3>
 <p>Each request is a JSON-RPC message posted to <code>/</code>:</p>
@@ -491,12 +496,28 @@ where a method gives bitcoind's own message:</p>
 <td><code>type_error</code></td>
 </tr>
 <tr>
+<td>-4</td>
+<td><code>wallet_error</code></td>
+</tr>
+<tr>
 <td>-5</td>
 <td><code>invalid_address_or_key</code></td>
 </tr>
 <tr>
 <td>-8</td>
 <td><code>invalid_parameter</code></td>
+</tr>
+<tr>
+<td>-12</td>
+<td><code>wallet_keypool_ran_out</code></td>
+</tr>
+<tr>
+<td>-18</td>
+<td><code>wallet_not_found</code></td>
+</tr>
+<tr>
+<td>-19</td>
+<td><code>wallet_not_specified</code></td>
 </tr>
 <tr>
 <td>-20</td>
@@ -527,8 +548,16 @@ where a method gives bitcoind's own message:</p>
 <td><code>node_not_connected</code></td>
 </tr>
 <tr>
+<td>-32</td>
+<td><code>method_deprecated</code></td>
+</tr>
+<tr>
 <td>-33</td>
 <td><code>client_mempool_disabled</code></td>
+</tr>
+<tr>
+<td>-35</td>
+<td><code>wallet_already_loaded</code></td>
 </tr>
 <tr>
 <td>-37</td>
@@ -1162,11 +1191,94 @@ memory.</p>
 <h3 id="logging">logging<a class="anchor" href="#logging" aria-label="Link to this section">#</a></h3>
 <p>The log levels of <code>bs</code> (see <a href="admin.html#log_subscribe">Admin Console</a>), which
 can be read but not changed. <strong>Parameters:</strong> <code>include</code>, <code>exclude</code>.</p>
-<h2 id="10-notifications">10. Notifications<a class="anchor" href="#10-notifications" aria-label="Link to this section">#</a></h2>
+<h2 id="10-wallet">10. Wallet<a class="anchor" href="#10-wallet" aria-label="Link to this section">#</a></h2>
+<p>A wallet watches the addresses of its descriptors, which are public
+output script descriptors
+(<a href="https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki">BIP380</a>).
+It holds no keys, so it can neither sign nor send, and is served as a
+bitcoind wallet with private keys disabled. A wallet belongs to its
+connection: it is created on it, lasts until it closes, and is seen by no
+other connection. Its balances, coins and transactions are read from the
+address index at each request, so a wallet needs no rescan, and its
+unconfirmed transactions are those of the pool that can confirm, every
+conflicting one included.</p>
+<p>A request names its wallet by the HTTP path <code>/wallet/{name}</code>, as for
+bitcoind. Without one, it is the only wallet of the connection: with none
+it is answered with <code>wallet_not_found</code>, and with more than one with
+<code>wallet_not_specified</code>. A ranged descriptor is scanned from index 0 until 20 consecutive
+addresses are unused past the last used one.</p>
+<h3 id="createwallet">createwallet<a class="anchor" href="#createwallet" aria-label="Link to this section">#</a></h3>
+<p>Creates a wallet. <strong>Parameters:</strong> <code>wallet_name</code>,
+<code>disable_private_keys</code>, <code>blank</code>, <code>passphrase</code>, <code>avoid_reuse</code>,
+<code>descriptors</code>, <code>load_on_startup</code>, <code>external_signer</code>. Only a watch-only
+descriptor wallet is created (<code>disable_private_keys</code> true, <code>descriptors</code>
+true, no passphrase, no external signer), otherwise it is answered with
+<code>wallet_error</code>.</p>
+<h3 id="loadwallet">loadwallet<a class="anchor" href="#loadwallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Parameters:</strong> <code>filename</code>, <code>load_on_startup</code>. Wallets are not stored, so
+a wallet of the connection is answered with <code>wallet_already_loaded</code>, and
+any other with <code>wallet_not_found</code>.</p>
+<h3 id="unloadwallet">unloadwallet<a class="anchor" href="#unloadwallet" aria-label="Link to this section">#</a></h3>
+<p>Removes a wallet. <strong>Parameters:</strong> <code>wallet_name</code>, <code>load_on_startup</code>.</p>
+<h3 id="listwallets">listwallets<a class="anchor" href="#listwallets" aria-label="Link to this section">#</a></h3>
+<p>The names of the connection's wallets.</p>
+<h3 id="listwalletdir">listwalletdir<a class="anchor" href="#listwalletdir" aria-label="Link to this section">#</a></h3>
+<p>An empty list, since wallets are not stored.</p>
+<h3 id="getwalletinfo">getwalletinfo<a class="anchor" href="#getwalletinfo" aria-label="Link to this section">#</a></h3>
+<p>The wallet's name, transaction count and last processed block, as
+bitcoind's, with private keys disabled, no key pool, and <code>blank</code> as
+created.</p>
+<h3 id="importdescriptors">importdescriptors<a class="anchor" href="#importdescriptors" aria-label="Link to this section">#</a></h3>
+<p>Adds descriptors to the wallet. <strong>Parameters:</strong> <code>requests</code>, each with
+<code>desc</code>, <code>timestamp</code>, and optionally <code>active</code>, <code>internal</code>, <code>range</code>,
+<code>next_index</code> and <code>label</code>. A descriptor must have its checksum and no
+private key. An active descriptor must be ranged, and replaces the active
+one of its address type and branch (receive or change). A descriptor
+already imported is replaced. Each request is answered with its
+<code>success</code>, and an <code>error</code> if it fails.</p>
+<h3 id="listdescriptors">listdescriptors<a class="anchor" href="#listdescriptors" aria-label="Link to this section">#</a></h3>
+<p>The wallet's descriptors, each with its <code>timestamp</code> and <code>active</code>, and
+<code>internal</code>, <code>range</code> and <code>next_index</code> where they apply. <strong>Parameters:</strong>
+<code>private</code>, which must be false.</p>
+<h3 id="getbalance">getbalance<a class="anchor" href="#getbalance" aria-label="Link to this section">#</a></h3>
+<p>The wallet's balance, in bitcoin. <strong>Parameters:</strong> <code>dummy</code> (omitted or
+<code>"*"</code>), <code>minconf</code>, <code>include_watchonly</code>, <code>avoid_reuse</code>. It is the value of
+the outputs to the wallet that are unspent by a confirmed or unconfirmed
+transaction, with at least <code>minconf</code> confirmations, without immature
+coinbase outputs.</p>
+<h3 id="getbalances">getbalances<a class="anchor" href="#getbalances" aria-label="Link to this section">#</a></h3>
+<p>The <code>mine</code> balances, <code>trusted</code> (confirmed), <code>untrusted_pending</code>
+(unconfirmed) and <code>immature</code> (coinbase outputs under 100 confirmations),
+and the last processed block.</p>
+<h3 id="listunspent">listunspent<a class="anchor" href="#listunspent" aria-label="Link to this section">#</a></h3>
+<p>The wallet's unspent outputs. <strong>Parameters:</strong> <code>minconf</code>, <code>maxconf</code>,
+<code>addresses</code>, <code>include_unsafe</code>, <code>query_options</code>. An unconfirmed output is
+<code>safe: false</code>, and omitted unless <code>include_unsafe</code>. Each output is
+<code>spendable: false</code>, since the wallet holds no keys.</p>
+<h3 id="getnewaddress">getnewaddress<a class="anchor" href="#getnewaddress" aria-label="Link to this section">#</a></h3>
+<p>The next unused receive address of the wallet's active descriptor of the
+address type. <strong>Parameters:</strong> <code>label</code>, <code>address_type</code> (<code>legacy</code>,
+<code>p2sh-segwit</code>, <code>bech32</code> or <code>bech32m</code>, default <code>bech32</code>). Each address
+issued advances the descriptor past it and past any used address. A
+wallet with no active descriptor of the type is answered with
+<code>wallet_keypool_ran_out</code>.</p>
+<h3 id="getrawchangeaddress">getrawchangeaddress<a class="anchor" href="#getrawchangeaddress" aria-label="Link to this section">#</a></h3>
+<p>The next unused change address, as for <code>getnewaddress</code>. <strong>Parameters:</strong>
+<code>address_type</code>.</p>
+<h3 id="getaddressinfo">getaddressinfo<a class="anchor" href="#getaddressinfo" aria-label="Link to this section">#</a></h3>
+<p>Describes an address. <strong>Parameters:</strong> <code>address</code>. <code>ismine</code> is true for an
+address scanned from one of the wallet's descriptors, with its
+<code>parent_desc</code> and <code>ischange</code>.</p>
+<h3 id="rescanblockchain">rescanblockchain<a class="anchor" href="#rescanblockchain" aria-label="Link to this section">#</a></h3>
+<p><strong>Parameters:</strong> <code>start_height</code>, <code>stop_height</code>. The address index makes a
+rescan unnecessary, so it returns the heights at once.</p>
+<p>The other wallet methods, those that sign, send, label or store, are
+answered with <code>method_not_found</code> (§12).</p>
+<h2 id="11-notifications">11. Notifications<a class="anchor" href="#11-notifications" aria-label="Link to this section">#</a></h2>
 <h3 id="getzmqnotifications">getzmqnotifications<a class="anchor" href="#getzmqnotifications" aria-label="Link to this section">#</a></h3>
 <p>The <a href="zeromq.html">ZMQ</a> topics and their addresses. <strong>Parameters:</strong>
 none. Every topic is published on every <code>[zmq]</code> address.</p>
-<h2 id="11-methods-not-served">11. Methods not served<a class="anchor" href="#11-methods-not-served" aria-label="Link to this section">#</a></h2>
+<h2 id="12-methods-not-served">12. Methods not served<a class="anchor" href="#12-methods-not-served" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -1177,7 +1289,7 @@ none. Every topic is published on every <code>[zmq]</code> address.</p>
 </thead>
 <tbody>
 <tr>
-<td>Wallet methods, <code>signrawtransactionwithkey</code>, <code>descriptorprocesspsbt</code>, <code>signmessagewithprivkey</code></td>
+<td>Wallet methods other than those of §10, <code>signrawtransactionwithkey</code>, <code>descriptorprocesspsbt</code>, <code>signmessagewithprivkey</code></td>
 <td>Signing belongs in the wallet, so private keys never reach the server</td>
 <td>-32601</td>
 </tr>

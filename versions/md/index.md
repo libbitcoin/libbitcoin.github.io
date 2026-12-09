@@ -69,7 +69,7 @@ serving the admin console.
 | [Native](../interfaces/native) | Its URL | v1 | [Coverage](../interfaces.html#coverage) |
 | [Electrum](../interfaces/electrum) | Protocol version, negotiated | 1.0 to 1.7 | [Coverage](../interfaces.html#coverage) |
 | [Sparrow](../interfaces/sparrow) | Silent payment version, advertised; Electrum version, negotiated | 0; 1.0 to 1.7 | [Coverage](../interfaces.html#coverage), [Differences](../interfaces/sparrow#4-differences-from-frigate) |
-| [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/bitcoind-rpc#11-methods-not-served) |
+| [Bitcoind JSON-RPC](../interfaces/bitcoind-rpc) | bitcoind release, negotiated | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/bitcoind-rpc#12-methods-not-served) |
 | [Bitcoind REST](../interfaces/bitcoind-rest) | bitcoind release, as the JSON-RPC interface | 30.0 to 32.0 | [Coverage](../interfaces.html#coverage) |
 | [ZMQ](../interfaces/zeromq) | Not yet versioned | | [Coverage](../interfaces.html#coverage) |
 | [BTCD](../interfaces/btcd) | bitcoind release for the bitcoind methods; btcd JSON-RPC API version | 30.0 to 32.0; 1.3.0 | [Coverage](../interfaces.html#coverage), [Not served](../interfaces/btcd#8-methods-not-served), [Differences](../interfaces/btcd#9-differences-from-btcd) |

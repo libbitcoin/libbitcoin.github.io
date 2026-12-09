@@ -2,8 +2,9 @@
 
 The bitcoind JSON-RPC interface is a drop-in for the node methods of
 bitcoind's JSON-RPC interface, served by the `[bitcoind]` service with
-the [bitcoind REST](bitcoind-rest) interface. It serves no wallet or
-signing methods; keys never reach the server.
+the [bitcoind REST](bitcoind-rest) interface. Its wallet methods serve
+watch-only descriptor wallets, and it serves no signing methods; private
+keys never reach the server.
 
 Its protocols share one port, and their secure forms share another:
 
@@ -29,9 +30,10 @@ messages (§2.4).
 | [Network](#7-network) | Peers and connections |
 | [Utility](#8-utility) | Addresses, descriptors, messages and fees |
 | [Control](#9-control) | Help, discovery and server state |
-| [Notifications](#10-notifications) | ZMQ endpoints |
+| [Wallet](#10-wallet) | Watch-only descriptor wallets |
+| [Notifications](#11-notifications) | ZMQ endpoints |
 
-Methods that `bs` does not serve are listed in §11.
+Methods that `bs` does not serve are listed in §12.
 
 ## 2. Calling pattern
 
@@ -70,8 +72,12 @@ where a method gives bitcoind's own message:
 | ---- | ---- |
 | -1 | `misc_error` |
 | -3 | `type_error` |
+| -4 | `wallet_error` |
 | -5 | `invalid_address_or_key` |
 | -8 | `invalid_parameter` |
+| -12 | `wallet_keypool_ran_out` |
+| -18 | `wallet_not_found` |
+| -19 | `wallet_not_specified` |
 | -20 | `database_error` |
 | -22 | `deserialization_error` |
 | -24 | `node_not_added` |
@@ -79,7 +85,9 @@ where a method gives bitcoind's own message:
 | -26 | `verify_rejected` |
 | -27 | `already_in_utxo_set` |
 | -29 | `node_not_connected` |
+| -32 | `method_deprecated` |
 | -33 | `client_mempool_disabled` |
+| -35 | `wallet_already_loaded` |
 | -37 | `limit_exceeded` |
 | -32601 | `method_not_found` |
 | -32602 | `invalid_params` |
@@ -767,18 +775,135 @@ Seconds since the server started. **Parameters:** none.
 The log levels of `bs` (see [Admin Console](admin#log_subscribe)), which
 can be read but not changed. **Parameters:** `include`, `exclude`.
 
-## 10. Notifications
+## 10. Wallet
+
+A wallet watches the addresses of its descriptors, which are public
+output script descriptors
+([BIP380](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki)).
+It holds no keys, so it can neither sign nor send, and is served as a
+bitcoind wallet with private keys disabled. A wallet belongs to its
+connection: it is created on it, lasts until it closes, and is seen by no
+other connection. Its balances, coins and transactions are read from the
+address index at each request, so a wallet needs no rescan, and its
+unconfirmed transactions are those of the pool that can confirm, every
+conflicting one included.
+
+A request names its wallet by the HTTP path `/wallet/{name}`, as for
+bitcoind. Without one, it is the only wallet of the connection: with none
+it is answered with `wallet_not_found`, and with more than one with
+`wallet_not_specified`. A ranged descriptor is scanned from index 0 until 20 consecutive
+addresses are unused past the last used one.
+
+### createwallet
+
+Creates a wallet. **Parameters:** `wallet_name`,
+`disable_private_keys`, `blank`, `passphrase`, `avoid_reuse`,
+`descriptors`, `load_on_startup`, `external_signer`. Only a watch-only
+descriptor wallet is created (`disable_private_keys` true, `descriptors`
+true, no passphrase, no external signer), otherwise it is answered with
+`wallet_error`.
+
+### loadwallet
+
+**Parameters:** `filename`, `load_on_startup`. Wallets are not stored, so
+a wallet of the connection is answered with `wallet_already_loaded`, and
+any other with `wallet_not_found`.
+
+### unloadwallet
+
+Removes a wallet. **Parameters:** `wallet_name`, `load_on_startup`.
+
+### listwallets
+
+The names of the connection's wallets.
+
+### listwalletdir
+
+An empty list, since wallets are not stored.
+
+### getwalletinfo
+
+The wallet's name, transaction count and last processed block, as
+bitcoind's, with private keys disabled, no key pool, and `blank` as
+created.
+
+### importdescriptors
+
+Adds descriptors to the wallet. **Parameters:** `requests`, each with
+`desc`, `timestamp`, and optionally `active`, `internal`, `range`,
+`next_index` and `label`. A descriptor must have its checksum and no
+private key. An active descriptor must be ranged, and replaces the active
+one of its address type and branch (receive or change). A descriptor
+already imported is replaced. Each request is answered with its
+`success`, and an `error` if it fails.
+
+### listdescriptors
+
+The wallet's descriptors, each with its `timestamp` and `active`, and
+`internal`, `range` and `next_index` where they apply. **Parameters:**
+`private`, which must be false.
+
+### getbalance
+
+The wallet's balance, in bitcoin. **Parameters:** `dummy` (omitted or
+`"*"`), `minconf`, `include_watchonly`, `avoid_reuse`. It is the value of
+the outputs to the wallet that are unspent by a confirmed or unconfirmed
+transaction, with at least `minconf` confirmations, without immature
+coinbase outputs.
+
+### getbalances
+
+The `mine` balances, `trusted` (confirmed), `untrusted_pending`
+(unconfirmed) and `immature` (coinbase outputs under 100 confirmations),
+and the last processed block.
+
+### listunspent
+
+The wallet's unspent outputs. **Parameters:** `minconf`, `maxconf`,
+`addresses`, `include_unsafe`, `query_options`. An unconfirmed output is
+`safe: false`, and omitted unless `include_unsafe`. Each output is
+`spendable: false`, since the wallet holds no keys.
+
+### getnewaddress
+
+The next unused receive address of the wallet's active descriptor of the
+address type. **Parameters:** `label`, `address_type` (`legacy`,
+`p2sh-segwit`, `bech32` or `bech32m`, default `bech32`). Each address
+issued advances the descriptor past it and past any used address. A
+wallet with no active descriptor of the type is answered with
+`wallet_keypool_ran_out`.
+
+### getrawchangeaddress
+
+The next unused change address, as for `getnewaddress`. **Parameters:**
+`address_type`.
+
+### getaddressinfo
+
+Describes an address. **Parameters:** `address`. `ismine` is true for an
+address scanned from one of the wallet's descriptors, with its
+`parent_desc` and `ischange`.
+
+### rescanblockchain
+
+**Parameters:** `start_height`, `stop_height`. The address index makes a
+rescan unnecessary, so it returns the heights at once.
+
+The other wallet methods, those that sign, send, label or store, are
+answered with `method_not_found` (§12).
+
+## 11. Notifications
 
 ### getzmqnotifications
 
 The [ZMQ](zeromq) topics and their addresses. **Parameters:**
 none. Every topic is published on every `[zmq]` address.
 
-## 11. Methods not served
+## 12. Methods not served
 
 | Methods | Reason | Error |
 | ------- | ------ | ----- |
-| Wallet methods, `signrawtransactionwithkey`, `descriptorprocesspsbt`, `signmessagewithprivkey` | Signing belongs in the wallet, so private keys never reach the server | -32601 |
+| Wallet methods other than those of §10, `signrawtransactionwithkey`, `descriptorprocesspsbt`, `signmessagewithprivkey` | Signing belongs in the wallet, so private keys never reach the server | -32601 |
 | `prioritisetransaction`, `getprioritisedtransactions`, `getmempoolcluster` | Not yet implemented | -33 |
 | `invalidateblock`, `reconsiderblock` | The store does not record a valid block as invalid by command | -32601 |
 | `pruneblockchain` | Dynamic pruning is not supported | -1 |

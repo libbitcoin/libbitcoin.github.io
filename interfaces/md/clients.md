@@ -1084,7 +1084,7 @@ Some clients keep their wallet in the node, and call bitcoind's wallet
 methods to create it, import descriptors or addresses, list and lock
 unspent outputs, fund, sign and send. `bs` implements only some of them,
 for watch-only wallets that exist only on the connection that created
-them (see [bitcoind JSON-RPC](bitcoind-rpc#11-methods-not-served)), and
+them (see [bitcoind JSON-RPC](bitcoind-rpc#12-methods-not-served)), and
 these clients have no other backend, so they cannot be run on `bs`:
 
 | Client | Kind | Wallet methods required |
