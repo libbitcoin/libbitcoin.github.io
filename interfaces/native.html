@@ -385,6 +385,12 @@ It also serves the embedded block explorer (see
 <a href="admin.html">admin service</a> serves it as well, on the admin port. By default
 (<code>node.delay_inbound</code>) the native port refuses connections until the chain
 is current, while the admin port serves it from the start.</p>
+<p>The native service is enabled by default, on the local machine only
+(<code>127.0.0.1</code>, clear port) with <code>connections = 100</code>. Setting <code>bind</code>
+replaces the default address, and <code>connections = 0</code> disables it. By
+default it is advertised as <code>localhost</code> on both its clear and secure
+ports (<code>native.advertise</code>), the URLs at which the server and its sites
+reach it (<a href="#configuration">configuration</a>).</p>
 <p>Its protocols share one port, and their secure forms share another:</p>
 <div class="scroller"><table>
 <thead>
@@ -598,6 +604,26 @@ hashes and indexes that form the next request's URL:</p>
 <td><a href="#address_subscribe"><code>address_subscribe</code></a></td>
 </tr>
 <tr>
+<td><code>/v1/account/{descriptor}</code></td>
+<td><a href="#account"><code>account</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/account/{descriptor}/confirmed</code></td>
+<td><a href="#account_confirmed"><code>account_confirmed</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/account/{descriptor}/unconfirmed</code></td>
+<td><a href="#account_unconfirmed"><code>account_unconfirmed</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/account/{descriptor}/balance</code></td>
+<td><a href="#account_balance"><code>account_balance</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/account/{descriptor}/subscribe</code></td>
+<td><a href="#account_subscribe"><code>account_subscribe</code></a></td>
+</tr>
+<tr>
 <td><a href="https://carmine.libbitcoin.net:8143/v1/fees?format=json"><code>/v1/fees</code></a></td>
 <td><a href="#fees"><code>fees</code></a></td>
 </tr>
@@ -658,6 +684,10 @@ binding (default port 8180):</p>
 <tr>
 <td>Script hash</td>
 <td>SHA-256 of an output script, reversed (display) hex, as in Electrum</td>
+</tr>
+<tr>
+<td>Descriptor</td>
+<td>A <a href="https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki">BIP380</a> output script descriptor with public keys only, percent-encoded, with or without its checksum</td>
 </tr>
 <tr>
 <td>Filter type</td>
@@ -739,6 +769,12 @@ formats, and an unsupported one is refused with 406.</p>
 <td><code>true</code> ends the subscription</td>
 </tr>
 <tr>
+<td><code>gap</code></td>
+<td><code>20</code></td>
+<td>account methods</td>
+<td>Consecutive unused addresses that end the scan of a ranged descriptor</td>
+</tr>
+<tr>
 <td><code>conflicts</code></td>
 <td><code>true</code></td>
 <td>methods that read the pool</td>
@@ -752,7 +788,7 @@ formats, and an unsupported one is refused with 406.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Each option but <code>balance</code> takes only <code>true</code> or <code>false</code>. An option the
+<p>Each option but <code>balance</code> and <code>gap</code> takes only <code>true</code> or <code>false</code>, and <code>gap</code> a decimal number. An option the
 method does not take, or any other value, is refused with 400.</p>
 <p><code>conflicts</code> and <code>balance</code> select as the settings of the same names do
 for the other services
@@ -833,6 +869,14 @@ input, as JSON only. <code>configuration</code> gives the pruned height as
   credential does not permit, closes it.</li>
 <li>Subscriptions are per connection.</li>
 <li>HTTP subscriptions are dormant until a websocket upgrade.</li>
+<li>A JSON notification is enveloped by its type,
+  <code>{"notify":"&lt;type&gt;","data":&lt;notification&gt;}</code>, where the type is <code>top</code>,
+  <code>block</code>, <code>tx</code>, <code>template</code>, <code>address</code> or <code>account</code>. The first reply to a
+  subscription is not enveloped. <code>data</code> and <code>text</code> notifications are not
+  enveloped.</li>
+<li>Address and account subscriptions on one connection are limited to
+  <code>native.maximum_subscriptions</code> addresses, beyond which the subscription
+  is refused with 400.</li>
 </ul>
 <p>To subscribe with the <code>websockets</code> package (<code>pip install websockets</code>):</p>
 <pre><code class="language-python">import asyncio
@@ -927,7 +971,7 @@ discoverable by interrogating the node over P2P.</p>
     },
     &quot;server&quot;: {
         &quot;native&quot;: {
-            &quot;advertise&quot;: [&quot;http://explorer.example.com:8180&quot;]
+            &quot;advertise&quot;: [&quot;http://localhost:8180&quot;, &quot;https://localhost:8143&quot;]
         },
         &quot;stratum_v1&quot;: {
             &quot;advertise&quot;: [&quot;ws://pool.example.com:8880&quot;],
@@ -1077,6 +1121,45 @@ discoverable by interrogating the node over P2P.</p>
 <td><code>server.stratum_v1.coinbase_tag</code>, <code>server.stratum_v2.coinbase_tag</code></td>
 <td><code>coinbase_tag</code>, or <code>null</code> if empty</td>
 </tr>
+<tr>
+<td><code>server.stratum_sl.payout_address</code>, <code>server.stratum_sl.coinbase_tag</code></td>
+<td>As for <code>stratum_v1</code></td>
+</tr>
+<tr>
+<td><code>server.stratum_sl.graffiti_budget</code></td>
+<td><code>stratum_sl.graffiti_budget</code></td>
+</tr>
+<tr>
+<td><code>server.stratum_sl.miner_outputs</code></td>
+<td><code>stratum_sl.miner_outputs</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Served on the admin port (<a href="admin.html">Admin</a>), the response also has an <code>admin</code> object:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>admin.accounts</code></td>
+<td>Each <code>wallet.account</code> descriptor</td>
+</tr>
+<tr>
+<td><code>admin.cores</code></td>
+<td>The number of CPU cores</td>
+</tr>
+<tr>
+<td><code>admin.memory</code></td>
+<td>The bytes of physical memory</td>
+</tr>
+<tr>
+<td><code>admin.disk</code></td>
+<td>The bytes of capacity of the store's volume, or <code>null</code> if unknown</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="top">top<a class="anchor" href="#top" aria-label="Link to this section">#</a></h3>
@@ -1127,7 +1210,7 @@ reorganized, headers are added to the candidate chain, or the candidate
 chain is regressed or disorganized:</p>
 <pre><code>→ /v1/top/subscribe
 ← [{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:9,&quot;header&quot;:{…},&quot;chain&quot;:&quot;confirmed&quot;},{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:12,&quot;header&quot;:{…},&quot;chain&quot;:&quot;candidate&quot;}]
-← [{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:10,&quot;header&quot;:{…},&quot;chain&quot;:&quot;confirmed&quot;},{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:12,&quot;header&quot;:{…},&quot;chain&quot;:&quot;candidate&quot;}]
+← {&quot;notify&quot;:&quot;top&quot;,&quot;data&quot;:[{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:10,&quot;header&quot;:{…},&quot;chain&quot;:&quot;confirmed&quot;},{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:12,&quot;header&quot;:{…},&quot;chain&quot;:&quot;candidate&quot;}]}
 → /v1/top/subscribe?stop=true
 ←
 </code></pre>
@@ -1551,7 +1634,7 @@ block.</p>
 <p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>stop</code>.</p>
 <pre><code>→ /v1/block/subscribe
 ← &quot;000000008d9dc510f23c2657fc4f67bea30078cc05a90eb89e84cc475c080805&quot;
-← &quot;&lt;hash of the next confirmed block&gt;&quot;
+← {&quot;notify&quot;:&quot;block&quot;,&quot;data&quot;:&quot;&lt;hash of the next confirmed block&gt;&quot;}
 </code></pre>
 <h2 id="5-transactions">5. Transactions<a class="anchor" href="#5-transactions" aria-label="Link to this section">#</a></h2>
 <h3 id="tx">tx<a class="anchor" href="#tx" aria-label="Link to this section">#</a></h3>
@@ -1631,7 +1714,7 @@ transaction is that of its block (<a href="#tx_header"><code>tx_header</code></a
 <p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>stop</code>.</p>
 <pre><code>→ /v1/tx/subscribe
 ←
-← &quot;0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098&quot;
+← {&quot;notify&quot;:&quot;tx&quot;,&quot;data&quot;:&quot;0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098&quot;}
 </code></pre>
 <p>The reply is empty, and each new transaction then sends its hash.</p>
 <h2 id="6-inputs">6. Inputs<a class="anchor" href="#6-inputs" aria-label="Link to this section">#</a></h2>
@@ -1812,9 +1895,219 @@ concatenated. An address with no outputs returns 404.</p>
 <pre><code>/v1/address/{script hash}/subscribe
 </code></pre>
 <p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>turbo</code>, <code>conflicts</code>, <code>balance</code>, <code>stop</code>.</p>
-<p>The first reply follows <code>conflicts</code> and <code>balance</code>, and notifications
-present every conflict.</p>
-<h2 id="9-pool">9. Pool<a class="anchor" href="#9-pool" aria-label="Link to this section">#</a></h2>
+<p>The reply is the address's outputs, as for <a href="#address"><code>address</code></a>. Its
+notifications depend on the format of the subscription:</p>
+<ul>
+<li><code>json</code>: the change to the outputs, sent when a block or a pool
+  transaction touches the address, or a pooled transaction of its
+  outputs changes state. <code>outpoints</code> are the outputs added, and
+  <code>removed</code> those dropped, each with the state of its transaction
+  (<code>confirmed</code>, <code>confirmable</code>, <code>unconfirmable</code> or <code>unknown</code>). Both follow
+  the subscription's <code>conflicts</code> and <code>balance</code>.</li>
+<li><code>data</code>, <code>text</code>: the hash of each transaction that touches the address.</li>
+</ul>
+<pre><code>→ /v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34/subscribe?format=json
+← [{&quot;point&quot;:{&quot;hash&quot;:&quot;0e3e…2098&quot;,&quot;index&quot;:0},&quot;value&quot;:5000000000}]
+← {&quot;notify&quot;:&quot;address&quot;,&quot;data&quot;:{&quot;address&quot;:&quot;cc0d…8d34&quot;,&quot;outpoints&quot;:[{&quot;point&quot;:{&quot;hash&quot;:&quot;…&quot;,&quot;index&quot;:1},&quot;value&quot;:100000}],&quot;removed&quot;:[]}}
+</code></pre>
+<p>A subscription is refused with 400 beyond <code>native.maximum_subscriptions</code>
+(§2.6).</p>
+<h2 id="9-accounts">9. Accounts<a class="anchor" href="#9-accounts" aria-label="Link to this section">#</a></h2>
+<p>Account methods identify an account by its output script descriptor
+(§2.1), such as <code>wpkh([d34db33f/84h/0h/0h]xpub…/0/*)</code>, percent-encoded in
+the path. A descriptor with a private key is refused with 400. They
+require the address index, as do address methods (§8), and return 501
+without it.</p>
+<p>A ranged descriptor (one ending in <code>*</code>) is scanned from index 0 until
+<code>gap</code> consecutive addresses are unused past the last used one. Other
+descriptors have one address. An account's transactions are each
+confirmed or unconfirmed transaction that pays or spends one of its
+addresses. Unconfirmed transactions are those that can confirm, with
+every conflicting one included, and the sets of conflicting ones are
+given as <code>conflicts</code>. A scan that exceeds <code>native.maximum_history</code> is
+refused with 400.</p>
+<h3 id="account">account<a class="anchor" href="#account" aria-label="Link to this section">#</a></h3>
+<p>The account's addresses, transactions and pool conflicts.</p>
+<pre><code>/v1/account/{descriptor}
+</code></pre>
+<p>Formats: <code>json</code>. Options: <code>gap</code>.</p>
+<pre><code class="language-json">{
+    &quot;descriptor&quot;: &quot;wpkh([d34db33f/84h/0h/0h]xpub…/0/*)&quot;,
+    &quot;height&quot;: 950000,
+    &quot;branches&quot;: [
+        {
+            &quot;descriptor&quot;: &quot;wpkh([d34db33f/84h/0h/0h]xpub…/0/*)#8fhd9pwu&quot;,
+            &quot;next_index&quot;: 2,
+            &quot;next_address&quot;: &quot;bc1q…&quot;,
+            &quot;used&quot;: 2
+        }
+    ],
+    &quot;txs&quot;: [
+        {
+            &quot;hash&quot;: &quot;…&quot;,
+            &quot;height&quot;: 949990,
+            &quot;position&quot;: 1130,
+            &quot;time&quot;: 1765152321,
+            &quot;coinbase&quot;: false,
+            &quot;outputs&quot;: [
+                { &quot;index&quot;: 0, &quot;value&quot;: 250000, &quot;address&quot;: &quot;&lt;script hash&gt;&quot; }
+            ],
+            &quot;inputs&quot;: []
+        },
+        {
+            &quot;hash&quot;: &quot;…&quot;,
+            &quot;height&quot;: null,
+            &quot;position&quot;: 0,
+            &quot;time&quot;: 1765158840,
+            &quot;coinbase&quot;: false,
+            &quot;outputs&quot;: [],
+            &quot;inputs&quot;: [
+                { &quot;hash&quot;: &quot;…&quot;, &quot;index&quot;: 0, &quot;value&quot;: 250000, &quot;address&quot;: &quot;&lt;script hash&gt;&quot; }
+            ]
+        }
+    ],
+    &quot;conflicts&quot;: [
+        {
+            &quot;complete&quot;: true,
+            &quot;exact&quot;: true,
+            &quot;pessimistic&quot;: [&quot;…&quot;],
+            &quot;optimistic&quot;: [&quot;…&quot;],
+            &quot;expected&quot;: [&quot;…&quot;],
+            &quot;txs&quot;: [
+                { &quot;hash&quot;: &quot;…&quot;, &quot;inputs&quot;: [ { &quot;hash&quot;: &quot;…&quot;, &quot;index&quot;: 0, &quot;value&quot;: 250000 } ] }
+            ]
+        }
+    ]
+}
+</code></pre>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>descriptor</code></td>
+<td>The descriptor as requested</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td>The confirmed top</td>
+</tr>
+<tr>
+<td><code>branches.descriptor</code></td>
+<td>The descriptor, normalized with its checksum</td>
+</tr>
+<tr>
+<td><code>branches.next_index</code></td>
+<td>The index following the last used address</td>
+</tr>
+<tr>
+<td><code>branches.next_address</code></td>
+<td>The address at <code>next_index</code>, or <code>null</code> if its script has no address form</td>
+</tr>
+<tr>
+<td><code>branches.used</code></td>
+<td>The number of used addresses</td>
+</tr>
+<tr>
+<td><code>txs.hash</code></td>
+<td>The transaction hash</td>
+</tr>
+<tr>
+<td><code>txs.height</code></td>
+<td>Its confirmed height, or <code>null</code> if unconfirmed</td>
+</tr>
+<tr>
+<td><code>txs.position</code></td>
+<td>Its position in its block, or <code>0</code> if unconfirmed</td>
+</tr>
+<tr>
+<td><code>txs.time</code></td>
+<td>Its block's timestamp if confirmed, otherwise the time the pool received it</td>
+</tr>
+<tr>
+<td><code>txs.coinbase</code></td>
+<td>It is a coinbase</td>
+</tr>
+<tr>
+<td><code>txs.outputs</code></td>
+<td>Its outputs that pay the account: index, value and script hash</td>
+</tr>
+<tr>
+<td><code>txs.inputs</code></td>
+<td>Its inputs that spend from the account: the point spent, its value and script hash</td>
+</tr>
+<tr>
+<td><code>conflicts</code></td>
+<td>Each set of conflicting pool transactions that pay or spend from the account</td>
+</tr>
+<tr>
+<td><code>conflicts.complete</code></td>
+<td>Every transaction of the set is given</td>
+</tr>
+<tr>
+<td><code>conflicts.exact</code></td>
+<td>Every outcome of the set was weighed</td>
+</tr>
+<tr>
+<td><code>conflicts.pessimistic</code>, <code>conflicts.optimistic</code></td>
+<td>The transactions of the outcome of least and of greatest value to the account</td>
+</tr>
+<tr>
+<td><code>conflicts.expected</code></td>
+<td>The transactions of the outcome that the template chooses</td>
+</tr>
+<tr>
+<td><code>conflicts.txs</code></td>
+<td>Each transaction of the set, with the outputs it spends</td>
+</tr>
+</tbody>
+</table></div>
+<p>The outcomes select as the <code>balance</code> setting does
+(<a href="../configuration/services.html#6-unconfirmed-conflicts">Service Settings §6</a>).</p>
+<h3 id="account_confirmed">account_confirmed<a class="anchor" href="#account_confirmed" aria-label="Link to this section">#</a></h3>
+<p>The account, with only its confirmed transactions.</p>
+<pre><code>/v1/account/{descriptor}/confirmed
+</code></pre>
+<p>Formats: <code>json</code>. Options: <code>gap</code>.</p>
+<p>The response has the same form as <a href="#account"><code>account</code></a>.</p>
+<h3 id="account_unconfirmed">account_unconfirmed<a class="anchor" href="#account_unconfirmed" aria-label="Link to this section">#</a></h3>
+<p>The account, with only its unconfirmed transactions.</p>
+<pre><code>/v1/account/{descriptor}/unconfirmed
+</code></pre>
+<p>Formats: <code>json</code>. Options: <code>gap</code>.</p>
+<p>The response has the same form as <a href="#account"><code>account</code></a>.</p>
+<h3 id="account_balance">account_balance<a class="anchor" href="#account_balance" aria-label="Link to this section">#</a></h3>
+<p>The total value of the account's confirmed unspent outputs.</p>
+<pre><code>/v1/account/{descriptor}/balance
+</code></pre>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>gap</code>.</p>
+<p>The response has the same form as <a href="#address_balance"><code>address_balance</code></a>.</p>
+<h3 id="account_subscribe">account_subscribe<a class="anchor" href="#account_subscribe" aria-label="Link to this section">#</a></h3>
+<p>The account, as for <a href="#account"><code>account</code></a>, followed by a notification
+each time it changes.</p>
+<pre><code>/v1/account/{descriptor}/subscribe
+</code></pre>
+<p>Formats: <code>json</code>. Options: <code>gap</code>, <code>stop</code>.</p>
+<p>A notification is the account with only the transactions that changed:
+those newly paying or spending it, those confirmed, and those that
+returned to the pool. Transactions that dropped from it are listed in
+<code>removed</code>, each with the state that dropped it (<code>unconfirmable</code> or
+<code>unknown</code>). One is also sent when its conflicts change. When an address
+at or past <code>next_index</code> is used, the scan extends to <code>gap</code> addresses past
+it.</p>
+<pre><code>→ /v1/account/wpkh(…)/subscribe
+← {&quot;descriptor&quot;:&quot;wpkh(…)&quot;,&quot;height&quot;:950000,&quot;branches&quot;:[…],&quot;txs&quot;:[…],&quot;conflicts&quot;:[]}
+← {&quot;notify&quot;:&quot;account&quot;,&quot;data&quot;:{&quot;descriptor&quot;:&quot;wpkh(…)&quot;,&quot;height&quot;:950001,&quot;branches&quot;:[…],&quot;txs&quot;:[{&quot;hash&quot;:&quot;…&quot;,&quot;height&quot;:950001,…}],&quot;conflicts&quot;:[],&quot;removed&quot;:[]}}
+→ /v1/account/wpkh(…)/subscribe?stop=true
+←
+</code></pre>
+<p>The addresses of a subscribed account count toward
+<code>native.maximum_subscriptions</code> (§2.6).</p>
+<h2 id="10-pool">10. Pool<a class="anchor" href="#10-pool" aria-label="Link to this section">#</a></h2>
 <p>These answer from the transaction pool, so they require transaction
 relay (<code>peer.enable_relay</code>): without it they return 501, and until the
 pool opens, 503.</p>
@@ -1930,10 +2223,10 @@ transactions follow from 1.</p>
 <p>Formats: <code>json</code>, <code>data</code>, <code>text</code>. Options: <code>stop</code>.</p>
 <pre><code>→ /v1/template/subscribe
 ←
-← 950001
+← {&quot;notify&quot;:&quot;template&quot;,&quot;data&quot;:950001}
 </code></pre>
 <p>The reply is empty, and each new template then sends its height: a JSON
-number, or four bytes little-endian as <code>data</code>, or their hex as <code>text</code>.
+number (enveloped, §2.6), or four bytes little-endian as <code>data</code>, or their hex as <code>text</code>.
 While subscribed, the node keeps building templates, replacing them on
 each new block and as the pool changes (<code>pool.template_interval_seconds</code>).</p>
 <h3 id="txs_unconfirmed">txs_unconfirmed<a class="anchor" href="#txs_unconfirmed" aria-label="Link to this section">#</a></h3>

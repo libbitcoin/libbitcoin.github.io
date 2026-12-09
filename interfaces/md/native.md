@@ -10,6 +10,13 @@ It also serves the embedded block explorer (see
 (`node.delay_inbound`) the native port refuses connections until the chain
 is current, while the admin port serves it from the start.
 
+The native service is enabled by default, on the local machine only
+(`127.0.0.1`, clear port) with `connections = 100`. Setting `bind`
+replaces the default address, and `connections = 0` disables it. By
+default it is advertised as `localhost` on both its clear and secure
+ports (`native.advertise`), the URLs at which the server and its sites
+reach it ([configuration](#configuration)).
+
 Its protocols share one port, and their secure forms share another:
 
 | Port | Default | Protocols |
@@ -88,6 +95,11 @@ Every path, and the method it calls. `{chain}` is `confirmed` or
 | `/v1/address/{script hash}/unconfirmed` | [`address_unconfirmed`](#address_unconfirmed) |
 | [`/v1/address/{script hash}/balance`](https://carmine.libbitcoin.net:8143/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34/balance?format=json) | [`address_balance`](#address_balance) |
 | `/v1/address/{script hash}/subscribe` | [`address_subscribe`](#address_subscribe) |
+| `/v1/account/{descriptor}` | [`account`](#account) |
+| `/v1/account/{descriptor}/confirmed` | [`account_confirmed`](#account_confirmed) |
+| `/v1/account/{descriptor}/unconfirmed` | [`account_unconfirmed`](#account_unconfirmed) |
+| `/v1/account/{descriptor}/balance` | [`account_balance`](#account_balance) |
+| `/v1/account/{descriptor}/subscribe` | [`account_subscribe`](#account_subscribe) |
 | [`/v1/fees`](https://carmine.libbitcoin.net:8143/v1/fees?format=json) | [`fees`](#fees) |
 | `/v1/template/{height}` | [`template`](#template) |
 | `/v1/template/{height}/txs` | [`template_txs`](#template_txs) |
@@ -121,6 +133,7 @@ $ curl "http://localhost:8180/v1/top?format=json"
 | Block, transaction hash | 64 hex characters, in the usual reversed (display) order |
 | Height, position, index | Decimal, no leading zeros |
 | Script hash | SHA-256 of an output script, reversed (display) hex, as in Electrum |
+| Descriptor | A [BIP380](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki) output script descriptor with public keys only, percent-encoded, with or without its checksum |
 | Filter type | `0` (BIP158 basic filter) |
 
 ### 2.2 Formats
@@ -154,10 +167,11 @@ formats, and an unsupported one is refused with 406.
 | `witness` | `true` | block, transaction and input methods | `false` omits witness data |
 | `turbo` | `true` | address methods | `false` runs the query on one thread, as when `database.turbo` is off |
 | `stop` | `false` | subscribe methods | `true` ends the subscription |
+| `gap` | `20` | account methods | Consecutive unused addresses that end the scan of a ranged descriptor |
 | `conflicts` | `true` | methods that read the pool | `false` presents one outcome of each set of conflicting pool transactions |
 | `balance` | `expected` | address methods that read the pool | The outcome of address results where `conflicts` is `false`: `pessimistic`, `optimistic` or `expected` |
 
-Each option but `balance` takes only `true` or `false`. An option the
+Each option but `balance` and `gap` takes only `true` or `false`, and `gap` a decimal number. An option the
 method does not take, or any other value, is refused with 400.
 
 `conflicts` and `balance` select as the settings of the same names do
@@ -211,6 +225,14 @@ Upgrade any request on the native port to a websocket.
   credential does not permit, closes it.
 - Subscriptions are per connection.
 - HTTP subscriptions are dormant until a websocket upgrade.
+- A JSON notification is enveloped by its type,
+  `{"notify":"<type>","data":<notification>}`, where the type is `top`,
+  `block`, `tx`, `template`, `address` or `account`. The first reply to a
+  subscription is not enveloped. `data` and `text` notifications are not
+  enveloped.
+- Address and account subscriptions on one connection are limited to
+  `native.maximum_subscriptions` addresses, beyond which the subscription
+  is refused with 400.
 
 To subscribe with the `websockets` package (`pip install websockets`):
 
@@ -318,7 +340,7 @@ $ curl "http://localhost:8180/v1/configuration?format=json"
     },
     "server": {
         "native": {
-            "advertise": ["http://explorer.example.com:8180"]
+            "advertise": ["http://localhost:8180", "https://localhost:8143"]
         },
         "stratum_v1": {
             "advertise": ["ws://pool.example.com:8880"],
@@ -364,6 +386,18 @@ $ curl "http://localhost:8180/v1/configuration?format=json"
 | `server.*.advertise` | Its `advertise` URLs |
 | `server.stratum_v1.payout_address`, `server.stratum_v2.payout_address` | `payout_address`, or `null` if empty |
 | `server.stratum_v1.coinbase_tag`, `server.stratum_v2.coinbase_tag` | `coinbase_tag`, or `null` if empty |
+| `server.stratum_sl.payout_address`, `server.stratum_sl.coinbase_tag` | As for `stratum_v1` |
+| `server.stratum_sl.graffiti_budget` | `stratum_sl.graffiti_budget` |
+| `server.stratum_sl.miner_outputs` | `stratum_sl.miner_outputs` |
+
+Served on the admin port ([Admin](admin)), the response also has an `admin` object:
+
+| Field | Meaning |
+| ----- | ------- |
+| `admin.accounts` | Each `wallet.account` descriptor |
+| `admin.cores` | The number of CPU cores |
+| `admin.memory` | The bytes of physical memory |
+| `admin.disk` | The bytes of capacity of the store's volume, or `null` if unknown |
 
 ### top
 
@@ -431,7 +465,7 @@ chain is regressed or disorganized:
 ```
 → /v1/top/subscribe
 ← [{"hash":"…","height":9,"header":{…},"chain":"confirmed"},{"hash":"…","height":12,"header":{…},"chain":"candidate"}]
-← [{"hash":"…","height":10,"header":{…},"chain":"confirmed"},{"hash":"…","height":12,"header":{…},"chain":"candidate"}]
+← {"notify":"top","data":[{"hash":"…","height":10,"header":{…},"chain":"confirmed"},{"hash":"…","height":12,"header":{…},"chain":"candidate"}]}
 → /v1/top/subscribe?stop=true
 ←
 ```
@@ -919,7 +953,7 @@ Formats: `json`, `data`, `text`. Options: `stop`.
 ```
 → /v1/block/subscribe
 ← "000000008d9dc510f23c2657fc4f67bea30078cc05a90eb89e84cc475c080805"
-← "<hash of the next confirmed block>"
+← {"notify":"block","data":"<hash of the next confirmed block>"}
 ```
 
 ## 5. Transactions
@@ -1033,7 +1067,7 @@ Formats: `json`, `data`, `text`. Options: `stop`.
 ```
 → /v1/tx/subscribe
 ←
-← "0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098"
+← {"notify":"tx","data":"0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098"}
 ```
 
 The reply is empty, and each new transaction then sends its hash.
@@ -1319,10 +1353,196 @@ The address's outputs, as for [`address`](#address).
 
 Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`, `stop`.
 
-The first reply follows `conflicts` and `balance`, and notifications
-present every conflict.
+The reply is the address's outputs, as for [`address`](#address). Its
+notifications depend on the format of the subscription:
 
-## 9. Pool
+- `json`: the change to the outputs, sent when a block or a pool
+  transaction touches the address, or a pooled transaction of its
+  outputs changes state. `outpoints` are the outputs added, and
+  `removed` those dropped, each with the state of its transaction
+  (`confirmed`, `confirmable`, `unconfirmable` or `unknown`). Both follow
+  the subscription's `conflicts` and `balance`.
+- `data`, `text`: the hash of each transaction that touches the address.
+
+```
+→ /v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34/subscribe?format=json
+← [{"point":{"hash":"0e3e…2098","index":0},"value":5000000000}]
+← {"notify":"address","data":{"address":"cc0d…8d34","outpoints":[{"point":{"hash":"…","index":1},"value":100000}],"removed":[]}}
+```
+
+A subscription is refused with 400 beyond `native.maximum_subscriptions`
+(§2.6).
+
+## 9. Accounts
+
+Account methods identify an account by its output script descriptor
+(§2.1), such as `wpkh([d34db33f/84h/0h/0h]xpub…/0/*)`, percent-encoded in
+the path. A descriptor with a private key is refused with 400. They
+require the address index, as do address methods (§8), and return 501
+without it.
+
+A ranged descriptor (one ending in `*`) is scanned from index 0 until
+`gap` consecutive addresses are unused past the last used one. Other
+descriptors have one address. An account's transactions are each
+confirmed or unconfirmed transaction that pays or spends one of its
+addresses. Unconfirmed transactions are those that can confirm, with
+every conflicting one included, and the sets of conflicting ones are
+given as `conflicts`. A scan that exceeds `native.maximum_history` is
+refused with 400.
+
+### account
+
+The account's addresses, transactions and pool conflicts.
+
+```
+/v1/account/{descriptor}
+```
+
+Formats: `json`. Options: `gap`.
+
+```json
+{
+    "descriptor": "wpkh([d34db33f/84h/0h/0h]xpub…/0/*)",
+    "height": 950000,
+    "branches": [
+        {
+            "descriptor": "wpkh([d34db33f/84h/0h/0h]xpub…/0/*)#8fhd9pwu",
+            "next_index": 2,
+            "next_address": "bc1q…",
+            "used": 2
+        }
+    ],
+    "txs": [
+        {
+            "hash": "…",
+            "height": 949990,
+            "position": 1130,
+            "time": 1765152321,
+            "coinbase": false,
+            "outputs": [
+                { "index": 0, "value": 250000, "address": "<script hash>" }
+            ],
+            "inputs": []
+        },
+        {
+            "hash": "…",
+            "height": null,
+            "position": 0,
+            "time": 1765158840,
+            "coinbase": false,
+            "outputs": [],
+            "inputs": [
+                { "hash": "…", "index": 0, "value": 250000, "address": "<script hash>" }
+            ]
+        }
+    ],
+    "conflicts": [
+        {
+            "complete": true,
+            "exact": true,
+            "pessimistic": ["…"],
+            "optimistic": ["…"],
+            "expected": ["…"],
+            "txs": [
+                { "hash": "…", "inputs": [ { "hash": "…", "index": 0, "value": 250000 } ] }
+            ]
+        }
+    ]
+}
+```
+
+| Field | Meaning |
+| ----- | ------- |
+| `descriptor` | The descriptor as requested |
+| `height` | The confirmed top |
+| `branches.descriptor` | The descriptor, normalized with its checksum |
+| `branches.next_index` | The index following the last used address |
+| `branches.next_address` | The address at `next_index`, or `null` if its script has no address form |
+| `branches.used` | The number of used addresses |
+| `txs.hash` | The transaction hash |
+| `txs.height` | Its confirmed height, or `null` if unconfirmed |
+| `txs.position` | Its position in its block, or `0` if unconfirmed |
+| `txs.time` | Its block's timestamp if confirmed, otherwise the time the pool received it |
+| `txs.coinbase` | It is a coinbase |
+| `txs.outputs` | Its outputs that pay the account: index, value and script hash |
+| `txs.inputs` | Its inputs that spend from the account: the point spent, its value and script hash |
+| `conflicts` | Each set of conflicting pool transactions that pay or spend from the account |
+| `conflicts.complete` | Every transaction of the set is given |
+| `conflicts.exact` | Every outcome of the set was weighed |
+| `conflicts.pessimistic`, `conflicts.optimistic` | The transactions of the outcome of least and of greatest value to the account |
+| `conflicts.expected` | The transactions of the outcome that the template chooses |
+| `conflicts.txs` | Each transaction of the set, with the outputs it spends |
+
+The outcomes select as the `balance` setting does
+([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)).
+
+### account_confirmed
+
+The account, with only its confirmed transactions.
+
+```
+/v1/account/{descriptor}/confirmed
+```
+
+Formats: `json`. Options: `gap`.
+
+The response has the same form as [`account`](#account).
+
+### account_unconfirmed
+
+The account, with only its unconfirmed transactions.
+
+```
+/v1/account/{descriptor}/unconfirmed
+```
+
+Formats: `json`. Options: `gap`.
+
+The response has the same form as [`account`](#account).
+
+### account_balance
+
+The total value of the account's confirmed unspent outputs.
+
+```
+/v1/account/{descriptor}/balance
+```
+
+Formats: `json`, `data`, `text`. Options: `gap`.
+
+The response has the same form as [`address_balance`](#address_balance).
+
+### account_subscribe
+
+The account, as for [`account`](#account), followed by a notification
+each time it changes.
+
+```
+/v1/account/{descriptor}/subscribe
+```
+
+Formats: `json`. Options: `gap`, `stop`.
+
+A notification is the account with only the transactions that changed:
+those newly paying or spending it, those confirmed, and those that
+returned to the pool. Transactions that dropped from it are listed in
+`removed`, each with the state that dropped it (`unconfirmable` or
+`unknown`). One is also sent when its conflicts change. When an address
+at or past `next_index` is used, the scan extends to `gap` addresses past
+it.
+
+```
+→ /v1/account/wpkh(…)/subscribe
+← {"descriptor":"wpkh(…)","height":950000,"branches":[…],"txs":[…],"conflicts":[]}
+← {"notify":"account","data":{"descriptor":"wpkh(…)","height":950001,"branches":[…],"txs":[{"hash":"…","height":950001,…}],"conflicts":[],"removed":[]}}
+→ /v1/account/wpkh(…)/subscribe?stop=true
+←
+```
+
+The addresses of a subscribed account count toward
+`native.maximum_subscriptions` (§2.6).
+
+## 10. Pool
 
 These answer from the transaction pool, so they require transaction
 relay (`peer.enable_relay`): without it they return 501, and until the
@@ -1432,11 +1652,11 @@ Formats: `json`, `data`, `text`. Options: `stop`.
 ```
 → /v1/template/subscribe
 ←
-← 950001
+← {"notify":"template","data":950001}
 ```
 
 The reply is empty, and each new template then sends its height: a JSON
-number, or four bytes little-endian as `data`, or their hex as `text`.
+number (enveloped, §2.6), or four bytes little-endian as `data`, or their hex as `text`.
 While subscribed, the node keeps building templates, replacing them on
 each new block and as the pool changes (`pool.template_interval_seconds`).
 
