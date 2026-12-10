@@ -1288,8 +1288,8 @@ integer. The notification's parameter is the height.</p>
 </tbody>
 </table></div>
 <p><strong>Result:</strong> BTC per 1000 virtual bytes, or <code>-1</code> without an estimate.</p>
-<p><code>mode</code> is <code>economical</code> or <code>conservative</code>, and <code>bs</code> adds <code>basic</code> (the
-default) and <code>geometric</code>. The estimate is the lowest fee rate at which a
+<p><code>mode</code> is <code>economical</code> (the default) or <code>conservative</code>, and <code>bs</code> adds
+<code>basic</code> and <code>geometric</code>. The estimate is the lowest fee rate at which a
 transaction is projected into a block within the target, from the memory
 pool and, except in <code>basic</code> mode, the fee rates of recent arrivals:</p>
 <div class="scroller"><table>
@@ -1314,12 +1314,15 @@ pool and, except in <code>basic</code> mode, the fee rates of recent arrivals:</
 </tr>
 <tr>
 <td><code>conservative</code></td>
-<td>Their peak over the last 144 blocks</td>
+<td>The mean of the busiest 32 blocks per block of the target, of the last 144, and at least the economical value</td>
 </tr>
 </tbody>
 </table></div>
-<p>An estimate is never below <code>pool.minimum_fee_rate</code>. Estimates require
-<code>peer.enable_relay</code>.</p>
+<p><code>economical</code> and <code>conservative</code> leave a quarter of a block below the
+estimate and estimate a target of one block as two; <code>basic</code> and
+<code>geometric</code> leave <code>pool.estimate_room</code>
+(<a href="../architecture/node/fees/index.html">Fee Estimation</a>). An estimate is never
+below <code>pool.minimum_fee_rate</code>. Estimates require <code>peer.enable_relay</code>.</p>
 <h3 id="blockchainrelayfee">blockchain.relayfee<a class="anchor" href="#blockchainrelayfee" aria-label="Link to this section">#</a></h3>
 <p>The minimum fee rate for relay, in BTC per 1000 virtual bytes.</p>
 <p><strong>Versions:</strong> 1.0–1.4.2, replaced in 1.6 by

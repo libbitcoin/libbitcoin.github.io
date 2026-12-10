@@ -437,8 +437,8 @@ The fee rate for a transaction to confirm within a number of blocks.
 
 **Result:** BTC per 1000 virtual bytes, or `-1` without an estimate.
 
-`mode` is `economical` or `conservative`, and `bs` adds `basic` (the
-default) and `geometric`. The estimate is the lowest fee rate at which a
+`mode` is `economical` (the default) or `conservative`, and `bs` adds
+`basic` and `geometric`. The estimate is the lowest fee rate at which a
 transaction is projected into a block within the target, from the memory
 pool and, except in `basic` mode, the fee rates of recent arrivals:
 
@@ -447,10 +447,13 @@ pool and, except in `basic` mode, the fee rates of recent arrivals:
 | `basic` | None, the memory pool alone |
 | `geometric` | Each block's arrivals weighted half those of the next newer block |
 | `economical` | Their mean over the last 12 blocks |
-| `conservative` | Their peak over the last 144 blocks |
+| `conservative` | The mean of the busiest 32 blocks per block of the target, of the last 144, and at least the economical value |
 
-An estimate is never below `pool.minimum_fee_rate`. Estimates require
-`peer.enable_relay`.
+`economical` and `conservative` leave a quarter of a block below the
+estimate and estimate a target of one block as two; `basic` and
+`geometric` leave `pool.estimate_room`
+([Fee Estimation](../architecture/node/fees/index)). An estimate is never
+below `pool.minimum_fee_rate`. Estimates require `peer.enable_relay`.
 
 ### blockchain.relayfee
 

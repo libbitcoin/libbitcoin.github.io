@@ -1167,8 +1167,12 @@ the default, or <code>conservative</code>). <strong>Result:</strong> <code>feera
 virtual bytes, and <code>blocks</code>, or <code>errors</code> and <code>blocks</code> without an estimate.</p>
 <p>The estimate is the lowest fee rate at which a transaction is projected
 into a block within the target, from the memory pool and the fee rates of
-recent arrivals: their mean over the last 12 blocks (<code>economical</code>) or their
-peak over the last 144 (<code>conservative</code>). It is never below
+recent arrivals: their mean over the last 12 blocks (<code>economical</code>), or the
+mean of the busiest 32 blocks per block of the target, of the last 144,
+and at least the economical value (<code>conservative</code>). Each leaves a quarter
+of a block below the estimate. A target of 1 is estimated as 2, and
+<code>blocks</code> is 2, as for bitcoind
+(<a href="../architecture/node/fees/index.html">Fee Estimation</a>). It is never below
 <code>pool.minimum_fee_rate</code>. Estimates require <code>peer.enable_relay</code>.</p>
 <h3 id="getindexinfo">getindexinfo<a class="anchor" href="#getindexinfo" aria-label="Link to this section">#</a></h3>
 <p>The indexes. <strong>Parameters:</strong> <code>index_name</code>. <strong>Result:</strong> <code>txindex</code>, and the

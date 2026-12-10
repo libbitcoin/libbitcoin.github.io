@@ -733,8 +733,12 @@ virtual bytes, and `blocks`, or `errors` and `blocks` without an estimate.
 
 The estimate is the lowest fee rate at which a transaction is projected
 into a block within the target, from the memory pool and the fee rates of
-recent arrivals: their mean over the last 12 blocks (`economical`) or their
-peak over the last 144 (`conservative`). It is never below
+recent arrivals: their mean over the last 12 blocks (`economical`), or the
+mean of the busiest 32 blocks per block of the target, of the last 144,
+and at least the economical value (`conservative`). Each leaves a quarter
+of a block below the estimate. A target of 1 is estimated as 2, and
+`blocks` is 2, as for bitcoind
+([Fee Estimation](../architecture/node/fees/index)). It is never below
 `pool.minimum_fee_rate`. Estimates require `peer.enable_relay`.
 
 ### getindexinfo
