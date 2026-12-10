@@ -357,20 +357,163 @@
   </header>
 
   <nav class="menu">
-
+    <a href="#1-projection">Projection</a>
+    <a href="#2-arrivals">Arrivals</a>
+    <a href="#3-modes">Modes</a>
+    <a href="#4-interfaces">Interfaces</a>
+    <a href="#5-results">Results</a>
   </nav>
 
   <article class="doc">
-<p>The design of fee estimation in libbitcoin-node: estimates drawn from the
-pool and from confirmed blocks. The current implementation is described
-in the <a href="../transaction-chaser.html">transaction chaser</a>.</p>
-<p>This section is a stub. Planned contents:</p>
+<p>The design of fee estimation in libbitcoin-node. An estimate is the
+lowest fee rate at which a transaction submitted now is projected to
+confirm within a target number of blocks. It is computed from the pool
+as it is and from the transactions expected to arrive before each block.
+The chaser that computes it is described in the
+<a href="../transaction-chaser.html">transaction chaser</a> (§6).</p>
+<h2 id="1-projection">1. Projection<a class="anchor" href="#1-projection" aria-label="Link to this section">#</a></h2>
+<p>The pool is projected into successive blocks: pooled transactions are
+taken by chunk rate, a transaction with its untaken ancestors at their
+combined rate, best first, into blocks of the block budget. Each
+projected block records the weight it takes at or above each rate. A
+block that leaves pooled transactions behind is full at its projected
+weight, and the blocks beyond the projected pool have the whole budget.</p>
+<p>A rate <strong>reaches</strong> a target of N blocks when, block by block, the weight
+pooled at or above the rate, plus the weight carried from the blocks
+before it, leaves at least the mode's <strong>room</strong> below the rate in some
+block. The weight expected to arrive at or above the rate in each block
+interval is carried into every block, the next block included, so new
+transactions compete for the next block as well as for later ones. A
+block's excess over its capacity carries into the one after it. The
+estimate is the lowest rate that reaches the target, found by binary
+search, since each rate above one that reaches it also reaches it
+(<code>pool::algorithm::estimate</code>, <code>reaches</code>). It is never below
+<code>pool.minimum_fee_rate</code>.</p>
+<p>Estimates made within <code>pool.estimate_cache_seconds</code> of one another
+share one projection, which is extended only by the blocks a longer
+target needs.</p>
+<h2 id="2-arrivals">2. Arrivals<a class="anchor" href="#2-arrivals" aria-label="Link to this section">#</a></h2>
+<p>The estimator holds the arrivals of the last 144 block intervals, newest
+first: for each interval, the rate and weight of the transactions that
+entered the pool in it.</p>
 <ul>
-<li><strong>Estimation model.</strong> Sources, modes and confirmation targets.</li>
-<li><strong>Pool projection.</strong> Estimates from the pool projected into future
-  blocks.</li>
-<li><strong>Interfaces.</strong> How estimates are served by the server interfaces.</li>
+<li><strong>Seeding.</strong> Once the pool is open and the store is coalesced at the
+  pool's top (the block last applied to the pool is the top confirmed
+  block), the intervals are filled from the transactions of the last 144
+  confirmed blocks (<code>get_block_arrivals</code>). The pool opens when the chain
+  is current, up to a day behind the top, and a node catching up after a
+  restart did not see the transactions of those blocks arrive, so
+  intervals read from the pool then would be nearly empty.</li>
+<li><strong>Update.</strong> After seeding, each confirmed block adds the pool arrivals
+  of the interval it closes (<code>get_pool_arrivals</code>), at most one interval
+  per height, and the oldest interval is dropped.</li>
+<li><strong>Reset.</strong> Closing the pool clears the seeding, so the intervals are
+  filled again from the chain when it reopens.</li>
 </ul>
+<h2 id="3-modes">3. Modes<a class="anchor" href="#3-modes" aria-label="Link to this section">#</a></h2>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Arrivals per block interval</th>
+<th>Room below the rate</th>
+<th>Least target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>basic</code></td>
+<td>None, the pool as it is</td>
+<td><code>pool.estimate_room</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>geometric</code></td>
+<td>Every interval, each weighted half the one after it</td>
+<td><code>pool.estimate_room</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>economical</code></td>
+<td>The mean of the 12 newest intervals</td>
+<td>A quarter of a block</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>conservative</code></td>
+<td>The mean of the heaviest 32 × N of the 144 intervals, and at least the economical value</td>
+<td>A quarter of a block</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>At each rate, conservative ranks the intervals by their weight at or
+above that rate and averages the heaviest 32 per block of the target: 64
+for one or two blocks, 96 for three, 128 for four, and all 144 from five.
+A short target so prices the busiest hours of the last day, and a long
+one the day as a whole. Economical and conservative estimate a target of
+one block as two (<code>minimum_estimate_blocks</code>). The shares and windows are
+node constants (<code>include/bitcoin/node/types/constants.hpp</code>).</p>
+<p>By construction an estimate never rises as its target grows, and
+conservative is never below economical. A low estimate is returned
+rather than none.</p>
+<h2 id="4-interfaces">4. Interfaces<a class="anchor" href="#4-interfaces" aria-label="Link to this section">#</a></h2>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Method</th>
+<th>Mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Electrum</td>
+<td><a href="../../../interfaces/electrum.html#blockchainestimatefee"><code>blockchain.estimatefee</code></a></td>
+<td>Its <code>mode</code>, <code>economical</code> by default; <code>bs</code> adds <code>basic</code> and <code>geometric</code></td>
+</tr>
+<tr>
+<td>bitcoind RPC</td>
+<td><a href="../../../interfaces/bitcoind-rpc.html#estimatesmartfee"><code>estimatesmartfee</code></a></td>
+<td><code>economical</code> by default, or <code>conservative</code>; a target of 1 is reported as 2 blocks</td>
+</tr>
+<tr>
+<td>btcd</td>
+<td><a href="../../../interfaces/btcd.html#estimatefee"><code>estimatefee</code></a></td>
+<td><code>basic</code></td>
+</tr>
+<tr>
+<td>Esplora</td>
+<td><a href="../../../interfaces/esplora.html#fee_estimates"><code>/fee-estimates</code></a></td>
+<td><code>basic</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Estimates require <code>peer.enable_relay</code>, and a target is at most 1,008
+blocks.</p>
+<h2 id="5-results">5. Results<a class="anchor" href="#5-results" aria-label="Link to this section">#</a></h2>
+<p>The estimator was replayed over 722 rounds of Bitcoin Core's mempool,
+recorded every ten minutes on mainnet from 2026-11-29 to 2026-12-04
+(heights 978,089 to 978,764), and compared with Bitcoin Core 32.1
+<code>estimatesmartfee</code> (its default estimator), read live in the same rounds.
+A round is scored at a target by following the transactions within 20%
+above the estimate to confirmation.</p>
+<p><a class="figure" href="figures/fee-estimate-confirmed.png"><img alt="Fee estimate: confirmed within target" src="figures/fee-estimate-confirmed.png" /></a></p>
+<p>Conservative confirms 91-93% of such transactions within one to three
+blocks, 88-91% within six to twelve, and 94-100% from 24. Bitcoin Core's
+conservative confirms 79-86% within one to twelve blocks, and 92-94%
+within 24 and 144 (80% within 72). Economical confirms 76-79% within one
+to twelve blocks and 83-87% from 24, where Bitcoin Core's economical
+rises from 68% within one or two blocks to 85-94% within 12, 24 and 144
+(80% within 72).</p>
+<p><a class="figure" href="figures/fee-estimate-cost.png"><img alt="Fee estimate: cost relative to the rate needed" src="figures/fee-estimate-cost.png" /></a></p>
+<p>The rate needed is the lowest rate above which every band of
+transactions confirmed 95% within the target. Conservative costs about
+twice that rate for one to three blocks, 1.1-1.2 times for six to
+twelve, and about 1.1 times from 24. Economical, and both of Bitcoin
+Core's modes, cost 1.0-1.2 times the rate needed at every target. So
+conservative is the more reliable estimate at every target, at about
+twice the rate needed for one to three blocks.</p>
   </article>
 
   <nav class="pager"><span></span><span></span></nav>

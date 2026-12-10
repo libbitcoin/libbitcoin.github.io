@@ -61,13 +61,9 @@ stopper stopping_{};                    // cancels a running scan map
 
 // strand-protected
 system::chain::context pool_{};         // context of the next block (where a pooled tx would confirm)
-query::pool_projection projection_{};   // the pool taken into successive blocks by chunk rate (§6)
-query::pool_arrivals arrivals_{};       // rate and size pooled at each recent height (§6.2)
-size_t floor_{};                        // lowest height from which arrivals are whole (§6.4)
+estimate_state estimate_{};             // projection held across estimates, and the arrivals ring (§6.3)
 bool pooling_{};                        // pool open (relay enabled and confirmed chain current)
 bool scanning_{};                       // a scan-start map is running
-bool projected_{};                      // projection_ reflects the current pool (§6.3)
-bool arrived_{};                        // arrivals_ reflects the current pool (§6.3)
 ```
 
 > **Invariant (Pool-Context-1).** `pool_` is the chain context of the
@@ -110,13 +106,13 @@ Calls in: `submit`, `submit_compact`, `build_template` and `estimate`
 
 ```cpp
 // :110-164 do_bump
-pooling_ = false; projected_ = false;
-if (closed() || !is_current_chain(true)) return;
+pooling_ = false; estimate_.estimating = false;
+if (closed() || !is_current_chain(true)) { estimate_.seeded = false; return; }
 if (network_settings().enable_relay) {
     pool_ = next-block context of the confirmed top;
     query.set_pooling();          // permanent store property
     pooling_ = true;
-    if (pool was closed) floor_ = max(floor_, pool_.height);   // §6.4
+    if (!estimate_.seeded && coalesced at pool top) seed arrivals;   // §6.3
 }
 map scan starts (§5)
 ```
@@ -164,7 +160,7 @@ flowchart TD
 
 Source: `do_submit` `:304-383`. Parents precede children in a package,
 so a parent is archived before its child is resolved. A package that is
-archived (not `test`) clears `projected_` (`:342`).
+archived (not `test`) changes the pool that later estimates project.
 
 Package validation (`validate(index, txs, stored)`, `:758-827`) runs
 the cheapest checks first and script validation last:
@@ -363,7 +359,8 @@ estimate extends this projection and reads fresh arrivals. The caller is
 `estimate(target, mode, handler)` (`:294-301`) posts `do_estimate`
 (`:502-581`). The result is the lowest fee rate, in satoshis per virtual
 kilobyte, at which a tx submitted now is projected to confirm within
-`target + 1` blocks:
+the count of blocks `blocks_of(target, mode)`: `target + 1`, and at least
+2 for `economical` and `conservative`:
 
 | Step | Rule | Result |
 | ---- | ---- | ------ |
@@ -371,64 +368,37 @@ kilobyte, at which a tx submitted now is projected to confirm within
 | 2 | `network.enable_relay` false | `estimate_disabled` |
 | 3 | pool closed (`!pooling_`, the confirmed chain is not current) | `estimate_premature` |
 | 4 | `mode` is `unknown`, or `target ≥ maximum_estimate_horizon` (1008) | `estimate_false` |
-| 5 | extend `projection_` to `target + 1` blocks (`get_pool_projection`, `:541-548`) | store code faulted |
-| 6 | read arrivals unless `basic` or already read (`get_pool_arrivals`, `:552-564`) | store code faulted |
-| 7 | binary search for the lowest rate that `target + 1` blocks take (`pool::algorithm::estimate`, `:571-573`) | `estimate_false` if no rate is taken |
-| 8 | otherwise | `success`, the rate raised to at least `pool.minimum_fee_rate` (`:580`) |
+| 5 | project the pool to the count of blocks (`project`, §6.3) | store code faulted |
+| 6 | binary search for the lowest rate the count of blocks takes (`pool::algorithm::estimate`) | `estimate_false` if no rate is taken |
+| 7 | otherwise | `success`, the rate raised to at least `pool.minimum_fee_rate` |
 
 A rate is *taken* within the count of blocks when, block by block, the
-chargeable size already pooled at or above the rate plus the size
-carried from the blocks before it fits in the block: a block that left
-pooled txs behind is full at its projected size, and the blocks beyond
-the projected pool have the whole block budget. The size projected to
-arrive in each block at or above the rate is added to the carry, by
-`mode` (`arriving`, `:679-721`; modes and windows in
-`include/bitcoin/node/define.hpp:37-57`):
+weight pooled at or above it plus the weight carried from the blocks
+before it, and the weight expected to arrive in each interval, leaves
+the mode's room below the rate (`pool::algorithm::reaches`). The modes,
+their arrivals, room and least targets are set out in
+[Fee estimation](fees/index) §3 (`arriving`, `room_of`, `blocks_of`). The
+forwarding chain is `protocol::estimate` → `session::estimate` →
+`full_node::estimate` → `chaser_transaction`.
 
-| Mode           | Arrivals per block                                                              |
-| -------------- | ------------------------------------------------------------------------------- |
-| `basic`        | none: the pool as it is                                                         |
-| `geometric`    | every recent height weighted by recency, each half the weight of the one above it |
-| `economical`   | the mean over the most recent `economical_estimate_window` (12) heights         |
-| `conservative` | the peak over up to `conservative_estimate_window` (144) heights                |
+### 6.3 Projection cache and arrivals
 
-`arrivals_` holds, for each of up to 144 heights below `pool_.height`
-and at or above `floor_`, the rate and chargeable size of each pooled
-row whose context is that height (`get_pool_arrivals`, most recent
-first). The forwarding chain is `protocol::estimate` →
-`session::estimate` → `full_node::estimate` → `chaser_transaction`.
+`estimate_` holds the projection and the arrivals ring across calls on
+the strand. Estimates within `pool.estimate_cache_seconds` of the first
+share its projection (`get_pool_continuation` extends it by the blocks a
+longer target needs); otherwise the projection is read again
+(`get_pool_projection`). `do_bump` and compaction end the sharing.
 
-### 6.3 Projection cache
-
-`projection_` and `arrivals_` persist across calls on the strand.
-`projected_` is cleared whenever the pool can have changed: every
-`do_bump` (each `organized` and `reorganized` event, `:115`), each
-archived package (`:342`), each compact fill (`:420`) and each
-`pruned` event (`:260`). An estimate that finds `projected_` clear
-discards the projection and the arrivals and recomputes both
-(`:531-535`); otherwise it extends the cached projection only by the
-blocks it lacks (the store continues a projection from its marks).
-
-### 6.4 The arrivals floor
-
-Arrivals are whole only for heights at which the pool held every row
-that arrived. `floor_` is the lowest such height:
-
-- when the pool opens (from closed), `floor_` rises to `pool_.height`,
-  because rows that arrived while the pool was closed are not in it
-  (`:145-147`);
-- on `chase::pruned(link)`, `do_pruned` (`:247-262`) raises `floor_`
-  above the pruned block, because the prune does not retain the rows
-  confirmed by that block.
-
-The arrival window is `min(pool_.height − floor_, 144)` heights
-(`:554-555`).
+The ring holds the arrivals of up to 144 block intervals, newest first.
+It is seeded from the last 144 confirmed blocks (`get_block_arrivals`)
+once the pool is open and the store is coalesced at the pool's top, and
+each later organized block adds the pool arrivals of the interval it
+closed (`arrive`, `get_pool_arrivals`), one interval per height. Closing
+the pool clears the seeding ([Fee estimation](fees/index) §2).
 
 > **Invariant (Pool-Estimate-1).** An estimate is a pure function of
-> the pool rows, the pool context, `floor_`, the target and the mode.
-> The cache only shortens the computation: a cleared `projected_` forces
-> both the projection and the arrivals to be read again from the store.
-
+> the pool rows, the pool context, the arrivals ring, the target and the
+> mode. The cache only shortens the computation.
 ---
 
 ## 7. Error inventory

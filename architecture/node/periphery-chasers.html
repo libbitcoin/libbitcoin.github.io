@@ -483,8 +483,7 @@ is retried on the next announce.</p>
 <blockquote>
 <p><strong>Invariant (Snapshot-Prune-1).</strong> <code>pruned_</code> is latched and
 <code>chase::pruned</code> emitted <em>before</em> <code>resume()</code>, because the resumption
-is observable (<code>chaser_transaction</code> raises its arrivals floor on
-<code>pruned</code>, doc 11 §6.4, and organization resumes with it).</p>
+is observable (organization resumes with it).</p>
 <p><strong>Invariant (Snapshot-Prune-2).</strong> Prune is gated on
 <code>archive().is_coalesced()</code>. If the store isn't ready, the handler
 returns silently; the next <code>chase::block</code> re-triggers it.</p>

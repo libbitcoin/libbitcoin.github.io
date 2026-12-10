@@ -79,8 +79,7 @@ is retried on the next announce.
 
 > **Invariant (Snapshot-Prune-1).** `pruned_` is latched and
 > `chase::pruned` emitted *before* `resume()`, because the resumption
-> is observable (`chaser_transaction` raises its arrivals floor on
-> `pruned`, doc 11 §6.4, and organization resumes with it).
+> is observable (organization resumes with it).
 
 > **Invariant (Snapshot-Prune-2).** Prune is gated on
 > `archive().is_coalesced()`. If the store isn't ready, the handler
