@@ -428,6 +428,10 @@
         <h3>SHA-256 after a shared midstate: lanes</h3>
         <a href="performance/crypto-shrincs-lanes.png"><img src="performance/crypto-shrincs-lanes.png" alt="SHA-256 after a shared midstate: lanes" loading="lazy"></a>
       </figure>
+      <figure class="shot">
+        <h3>SHRINCS signature verification: by instruction tier</h3>
+        <a href="performance/crypto-shrincs-tiers.png"><img src="performance/crypto-shrincs-tiers.png" alt="SHRINCS signature verification: by instruction tier" loading="lazy"></a>
+      </figure>
     </div>
     <h3 class="subhead">SHRINCS verification</h3>
     <div class="scroller"><table class="fit">
@@ -439,6 +443,18 @@
         <tr><td class="m">AVX-512, SHA-NI</td><td class="no">stateful, 548 bytes</td><td class="no"></td><td class="no">10.5 &micro;s</td></tr>
         <tr><td class="m"></td><td class="no">stateful, 4619 bytes</td><td class="no"></td><td class="no">23.8 &micro;s</td></tr>
         <tr><td class="m"></td><td class="no">stateless, 5777 bytes</td><td class="no"></td><td class="no">73.6 &micro;s</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subhead">SHRINCS verification against BIP340</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:22%">Case</th><th style="width:9%">Bytes</th><th style="width:19%">SHA-NI (&times; Schnorr)</th><th style="width:19%">No SHA-NI (&times; Schnorr)</th><th style="width:12%">No SHA-NI ns/byte</th><th>No SHA-NI per byte vs. Schnorr</th></tr></thead>
+      <tbody>
+        <tr><td class="m">Stateful, depth 1</td><td class="no">548</td><td class="no">11.7 &micro;s (0.43&times;)</td><td class="no">11.6 &micro;s (0.42&times;)</td><td class="no">21.2</td><td class="no">20.3&times; cheaper</td></tr>
+        <tr><td class="m">Stateful, depth 5</td><td class="no">612</td><td class="no">10.9 &micro;s (0.40&times;)</td><td class="no">12.7 &micro;s (0.46&times;)</td><td class="no">20.8</td><td class="no">20.6&times; cheaper</td></tr>
+        <tr><td class="m">Stateful, depth 65</td><td class="no">1,579</td><td class="no">14.3 &micro;s (0.52&times;)</td><td class="no">21.8 &micro;s (0.79&times;)</td><td class="no">13.8</td><td class="no">31.0&times; cheaper</td></tr>
+        <tr><td class="m">Stateful, depth 255</td><td class="no">4,619</td><td class="no">24.2 &micro;s (0.88&times;)</td><td class="no">49.4 &micro;s (1.80&times;)</td><td class="no">10.7</td><td class="no">40.1&times; cheaper</td></tr>
+        <tr><td class="m">Stateless (fixtures)</td><td class="no">5,777</td><td class="no">67.6-72.9 &micro;s (2.5-2.7&times;)</td><td class="no">78.5-82.1 &micro;s (2.9-3.0&times;)</td><td class="no">13.9</td><td class="no">30.9&times; cheaper</td></tr>
+        <tr><td class="m">Stateless, worst case (estimate)</td><td class="no">5,777</td><td class="no">~110.8 &micro;s (~4.0&times;)</td><td class="no">~133.8 &micro;s (~4.9&times;)</td><td class="no">~23.2</td><td class="no">~18.5&times; cheaper</td></tr>
       </tbody>
     </table></div>
     <h3 class="subhead">Midstate lane hash</h3>
@@ -462,6 +478,11 @@
         <tr><td class="m">Measurement</td><td class="no">one thread, median of 5 repeats of 1024 calls</td></tr>
         <tr><td class="m">Lane hash input</td><td class="no">one-block SHA-256 of 38 byte messages after a shared midstate</td></tr>
         <tr><td class="m">2x Xeon E5-2683 v4</td><td class="no">AVX2, no SHA-NI, gcc 15.2 -O3; two nodes idle at top during the runs</td></tr>
+        <tr><td class="m">BIP340 comparison</td><td class="no">BIP340 verify on the same machine, 27.4 &micro;s; per byte vs. Schnorr is (BIP340 ns / 64) / (SHRINCS ns / signature bytes)</td></tr>
+        <tr><td class="m">Signatures</td><td class="no">stateful depth 1, 5, 65 and 255 are 548, 612, 1,579 and 4,619 bytes; stateless is 5,777 bytes, two fixtures</td></tr>
+        <tr><td class="m">Worst case</td><td class="no">estimate: fixture mean plus 5 layers of (slowest chain layer - random-digit mean chain layer)</td></tr>
+        <tr><td class="m">Instruction tiers</td><td class="no">scalar, SSE4.1, AVX2, AVX-512, SHA-NI alone, SHA-NI with AVX-512; each the median of three runs</td></tr>
+        <tr><td class="m">Other project</td><td class="no">published figures; hardware and method not stated</td></tr>
         <tr><td class="m">AVX-512, SHA-NI</td><td class="no">MSVC /O2 /arch:AVX512; working desktop, indicative only; SHA-NI single series lacks 16, 24, 32 and 64 messages</td></tr>
       </tbody>
     </table></div>
