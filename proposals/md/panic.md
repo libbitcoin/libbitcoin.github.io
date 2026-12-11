@@ -108,6 +108,8 @@ No parameters are proposed for testnet3 or testnet4, so the deployment is not si
 
 **SHRINCS in any `0xc2` leaf.** A SHRINCS key is valid in a `0xc2` leaf of a BIP341 output as well as of a P2MR output, as CHECKSIGMUX selects a scheme by the flag of the key alone. A scheme limited to P2MR would make verification depend on the output type, and would leave the flag either reserved in a BIP341 leaf, where any signature satisfies it, or invalid there by a rule that no referenced document has. That a BIP341 output is spendable by its key path is the exposure of the output, not of the scheme.
 
+**An explicit `hash_type` for BIP340.** The documents of `bip_csmux` differ. CHECKSIGMUX requires every signature to be `signature_data || hash_type` and excludes `hash_type` zero. Its companion for flag `0x02` also accepts a signature of 64 bytes, with `hash_type` taken as zero. An element of 64 bytes cannot be both: under CHECKSIGMUX it is 63 bytes of signature data and a `hash_type`. This deployment follows CHECKSIGMUX. A BIP340 signature is 65 bytes, and one of 64 bytes is invalid. The opcode parses the signature for every scheme, so a scheme cannot restore a form that the opcode excludes, and CHECKSIGMUX makes the byte mandatory so that one parse serves all schemes. A signer uses `SIGHASH_ALL` in place of the default, at a cost of one byte.
+
 ## Backward Compatibility
 
 The rules together are a soft fork. Witness version 2 programs and leaf version `0xc2` are unencumbered before activation, so a node that does not enforce a rule accepts every block that one enforcing it accepts.
@@ -122,7 +124,7 @@ Libbitcoin. The implementation is in development and is not yet published.
 | libbitcoin-database | The rules and the deployment in the store, changeable without a resync. |
 | libbitcoin-node | Validation of blocks under the rules. |
 | libbitcoin-server | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. |
-| libbitcoin-explorer | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys and signatures. |
+| libbitcoin-explorer | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, and stateless SHRINCS signatures for a leaf of version `0xc2`. |
 
 ## References
 
