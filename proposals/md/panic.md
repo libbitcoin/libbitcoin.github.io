@@ -128,7 +128,7 @@ Libbitcoin. The implementation is in development and is not yet published.
 
 - [BIP9](https://github.com/bitcoin/bips/blob/master/bip-0009.mediawiki): Version bits with timeout and delay.
 - [BIP340](https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki): Schnorr Signatures for secp256k1.
-- [BIP341](https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki): Taproot: SegWit version 1 spending rules. Its [Deployment](https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki#deployment) section specifies version bits with a lower threshold and a minimum activation height (speedy trial).
+- [BIP341](https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki): Taproot: SegWit version 1 spending rules.
 - [BIP342](https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki): Validation of Taproot Scripts.
 - [BIP360](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki): Pay-to-Merkle-Root (P2MR).
 - [CHECKSIGMUX](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/leaf-version-0xc2.mediawiki): CHECKSIG Multiplexer, multiple signature schemes via a public key flag byte.
