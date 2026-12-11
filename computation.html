@@ -352,6 +352,7 @@
     <a href="#cryptography">Cryptography</a>
     <a href="#batching">Batching</a>
     <a href="#scanning">Scanning</a>
+    <a href="#post-quantum">Post-quantum</a>
     <a href="#hardware-acceleration">Hardware acceleration</a>
     <a href="#constant-time-performance-considerations">Constant time performance considerations</a>
   </nav>
@@ -416,6 +417,54 @@
         <a href="performance/scan-compact-core.png"><img src="performance/scan-compact-core.png" alt="Compact block scanning: comparative (linear scale)" loading="lazy"></a>
       </figure>
     </div>
+
+    <h2 id="post-quantum">Post-quantum<a class="anchor" href="#post-quantum" aria-label="Link to this section">#</a></h2>
+    <div class="gallery">
+      <figure class="shot">
+        <h3>SHRINCS signature verification: by optimization step</h3>
+        <a href="performance/crypto-shrincs-verify.png"><img src="performance/crypto-shrincs-verify.png" alt="SHRINCS signature verification: by optimization step" loading="lazy"></a>
+      </figure>
+      <figure class="shot">
+        <h3>SHA-256 after a shared midstate: lanes</h3>
+        <a href="performance/crypto-shrincs-lanes.png"><img src="performance/crypto-shrincs-lanes.png" alt="SHA-256 after a shared midstate: lanes" loading="lazy"></a>
+      </figure>
+    </div>
+    <h3 class="subhead">SHRINCS verification</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:24%">Machine</th><th style="width:24%">Signature</th><th style="width:26%">Before lanes</th><th>Lanes + padded pass</th></tr></thead>
+      <tbody>
+        <tr><td class="m">2x Xeon E5-2683 v4, AVX2</td><td class="no">stateful, 548 bytes</td><td class="no">82.2 &micro;s</td><td class="no">31.1 &micro;s</td></tr>
+        <tr><td class="m"></td><td class="no">stateful, 4619 bytes</td><td class="no">164.1 &micro;s</td><td class="no">116.5 &micro;s</td></tr>
+        <tr><td class="m"></td><td class="no">stateless, 5777 bytes</td><td class="no">539.0 &micro;s</td><td class="no">220.2 &micro;s</td></tr>
+        <tr><td class="m">AVX-512, SHA-NI</td><td class="no">stateful, 548 bytes</td><td class="no"></td><td class="no">10.5 &micro;s</td></tr>
+        <tr><td class="m"></td><td class="no">stateful, 4619 bytes</td><td class="no"></td><td class="no">23.8 &micro;s</td></tr>
+        <tr><td class="m"></td><td class="no">stateless, 5777 bytes</td><td class="no"></td><td class="no">73.6 &micro;s</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subhead">Midstate lane hash</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:24%">Machine</th><th style="width:24%">Method</th><th>Time per hash</th></tr></thead>
+      <tbody>
+        <tr><td class="m">2x Xeon E5-2683 v4, AVX2</td><td class="no">scalar</td><td class="no">~351 ns</td></tr>
+        <tr><td class="m"></td><td class="no">8 lanes, 8 messages</td><td class="no">74.8 ns</td></tr>
+        <tr><td class="m"></td><td class="no">8 lanes, 64 messages</td><td class="no">67.5 ns</td></tr>
+        <tr><td class="m">AVX-512, SHA-NI</td><td class="no">scalar</td><td class="no">~149 ns</td></tr>
+        <tr><td class="m"></td><td class="no">SHA-NI, single</td><td class="no">36-39 ns</td></tr>
+        <tr><td class="m"></td><td class="no">16 lanes, 16 messages</td><td class="no">18.7 ns</td></tr>
+        <tr><td class="m"></td><td class="no">16 lanes, 64 messages</td><td class="no">17.8 ns</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subhead">Conditions</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:24%">Item</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td class="m">Parameter set</td><td class="no">SHRINCS v0.2.0: hash 16 bytes, hypertree d=5 h'=9, FORS k=10 a=13</td></tr>
+        <tr><td class="m">Measurement</td><td class="no">one thread, median of 5 repeats of 1024 calls</td></tr>
+        <tr><td class="m">Lane hash input</td><td class="no">one-block SHA-256 of 38 byte messages after a shared midstate</td></tr>
+        <tr><td class="m">2x Xeon E5-2683 v4</td><td class="no">AVX2, no SHA-NI, gcc 15.2 -O3; two nodes idle at top during the runs</td></tr>
+        <tr><td class="m">AVX-512, SHA-NI</td><td class="no">MSVC /O2 /arch:AVX512; working desktop, indicative only; SHA-NI single series lacks 16, 24, 32 and 64 messages</td></tr>
+      </tbody>
+    </table></div>
 
     <h2 id="hardware-acceleration">Hardware acceleration<a class="anchor" href="#hardware-acceleration" aria-label="Link to this section">#</a></h2>
     <h3 class="subhead">Intel (x86, x64)</h3>
