@@ -394,7 +394,7 @@ SECTIONS = {
         "draft": True,
         "pages": [
             ("index", "Proposals"),
-            ("panic", "Post AI Newly Integrated Crypto [PANIC]"),
+            ("panic", "Post-AI Newly Integrated Crypto [PANIC]"),
             ("template", "Template"),
         ],
     },

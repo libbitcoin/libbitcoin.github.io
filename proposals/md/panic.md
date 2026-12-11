@@ -1,7 +1,7 @@
 ```
   BIP: ?
   Layer: Consensus (soft fork)
-  Title: Post AI Newly Integrated Crypto [PANIC]
+  Title: Post-AI Newly Integrated Crypto [PANIC]
   Authors: Eric Voskuil <eric@voskuil.org>
   Status: Draft
   Type: Specification
