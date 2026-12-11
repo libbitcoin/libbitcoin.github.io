@@ -394,6 +394,7 @@ SECTIONS = {
         "draft": True,
         "pages": [
             ("index", "Proposals"),
+            ("panic", "Post-Quantum Script Deployment"),
             ("template", "Template"),
         ],
     },
@@ -752,8 +753,10 @@ def mark_proposed(md):
     return "\n".join(out)
 
 
-def split_title(md):
+def split_title(md, label):
     m = re.match(r"# (.*)\n", md)
+    if m is None:
+        return label, md
     title = m.group(1).strip()
     body = md[m.end():]
     return title, body
@@ -812,7 +815,7 @@ def pager(pages, current):
 def render(key, name, md, guard, logo, mermaid_src):
     section = SECTIONS[key]
     pages = section["pages"]
-    title, body_md = split_title(md)
+    title, body_md = split_title(md, dict(pages).get(name, name))
     body_md, blocks = extract_mermaid(loosen_lists(mark_proposed(body_md)))
     converter = markdown.Markdown(extensions=["tables", "fenced_code"])
     body = converter.convert(body_md)
