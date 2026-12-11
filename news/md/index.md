@@ -1,5 +1,13 @@
 # News
 
+## 2026-12-11: Post-quantum signature deployment proposal
+
+[Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic) is a draft
+BIP that specifies the deployment of three consensus proposals as one
+soft fork: pay to merkle root (BIP360), the CHECKSIG multiplexer
+(CHECKSIGMUX) and the SHRINCS signature scheme. SHRINCS verification
+performance is on the [Computation](../computation.html#post-quantum) page.
+
 ## 2026-12-05: Post-quantum key exchange
 
 Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) now support
