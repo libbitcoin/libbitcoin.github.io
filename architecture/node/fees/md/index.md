@@ -86,29 +86,32 @@ blocks.
 
 ## 5. Results
 
-The estimator was replayed over 722 rounds of Bitcoin Core's mempool,
+The estimator was replayed over 949 rounds of Bitcoin Core's mempool,
 recorded every ten minutes on mainnet from 2026-11-29 to 2026-12-04
-(heights 978,089 to 978,764), and compared with Bitcoin Core 32.1
+(heights 978,089 to 978,764) and from 2026-12-09 to 2026-12-11 (heights
+979,446 to 979,655), and compared with Bitcoin Core 32.1
 `estimatesmartfee` (its default estimator), read live in the same rounds.
-A round is scored at a target by following the transactions within 20%
-above the estimate to confirmation.
+Over 68 of the later rounds a live node ran the same estimator, and its
+estimates matched the replay within 1% at every target. A round is scored
+at a target by following the transactions within 20% above the estimate
+to confirmation.
 
 ![Fee estimate: confirmed within target](figures/fee-estimate-confirmed.png)
 
-Conservative confirms 91-93% of such transactions within one to three
-blocks, 88-91% within six to twelve, and 94-100% from 24. Bitcoin Core's
-conservative confirms 79-86% within one to twelve blocks, and 92-94%
-within 24 and 144 (80% within 72). Economical confirms 76-79% within one
-to twelve blocks and 83-87% from 24, where Bitcoin Core's economical
-rises from 68% within one or two blocks to 85-94% within 12, 24 and 144
-(80% within 72).
+Conservative confirms 90-93% of such transactions within one to three
+blocks, 88-92% within six to twelve, and 96-100% from 24. Bitcoin Core's
+conservative confirms 79-86% within one to twelve blocks, and 92-95%
+within 24 and 144 (81% within 72). Economical confirms 76-79% within one
+to twelve blocks and 81-85% from 24, where Bitcoin Core's economical
+rises from 69% within one or two blocks to 85-94% within 12, 24 and 144
+(81% within 72).
 
 ![Fee estimate: cost relative to the rate needed](figures/fee-estimate-cost.png)
 
 The rate needed is the lowest rate above which every band of
 transactions confirmed 95% within the target. Conservative costs about
-twice that rate for one to three blocks, 1.1-1.2 times for six to
-twelve, and about 1.1 times from 24. Economical, and both of Bitcoin
+twice that rate for one to three blocks, 1.2 times for six, and about
+1.1 times from 12. Economical, and both of Bitcoin
 Core's modes, cost 1.0-1.2 times the rate needed at every target. So
 conservative is the more reliable estimate at every target, at about
 twice the rate needed for one to three blocks.
