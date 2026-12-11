@@ -1,7 +1,7 @@
 ```
   BIP: ?
   Layer: Consensus (soft fork)
-  Title: Deployment of P2MR, CHECKSIGMUX and SHRINCS
+  Title: Post-Quantum Script Deployment
   Authors: Eric Voskuil <eric@voskuil.org>
   Status: Draft
   Type: Specification
