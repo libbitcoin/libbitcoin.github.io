@@ -394,7 +394,6 @@ SECTIONS = {
         "draft": True,
         "pages": [
             ("index", "Proposals"),
-            ("wallet-url", "Wallet URL Encoding"),
             ("template", "Template"),
         ],
     },
