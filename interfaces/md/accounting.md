@@ -69,7 +69,7 @@ enveloped as `{"notify":"mining","data":{…}}`, where `data` has one
 member, named for the notification:
 
 ```
-{"notify":"mining","data":{"accepted":{"share":48211,"rig":"17","worker":"bc1q....bitaxe","kind":"p2wpkh","payout":"751e76e8199196d454941c45d1b3a323f1433bd6","time":1792990802000,"height":920001,"target":454033392,"difficulty":4096.0,"miner_built":false,"pool_paid":false,"result":"accepted","hash":"00000000000003b6..."}}}
+{"notify":"mining","data":{"accepted":{"share":48211,"rig":"17","worker":"bitaxe","kind":"p2wpkh","payout":"751e76e8199196d454941c45d1b3a323f1433bd6","time":1792990802000,"height":920001,"target":454033392,"difficulty":4096.0,"miner_built":false,"pool_paid":false,"result":"accepted","hash":"00000000000003b6..."}}}
 ```
 
 The feed carries every event from the moment the websocket opens, and no
@@ -104,7 +104,7 @@ A rig registers.
 | `address` | The rig's address and port |
 | `client` | The user agent or firmware that the rig gave |
 | `extranonce` | The extranonce assigned to the rig, in hex |
-| `workers` | An array of the name of the worker that registered, empty if it gave none |
+| `workers` | An array of the label of the worker that registered, empty if it gave none |
 | `connected` | When the rig connected |
 | `rejected` | The rig's count of rejected shares |
 
@@ -125,7 +125,7 @@ A share is accepted.
 | ------ | ----- |
 | `share` | The share's row in the pool |
 | `rig` | The rig |
-| `worker` | The worker's name |
+| `worker` | The worker's label: where the account, the text of its name before the first dot, is an address, the text after that dot, empty if none; otherwise the whole name |
 | `kind` | The type of the worker's payout address: `none`, `p2pkh`, `p2sh`, `p2wpkh`, `p2wsh` or `p2tr` |
 | `payout` | The hash of the worker's payout address, in hex |
 | `time` | When the share was accepted |

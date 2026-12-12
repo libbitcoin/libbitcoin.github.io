@@ -475,7 +475,7 @@ connection is closed.</p>
 service takes no request. Each notification is one text frame,
 enveloped as <code>{"notify":"mining","data":{…}}</code>, where <code>data</code> has one
 member, named for the notification:</p>
-<pre><code>{&quot;notify&quot;:&quot;mining&quot;,&quot;data&quot;:{&quot;accepted&quot;:{&quot;share&quot;:48211,&quot;rig&quot;:&quot;17&quot;,&quot;worker&quot;:&quot;bc1q....bitaxe&quot;,&quot;kind&quot;:&quot;p2wpkh&quot;,&quot;payout&quot;:&quot;751e76e8199196d454941c45d1b3a323f1433bd6&quot;,&quot;time&quot;:1792990802000,&quot;height&quot;:920001,&quot;target&quot;:454033392,&quot;difficulty&quot;:4096.0,&quot;miner_built&quot;:false,&quot;pool_paid&quot;:false,&quot;result&quot;:&quot;accepted&quot;,&quot;hash&quot;:&quot;00000000000003b6...&quot;}}}
+<pre><code>{&quot;notify&quot;:&quot;mining&quot;,&quot;data&quot;:{&quot;accepted&quot;:{&quot;share&quot;:48211,&quot;rig&quot;:&quot;17&quot;,&quot;worker&quot;:&quot;bitaxe&quot;,&quot;kind&quot;:&quot;p2wpkh&quot;,&quot;payout&quot;:&quot;751e76e8199196d454941c45d1b3a323f1433bd6&quot;,&quot;time&quot;:1792990802000,&quot;height&quot;:920001,&quot;target&quot;:454033392,&quot;difficulty&quot;:4096.0,&quot;miner_built&quot;:false,&quot;pool_paid&quot;:false,&quot;result&quot;:&quot;accepted&quot;,&quot;hash&quot;:&quot;00000000000003b6...&quot;}}}
 </code></pre>
 <p>The feed carries every event from the moment the websocket opens, and no
 event before it. Since it has no snapshot, no event is both in a snapshot
@@ -527,7 +527,7 @@ lasting identity.</p>
 </tr>
 <tr>
 <td><code>workers</code></td>
-<td>An array of the name of the worker that registered, empty if it gave none</td>
+<td>An array of the label of the worker that registered, empty if it gave none</td>
 </tr>
 <tr>
 <td><code>connected</code></td>
@@ -579,7 +579,7 @@ lasting identity.</p>
 </tr>
 <tr>
 <td><code>worker</code></td>
-<td>The worker's name</td>
+<td>The worker's label: where the account, the text of its name before the first dot, is an address, the text after that dot, empty if none; otherwise the whole name</td>
 </tr>
 <tr>
 <td><code>kind</code></td>
