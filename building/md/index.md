@@ -50,6 +50,7 @@ systems with Bitcoin Core.
 - A C++20 compiler. The versions tested in CI are listed in
   [Toolchains](toolchains).
 - Git, to fetch the libbitcoin sources.
+- Bash, to run the `install-*.sh` scripts.
 - The build tools of the chosen build system: autotools or CMake on
   Linux and macOS, Visual Studio on Windows. The prerequisites of each
   platform are listed on its page ([Linux](linux), [macOS](macos),
