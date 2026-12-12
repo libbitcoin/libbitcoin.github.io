@@ -24,12 +24,13 @@ BIP342 signature message of their own leaf.
 
 ### Trade-off
 
-PANIC adds a rule, CHECKSIGMUX, and with it a leaf version, `0xc2`. In
-return it adds no opcodes: the taproot signature opcodes verify a
-SHRINCS key by its flag, so a script is written as under taproot, and a
-later scheme is another flag of the same leaf version. Hashcover adds no
-leaf version, but takes three `OP_SUCCESS` opcodes and its own rules for
-large stack elements, as would each later scheme. The
+PANIC adds a rule, CHECKSIGMUX, and with it a leaf version, `0xc2`, and
+a stack element size limit of 6000 bytes in that leaf. In return it adds
+no opcodes: the taproot signature opcodes verify a SHRINCS key by its
+flag, so a script is written as under taproot, and a later scheme is
+another flag of the same leaf version. Hashcover adds no leaf version,
+but takes three `OP_SUCCESS` opcodes and adds its own stack element size
+limits for scripts that contain them, as would each later scheme. The
 [rationale](../proposals/panic#rationale) of PANIC gives the detail.
 
 ### Configuration
