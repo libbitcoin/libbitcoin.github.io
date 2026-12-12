@@ -404,6 +404,11 @@ configuration file form:</p>
 <pre class="console"><code>$ bx settings --config bx.cfg
 </code></pre>
 <h2 id="3-settings">3. Settings<a class="anchor" href="#3-settings" aria-label="Link to this section">#</a></h2>
+<p><code>bx</code> has four sections. <code>[bitcoin]</code>, <code>[forks]</code> and <code>[prefix]</code> have the
+names and network defaults of the same sections of <code>bs</code>
+(<a href="reference.html">Settings Reference</a>), so one network is configured alike in
+both.</p>
+<h3 id="31-bitcoin">3.1 <code>[bitcoin]</code><a class="anchor" href="#31-bitcoin" aria-label="Link to this section">#</a></h3>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -414,50 +419,108 @@ configuration file form:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>wallet.witness_version</code></td>
+<td><code>bitcoin.network</code></td>
+<td><code>mainnet</code></td>
+<td>The network of the defaults: <code>mainnet</code>, <code>testnet3</code>, <code>testnet4</code>, <code>regtest</code>, <code>signet</code> or <code>testnet5</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The network is that of <code>-n</code> (<code>--network</code>) on the command line, otherwise
+<code>bitcoin.network</code>, otherwise mainnet. It selects the default of each
+<code>[forks]</code> and <code>[prefix]</code> setting, and so of each command option that
+falls back to one. A configured setting overrides the network's default.</p>
+<h3 id="32-forks">3.2 <code>[forks]</code><a class="anchor" href="#32-forks" aria-label="Link to this section">#</a></h3>
+<p>The consensus rules, by the names and network defaults of the <code>bs</code>
+<code>[forks]</code> settings (<a href="forks.html">Soft Forks</a>). <code>script-decode</code> renders a
+script under the rules of the configured forks, unless <code>--flags</code> is
+given. Every rule of the network is enabled by default, and the proposed
+rules (<code>bip360</code>, <code>bip_csmux</code>, <code>bip_panic</code>, <code>bip_hashcover</code>) are
+disabled.</p>
+<h3 id="33-prefix">3.3 <code>[prefix]</code><a class="anchor" href="#33-prefix" aria-label="Link to this section">#</a></h3>
+<p>The prefixes and versions with which <code>bx</code> reads and writes addresses,
+keys and descriptors, and the BIP44 coin type of the accounts it derives.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Mainnet</th>
+<th>Test networks</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prefix.coin</code></td>
 <td><code>0</code></td>
-<td>The witness version.</td>
-</tr>
-<tr>
-<td><code>wallet.witness_address_prefix</code></td>
-<td><code>bc</code></td>
-<td>The witness address prefix.</td>
-</tr>
-<tr>
-<td><code>wallet.wif_version</code></td>
-<td><code>128</code></td>
-<td>The wallet import format (WIF) key version.</td>
-</tr>
-<tr>
-<td><code>wallet.hd_public_version</code></td>
-<td><code>76067358</code></td>
-<td>The HD public key version (<code>xpub</code>).</td>
-</tr>
-<tr>
-<td><code>wallet.hd_secret_version</code></td>
-<td><code>76066276</code></td>
-<td>The HD private key version (<code>xprv</code>).</td>
-</tr>
-<tr>
-<td><code>wallet.pay_to_public_key_hash_version</code></td>
-<td><code>0</code></td>
-<td>The pay-to-public-key-hash address version.</td>
-</tr>
-<tr>
-<td><code>wallet.pay_to_script_hash_version</code></td>
-<td><code>5</code></td>
-<td>The pay-to-script-hash address version.</td>
-</tr>
-<tr>
-<td><code>wallet.transaction_version</code></td>
 <td><code>1</code></td>
-<td>The version of transactions <code>bx</code> creates.</td>
+<td>The BIP44 coin type.</td>
 </tr>
 <tr>
-<td><code>wallet.rule_fork_flags</code></td>
-<td><code>4294967295</code></td>
-<td>The consensus rule forks applied to scripts, all by default.</td>
+<td><code>prefix.hd_private</code></td>
+<td><code>76066276</code></td>
+<td><code>70615956</code></td>
+<td>The extended private key prefix (<code>xprv</code>, <code>tprv</code>).</td>
 </tr>
+<tr>
+<td><code>prefix.hd_public</code></td>
+<td><code>76067358</code></td>
+<td><code>70617039</code></td>
+<td>The extended public key prefix (<code>xpub</code>, <code>tpub</code>).</td>
+</tr>
+<tr>
+<td><code>prefix.p2kh</code></td>
+<td><code>0</code></td>
+<td><code>111</code></td>
+<td>The pay-to-public-key-hash address prefix.</td>
+</tr>
+<tr>
+<td><code>prefix.p2sh</code></td>
+<td><code>5</code></td>
+<td><code>196</code></td>
+<td>The pay-to-script-hash address prefix.</td>
+</tr>
+<tr>
+<td><code>prefix.silent</code></td>
+<td><code>sp</code></td>
+<td><code>tsp</code></td>
+<td>The silent payment address prefix.</td>
+</tr>
+<tr>
+<td><code>prefix.silent_scan</code></td>
+<td><code>spscan</code></td>
+<td><code>tspscan</code></td>
+<td>The silent payment scan key prefix.</td>
+</tr>
+<tr>
+<td><code>prefix.silent_spend</code></td>
+<td><code>spspend</code></td>
+<td><code>tspspend</code></td>
+<td>The silent payment spend key prefix.</td>
+</tr>
+<tr>
+<td><code>prefix.wif</code></td>
+<td><code>128</code></td>
+<td><code>239</code></td>
+<td>The wallet import format (WIF) prefix.</td>
+</tr>
+<tr>
+<td><code>prefix.witness</code></td>
+<td><code>bc</code></td>
+<td><code>tb</code></td>
+<td>The witness address prefix, <code>bcrt</code> on regtest.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="34-server">3.4 <code>[server]</code><a class="anchor" href="#34-server" aria-label="Link to this section">#</a></h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><code>server.url</code></td>
 <td><code>http://wormer.libbitcoin.net:8180</code>, <code>http://carmine.libbitcoin.net:8180</code></td>
@@ -500,6 +563,8 @@ configuration file form:</p>
 </tr>
 </tbody>
 </table></div>
+<p>A relative <code>cert_auth</code>, <code>cert_path</code> or <code>key_path</code> is resolved from the
+directory of the configuration file.</p>
 <p>By default the online commands use the community servers
 (<a href="public.html">Community Servers</a>), each tried in turn until one answers. An
 online command also accepts a server URL on its command line, which is
@@ -518,25 +583,22 @@ cert_auth = certs
 credential = alice:secret
 </code></pre>
 <p>The credential is not encrypted on a clear (<code>http</code>) URL.</p>
-<h2 id="5-testnet-and-a-local-server">5. Testnet and a local server<a class="anchor" href="#5-testnet-and-a-local-server" aria-label="Link to this section">#</a></h2>
-<p>The <code>[wallet]</code> settings select the encodings of keys and addresses. For
-testnet3, with a local <code>bs</code> serving its native interface
+<h2 id="5-another-network-and-a-local-server">5. Another network and a local server<a class="anchor" href="#5-another-network-and-a-local-server" aria-label="Link to this section">#</a></h2>
+<p><code>-n</code> selects a network for one command, and <code>bitcoin.network</code> for every
+command. For testnet3, with a local <code>bs</code> serving its native interface
 (<a href="setups.html#6-block-explorer">Block explorer</a>):</p>
-<pre><code class="language-ini"><span class="section">[wallet]</span>
-witness_address_prefix = tb
-wif_version = 239
-hd_public_version = 70617039
-hd_secret_version = 70615956
-pay_to_public_key_hash_version = 111
-pay_to_script_hash_version = 196
+<pre><code class="language-ini"><span class="section">[bitcoin]</span>
+network = testnet3
 
 <span class="section">[server]</span>
 url = http://127.0.0.1:18180
 </code></pre>
-<p>The same <code>[wallet]</code> settings apply to testnet4, testnet5 and signet, and to regtest
-with <code>bcrt</code> as its witness address prefix. The server port is the <code>bs</code>
-native port on the chain: <code>18180</code> on testnet3, <code>48180</code> on testnet4,
-<code>58180</code> on testnet5, <code>38180</code> on signet and <code>28180</code> on regtest (<a href="ports.html">Conventional Ports</a>).</p>
+<pre class="console"><code>$ bx settings -n testnet3
+</code></pre>
+<p>shows the defaults of a network. The server port is the <code>bs</code> native port
+on the chain: <code>18180</code> on testnet3, <code>48180</code> on testnet4, <code>58180</code> on
+testnet5, <code>38180</code> on signet and <code>28180</code> on regtest
+(<a href="ports.html">Conventional Ports</a>).</p>
   </article>
 
   <nav class="pager"><a href="reference.html">&larr; Settings Reference</a><a href="testnet3.html">Testnet3 &rarr;</a></nav>

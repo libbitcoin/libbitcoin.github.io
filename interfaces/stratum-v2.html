@@ -559,7 +559,7 @@ certificate is Base58Check, in the same text forms as the Stratum V2
 reference implementation, so values move between the two unchanged.</p>
 <p>The secret keys are made from entropy, and the certificate on the
 authority's machine, so that the authority's secret need never be on the
-server (<a href="../client/commands.html#11-math">BX Commands</a>):</p>
+server (<a href="../client/commands.html#12-math">BX Commands</a>):</p>
 <pre class="console"><code>$ bx noise-new &lt;entropy&gt; &gt; authority.secret
 $ bx noise-new &lt;other entropy&gt; &gt; server.secret
 $ bx noise-public &lt; server.secret

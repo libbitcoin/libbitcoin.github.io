@@ -411,6 +411,8 @@ bip54_sigops = true
 bip54_txsize = true
 bip54_coinbase = true
 </code></pre>
+<p>The proposed soft forks <code>bip360</code>, <code>bip_csmux</code>, <code>bip_panic</code> and
+<code>bip_hashcover</code> (<a href="../proposals/panic.html">PANIC</a>) are off by default.</p>
 <p>A configured soft fork applies from its activation, as set in
 <code>[bitcoin]</code>. The store records the soft forks it was built under, in its
 envelope (<a href="store.html#3-settings-fixed-at-store-creation">Settings fixed at store creation</a>).
@@ -552,7 +554,8 @@ block template follows the configured soft forks. There is no separate
 signaling setting.</p>
 <ul>
 <li><strong>BIP9 deployments</strong> (csv on bit 0, segwit on bit 1, taproot on bit 2,
-  BIP54 on bit 3) are signaled as BIP9 requires: a configured
+  BIP54 on bit 3, and <code>bip360</code>, <code>bip_csmux</code>, <code>bip_panic</code> and
+  <code>bip_hashcover</code> on bit 4) are signaled as BIP9 requires: a configured
   deployment's bit is set only while it is started or locked in, on the
   version base <code>0x20000000</code>.</li>
 <li><strong>BIP34 style soft forks</strong> (<code>bip34</code>, <code>bip66</code>, <code>bip65</code>) are signaled by
@@ -592,7 +595,7 @@ on the same version base. The differences:</p>
 </tr>
 <tr>
 <td><code>getdeploymentinfo</code></td>
-<td>csv, segwit and consensuscleanup are of type <code>bip9</code>, with their deployment state.</td>
+<td>csv, segwit, consensuscleanup and panic are of type <code>bip9</code>, with their deployment state.</td>
 <td>csv and segwit are of type <code>buried</code>.</td>
 </tr>
 </tbody>

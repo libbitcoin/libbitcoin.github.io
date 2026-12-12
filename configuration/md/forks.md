@@ -29,6 +29,9 @@ bip54_txsize = true
 bip54_coinbase = true
 ```
 
+The proposed soft forks `bip360`, `bip_csmux`, `bip_panic` and
+`bip_hashcover` ([PANIC](../proposals/panic)) are off by default.
+
 A configured soft fork applies from its activation, as set in
 `[bitcoin]`. The store records the soft forks it was built under, in its
 envelope ([Settings fixed at store creation](store#3-settings-fixed-at-store-creation)).
@@ -147,7 +150,8 @@ block template follows the configured soft forks. There is no separate
 signaling setting.
 
 - **BIP9 deployments** (csv on bit 0, segwit on bit 1, taproot on bit 2,
-  BIP54 on bit 3) are signaled as BIP9 requires: a configured
+  BIP54 on bit 3, and `bip360`, `bip_csmux`, `bip_panic` and
+  `bip_hashcover` on bit 4) are signaled as BIP9 requires: a configured
   deployment's bit is set only while it is started or locked in, on the
   version base `0x20000000`.
 - **BIP34 style soft forks** (`bip34`, `bip66`, `bip65`) are signaled by
@@ -169,4 +173,4 @@ on the same version base. The differences:
 | Deployments | Configured: each soft fork can be turned on or off, and is then enforced and signaled. | Compiled in. csv and segwit are buried at fixed heights, and no other deployment is defined for mainnet. |
 | Version override | None. The version follows the configured soft forks. | `-blockversion`, on regtest only. |
 | Required rules in `getblocktemplate` | Derived from what each active rule constrains: a rule of the coinbase or block solution must be declared. The version is returned as signaled. | Set by name. The bit of a `!` deployment the client does not declare is cleared from the version. |
-| `getdeploymentinfo` | csv, segwit and consensuscleanup are of type `bip9`, with their deployment state. | csv and segwit are of type `buried`. |
+| `getdeploymentinfo` | csv, segwit, consensuscleanup and panic are of type `bip9`, with their deployment state. | csv and segwit are of type `buried`. |

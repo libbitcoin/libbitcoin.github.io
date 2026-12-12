@@ -10,7 +10,10 @@ libbitcoin-network (see
 [Developers](../developers/index)).
 
 Each command is run as `bx <command>`, with `bx <command> --help`
-describing its arguments. Commands read their main argument from the
+describing its arguments. Every command takes `-n` (`--network`), one of
+`mainnet`, `testnet3`, `testnet4`, `regtest`, `signet` or `testnet5`,
+whose prefixes, versions and forks are then the defaults of its options
+([BX Settings](../configuration/bx)). Commands read their main argument from the
 command line or from standard input, so they can be piped together. For
 example, the key at BIP32 path `m/0'/1` of a seed, and its legacy and
 segwit addresses:
@@ -28,21 +31,22 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 
 ## 1. Commands
 
-178 commands, by category:
+197 commands, by category:
 
 | Category | Commands |
 | -------- | -------- |
-| [Wallet](#2-wallet) | 42 |
+| [Wallet](#2-wallet) | 50 |
 | [Key encryption](#3-key-encryption) | 9 |
 | [Stealth](#4-stealth) | 3 |
-| [Transaction](#5-transaction) | 11 |
-| [Messaging](#6-messaging) | 2 |
-| [Online](#7-online) | 30 |
-| [Properties](#8-properties) | 44 |
-| [Encoding](#9-encoding) | 12 |
-| [Hash](#10-hash) | 6 |
-| [Math](#11-math) | 15 |
-| [Meta](#12-meta) | 4 |
+| [Silent payment](#5-silent-payment) | 8 |
+| [Transaction](#6-transaction) | 13 |
+| [Messaging](#7-messaging) | 2 |
+| [Online](#8-online) | 30 |
+| [Properties](#9-properties) | 44 |
+| [Encoding](#10-encoding) | 12 |
+| [Hash](#11-hash) | 6 |
+| [Math](#12-math) | 16 |
+| [Meta](#13-meta) | 4 |
 
 ## 2. Wallet
 
@@ -55,6 +59,9 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `address-to-script` | Derive the output script of a payment address, as plain text tokens. |
 | `dice-entropy` | Convert a sequence of dice rolls to Base16 entropy. Each roll is one character, the face value 0 to 15 as a hexadecimal digit, so the rolls of a sixteen-sided die are their own Base16 encoding. Subtract one from each roll of a die with faces numbered from one, writing a six-sided roll of 1 to 6 as 0 to 5. |
 | `dice-rolls` | Get the number of dice rolls that dice-entropy requires for an entropy size, the count least likely to be rejected and rolled again. |
+| `dsc-accounts` | List the watch-only accounts that a BIP39 or Electrum mnemonic, or a HD (BIP32 or SLIP-132) key, may represent, as JSON with the receive and change descriptors of each. A BIP39 mnemonic yields its BIP44, BIP49, BIP84 and BIP86 accounts, an Electrum mnemonic its own account, a SLIP-132 key its own script type and a BIP32 key each single key script type. Account discovery requires the chain and is not performed. |
+| `dsc-decode` | Validate a BIP380 output script descriptor, as JSON with its checksummed expression, checksum and properties, and for a silent payment (BIP392) descriptor its address, scan secret, spend key and scan height. A checksum, if present, must be valid. |
+| `dsc-derive` | Derive the output scripts of a BIP380 output script descriptor, as JSON with the index, script and address (if any) of each. A ranged descriptor is derived at each of count indexes, an unranged descriptor once. |
 | `ec-decompress` | Decompress a compressed EC public key. |
 | `ec-new` | Create a new Base16 EC private key from entropy. |
 | `ec-to-address` | Create a pay-to-public-key-hash address from an EC public key. |
@@ -69,18 +76,23 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `electrum-v1-decode` | Convert an Electrum v1 mnemonic to its numeric entropy. Entropy round-trips with the electrum-v1-encode command. |
 | `electrum-v1-encode` | Convert numeric entropy to its Electrum v1 mnemonic, the format of Electrum wallets prior to version 2. Entropy round-trips with the electrum-v1-decode command. |
 | `electrum-v1-to-seed` | Convert an Electrum v1 mnemonic to its master private key, as Base16. The master public key is the EC public key of the master private key. Electrum accepts a mnemonic that was not encoded from entropy, and so does this command. |
+| `hd-convert` | Convert a HD (BIP32) key to the SLIP-132 version of an output script type, such as an xpub to a zpub. The key is unchanged apart from its version. |
+| `hd-derive` | Derive a HD (BIP32) key along a path, such as m/84'/0'/0'/0/5, from another HD key. The derived key retains the SLIP-132 version of the key. |
 | `hd-new` | Create a new HD (BIP32) private key from entropy. |
 | `hd-private` | Derive a child HD (BIP32) private key from another HD private key. |
 | `hd-public` | Derive a child HD (BIP32) public key from another HD public or private key. |
+| `hd-to-account` | Derive the BIP44, BIP49, BIP84 or BIP86 account m/purpose'/coin'/account' of a HD (BIP32) master private key, as JSON with its SLIP-132 public key and its receive and change descriptors. The master key of a BIP39 mnemonic is the hd-new key of its mnemonic-to-seed seed. |
 | `hd-to-ec` | Convert a HD (BIP32) public or private key to the equivalent EC public or private key. |
 | `hd-to-public` | Derive the HD (BIP32) public key of a HD private key. |
 | `mnemonic-decode` | Convert a BIP39 mnemonic to its numeric entropy. |
 | `mnemonic-encode` | Convert numeric entropy to its BIP39 mnemonic. |
 | `mnemonic-to-seed` | Convert a BIP39 dictionary-based mnemonic to a wallet seed. Entropy cannot be derived from the seed. WARNING: mnemonic should be created from properly generated entropy. |
+| `p2mr-address` | Create a BIP360 pay-to-merkle-root address from a script tree merkle root. |
 | `qrcode` | Create a square QRCODE PNG file for text, such as a Bitcoin URI, an address or a key. |
 | `script-to-address` | Create a BIP16 pay-to-script-hash address from a script. |
 | `script-to-key` | Derive the payments search key of an output script. |
 | `script-to-witness` | Create a BIP173 pay-to-witness-script-hash address from a script. |
+| `shrincs-public` | Derive the SHRINCS public key of a secret, with the stateful path disabled unless depth is set. |
 | `slip39-combine` | Recover a master secret from SLIP39 shares, as Base16. A threshold of shares from each of a threshold of groups is required. |
 | `slip39-decode` | Decode the metadata of a SLIP39 share, as JSON. |
 | `slip39-split` | Split a master secret into groups of SLIP39 shares, one share per line, in group order. |
@@ -90,6 +102,31 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `wif-to-public` | Derive the EC public key from a WIF private key. |
 | `witness-to-key` | Derive the payments search key of a witness address. |
 | `witness-to-script` | Derive the output script of a witness address, as plain text tokens. |
+
+### Accounts and descriptors
+
+`hd-to-account` derives a BIP44, BIP49, BIP84 or BIP86 account
+(`--purpose`, 84 by default) of a master private key, with its SLIP-132
+public key and the BIP380 descriptors of its receive and change chains:
+
+```
+$ bx hd-new 000102030405060708090a0b0c0d0e0f | bx hd-to-account
+{"type":"p2wpkh","key":"zpub6qfp6hKyMTw1jdnUQGr4xihYxp7rQmAPp67pk4YYAcZBdRisqyaqh1Z2N1RVCNtEVW6c4eLuPZctjUx3QVBQEQPFNaR5uvumrzUbGRQ8voQ","path":"m/84h/0h/0h","receive":"wpkh([3442193e/84h/0h/0h]xpub6C1HVMz946r433QEjZGpYYWYcspxXXBPys5PBGkmQboRXE6RLfFiStEkKbWKCZaPgDrzZh9nUEunxuiuy6MNdw23du2Ek7GoKYMJVH8eK5E/0/*)#ve9j2qeg","change":"wpkh([3442193e/84h/0h/0h]xpub6C1HVMz946r433QEjZGpYYWYcspxXXBPys5PBGkmQboRXE6RLfFiStEkKbWKCZaPgDrzZh9nUEunxuiuy6MNdw23du2Ek7GoKYMJVH8eK5E/1/*)#adqnh4fs"}
+```
+
+`dsc-derive` gives the scripts and addresses of a descriptor, from
+`--index` for `--count` (`-t`) indexes of a ranged one:
+
+```
+$ bx dsc-derive -t 2 "wpkh([3442193e/84h/0h/0h]xpub6C1HVMz946r433QEjZGpYYWYcspxXXBPys5PBGkmQboRXE6RLfFiStEkKbWKCZaPgDrzZh9nUEunxuiuy6MNdw23du2Ek7GoKYMJVH8eK5E/0/*)#ve9j2qeg"
+[{"index":0,"script":"zero [0f0d117a87e7e06468b90afbdb72c3ef66072da6]","address":"bc1qpux3z758ulsxg69eptaakukraanqwtdxe5yy4c"},{"index":1,"script":"zero [22c6787a1649f46f631fd3b0befcb700fa35f1e7]","address":"bc1qytr8s7skf86x7ccl6wctal9hqrartu085r9mr5"}]
+```
+
+`dsc-decode` checks a descriptor and its checksum, and `dsc-accounts`
+lists the accounts that a mnemonic or extended key may hold, each with
+its descriptors. `hd-derive` derives along a path such as
+`m/84'/0'/0'/0/5` (a hardened index marked `'` or `h`), and `hd-convert`
+changes the SLIP-132 version of a key, such as an `xpub` to a `zpub`.
 
 ## 3. Key encryption
 
@@ -111,17 +148,68 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | ------- | ----------- |
 | `stealth-public` | Derive the stealth public key necessary to address and to identify a stealth payment. |
 | `stealth-secret` | Derive the stealth private key necessary to spend a stealth payment. |
-| `stealth-shared` | Derive the secret shared between an ephemeral key pair and a scan key pair. Provide scan SECRET and ephemeral PUBKEY, or ephemeral SECRET and scan PUBKEY. |
+| `stealth-shared` | Derive the secret shared between an ephemeral key pair and a scan key pair. Provide scan SECRET and ephemeral PUBLIC_KEY, or ephemeral SECRET and scan PUBLIC_KEY. |
 
-## 5. Transaction
+## 5. Silent payment
+
+| Command | Description |
+| ------- | ----------- |
+| `sp-address-decode` | Decode a BIP352 silent payment address, as JSON with its prefix, scan key and spend key. |
+| `sp-address-encode` | Encode a silent payment scan key and spend key as a BIP352 silent payment address. A labeled address has a spend key tweaked by its label. |
+| `sp-input-hash` | Derive the BIP352 input hash of a transaction, from the outpoints of all of its inputs and the sum of its eligible input public keys. |
+| `sp-key-decode` | Decode a BIP392 silent payment scan or spend key, as JSON with its key prefix, scan secret, spend key, spend secret (spend key only) and silent payment address. |
+| `sp-label` | Derive the BIP352 spend key tweak of a silent payment label. Adding the tweak to the spend key yields the labeled spend key. |
+| `sp-scan-encode` | Encode a silent payment scan secret and spend public key as a BIP392 spscan key, which detects but cannot spend payments. |
+| `sp-shared` | Derive the BIP352 output tweak of the secret shared between a transaction and a scan key pair. Provide scan SECRET and prevouts summary PUBLIC_KEY, or input SECRET (times input hash) and scan PUBLIC_KEY. Adding the tweak to the spend key yields the output key. |
+| `sp-spend-encode` | Encode silent payment scan and spend secrets as a BIP392 spspend key, which detects and spends payments. |
+
+The silent payment keys and addresses take the prefixes of the network
+(`[prefix] silent`, `silent_scan` and `silent_spend`), each changeable by
+its option.
+
+A receiver finds the key of an output paid to it from the transaction
+alone: the sum of its eligible input public keys, the input hash of its
+outpoints and that sum, and their product, the prevouts summary. With the
+receiver's scan secret, the summary gives the tweak of its first output,
+which added to its spend key is the output key. For the first test vector
+of BIP352:
+
+```
+$ bx ec-add-points 025a1e61f898173040e20616d43e9f496fba90338a39faa1ed98fcbaeee4dd9be5 03bd85685d03d111699b15d046319febe77f8de5286e9e512703cdee1bf3be3792
+032562c1ab2d6bd45d7ca4d78f569999e5333dffd3ac5263924fd00d00dedc4bee
+
+$ bx sp-input-hash -p f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16:0 -p a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d:0 032562c1ab2d6bd45d7ca4d78f569999e5333dffd3ac5263924fd00d00dedc4bee
+5bfe5321d759e01a2ac9292f0f396ff9c3d8b58d89ccb21a6922e84bb7ad0668
+
+$ bx ec-multiply 032562c1ab2d6bd45d7ca4d78f569999e5333dffd3ac5263924fd00d00dedc4bee 5bfe5321d759e01a2ac9292f0f396ff9c3d8b58d89ccb21a6922e84bb7ad0668
+024ac253c216532e961988e2a8ce266a447c894c781e52ef6cee902361db960004
+
+$ bx sp-shared 0f694e068028a717f8af6b9411f9a133dd3565258714cc226594b34db90c1f2c 024ac253c216532e961988e2a8ce266a447c894c781e52ef6cee902361db960004
+f438b40179a3c4262de12986c0e6cce0634007cdc79c1dcd3e20b9ebc2e7eef6
+
+$ bx ec-add 025cc9856d6f8375350e123978daac200c260cb5b5ae83106cab90484dcd8fcf36 f438b40179a3c4262de12986c0e6cce0634007cdc79c1dcd3e20b9ebc2e7eef6
+033e9fce73d4e77a4809908e3c3a2e54ee147b9312dc5044a193d1fc85de46e3c1
+```
+
+A further output paying the receiver is found with `sp-shared --index 1`,
+and so on. Adding the tweak to the spend secret with `ec-add-secrets`
+gives the secret that spends the output. A sender derives the same tweak
+from the sum of its input secrets times the input hash, and the
+receiver's scan key. For a labeled address, `sp-label` gives the tweak
+that `ec-add` applies to the spend key, and the label 0 is reserved for
+change.
+
+## 6. Transaction
 
 | Command | Description |
 | ------- | ----------- |
 | `input-set` | Assign a script to an existing transaction input. |
 | `input-sign` | Create an endorsement for a transaction input. |
 | `input-validate` | Validate a transaction input endorsement. |
+| `p2mr-control` | Create the BIP360 control block of a script tree leaf, for a pay-to-merkle-root witness. |
 | `script-decode` | Decode a script to plain text tokens. |
 | `script-encode` | Base16 encode a plain text script. |
+| `shrincs-sign` | Create a SHRINCS endorsement for a script tree leaf of a transaction input, of leaf version 0xc2 unless tapscript is set, stateless unless depth is set. |
 | `taproot-control` | Create the BIP341 control block of a tapscript leaf for an internal EC public key, for a script path witness. |
 | `taproot-root` | Calculate the BIP341 script tree merkle root of a tapscript leaf and its path. |
 | `tx-decode` | Decode a Base16 transaction. |
@@ -194,14 +282,37 @@ $ bx input-sign -t -s default -p "1 [289b1581f43defb5891ce4f3c7a867b18673740753a
 $ bx input-set -w "[<signature>] [2046d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3ac] [c139a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2]" "" <tx>
 ```
 
-## 6. Messaging
+### Pay to merkle root and SHRINCS
+
+`p2mr-address` encodes a BIP360 pay-to-merkle-root address of a script
+tree root, which `taproot-root` calculates, with `--version` for a leaf
+of another version:
+
+```
+$ bx taproot-root "[501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bedb3cd711c] checksig" | bx p2mr-address
+bc1z84sl0ksafrr6uttu3nkdm9g7hp77gl5cpaan3sq08flclxuswkqscgmrf8
+```
+
+Its arguments are the prefix, then the root, so a root given alone on the
+command line is read as the prefix. `p2mr-control` makes the control
+block of a leaf, with `--path` for each hash of its path in a larger
+tree. `shrincs-public` derives the public key of a SHRINCS secret, and
+`shrincs-sign` signs a leaf of a transaction input with it: in a leaf of
+version `0xc2` ([PANIC](../proposals/panic)), or of `0xc0` with
+`--tapscript`, statelessly unless `--depth` is set. A stateful signature
+takes the count of signatures the key has made (`--count`), and a count
+must never be used twice. These outputs are spendable only where the
+`bip360` and `bip_panic` or `bip_hashcover` forks are active
+([Soft Forks](../configuration/forks)).
+
+## 7. Messaging
 
 | Command | Description |
 | ------- | ----------- |
 | `message-sign` | Create a message signature. |
 | `message-validate` | Validate a message signature. |
 
-## 7. Online
+## 8. Online
 
 An online command queries the `bs` native interface
 ([Native](../interfaces/native)) and prints its JSON response, which the
@@ -250,7 +361,7 @@ $ bx fetch-header --height 0 | bx get-timestamp
 | `watch-key` | Watch the network for transactions in which a payment key participates. Requires a Libbitcoin server connection. |
 | `watch-tx` | Watch the network for a transaction by hash. Requires a Libbitcoin server connection. |
 
-## 8. Properties
+## 9. Properties
 
 A property command reads a JSON object from its argument or standard
 input, as printed by the online and decoding commands, and prints one of
@@ -303,7 +414,7 @@ its properties.
 | `get-weight` | Get the weight of header context state, block details or transaction details. |
 | `get-witness` | Get the witness of an input. |
 
-## 9. Encoding
+## 10. Encoding
 
 | Command | Description |
 | ------- | ----------- |
@@ -320,7 +431,7 @@ its properties.
 | `checked-decode` | Validate the bitcoin checksum of Base16 data and recover its version and payload. |
 | `checked-encode` | Add a version byte and bitcoin checksum to Base16 data. |
 
-## 10. Hash
+## 11. Hash
 
 | Command | Description |
 | ------- | ----------- |
@@ -331,7 +442,7 @@ its properties.
 | `sha256` | Perform a SHA256 hash of Base16 data. |
 | `sha512` | Perform a SHA512 hash of Base16 data. |
 
-## 11. Math
+## 12. Math
 
 | Command | Description |
 | ------- | ----------- |
@@ -339,6 +450,7 @@ its properties.
 | `curve-new` | Create a Base85 Curve ZMQ private key for use with a Libbitcoin server from entropy. |
 | `curve-public` | Derive a Base85 Curve ZMQ public key for use with a Libbitcoin server. |
 | `ec-add` | Calculate the EC function POINT + (SECRET * curve-generator-point). |
+| `ec-add-points` | Calculate the EC function POINT + POINT. |
 | `ec-add-secrets` | Calculate the EC function (SECRET + SECRET) % curve-order. |
 | `ec-multiply` | Calculate the EC product (POINT * SECRET). |
 | `ec-multiply-secrets` | Calculate the EC function (SECRET * SECRET) % curve-order. |
@@ -351,7 +463,7 @@ its properties.
 | `tls-cert` | Create a self-signed PEM TLS certificate for a P-384 or P-256 private key, for use with a Libbitcoin server. |
 | `tls-new` | Create a PEM P-384 or P-256 TLS private key for use with a Libbitcoin server from entropy. |
 
-## 12. Meta
+## 13. Meta
 
 | Command | Description |
 | ------- | ----------- |

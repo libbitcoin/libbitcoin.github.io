@@ -106,8 +106,8 @@ overrides only what applies to it.
 | `invoke(output, error)` | Executes the command |
 
 The base also holds the configuration settings shared by all commands, in
-`[wallet]` and `[server]` sections, each with a typed getter and setter
-(`get_wallet_wif_version_setting()` and so on). Help is produced by the
+`[bitcoin]`, `[forks]`, `[prefix]` and `[server]` sections, each with a
+typed getter and setter (`get_prefix_wif_setting()` and so on). Help is produced by the
 libbitcoin-system `config::printer`, from the same metadata that the
 parser consumes.
 
@@ -117,7 +117,7 @@ Each command is a class in `commands/`, named for its symbol, that derives
 from `command`. Its options and arguments are bound to private `option_`
 and `argument_` structures, and exposed through typed accessors such as
 `get_transaction_argument()` and `get_version_option()`. Every command
-accepts `--help` (`-h`) and `--config` (`-c`). Each argument is declared
+accepts `--help` (`-h`), `--config` (`-c`) and `--network` (`-n`). Each argument is declared
 both as a named option and as a positional argument with an instance limit,
 so it may be given either way (`commands/tx-decode.hpp`):
 
@@ -191,7 +191,7 @@ the `BX_*` macros in `generated.hpp`:
 
 ```xml
 <command symbol="address-embed" formerly="embed-addr" output="payment_address" category="WALLET" description="...">
-  <option name="version" type="byte" configuration="wallet.pay_to_public_key_hash_version" description="..." />
+  <option name="version" type="byte" configuration="prefix.p2kh" description="..." />
   <argument name="DATA" stdin="true" type="bytes" description="..." />
 </command>
 ```
@@ -223,20 +223,26 @@ a variable taking precedence (`src/parser.cpp`):
 | Fourth | Configuration file | The file named by `--config` or `BX_CONFIG` |
 
 If `--help` is present only the command line is loaded, and `help()`
-returns true. Otherwise the parser notifies the bound variables and calls
-`set_defaults_from_config`, which replaces a defaulted option with its
-configured setting when that setting was not defaulted
-(`commands/address-embed.hpp`):
+returns true. Otherwise the parser notifies the bound variables, resolves
+the `[server]` certificate and key paths against the directory of the
+configuration file (`root_paths`), and selects the network: that of
+`--network`, otherwise `bitcoin.network`, otherwise mainnet
+(`select_network`). Each `[prefix]` and `[forks]` setting that was not
+configured then takes the value of that network, from the
+libbitcoin-system `settings` of it (`set_network_defaults`). Last,
+`set_defaults_from_config` replaces each defaulted option with its
+setting (`commands/address-embed.hpp`):
 
 ```cpp
 const auto& option_version = variables["version"];
-const auto& option_version_config = variables["wallet.pay_to_public_key_hash_version"];
-
-if (option_version.defaulted() && !option_version_config.defaulted())
+if (option_version.empty() || option_version.defaulted())
 {
-    option_.version = option_version_config.as<explorer::config::byte>();
+    option_.version = get_prefix_p2kh_setting();
 }
 ```
+
+The `[forks]` settings combine into script verification flags
+(`configured_flags`), the default of `script-decode --flags`.
 
 A parse error is returned as the error text and reported by
 `display_invalid_parameter`.
@@ -259,19 +265,24 @@ libbitcoin-system types. The types in `config/` cover values specific to
 
 | Type | Value | Text form |
 | ---- | ----- | --------- |
-| `address` | `std::string` | A valid payment address |
 | `algorithm` | `points_value::selection` | `greedy` or `individual` |
 | `btc` | `uint64_t` | Bitcoin decimal, read as satoshis |
 | `byte` | `uint8_t` | Decimal, not a character |
 | `bytes` | `data_chunk` | The entire stream, unencoded |
 | `ec_private` | `ec_secret` | Base16 |
 | `electrum` | `electrum::seed_prefix` | Seed prefix name |
-| `endorsement` | `data_chunk` | Base16, up to `max_endorsement_size` |
+| `group` | `slip39::group` | SLIP39 group as `threshold/count` |
 | `hd_key` | `wallet::hd_key` | Base58 of `hd_key_size` bytes |
+| `hd_path` | `wallet::hd_path` | BIP32 path, `m` then `/index`, hardened by `'` or `h` |
+| `ip_address` | `ip::address` | IPv4 or IPv6 address |
+| `json` | `json::value` | JSON text |
 | `language` | `system::language` | Word list language name |
+| `rolls` | `data_chunk` | Dice rolls, one hexadecimal digit per roll |
+| `script_type` | `wallet::script_type` | Output script type name, such as `p2wpkh` |
+| `share` | `wallet::slip39` | SLIP39 share words, the entire stream |
 | `sighash` | `chain::coverage` | Signature hash type name |
 | `signature` | `message_signature` | Base64 of `message_signature_size` bytes |
-| `witness` | `witness_address::program_type` | Witness program name |
+| `tls_key` | P-384 or P-256 `x509` secret | PEM private key |
 
 ## 5. Output
 

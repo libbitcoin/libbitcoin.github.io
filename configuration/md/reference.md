@@ -353,6 +353,16 @@ bip9_bit3_start = 0
 bip9_bit3_threshold = 0
 # The median time past to time out bip9 bit3 signaling, defaults to '0'.
 bip9_bit3_timeout = 0
+# The minimum bip9 bit4 activation height, defaults to '1032192'.
+bip9_bit4_activation_height = 1032192
+# Check the bip9 bit4 threshold before timeout (speedy trial), defaults to 'true'.
+bip9_bit4_speedy_trial = true
+# The median time past to start bip9 bit4 signaling, 4294967295 for always active, defaults to '1814400000'.
+bip9_bit4_start = 1814400000
+# The signaling blocks per period to lock in bip9 bit4, zero to disable, defaults to '1815'.
+bip9_bit4_threshold = 1815
+# The median time past to time out bip9 bit4 signaling, defaults to '1822348800'.
+bip9_bit4_timeout = 1822348800
 # The target block period, defaults to '600'.
 block_spacing_seconds = 600
 # The blockchain checkpoints, defaults to the consensus set.
@@ -423,6 +433,8 @@ bip34 = true
 bip341 = true
 # Validation of taproot script, defaults to 'true' (soft fork).
 bip342 = true
+# Witness version 2 (pay to merkle root), defaults to 'false' (soft fork).
+bip360 = false
 # Finite monetary supply, defaults to 'true' (soft fork).
 bip42 = true
 # Require coinbase locktime of parent height and non-final sequence, defaults to 'true' (soft fork).
@@ -443,6 +455,12 @@ bip66 = true
 bip68 = true
 # Freeze bip34, bip65, and bip66 activation at the bip90 heights, defaults to 'false' (hard fork).
 bip90 = false
+# Leaf version 0xc2 (signature scheme multiplexing), defaults to 'false' (soft fork).
+bip_csmux = false
+# SHRINCS signature opcodes in tapscript, defaults to 'false' (soft fork).
+bip_hashcover = false
+# SHRINCS as a bip_csmux signature scheme, defaults to 'false' (soft fork).
+bip_panic = false
 # Assume block_storm_patch activation if enabled, defaults to 'false' (testnet4).
 block_storm_patch = false
 # Require difficult blocks, defaults to 'true'.

@@ -319,7 +319,8 @@ whose soft forks are configured ([Soft Forks](../configuration/forks)):
 
 - **bip34, bip66 and bip65** are of type `buried`, with their activation
   `height`.
-- **csv, segwit and consensuscleanup** (BIP54) are of type `bip9`, with a
+- **csv, segwit, consensuscleanup** (BIP54) **and panic** (`bip360`,
+  `bip_csmux`, `bip_panic`, `bip_hashcover`) are of type `bip9`, with a
   `bip9` object of `start_time`, `timeout`, `min_activation_height` and
   `status`, and `bit` while the deployment is signaled (`started` or
   `locked_in`). A deployment active from genesis has a `start_time` of
@@ -599,7 +600,7 @@ BIP145). **Parameters:** `template_request`. Only `template` mode is
 served, without proposals. `version` signals the configured deployments
 ([Signaling](../configuration/forks#6-signaling)). `rules` lists each
 deployment configured and active at the template (csv, segwit, taproot,
-consensuscleanup), and `vbavailable` names each one signaled in
+consensuscleanup, panic), and `vbavailable` names each one signaled in
 `version`, with its bit. A rule of what the client builds is marked `!`
 and must be declared in the request's `rules`, or the error is -8:
 segwit while `bip141` is active (the witness commitment), and

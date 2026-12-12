@@ -501,8 +501,8 @@ overrides only what applies to it.</p>
 </tbody>
 </table></div>
 <p>The base also holds the configuration settings shared by all commands, in
-<code>[wallet]</code> and <code>[server]</code> sections, each with a typed getter and setter
-(<code>get_wallet_wif_version_setting()</code> and so on). Help is produced by the
+<code>[bitcoin]</code>, <code>[forks]</code>, <code>[prefix]</code> and <code>[server]</code> sections, each with a
+typed getter and setter (<code>get_prefix_wif_setting()</code> and so on). Help is produced by the
 libbitcoin-system <code>config::printer</code>, from the same metadata that the
 parser consumes.</p>
 <h3 id="22-command-classes">2.2 Command classes<a class="anchor" href="#22-command-classes" aria-label="Link to this section">#</a></h3>
@@ -510,7 +510,7 @@ parser consumes.</p>
 from <code>command</code>. Its options and arguments are bound to private <code>option_</code>
 and <code>argument_</code> structures, and exposed through typed accessors such as
 <code>get_transaction_argument()</code> and <code>get_version_option()</code>. Every command
-accepts <code>--help</code> (<code>-h</code>) and <code>--config</code> (<code>-c</code>). Each argument is declared
+accepts <code>--help</code> (<code>-h</code>), <code>--config</code> (<code>-c</code>) and <code>--network</code> (<code>-n</code>). Each argument is declared
 both as a named option and as a positional argument with an instance limit,
 so it may be given either way (<code>commands/tx-decode.hpp</code>):</p>
 <pre><code class="language-cpp">virtual arguments_metadata&amp; load_arguments()
@@ -609,7 +609,7 @@ in <code>src/commands/</code> are written by hand.</p>
 configuration sections, and the localizable resource strings that become
 the <code>BX_*</code> macros in <code>generated.hpp</code>:</p>
 <pre><code class="language-xml">&lt;command symbol=&quot;address-embed&quot; formerly=&quot;embed-addr&quot; output=&quot;payment_address&quot; category=&quot;WALLET&quot; description=&quot;...&quot;&gt;
-  &lt;option name=&quot;version&quot; type=&quot;byte&quot; configuration=&quot;wallet.pay_to_public_key_hash_version&quot; description=&quot;...&quot; /&gt;
+  &lt;option name=&quot;version&quot; type=&quot;byte&quot; configuration=&quot;prefix.p2kh&quot; description=&quot;...&quot; /&gt;
   &lt;argument name=&quot;DATA&quot; stdin=&quot;true&quot; type=&quot;bytes&quot; description=&quot;...&quot; /&gt;
 &lt;/command&gt;
 </code></pre>
@@ -660,18 +660,23 @@ a variable taking precedence (<code>src/parser.cpp</code>):</p>
 </tbody>
 </table></div>
 <p>If <code>--help</code> is present only the command line is loaded, and <code>help()</code>
-returns true. Otherwise the parser notifies the bound variables and calls
-<code>set_defaults_from_config</code>, which replaces a defaulted option with its
-configured setting when that setting was not defaulted
-(<code>commands/address-embed.hpp</code>):</p>
+returns true. Otherwise the parser notifies the bound variables, resolves
+the <code>[server]</code> certificate and key paths against the directory of the
+configuration file (<code>root_paths</code>), and selects the network: that of
+<code>--network</code>, otherwise <code>bitcoin.network</code>, otherwise mainnet
+(<code>select_network</code>). Each <code>[prefix]</code> and <code>[forks]</code> setting that was not
+configured then takes the value of that network, from the
+libbitcoin-system <code>settings</code> of it (<code>set_network_defaults</code>). Last,
+<code>set_defaults_from_config</code> replaces each defaulted option with its
+setting (<code>commands/address-embed.hpp</code>):</p>
 <pre><code class="language-cpp">const auto&amp; option_version = variables[&quot;version&quot;];
-const auto&amp; option_version_config = variables[&quot;wallet.pay_to_public_key_hash_version&quot;];
-
-if (option_version.defaulted() &amp;&amp; !option_version_config.defaulted())
+if (option_version.empty() || option_version.defaulted())
 {
-    option_.version = option_version_config.as&lt;explorer::config::byte&gt;();
+    option_.version = get_prefix_p2kh_setting();
 }
 </code></pre>
+<p>The <code>[forks]</code> settings combine into script verification flags
+(<code>configured_flags</code>), the default of <code>script-decode --flags</code>.</p>
 <p>A parse error is returned as the error text and reported by
 <code>display_invalid_parameter</code>.</p>
 <h3 id="42-standard-input-and-files">4.2 Standard input and files<a class="anchor" href="#42-standard-input-and-files" aria-label="Link to this section">#</a></h3>
@@ -695,11 +700,6 @@ libbitcoin-system types. The types in <code>config/</code> cover values specific
 </tr>
 </thead>
 <tbody>
-<tr>
-<td><code>address</code></td>
-<td><code>std::string</code></td>
-<td>A valid payment address</td>
-</tr>
 <tr>
 <td><code>algorithm</code></td>
 <td><code>points_value::selection</code></td>
@@ -731,9 +731,9 @@ libbitcoin-system types. The types in <code>config/</code> cover values specific
 <td>Seed prefix name</td>
 </tr>
 <tr>
-<td><code>endorsement</code></td>
-<td><code>data_chunk</code></td>
-<td>Base16, up to <code>max_endorsement_size</code></td>
+<td><code>group</code></td>
+<td><code>slip39::group</code></td>
+<td>SLIP39 group as <code>threshold/count</code></td>
 </tr>
 <tr>
 <td><code>hd_key</code></td>
@@ -741,9 +741,39 @@ libbitcoin-system types. The types in <code>config/</code> cover values specific
 <td>Base58 of <code>hd_key_size</code> bytes</td>
 </tr>
 <tr>
+<td><code>hd_path</code></td>
+<td><code>wallet::hd_path</code></td>
+<td>BIP32 path, <code>m</code> then <code>/index</code>, hardened by <code>'</code> or <code>h</code></td>
+</tr>
+<tr>
+<td><code>ip_address</code></td>
+<td><code>ip::address</code></td>
+<td>IPv4 or IPv6 address</td>
+</tr>
+<tr>
+<td><code>json</code></td>
+<td><code>json::value</code></td>
+<td>JSON text</td>
+</tr>
+<tr>
 <td><code>language</code></td>
 <td><code>system::language</code></td>
 <td>Word list language name</td>
+</tr>
+<tr>
+<td><code>rolls</code></td>
+<td><code>data_chunk</code></td>
+<td>Dice rolls, one hexadecimal digit per roll</td>
+</tr>
+<tr>
+<td><code>script_type</code></td>
+<td><code>wallet::script_type</code></td>
+<td>Output script type name, such as <code>p2wpkh</code></td>
+</tr>
+<tr>
+<td><code>share</code></td>
+<td><code>wallet::slip39</code></td>
+<td>SLIP39 share words, the entire stream</td>
 </tr>
 <tr>
 <td><code>sighash</code></td>
@@ -756,9 +786,9 @@ libbitcoin-system types. The types in <code>config/</code> cover values specific
 <td>Base64 of <code>message_signature_size</code> bytes</td>
 </tr>
 <tr>
-<td><code>witness</code></td>
-<td><code>witness_address::program_type</code></td>
-<td>Witness program name</td>
+<td><code>tls_key</code></td>
+<td>P-384 or P-256 <code>x509</code> secret</td>
+<td>PEM private key</td>
 </tr>
 </tbody>
 </table></div>
