@@ -7,7 +7,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.2.0
+  Version: 0.2.1
   Requires: 9, 340, 341, 342, 360
 ```
 
@@ -44,7 +44,7 @@ BIP360 is enforced by `bip360`, and the two CHECKSIGMUX documents by `bip_csmux`
 
 **`bip360`** enforces witness version 2 outputs with a 32 byte program as pay to merkle root (P2MR). The program is the merkle root of a script tree. There is no key path: the witness is the script arguments, the leaf script and a control block of 1 + 32m bytes. Leaf version `0xc0` is tapscript, as under BIP342. Any other leaf version is unencumbered by this rule.
 
-**`bip_csmux`** enforces leaf version `0xc2` in every output type that carries a script tree. `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and `OP_CHECKSIGADD` take a public key of the form `flag || pubkey_data`, and the flag selects the signature scheme. A signature is `signature_data || hash_type`, and `hash_type` zero is invalid. The signature message is that of BIP342 with the key version set to the flag. The stack element size limit is 6000 bytes. Each scheme states the cost of a verification, debited from the BIP342 signature operations budget. A key with a reserved flag is satisfied by any non-empty signature. Flag `0x02` is BIP340, with a 32 byte public key, a 64 byte signature and a cost of 50, as its own document specifies.
+**`bip_csmux`** enforces leaf version `0xc2` in every output type that carries a script tree. `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and `OP_CHECKSIGADD` take a public key of the form `flag || pubkey_data`, and the flag selects the signature scheme. A signature is `signature_data || hash_type`, and `hash_type` zero is invalid. The signature message is that of BIP342 with the key version set to the flag. The stack element size limit is 6000 bytes. Each scheme states the cost of a verification, debited from the BIP342 signature operations budget. A key with a reserved flag is satisfied by any non-empty signature. Flag `0x02` is BIP340, with a 32 byte public key, 64 bytes of signature data (a 65 byte signature with its `hash_type`) and a cost of 50, as its own document specifies. Where the flag `0x02` document differs, CHECKSIGMUX governs.
 
 **`bip_panic`** defines CHECKSIGMUX flag `0x03` as SHRINCS. The public key data is the 48 byte SHRINCS public key, and the signature data is a stateless or stateful SHRINCS signature of the signature message with the context `bitcoin/tapscript` (17 ASCII bytes). A signature with any other context is invalid. The cost of a verification is 750 if the first byte of the signature data is 255 (stateless), and 75 otherwise (stateful). Without this rule the flag is reserved.
 
@@ -102,7 +102,7 @@ No parameters are proposed for testnet3 or testnet4, so the deployment is not si
 
 **One rule for each change to script.** BIP360 and CHECKSIGMUX each change script validation, and each can be reviewed, revised and numbered apart from the other. SHRINCS changes no validation until it is bound to script, so it has no rule apart from its binding. BIP341 and BIP342 were deployed this way, as two rules of one deployment.
 
-**One deployment.** No rule serves its purpose alone. P2MR without a post-quantum scheme removes the key path and adds nothing in its place. CHECKSIGMUX without a post-quantum scheme verifies only BIP340. SHRINCS without a CHECKSIGMUX flag cannot be reached from script.
+**One deployment.** No rule serves its purpose alone. P2MR without a post-quantum scheme adds no post-quantum spend path. CHECKSIGMUX without a post-quantum scheme verifies only BIP340. SHRINCS without a CHECKSIGMUX flag cannot be reached from script.
 
 **A rule for the binding.** CHECKSIGMUX leaves each scheme to assign its own flag and cost, and SHRINCS is agnostic to its deployment, so neither document can state them. They are consensus values, so the document that states them is a rule, and that rule enforces the scheme where it binds it.
 
