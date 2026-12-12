@@ -7,7 +7,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.2.1
+  Version: 0.3.0
   Requires: 9, 340, 341, 342, 360
 ```
 
@@ -60,7 +60,7 @@ No rule requires `bip360`. `bip_csmux` applies to a leaf of either output type: 
 
 A rule whose requirement is not active has no effect.
 
-This deployment is a strict superset of the deployment of BIP360 proposed with CHECKSHRINCS, excluding CHECKSIGMUX. The P2MR output type is the same, and this document adds nothing to BIP360 and changes nothing in it. The SHRINCS constants of `bip_panic` are aligned with CHECKSHRINCS. The two differ only where CHECKSIGMUX does: it requires an explicit `hash_type`, and limits a stack element in a `0xc2` leaf to 6000 bytes.
+This deployment is a strict superset of the deployment of BIP360 proposed with CHECKSHRINCS, excluding CHECKSIGMUX. The P2MR output type is the same, and this document adds nothing to BIP360 and changes nothing in it. The SHRINCS constants of `bip_panic` are aligned with CHECKSHRINCS. The two differ only in `hash_type`, which CHECKSIGMUX requires and CHECKSHRINCS allows to be omitted. Both limit a stack element to 6000 bytes, CHECKSIGMUX in every `0xc2` leaf and CHECKSHRINCS in a `0xc0` script that contains its opcodes.
 
 ### Draft values
 
@@ -110,7 +110,7 @@ No parameters are proposed for testnet3 or testnet4, so the deployment is not si
 
 **The constants of CHECKSHRINCS.** CHECKSHRINCS binds SHRINCS to tapscript by new opcodes rather than by a CHECKSIGMUX flag. Its key version, context and costs are not determined by that choice, so this document adopts them. The two bindings then verify the same signature scheme, with the same key version, context and costs, over the BIP342 signature message of their own leaf.
 
-**Two leaf versions.** Tapscript provides two upgrade mechanisms, an undefined leaf version and an `OP_SUCCESS` opcode, and each binding uses one. CHECKSIGMUX changes how the existing signature opcodes read their operands: a flag on the key, a nonzero `hash_type` and a stack element limit of 6000 bytes. In a `0xc0` leaf that would change the meaning of valid scripts, and the larger limit would make valid some spends that are invalid, which is a hard fork. A leaf version that tapscript leaves undefined is unencumbered, so defining `0xc2` only restricts. Further schemes are then flags of the same leaf version, verified by the same opcodes. CHECKSHRINCS remains in `0xc0` by defining `OP_SUCCESS210` to `OP_SUCCESS212`. A tapscript that contains an `OP_SUCCESS` opcode is valid unconditionally, so giving those opcodes meaning only restricts, and allowing an element over 520 bytes in such a script relaxes nothing that was enforced. CHECKSIGMUX spends one leaf version for all schemes. CHECKSHRINCS spends no leaf version, but spends `OP_SUCCESS` opcodes and element rules for each scheme. The signature message commits to the leaf version and the leaf script, so the two bindings sign different messages.
+**Two leaf versions.** Tapscript provides two upgrade mechanisms, an undefined leaf version and an `OP_SUCCESS` opcode, and each binding uses one. CHECKSIGMUX changes how the existing signature opcodes read their operands: a flag on the key, a nonzero `hash_type` and a stack element limit of 6000 bytes. In a `0xc0` leaf that would change the meaning of valid scripts, and the larger limit would make valid some spends that are invalid, which is a hard fork. A leaf version that tapscript leaves undefined is unencumbered, so defining `0xc2` only restricts. Further schemes are then flags of the same leaf version, verified by the same opcodes. CHECKSHRINCS remains in `0xc0` by defining `OP_SUCCESS210` to `OP_SUCCESS212`. A tapscript that contains an `OP_SUCCESS` opcode is valid unconditionally, so giving those opcodes meaning only restricts, and raising the stack element limit to 6000 bytes in such a script relaxes nothing that was enforced. CHECKSIGMUX spends one leaf version for all schemes. CHECKSHRINCS spends no leaf version, but spends `OP_SUCCESS` opcodes for each scheme, and scopes its limit by a scan of the script for them. The signature message commits to the leaf version and the leaf script, so the two bindings sign different messages.
 
 **An explicit `hash_type` for BIP340.** The documents of `bip_csmux` differ. CHECKSIGMUX requires every signature to be `signature_data || hash_type` and excludes `hash_type` zero. Its companion for flag `0x02` also accepts a signature of 64 bytes, with `hash_type` taken as zero. An element of 64 bytes cannot be both: under CHECKSIGMUX it is 63 bytes of signature data and a `hash_type`. This deployment follows CHECKSIGMUX. A BIP340 signature is 65 bytes, and one of 64 bytes is invalid. The opcode parses the signature for every scheme, so a scheme cannot restore a form that the opcode excludes, and CHECKSIGMUX makes the byte mandatory so that one parse serves all schemes. A signer uses `SIGHASH_ALL` in place of the default, at a cost of one byte.
 
