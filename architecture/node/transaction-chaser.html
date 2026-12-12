@@ -384,30 +384,35 @@
 <a href="confirmation-chaser.html"><code>05-chaser-confirm</code></a>,
 <a href="header-protocols.html"><code>07-header-protocols</code></a> §4,
 <a href="transaction-protocols.html"><code>10-tx-protocols</code></a> and
-<a href="periphery-chasers.html"><code>12-periphery-chasers</code></a> §3.</p>
+<a href="periphery-chasers.html"><code>12-periphery-chasers</code></a> §1, §3.</p>
 <p><code>chaser_transaction</code> owns the <strong>unconfirmed transaction pool</strong>. The
 pool is an <em>index over archived transactions</em>: a submitted transaction
-is validated, archived in the store like any other tx, and marked
-pooled under the context of the next block. There is no separate
-mempool data structure; "pooled" is a store property, and the pool
-contents outlive the process.</p>
+is validated, archived in the store like any other tx, and pooled as a
+row of the store's pool table under the context it was validated in.
+There is no separate mempool data structure; "pooled" is a store
+property, and the pool contents outlive the process.</p>
 <p>The chaser:</p>
 <ol>
-<li>validates and archives submitted packages (<code>submit</code>), admitting a
-   package that conflicts with pooled txs only when the fee it adds to
-   the pool covers it, and emitting <code>chase::transaction</code> per newly
-   pooled tx;</li>
+<li>validates and archives submitted sets — packages (<code>submit</code>) and
+   peer-announced batches (<code>submit_announced</code>) — admitting each prefix
+   whose conflict coverage clears, and relaying each admitted tx with
+   its unconfirmed ancestry to the peers whose fee rate it clears;</li>
 <li>fills identified compact blocks from the pool (<code>submit_compact</code>),
    validating and archiving the unpooled txs in block order,
-   associating the block, and emitting <code>chase::checked</code> — the second
-   archiver of blocks after <code>protocol_block_in_31800</code>;</li>
-<li>re-pools the unpooled txs of a reorganized block;</li>
-<li>maintains the pool context on every organized block, closes the
-   pool when the chain is not current, and maps <strong>silent-payment scan
-   starts</strong> on a dedicated single thread;</li>
+   associating the block, and emitting <code>chase::checked</code>; while the pool
+   is open it also archives downloaded blocks on its strand
+   (<code>archive_block</code>), so the two writers never overlap;</li>
+<li>applies every organized and reorganized block to the store's pool
+   index, re-pools the txs of a reorganized block, sweeps the index by
+   the pool context, revalidates rows the context leaves insufficient,
+   and compacts the pool;</li>
+<li>maintains the pool context, closes the pool when the chain is not
+   current, and maps <strong>silent-payment scan starts</strong> on a dedicated
+   single thread;</li>
 <li>projects the pool into future blocks, answering block template
-   builds for <code>chaser_template</code> (<code>build_template</code>) and fee estimates
-   (<code>estimate</code>) from that projection.</li>
+   builds for <code>chaser_template</code> (<code>build_template</code>), fee estimates
+   (<code>estimate</code>) and projections (<code>get_projection</code>), and answers the
+   server's pool queries.</li>
 </ol>
 </blockquote>
 <div class="scroller"><table>
@@ -421,20 +426,45 @@ contents outlive the process.</p>
 <tbody>
 <tr>
 <td><code>include/bitcoin/node/chasers/chaser_transaction.hpp</code></td>
-<td>131</td>
+<td>488</td>
 <td>Declaration</td>
 </tr>
 <tr>
 <td><code>src/chasers/chaser_transaction.cpp</code></td>
-<td>872</td>
-<td>Implementation</td>
+<td>378</td>
+<td>Threads, events, block transitions, utilities</td>
+</tr>
+<tr>
+<td><code>src/chasers/chaser_transaction_context.cpp</code></td>
+<td>498</td>
+<td>Pool context, sweep, revalidation, compaction, scan starts, re-pooling</td>
+</tr>
+<tr>
+<td><code>src/chasers/chaser_transaction_submit.cpp</code></td>
+<td>638</td>
+<td>Set submission, coverage, admission</td>
+</tr>
+<tr>
+<td><code>src/chasers/chaser_transaction_compact.cpp</code></td>
+<td>330</td>
+<td>Compact block fill, block archival</td>
+</tr>
+<tr>
+<td><code>src/chasers/chaser_transaction_query.cpp</code></td>
+<td>785</td>
+<td>Templates, estimates, projections, pool queries</td>
+</tr>
+<tr>
+<td><code>src/chasers/chaser_transaction_relay.cpp</code></td>
+<td>296</td>
+<td>Relay slots, marks and sweeps</td>
 </tr>
 </tbody>
 </table></div>
 <hr />
 <h2 id="design-sections">Design sections<a class="anchor" href="#design-sections" aria-label="Link to this section">#</a></h2>
 <p>Design documents for the transaction subsystems, each a section of its
-own. These are stubs.</p>
+own. All but fee estimation are stubs.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -463,26 +493,92 @@ own. These are stubs.</p>
 </table></div>
 <hr />
 <h2 id="1-state">1. State<a class="anchor" href="#1-state" aria-label="Link to this section">#</a></h2>
-<pre><code class="language-cpp">// chaser_transaction.hpp:114-125
-network::threadpool scan_threadpool_;   // one thread, node.thread_priority
-stopper stopping_{};                    // cancels a running scan map
+<pre><code class="language-cpp">// chaser_transaction.hpp:460-482
+network::threadpool transaction_threadpool_;    // one thread, pool.thread_priority; owns the strand
+network::threadpool validation_threadpool_;     // node.threads; set validation (PARALLEL)
+network::io::strand transaction_strand_;        // the chaser strand (overrides the base strand)
+network::threadpool scan_threadpool_;           // one thread, node.thread_priority; scan start maps
+network::threadpool revalidation_threadpool_;   // one thread, node.thread_priority; revalidation
+stopper stopping_{};                            // cancels a running scan map or revalidation
+std::atomic_bool pooling_{};                    // pool open (relay enabled, chain current, context reusable)
+std::atomic&lt;size_t&gt; writers_{};                 // blocks archiving off the strand
+std::atomic&lt;uint64_t&gt; reserved_{};              // reserved relay slots (bit per slot)
+std::atomic&lt;uint64_t&gt; generation_{};            // count of pool changes (pool_generation)
 
 // strand-protected
-system::chain::context pool_{};         // context of the next block (where a pooled tx would confirm)
-estimate_state estimate_{};             // projection held across estimates, and the arrivals ring (§6.3)
-bool pooling_{};                        // pool open (relay enabled and confirmed chain current)
-bool scanning_{};                       // a scan-start map is running
+pool_subscriber subscriber_{};                  // pool scan reports
+context_state context_{};                       // pool context, its top and sweep state (below)
+estimate_state estimate_{};                     // projection held across estimates, and the arrivals ring (§6.3)
+relay_state relay_{};                           // relay slot rates, keys and per-row marks (§7)
+submit_state submit_{};                         // txs under validation and sets waiting on them (§3.1)
+bool scanning_{};                               // a scan-start map is running
+</code></pre>
+<pre><code class="language-cpp">// chaser_transaction.hpp:418-428
+struct context_state
+{
+    chain::context pool{};          // context of the next block (where a pooled tx would confirm)
+    chain_state::cptr state{};      // chain state of the top, advanced block by block
+    hash_digest previous{};         // hash of the top (template parent)
+    header_link top{};              // block last applied to the index
+    bool due{ true };               // a sweep is due
+    bool revalidating{};            // a revalidation is running
+    bool unvalidated{};             // rows were unvalidated since the last retry
+    chain::context retried{};       // context of the last revalidation
+};
 </code></pre>
 <blockquote>
-<p><strong>Invariant (Pool-Context-1).</strong> <code>pool_</code> is the chain context of the
-block <em>after</em> the confirmed top (<code>chain_state{ *state, settings }.context()</code>,
-<code>:141</code>), recomputed on every <code>organized</code> and <code>reorganized</code> event. Every
-pool admission, fee-rate decision, template and estimate is made
-against that context.</p>
+<p><strong>Invariant (Pool-Context-1).</strong> <code>context_.pool</code> is the chain context of
+the block <em>after</em> <code>context_.top</code>, the block last applied to the pool
+index (the confirmed top when none is), recomputed by every <code>do_bump</code>
+(<code>chain_state{ *state, settings }.context()</code>,
+<code>chaser_transaction_context.cpp:80-82</code>). Every admission, coverage,
+fee-rate decision, template and estimate is made against that context.</p>
 </blockquote>
+<h3 id="11-configuration">1.1 Configuration<a class="anchor" href="#11-configuration" aria-label="Link to this section">#</a></h3>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Owner</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pool.minimum_fee_rate</code></td>
+<td>node <code>settings::transaction_pool</code></td>
+<td>coverage rate, estimate floor</td>
+</tr>
+<tr>
+<td><code>pool.estimate_cache_seconds</code>, <code>pool.estimate_room</code></td>
+<td>node <code>settings::transaction_pool</code></td>
+<td>projection cache (§6.3), <code>basic</code>/<code>geometric</code> room</td>
+</tr>
+<tr>
+<td><code>pool.thread_priority</code></td>
+<td>node <code>settings::transaction_pool</code></td>
+<td>priority of the chaser thread</td>
+</tr>
+<tr>
+<td><code>pool.cutoff_rate</code>, <code>pool.maximum_outcomes</code>, <code>pool.bytes_per_sigop</code>, <code>pool.compactor_ratio</code></td>
+<td>database settings</td>
+<td>conflict resolution, chargeable weight, compaction</td>
+</tr>
+<tr>
+<td><code>mine.coinbase_weight</code>, <code>mine.coinbase_sigops</code></td>
+<td>node <code>settings::mining</code></td>
+<td><code>block_limit()</code> (§6)</td>
+</tr>
+<tr>
+<td><code>mine.maximum_chunk_depth</code></td>
+<td>database settings</td>
+<td>projection chunk depth (§6)</td>
+</tr>
+</tbody>
+</table></div>
 <hr />
 <h2 id="2-bus-integration">2. Bus integration<a class="anchor" href="#2-bus-integration" aria-label="Link to this section">#</a></h2>
-<p>Inputs (<code>:72-105</code>):</p>
+<p>Inputs (<code>chaser_transaction.cpp:140-173</code>):</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -493,15 +589,15 @@ against that context.</p>
 <tbody>
 <tr>
 <td><code>chase::organized</code></td>
-<td><code>do_bump</code>: recompute the pool context, open/close the pool, map scan starts</td>
+<td><code>do_organized(link)</code>: apply the block to the index, <code>do_bump</code>, add arrivals, post <code>do_compact</code> (§4.1)</td>
+</tr>
+<tr>
+<td><code>chase::block</code></td>
+<td><code>do_block(link)</code>: emit <code>chase::block_settled(link)</code></td>
 </tr>
 <tr>
 <td><code>chase::reorganized</code></td>
-<td><code>do_reorganized(link)</code>: <code>do_bump</code>, then pool the unpooled txs of the block</td>
-</tr>
-<tr>
-<td><code>chase::pruned</code></td>
-<td><code>do_pruned(link)</code>: raise the arrivals floor above the pruned block (§6.4)</td>
+<td><code>do_reorganized(link)</code>: unapply the block, <code>do_bump</code>, re-pool its txs (§4.1)</td>
 </tr>
 <tr>
 <td><code>chase::stop</code></td>
@@ -509,7 +605,8 @@ against that context.</p>
 </tr>
 </tbody>
 </table></div>
-<p><code>start()</code> subscribes and posts an initial <code>do_bump</code> (<code>:46-51</code>).</p>
+<p><code>start()</code> subscribes and posts <code>do_start</code> (<code>chaser_transaction.cpp:57-62</code>,
+§4.4).</p>
 <p>Outputs:</p>
 <div class="scroller"><table>
 <thead>
@@ -522,184 +619,260 @@ against that context.</p>
 <tbody>
 <tr>
 <td><code>chase::transaction</code></td>
-<td><code>:241</code>, <code>:378</code>, <code>:620</code>, <code>:648</code></td>
-<td>a tx was pooled (reorganized block, package, compact fill)</td>
+<td><code>chaser_transaction_submit.cpp:606</code>, <code>chaser_transaction_compact.cpp:237</code>, <code>:266</code>, <code>chaser_transaction_context.cpp:487</code></td>
+<td>a tx was admitted, filled or re-pooled</td>
+</tr>
+<tr>
+<td><code>chase::relay</code></td>
+<td><code>chaser_transaction_relay.cpp:273-277</code></td>
+<td>a pooled tx clears the rate of a word of relay slots (§7)</td>
 </tr>
 <tr>
 <td><code>chase::checked</code></td>
-<td><code>:466</code></td>
+<td><code>chaser_transaction_compact.cpp:180</code></td>
 <td>a compact block was filled and associated</td>
 </tr>
 <tr>
 <td><code>chase::unchecked</code></td>
-<td><code>:673</code></td>
-<td>an identified compact block contained an invalid tx</td>
+<td><code>chaser_transaction_compact.cpp:292</code></td>
+<td>an identified compact block contained an invalid tx or size</td>
+</tr>
+<tr>
+<td><code>chase::block_settled</code></td>
+<td><code>chaser_transaction.cpp:219</code></td>
+<td>the current block's transition is applied to the pool</td>
 </tr>
 </tbody>
 </table></div>
-<p>Reporting: <code>events::tx_archived</code> with the tx fee rate (<code>:377</code>, <code>:647</code>),
-<code>events::block_archived</code> (<code>:467</code>), <code>events::block_unconfirmable</code> (<code>:674</code>).</p>
-<p>Calls in: <code>submit</code>, <code>submit_compact</code>, <code>build_template</code> and <code>estimate</code>
-(<code>:267-301</code>) are posted to the chaser strand from <code>full_node</code>
-(<code>src/full_node.cpp:185-201</code>, <code>:485-489</code>).</p>
+<p>Each tx that emits <code>chase::transaction</code> is also broadcast as a wire tx
+when one is demanded (<code>broadcast</code>, <code>chaser_transaction.cpp:331-339</code>), and
+increments <code>generation_</code>, which <code>chaser_template</code> reads
+(<code>pool_generation</code>). Pool scans are reported to <code>subscribe_pool</code>
+subscribers and fire their timing events (<code>report</code>,
+<code>chaser_transaction.cpp:271-308</code>).</p>
+<p>Reporting: <code>events::tx_archived</code> with the tx fee rate
+(<code>chaser_transaction_submit.cpp:604</code>, <code>chaser_transaction_compact.cpp:264</code>),
+<code>events::block_archived</code> (<code>chaser_transaction_compact.cpp:181</code>),
+<code>events::block_unconfirmable</code> (<code>:293</code>), <code>events::pool_rows</code>
+(<code>chaser_transaction.cpp:195</code>, <code>chaser_transaction_context.cpp:234</code>), and
+the <code>pool_*_usecs</code> timespans: <code>pool_submit</code>, <code>pool_coverage</code>,
+<code>pool_connect</code> (submission), <code>pool_admit</code> (row write), <code>pool_compact</code>
+(compact fill),
+<code>pool_block_in</code>, <code>pool_block_out</code>, <code>pool_context</code>, <code>pool_template</code>,
+<code>pool_project</code>, <code>pool_confirmable</code>, <code>pool_compaction</code> and <code>pool_arrivals</code>
+(<code>chaser_transaction_context.cpp:119</code>).</p>
+<p>Calls in: <code>submit</code>, <code>submit_announced</code>, <code>submit_compact</code>,
+<code>build_template</code>, <code>estimate</code>, <code>get_projection</code>, the pool queries and the
+relay slot calls are posted to the chaser strand from <code>full_node</code>
+(<code>src/full_node.cpp:228-272</code>, <code>:364-393</code>, <code>:696-780</code>); <code>archive_block</code>,
+<code>reserve_relay</code> and <code>pool_generation</code> are thread safe.</p>
 <h3 id="21-the-pool-latch">2.1 The pool latch<a class="anchor" href="#21-the-pool-latch" aria-label="Link to this section">#</a></h3>
-<pre><code class="language-cpp">// :110-164 do_bump
-pooling_ = false; estimate_.estimating = false;
+<pre><code class="language-cpp">// chaser_transaction_context.cpp:43-150 do_bump
+estimate_.estimating = false; pooling_ = false;
 if (closed() || !is_current_chain(true)) { estimate_.seeded = false; return; }
 if (network_settings().enable_relay) {
-    pool_ = next-block context of the confirmed top;
-    query.set_pooling();          // permanent store property
-    pooling_ = true;
-    if (!estimate_.seeded &amp;&amp; coalesced at pool top) seed arrivals;   // §6.3
+    context_.pool = next-block context of context_.top (or the confirmed top);
+    context_.due |= flags changed, or height or median time past fell;
+    sweep();                                      // §4.2
+    if (reusable(context_.pool)) {                // bip113 active
+        query.set_pooling();                      // permanent store property
+        pooling_ = true;
+        if (!estimate_.seeded &amp;&amp; coalesced &amp;&amp; top is confirmed top) seed arrivals;   // §6.3
+        relay_.swept = {}; sweep owed relay slots;                                    // §7
+    }
 }
+if (!pooling_) estimate_.seeded = false;
+if (pooling_ changed) ++generation_;
 map scan starts (§5)
 </code></pre>
 <blockquote>
-<p><strong>Invariant (Pool-Open-1).</strong> The pool accepts submissions, builds
-templates and answers estimates only while relay is enabled and the
-confirmed chain is current (<code>pooling_</code>, checked in <code>do_submit</code>
-<code>:315-319</code> and <code>do_build_template</code> <code>:483-487</code> →
-<code>error::pooling_disabled</code>; in <code>do_estimate</code> <code>:519-523</code> →
+<p><strong>Invariant (Pool-Open-1).</strong> The pool accepts submissions and compact
+fills, builds templates, answers estimates, projections and
+confirmable queries only while relay is enabled, the confirmed chain
+is current and the pool context is reusable (<code>pooling_</code>; checked in
+<code>do_submit</code> and <code>do_validated</code> → <code>error::pooling_disabled</code>, in
+<code>do_submit_compact</code>, <code>do_build_template</code> and the confirmable queries →
+<code>pooling_disabled</code>, in <code>do_estimate</code> and <code>do_get_projection</code> →
 <code>error::estimate_premature</code>). The store latch <code>set_pooling</code> is
 one-way: txs archived while the pool was open outlive a later loss of
 currency.</p>
 </blockquote>
 <hr />
 <h2 id="3-submission">3. Submission<a class="anchor" href="#3-submission" aria-label="Link to this section">#</a></h2>
-<h3 id="31-packages-submit">3.1 Packages (<code>submit</code>)<a class="anchor" href="#31-packages-submit" aria-label="Link to this section">#</a></h3>
+<h3 id="31-sets-submit-submit_announced">3.1 Sets (<code>submit</code>, <code>submit_announced</code>)<a class="anchor" href="#31-sets-submit-submit_announced" aria-label="Link to this section">#</a></h3>
+<p><code>submit(txs, test)</code> posts a package; <code>submit_announced(txs, slot)</code> posts
+a batch announced by the peer of a relay slot
+(<code>chaser_transaction_submit.cpp:84-100</code>).</p>
 <div class="mermaid">
 flowchart TD
-    S[do_submit txs, test] --&gt; C{closed?}
+    S[do_submit txs, test, announced, slot] --&gt; C{closed?}
     C -- yes --&gt; R0[handler service_stopped]
     C -- no --&gt; P{pooling_?}
     P -- no --&gt; R1[handler pooling_disabled]
-    P -- yes --&gt; ST[stored = tx archived and not coinbase, per tx]
-    ST --&gt; V[validate index, txs, stored]
-    V -- error --&gt; R2[handler ec, index]
-    V -- ok --&gt; T{test?}
-    T -- yes --&gt; R3[handler success]
-    T -- no --&gt; L[for each unstored tx in order]
-    L --&gt; SC[query.set_code link, pooled, tx]
-    SC -- error --&gt; F1[handler fault ec]
-    SC -- ok, not pooled --&gt; SP[set_pooled link, tx, pool_, now]
-    SP -- fail --&gt; F2[fault transaction2]
-    SP -- ok --&gt; SS{silent enabled?}
-    SS -- yes --&gt; SI[set_silent link, tx]
-    SI -- fail --&gt; F3[fault transaction6]
-    SI -- ok --&gt; N
-    SS -- no --&gt; N
-    SC -- ok, already pooled --&gt; N[fire tx_archived, notify chase∷transaction link]
-    N --&gt; L
-    L -- done --&gt; R4[handler success]
+    P -- yes --&gt; E[enter: hold stored txs]
+    E --&gt; D{set includes or spends a tx under validation?}
+    D -- yes --&gt; W[wait in submit_.waiting]
+    D -- no --&gt; V[do_validate on validation threadpool: check, accept, connect under ctx]
+    V --&gt; VD{do_validated: ctx still sufficient?}
+    VD -- no --&gt; V
+    VD -- yes --&gt; L[for each unstored tx in order]
+    L -- invalid or spends unheld --&gt; A1{announced?}
+    A1 -- no --&gt; R2[complete ec, index]
+    A1 -- yes --&gt; PO[pass over] --&gt; L
+    L -- valid --&gt; X[extend running set: candidate, coverage]
+    X -- pool_limit, package --&gt; R3[complete pool_limit, first]
+    X -- pool_limit, announced --&gt; PR[pass over, restore running set] --&gt; L
+    X -- not covered --&gt; L
+    X -- covered --&gt; CL[clear: admit running set, relay]
+    CL --&gt; L
+    L -- done --&gt; R4[complete: first failure, else insufficient_fee if a set is running, else success]
 </div>
-<p>Source: <code>do_submit</code> <code>:304-383</code>. Parents precede children in a package,
-so a parent is archived before its child is resolved. A package that is
-archived (not <code>test</code>) changes the pool that later estimates project.</p>
-<p>Package validation (<code>validate(index, txs, stored)</code>, <code>:758-827</code>) runs
-the cheapest checks first and script validation last:</p>
-<ol>
-<li>empty package → <code>empty_package</code>; all already stored →
-   <code>duplicate_transaction</code> (<code>:761-765</code>);</li>
-<li><code>block::is_forward_reference</code> → <code>forward_reference</code>;
-   <code>block::is_internal_double_spend</code> → <code>block_internal_double_spend</code>
-   (<code>:767-771</code>);</li>
-<li><code>block::populate(txs, pool_)</code> fills intra-package prevouts
-   (<code>:773-774</code>);</li>
-<li>each unstored tx is checked and accepted (<code>accept</code>, below),
-   accumulating its fee and its chargeable size, the greater of its
-   virtual size and its signature operations times
-   <code>pool.bytes_per_sigop</code>; <code>index</code> reports the failing tx (<code>:782-795</code>);</li>
-<li>the package rate (satoshis per virtual kilobyte) must reach
-   <code>pool.minimum_fee_rate</code> → <code>insufficient_fee</code> (<code>:797-803</code>);</li>
-<li><strong>coverage</strong>: <code>query.get_pool_coverage</code> must find that the package
-   pays for itself against the txs it conflicts with (§3.2) →
-   <code>insufficient_fee</code> if not covered, <code>database::error::pool_limit</code>
-   returned to the submitter if the conflict exceeds the search bounds,
-   any other code faulted (<code>:805-818</code>);</li>
-<li><code>connect(pool_)</code> runs the scripts of each unstored tx (<code>:820-824</code>).</li>
-</ol>
-<p>Per-tx check and accept (<code>accept(tx)</code>, <code>:829-849</code>):</p>
-<pre><code>tx.check(); tx.check(pool_)                        // tx consensus
-tx.check_guard(); tx.check_guard(pool_)            // presumed block rules (DoS guard), before any store read
+<p>Source: <code>do_submit</code> (<code>chaser_transaction_submit.cpp:110-131</code>), <code>enter</code>
+(<code>:135-169</code>), <code>do_validate</code> (<code>:173-199</code>), <code>do_validated</code> (<code>:203-298</code>),
+<code>complete</code> (<code>:302-321</code>).</p>
+<ul>
+<li><strong>Hold</strong> (<code>hold</code>, <code>:350-372</code>): a tx is <em>stored</em> when it is not a
+  coinbase and its stored instance (matched by witness, <code>to_stored</code>) is
+  confirmed or confirmable. Stored txs are held by the set, and a stored
+  pooled row is marked as held by the submitting slot.</li>
+<li><strong>Dependency</strong> (<code>is_dependent</code>, <code>:325-346</code>): a set with an unstored tx,
+  or a tx spending one, that another set is validating waits; every
+  <code>complete</code> re-enters the waiting sets. Otherwise its unstored txs are
+  reserved in <code>submit_.validating</code> and it is validated in parallel under
+  a copy of the pool context.</li>
+<li><strong>Validation</strong> (<code>check</code>, <code>:551-568</code>, then <code>accept</code> and <code>connect</code> per
+  unstored tx): an empty set → <code>empty_package</code>; all stored →
+  <code>duplicate_transaction</code>; for a package, <code>block::is_forward_reference</code>
+  → <code>forward_reference</code> and <code>block::is_internal_double_spend</code> →
+  <code>block_internal_double_spend</code>; <code>block::populate(txs, ctx)</code> fills
+  intra-set prevouts. A set whose context no longer suffices for the pool
+  context is validated again.</li>
+<li><strong>Running set</strong>: each valid unstored tx whose parents are held — by the
+  set or confirmed or confirmable (<code>spends_held</code>, <code>:375-392</code>), else
+  <code>missing_previous_output</code> — extends the running set (<code>extend</code>,
+  <code>:438-482</code>): <code>get_pool_candidate</code> adds it to the set's graph, a set
+  over the weight or sigops of <code>block_limit()</code> is <code>pool_limit</code>, and
+  <code>get_pool_coverage</code> decides whether it clears (§3.2).</li>
+<li><strong>Clear</strong> (<code>clear</code>, <code>:511-544</code>): a covered running set is admitted tx
+  by tx (<code>admit</code>), then relayed (§7). In a <code>test</code> set nothing is
+  admitted and cleared candidates stay in the graph as given.</li>
+<li><strong>Announced</strong> sets are batches, not packages: a tx that fails, or that
+  takes the running set over a pool limit, is passed over (<code>pass_over</code>,
+  <code>:412-423</code>; <code>restore</code>, <code>:486-507</code>) and the first failure is reported
+  once the rest is processed.</li>
+</ul>
+<p>Admission (<code>admit</code>, <code>:570-609</code>):</p>
+<pre><code>query.set_code(link, archived, tx)                 // store fault on failure
+if !pooled: pool.set_pooled(repooled, link, tx, pool context, time, sigops, archived)
+    fail → transaction2
+    repooled spenders → due, unvalidated, sweep (§4.2)
+if no pooled instance was found and silent enabled: set_silent → transaction6
+fire tx_archived, ++generation_, notify chase∷transaction link, broadcast
+</code></pre>
+<p>Per-tx accept (<code>accept(tx, ctx)</code>, <code>:611-632</code>):</p>
+<pre><code>tx.check(); tx.check(ctx)                          // tx consensus
+tx.check_guard(); tx.check_guard(ctx)              // presumed block rules (DoS guard), before any store read
 archive().populate_with_metadata(tx, true, true)   // external prevouts from confirmed and pooled
-tx.accept(pool_); tx.accept_guard(pool_); tx.confirm_guard(pool_)
+tx.accept(ctx); tx.accept_guard(ctx); tx.confirm_guard(ctx)
 double_spend → success                             // a conflict with a pooled tx is decided by coverage
 </code></pre>
+<p>followed by <code>tx.connect(ctx)</code> (<code>do_validate</code>, <code>:189-191</code>).</p>
 <blockquote>
 <p><strong>Invariant (Pool-Validate-1).</strong> A pooled tx has passed tx consensus,
 the block-level rules it would be subject to in the next block (the
-guards), the package fee rate, coverage, and script validation, all
-under the pool context. The pooled block path of <code>chaser_validate</code>
-relies on this to skip per-tx validation (doc 04 §4.2).</p>
-<p><strong>Invariant (Pool-Package-1).</strong> A package is accepted or rejected as a
-whole, by validation; archival is per tx in order, so a disk-full
-decline can leave a package partly archived, which a resubmit
-resolves (<code>:355-360</code>).</p>
+guards), coverage, and script validation, all under a context
+sufficient for the pool context. The pooled block path of
+<code>chaser_validate</code> relies on this to skip per-tx validation
+(doc 04 §4.2).</p>
+<p><strong>Invariant (Pool-Package-1).</strong> A package is admitted prefix by
+prefix: each running set is archived and pooled when its coverage
+clears, so a package that fails later leaves its cleared prefixes
+pooled. Archival is per tx in order, so a disk-full decline can leave
+a set partly archived, which a resubmit resolves (<code>:576-578</code>).</p>
+<p><strong>Invariant (Pool-Submit-1).</strong> Validation runs off the strand, so the
+strand admits only sets whose validation context still suffices for
+the pool context, and no two sets under validation share or spend
+each other's unstored txs.</p>
 </blockquote>
 <h3 id="32-coverage">3.2 Coverage<a class="anchor" href="#32-coverage" aria-label="Link to this section">#</a></h3>
-<p>A package may spend an output that a pooled tx already spends.
-Conflicting txs coexist in the pool, and a block can confirm only one
-spender of each output, so each set of txs
-linked by conflicts and by parent/child edges is a <strong>conflict
-component</strong> whose confirmable subsets are its <em>outcomes</em>.
-<code>get_pool_coverage(covered, txs, stored, context(pool_), rate,
-pool.bytes_per_sigop, block_limit(), pool.maximum_outcomes)</code> decides
-whether the package pays for its place in the pool (libbitcoin-database
-<code>query/pool/pool_coverage.ipp</code>, algorithm in libbitcoin-system
-<code>pool/algorithm</code>):</p>
+<p>A set may spend an output that a pooled tx already spends. Conflicting
+txs coexist in the pool, and a block can confirm only one spender of
+each output, so each set of txs linked by conflicts and by parent/child
+edges is a <strong>conflict component</strong> whose confirmable subsets are its
+<em>outcomes</em>. <code>get_pool_coverage(covered, graph, given,
+pool.minimum_fee_rate, block_limit())</code> decides whether the running set
+pays for its place in the pool (libbitcoin-database
+<code>impl/query/tx_pool/tx_pool_coverage.ipp:199-292</code>, algorithm in
+libbitcoin-system <code>pool/algorithm</code>):</p>
 <ul>
-<li>a package spending an output already spent by a confirmed tx is not
-  covered, and neither is one with a pooled parent that no outcome can
-  confirm;</li>
-<li>for each component that contains an unstored package tx, every
-  outcome is enumerated and the best total fee is found with the package
-  and without it; a component with more members than the outcome mask
-  holds, with more than <code>pool.maximum_outcomes</code> outcomes, or whose
-  ancestry exceeds the block limit is <code>pool_limit</code>;</li>
-<li>the package is covered when the fee it adds (the sum over its
-  components of best-with less best-without) pays for the package's
-  chargeable size at <code>pool.minimum_fee_rate</code>.</li>
+<li>a set spending an output already spent by a confirmed tx is not
+  covered, and neither is one with a pooled parent that is absent from
+  the pool;</li>
+<li>for each component of a measured candidate, the component is collected
+  and related within the member bound, its ancestry is held within the
+  block limit when it has contests, and its outcomes are enumerated up
+  to <code>pool.maximum_outcomes</code>; any bound exceeded is <code>pool_limit</code>;</li>
+<li>a component is covered when its best outcome fee pays for the
+  chargeable weight of every member, conflicts included, at the rate;</li>
+<li>the rows reached from the candidates (parents, children and rivals),
+  when their best outcome fits a block, are covered together (a pooled
+  parent's surplus pays for its child); otherwise each component must
+  be covered on its own.</li>
 </ul>
-<p>A package with no conflict adds its whole fee, so coverage reduces to
-the package rate check of step 5.</p>
+<p>A <code>pool_limit</code> is logged with the first component over a limit
+(<code>describe_limit</code>, <code>chaser_transaction_submit.cpp:42-82</code>).</p>
 <blockquote>
-<p><strong>Invariant (Pool-Coverage-1).</strong> A package enters the pool only if
-the best confirmable fee of the pool rises by at least
-<code>pool.minimum_fee_rate</code> times the chargeable size the package adds. A
-conflicting package that would lower the pool's best outcome, or raise
-it by less than its own minimum fee, is rejected, so a peer cannot
-grow the pool with conflicts that pay nothing.</p>
+<p><strong>Invariant (Pool-Coverage-1).</strong> A set enters the pool only if the
+best confirmable fee of the components it joins pays
+<code>pool.minimum_fee_rate</code> on their whole chargeable weight, conflicts
+included, so a peer cannot grow the pool with conflicts that pay
+nothing.</p>
 </blockquote>
 <h3 id="33-compact-blocks-submit_compact">3.3 Compact blocks (<code>submit_compact</code>)<a class="anchor" href="#33-compact-blocks-submit_compact" aria-label="Link to this section">#</a></h3>
-<p><code>do_submit_compact(txs, links, link)</code> (<code>:386-469</code>) receives the unpooled
-txs of an identified compact block and the full link vector with
-terminal entries at their positions:</p>
+<p><code>do_submit_compact(txs, links, link)</code>
+(<code>chaser_transaction_compact.cpp:77-183</code>) receives the unpooled txs of an
+identified compact block and the full link vector with terminal entries
+at their positions:</p>
 <ol>
 <li><code>duplicate_block</code> if the block is already associated (another channel
-   filled it); <code>transaction3</code> fault if the context is missing;
+   filled it); <code>pooling_disabled</code> if the pool is closed or a block is
+   archiving off the strand (<code>writers_</code>), on which the protocol requests
+   the unfilled txs; <code>transaction3</code> fault if the context is missing;
    <code>transaction5</code> if the terminal count does not match the tx count
-   (<code>:399-418</code>).</li>
-<li>Each terminal position is filled in block order by <code>fill</code> (<code>:599-653</code>):
-   an already stored tx (matched by witness, <code>to_stored</code>) is reused and,
-   if pooling and not yet pooled or confirmed, validated under the block
-   context and pooled; an unstored tx is validated under the block
-   context, archived (<code>set_code</code>), pooled unless coinbase, and silent
-   indexed when at or above <code>silent_start_height</code> under taproot. Each
-   newly pooled tx emits <code>chase::transaction</code>.</li>
+   (<code>:91-117</code>).</li>
+<li>Each terminal position after the coinbase is filled in block order by
+   <code>fill</code> (<code>:211-271</code>): a stored tx (matched by witness, <code>to_stored</code>) is
+   reused and, if the store is pooling, the block context is reusable and
+   the tx is neither pooled nor confirmed, validated under the block
+   context and pooled when <em>guarded</em>; an unstored tx is validated under
+   the block context, archived (<code>set_code</code>), pooled when guarded and the
+   context is reusable, and silent indexed when at or above
+   <code>silent_start_height</code> under taproot. Each newly archived or pooled
+   non-coinbase tx emits <code>chase::transaction</code>. A tx pooled under the block context sets
+   a sweep due when that context does not suffice for the pool context
+   (<code>set_pooled</code>, <code>:274-282</code>).</li>
 <li>The coinbase, when missing, is filled last (validation indexes only
-   txs linked above it, <code>:456-457</code>).</li>
+   txs linked above it, <code>:153-154</code>); then the pool is swept
+   (<code>transaction11</code>, <code>:156-160</code>).</li>
 <li><code>query.set_code(link, filled, strong)</code> associates the block with
-   <code>strong = is_under_checkpoint(height)</code>; then <code>chase::checked</code>
-   (<code>:459-466</code>).</li>
+   <code>strong = is_under_checkpoint(height)</code>; <code>txs_size</code> makes the block
+   unconfirmable as <code>block_weight_limit</code>; then <code>chase::checked</code>
+   (<code>:162-182</code>).</li>
 </ol>
 <p>A tx that fails validation makes the identified block unconfirmable:
-<code>unconfirmable</code> (<code>:666-676</code>) sets the block unconfirmable (<code>transaction4</code>
+<code>unconfirmable</code> (<code>:285-295</code>) sets the block unconfirmable (<code>transaction4</code>
 on failure), emits <code>chase::unchecked</code> and returns the consensus code to
 the protocol, which drops the peer.</p>
-<p>Block-context tx validation (<code>validate(tx, ctx)</code>, <code>:853-866</code>) applies
-<code>check</code>, <code>check(ctx)</code>, <code>populate_with_metadata</code>, <code>accept(ctx)</code>,
-<code>connect(ctx)</code> — no policy (fee rate, guards, coverage), because a block
-tx is under proof of work and may conflict with unconfirmed txs.</p>
+<p>Block-context tx validation (<code>validate(guarded, tx, ctx)</code>, <code>:302-324</code>)
+applies <code>check</code>, <code>check(ctx)</code>, <code>populate_with_metadata</code>, <code>accept(ctx)</code>,
+<code>connect(ctx)</code> — no policy, because a block tx is under proof of work
+and may conflict with unconfirmed txs. The tx is <em>guarded</em> when it also
+passes the guards, its parents are held, and <code>confirm_guard</code> fails at
+most on <code>double_spend</code>.</p>
+<p><code>archive_block</code> (<code>:52-74</code>) is the download path's block write: while the
+pool is open it posts <code>do_archive_block</code> (<code>:186-207</code>) to the strand and
+returns false; otherwise it archives on the calling thread, counted in
+<code>writers_</code>, and returns true.</p>
 <blockquote>
 <p><strong>Invariant (Pool-Compact-1).</strong> A compact-filled block is associated
 only after every one of its txs is archived and (for unpooled ones)
@@ -710,26 +883,96 @@ the block is durably associated before the event.</p>
 given to <code>submit_compact</code> are an arbitrary subset of the block, so
 block-level rules run in <code>chaser_validate</code> (the pooled path when all
 txs are sufficiently pooled, else full validation).</p>
+<p><strong>Invariant (Pool-Compact-3).</strong> A compact fill and a block archival
+never write concurrently: while pooling, blocks archive on the strand;
+otherwise the fill declines while any block is archiving.</p>
 </blockquote>
 <hr />
-<h2 id="4-reorganization">4. Reorganization<a class="anchor" href="#4-reorganization" aria-label="Link to this section">#</a></h2>
-<p><code>do_reorganized(link)</code> (<code>:204-244</code>) recomputes the pool context, then
-for every non-coinbase tx of the popped block that is neither pooled nor
-confirmed by another block, populates it with metadata and pools it
-under the block's context with the block's timestamp as arrival time,
-emitting <code>chase::transaction</code>. Block txs are already silent indexed.</p>
+<h2 id="4-pool-index">4. Pool index<a class="anchor" href="#4-pool-index" aria-label="Link to this section">#</a></h2>
+<p>The store's pool table holds each pooled tx as a row with its
+validation context, arrival time, totals and a cell of its state. The
+chaser applies block transitions to it in confirmation order, on the
+strand, whenever the store is pooling and relay is enabled
+(<code>is_indexing</code>, <code>chaser_transaction_context.cpp:178-181</code>), whether or
+not the pool is open.</p>
+<p>A validation under a stored context <em>suffices</em> for a current context
+when its flags include the current flags and <code>bip113</code>, and its height
+and median time past are not above the current ones (<code>is_sufficient</code>).
+A context is <em>reusable</em> when it suffices for itself (<code>bip113</code> active,
+<code>reusable</code>, <code>:183-187</code>).</p>
+<h3 id="41-organized-and-reorganized-blocks">4.1 Organized and reorganized blocks<a class="anchor" href="#41-organized-and-reorganized-blocks" aria-label="Link to this section">#</a></h3>
+<p><code>do_organized(link)</code> (<code>chaser_transaction.cpp:177-210</code>): <code>set_pool_block(link,
+true)</code> confirms the block's pooled txs and marks their conflicts
+(<code>transaction10</code> on failure), fires <code>pool_rows</code>; sets <code>context_.top</code>,
+runs <code>do_bump</code>, adds the arrivals of the closed interval (§6.3), and
+posts <code>do_compact</code> (§4.3).</p>
+<p><code>do_reorganized(link)</code> (<code>:222-247</code>): <code>set_pool_block(link, false)</code>
+unconfirms the block's txs and <code>unvalidate(link)</code> marks the pooled
+spenders of its outputs unvalidated and sets the pool top to its parent
+(<code>transaction10</code> on failure); <code>context_.top</code> becomes the parent; then
+<code>do_bump</code>, and while pooling <code>repool(link)</code>
+(<code>chaser_transaction_context.cpp:450-492</code>): when the block's context is
+reusable, every non-coinbase tx of the block that is neither pooled nor
+confirmed by another block is populated and pooled under the block's
+context with the block's timestamp as arrival time, emitting
+<code>chase::transaction</code>. Block txs are already silent indexed. A sweep
+follows.</p>
+<p><code>do_block(link)</code> (<code>chaser_transaction.cpp:213-220</code>) follows the organized
+transition of the current block and announces it with
+<code>chase::block_settled</code>.</p>
 <blockquote>
-<p><strong>Invariant (Pool-Reorg-1).</strong> No transaction of a reorganized block is
-lost: it is either confirmed elsewhere, already pooled, or re-pooled by
-this handler.</p>
+<p><strong>Invariant (Pool-Reorg-1).</strong> No transaction of a reorganized block
+with a reusable context is lost: it is either confirmed elsewhere,
+already pooled, or re-pooled by this handler.</p>
 </blockquote>
+<h3 id="42-sweep-and-revalidation">4.2 Sweep and revalidation<a class="anchor" href="#42-sweep-and-revalidation" aria-label="Link to this section">#</a></h3>
+<p><code>sweep</code> (<code>chaser_transaction_context.cpp:259-277</code>) runs while
+<code>context_.due</code>: <code>set_pool_context(count, pool context)</code> marks every row
+whose context does not suffice for the pool context insufficient, and
+leaves the sweep due while any row is. A sweep becomes due when the
+context's flags change or its height or median time past falls, when
+rows are unvalidated or re-pooled, when a row is pooled under a context
+that does not suffice, and after compaction or revalidation.</p>
+<p>A sweep that leaves rows insufficient starts a revalidation
+(<code>start_revalidation</code>, <code>:282-317</code>), one at a time: rows left out by flags
+once per change of flags (<code>get_pool_revalidation</code>), and unvalidated rows
+once per change of pool context (<code>get_pool_unvalidated</code>).
+<code>do_revalidate</code> (<code>:322-348</code>) runs <code>accept</code>, <code>spends_held</code> and <code>connect</code>
+under the pool context in parallel on the revalidation thread;
+<code>do_revalidated</code> (<code>:352-397</code>) restores the passing rows with their
+sigops under that context (<code>set_pooled_contexts</code>, <code>transaction2</code> on
+failure), unless the context no longer suffices or rows were
+unvalidated meanwhile, in which case it retries under the next context.</p>
+<blockquote>
+<p><strong>Invariant (Pool-Suffice-1).</strong> A row counts in the pool only while
+its validation context suffices for the pool context; a row that does
+not is restored only by revalidation under a context that does.</p>
+</blockquote>
+<h3 id="43-compaction">4.3 Compaction<a class="anchor" href="#43-compaction" aria-label="Link to this section">#</a></h3>
+<p><code>do_compact</code> (<code>:198-237</code>), posted after each organized block, runs when
+the pool is open, the store is coalesced and <code>context_.top</code> is the
+confirmed top. <code>pool.compact</code> drops the rows that have confirmed or can
+no longer confirm, with their pooled descendants, once they reach
+<code>pool.compactor_ratio</code> percent of the table
+(libbitcoin-database <code>impl/store/store_compact.ipp:46-82</code>); on a
+compaction the chaser fires <code>pool_compaction_usecs</code>, carries the relay
+marks to the kept rows, ends the projection cache, sets a sweep due,
+fires <code>pool_rows</code> and sweeps. <code>not_coalesced</code> is skipped; any other code
+is faulted.</p>
+<h3 id="44-start">4.4 Start<a class="anchor" href="#44-start" aria-label="Link to this section">#</a></h3>
+<p><code>do_start</code> (<code>chaser_transaction.cpp:65-97</code>) runs <code>do_bump</code>, then, when
+indexing, walks from the store's pool top down to the confirmed chain,
+unvalidating (and, while pooling, re-pooling) each block popped since,
+sets the pool top to the confirmed top (<code>transaction10</code> on failure) and
+sweeps (<code>transaction11</code>).</p>
 <hr />
 <h2 id="5-silent-payment-scan-starts">5. Silent-payment scan starts<a class="anchor" href="#5-silent-payment-scan-starts" aria-label="Link to this section">#</a></h2>
 <p>When the store's silent index is enabled, the chaser builds and
 maintains the <strong>scan start map</strong> — the per-block entry points that the
 server's silent-payment scans use — on the single-thread
-<code>scan_threadpool_</code> (<code>start_scan</code>/<code>do_scan</code>/<code>do_scanned</code>, <code>:166-200</code>;
-the choice in <code>do_bump</code>, <code>:150-163</code>):</p>
+<code>scan_threadpool_</code> (<code>start_scan</code>/<code>do_scan</code>/<code>do_scanned</code>,
+<code>chaser_transaction_context.cpp:399-433</code>; the choice in <code>do_bump</code>,
+<code>:136-149</code>):</p>
 <ul>
 <li>a full map (<code>remap = true</code>) when genesis has no scan start;</li>
 <li>an extension when the top has none and the pool is not yet latched;</li>
@@ -750,32 +993,34 @@ time (<code>scanning_</code>), and a failed map is a <code>transaction8</code> f
 by chunk rate (a tx with its untaken ancestors, at their combined rate),
 best first, into blocks of <code>block_limit()</code>, until the requested number
 of blocks is filled or the pool is exhausted. Conflict components are
-first resolved to their best outcome, and the txs outside it are
-excluded from the projection. Projection runs in the store
-(<code>get_pool_template</code>, <code>get_pool_projection</code>) on the chaser strand.</p>
-<p><code>block_limit()</code> (<code>:737-753</code>) is the block budget of a projected block:
-the maximum block weight less the header, the largest possible tx count
-prefix and <code>mine.coinbase_weight</code>, as virtual size, with the sigop limit
-of the pool context (the bip141 limit once segwit is active). A chunk
-deeper than <code>mine.maximum_chunk_depth</code> levels of untaken ancestors is
-not taken.</p>
+first resolved to their best outcome (<code>pool.maximum_outcomes</code>,
+<code>pool.cutoff_rate</code>), and the txs outside it are excluded from the
+projection. A chunk deeper than <code>mine.maximum_chunk_depth</code> levels of
+untaken ancestors is not taken. Projection runs in the store
+(<code>get_pool_template</code>, <code>get_pool_projection</code>, <code>get_pool_continuation</code>)
+on the chaser strand.</p>
+<p><code>block_limit()</code> (<code>chaser_transaction.cpp:342-359</code>) is the budget of a
+projected block: the maximum block weight less the header, the largest
+possible tx count prefix and <code>mine.coinbase_weight</code>, and the sigop limit
+(<code>max_fast_sigops</code> once bip141 is active in the pool context, else
+<code>max_block_sigops</code>) less <code>mine.coinbase_sigops</code>.</p>
 <h3 id="61-template-build">6.1 Template build<a class="anchor" href="#61-template-build" aria-label="Link to this section">#</a></h3>
-<p><code>build_template(handler)</code> (<code>:286-292</code>) posts <code>do_build_template</code>
-(<code>:472-499</code>), which returns <code>service_stopped</code> when closed and
-<code>pooling_disabled</code> while the pool is closed; otherwise it calls
-<code>get_pool_template</code> and returns the txs of the <strong>first projected
-block</strong>, parents first, with <code>pool_.height</code> (the height the block would
-have). The one-block projection is kept as <code>projection_</code> (<code>projected_</code>
-set when the build succeeds) and <code>arrived_</code> is cleared, so the next
-estimate extends this projection and reads fresh arrivals. The caller is
+<p><code>build_template(detailed, handler)</code> (<code>chaser_transaction_query.cpp:134-141</code>)
+posts <code>do_build_template</code> (<code>:269-305</code>), which returns <code>service_stopped</code>
+when closed and <code>pooling_disabled</code> while the pool is closed; otherwise
+it calls <code>get_pool_template</code> with a local projection and returns the
+<strong>first projected block</strong> — its tx links, witness leaves and fees, and
+when <code>detailed</code> each tx's wtxid, fee, sigops and parents in the template
+(<code>get_template_txs</code>) — with the pool context and the top's hash. The
+template does not touch the estimate cache. The caller is
 <code>chaser_template</code> (doc 12 §3), through <code>chaser::request_template</code> and
 <code>full_node::build_template</code>.</p>
 <h3 id="62-fee-estimation">6.2 Fee estimation<a class="anchor" href="#62-fee-estimation" aria-label="Link to this section">#</a></h3>
-<p><code>estimate(target, mode, handler)</code> (<code>:294-301</code>) posts <code>do_estimate</code>
-(<code>:502-581</code>). The result is the lowest fee rate, in satoshis per virtual
-kilobyte, at which a tx submitted now is projected to confirm within
-the count of blocks <code>blocks_of(target, mode)</code>: <code>target + 1</code>, and at least
-2 for <code>economical</code> and <code>conservative</code>:</p>
+<p><code>estimate(target, mode, handler)</code> (<code>chaser_transaction_query.cpp:143-150</code>)
+posts <code>do_estimate</code> (<code>:308-363</code>). The result is the lowest fee rate, in
+satoshis per virtual kilobyte, at which a tx submitted now is projected
+to confirm within the count of blocks <code>blocks_of(target, mode)</code>:
+<code>target + 1</code>, and at least 2 for <code>economical</code> and <code>conservative</code>:</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -797,7 +1042,7 @@ the count of blocks <code>blocks_of(target, mode)</code>: <code>target + 1</code
 </tr>
 <tr>
 <td>3</td>
-<td>pool closed (<code>!pooling_</code>, the confirmed chain is not current)</td>
+<td>pool closed (<code>!pooling_</code>)</td>
 <td><code>estimate_premature</code></td>
 </tr>
 <tr>
@@ -808,7 +1053,7 @@ the count of blocks <code>blocks_of(target, mode)</code>: <code>target + 1</code
 <tr>
 <td>5</td>
 <td>project the pool to the count of blocks (<code>project</code>, §6.3)</td>
-<td>store code faulted</td>
+<td><code>database::error::integrity</code> faulted</td>
 </tr>
 <tr>
 <td>6</td>
@@ -827,28 +1072,113 @@ weight pooled at or above it plus the weight carried from the blocks
 before it, and the weight expected to arrive in each interval, leaves
 the mode's room below the rate (<code>pool::algorithm::reaches</code>). The modes,
 their arrivals, room and least targets are set out in
-<a href="fees/index.html">Fee estimation</a> §3 (<code>arriving</code>, <code>room_of</code>, <code>blocks_of</code>). The
-forwarding chain is <code>protocol::estimate</code> → <code>session::estimate</code> →
-<code>full_node::estimate</code> → <code>chaser_transaction</code>.</p>
+<a href="fees/index.html">Fee estimation</a> §3 (<code>arriving</code>, <code>room_of</code>, <code>blocks_of</code>,
+<code>:41-127</code>). The forwarding chain is <code>protocol::estimate</code> →
+<code>session::estimate</code> → <code>full_node::estimate</code> → <code>chaser_transaction</code>.</p>
+<p><code>get_projection(count)</code> (<code>:397-432</code>) answers the chunks taken by each of
+up to <code>maximum_estimate_horizon</code> projected blocks through the same
+<code>project</code>, with the same <code>estimate_disabled</code> and <code>estimate_premature</code>
+results.</p>
 <h3 id="63-projection-cache-and-arrivals">6.3 Projection cache and arrivals<a class="anchor" href="#63-projection-cache-and-arrivals" aria-label="Link to this section">#</a></h3>
 <p><code>estimate_</code> holds the projection and the arrivals ring across calls on
-the strand. Estimates within <code>pool.estimate_cache_seconds</code> of the first
-share its projection (<code>get_pool_continuation</code> extends it by the blocks a
-longer target needs); otherwise the projection is read again
-(<code>get_pool_projection</code>). <code>do_bump</code> and compaction end the sharing.</p>
-<p>The ring holds the arrivals of up to 144 block intervals, newest first.
-It is seeded from the last 144 confirmed blocks (<code>get_block_arrivals</code>)
-once the pool is open and the store is coalesced at the pool's top, and
-each later organized block adds the pool arrivals of the interval it
-closed (<code>arrive</code>, <code>get_pool_arrivals</code>), one interval per height. Closing
-the pool clears the seeding (<a href="fees/index.html">Fee estimation</a> §2).</p>
+the strand (<code>project</code>, <code>chaser_transaction_query.cpp:435-461</code>). Calls
+within <code>pool.estimate_cache_seconds</code> of the first share its projection
+(<code>get_pool_continuation</code> extends it by the blocks a longer target
+needs); otherwise the projection is read again (<code>get_pool_projection</code>).
+<code>do_bump</code> and compaction end the sharing.</p>
+<p>The ring holds the arrivals of up to 144 block intervals
+(<code>conservative_estimate_window</code>), newest first. It is seeded from the
+txs of the last 144 confirmed blocks (<code>get_block_arrivals</code>) once the pool
+is open and the store is coalesced at the confirmed top, and each later
+organized block adds the pool arrivals of the interval it closed
+(<code>arrive</code>, <code>get_pool_arrivals</code>, <code>chaser_transaction_context.cpp:240-255</code>),
+one interval per height. Closing the pool clears the seeding
+(<a href="fees/index.html">Fee estimation</a> §2).</p>
 <blockquote>
 <p><strong>Invariant (Pool-Estimate-1).</strong> An estimate is a pure function of
 the pool rows, the pool context, the arrivals ring, the target and the
 mode. The cache only shortens the computation.</p>
 </blockquote>
+<h3 id="64-pool-queries">6.4 Pool queries<a class="anchor" href="#64-pool-queries" aria-label="Link to this section">#</a></h3>
+<p>The server's pool reads are posted to the strand and answered from the
+store (<code>chaser_transaction_query.cpp:152-266</code>, <code>:366-779</code>):
+<code>get_confirmable_txs</code>, <code>get_confirmable_fees</code>, <code>get_confirmable_entries</code>,
+<code>get_confirmable_times</code>, <code>get_pool_entries</code>, and the confirmable
+relatives (<code>get_confirmable_relatives</code>, <code>get_relative_entries</code>, of the
+first confirmable tx of the links, else <code>not_found</code>) return
+<code>pooling_disabled</code> while the pool is closed; <code>get_pool_states</code>,
+<code>get_unconfirmed_states</code>, <code>get_unconfirmed_totals</code> and
+<code>get_pool_components</code> answer whether or not it is open. A store read
+failure is a <code>database::error::integrity</code> fault.</p>
 <hr />
-<h2 id="7-error-inventory">7. Error inventory<a class="anchor" href="#7-error-inventory" aria-label="Link to this section">#</a></h2>
+<h2 id="7-relay">7. Relay<a class="anchor" href="#7-relay" aria-label="Link to this section">#</a></h2>
+<p>Each relaying peer holds one of <code>relay_slots</code> (64) slots, reserved
+lock-free by tier (<code>reserve_relay</code>, <code>chaser_transaction_relay.cpp:41-62</code>):
+a manual peer takes any free slot, an outbound peer any outside the
+manual reserve, an inbound peer any outside the manual and outbound
+reserves. <code>relay_.marks</code> holds a word per pool row, a bit per slot that
+holds the tx.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Strand handler</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>activate_relay(slot, key)</code></td>
+<td><code>do_activate_relay</code> (<code>:106-114</code>)</td>
+<td>slot relays, its events keyed to its channel</td>
+</tr>
+<tr>
+<td><code>release_relay(slot)</code></td>
+<td><code>do_release_relay</code> (<code>:116-128</code>)</td>
+<td>slot cleared from the marks, rate, key and sweep state; freed</td>
+</tr>
+<tr>
+<td><code>set_relay_rate(slot, rate)</code></td>
+<td><code>do_set_relay_rate</code> (<code>:131-138</code>)</td>
+<td>a fall owes the slot a sweep</td>
+</tr>
+<tr>
+<td><code>relay_pool(slot)</code></td>
+<td><code>do_relay_pool</code> (<code>:140-144</code>)</td>
+<td>owes the slot a sweep</td>
+</tr>
+<tr>
+<td><code>set_relayed(slot, links)</code></td>
+<td><code>do_set_relayed</code> (<code>:210-221</code>)</td>
+<td>marks the pooled txs as held by the slot</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>relay(links, origin, slots, key)</code> (<code>:225-281</code>) reads the pooled
+unconfirmed ancestry of the links (<code>get_pooled_ancestry</code>), marks it held
+by the origin slot, and for each slot sums the fee and chargeable weight
+of the rows it lacks; a slot <em>clears</em> when that weight is within the
+block weight limit and the fee covers it at the slot's rate. Each row
+then emits <code>chase::relay{ tx, word }</code> for the clearing slots that lack
+it, to every channel, or with a key only to its own, and is marked.
+Admission relays each cleared set to all relaying slots, with the
+submitting slot as origin.</p>
+<p>A sweep (<code>sweep_relay</code>, <code>:188-208</code>) relays the confirmable txs in pool
+order, each with the ancestry the slot lacks. Sweeps are owed
+(<code>owe_relay</code>, <code>:148-154</code>) and run one slot per strand turn
+(<code>do_sweep_relay</code>, <code>:164-185</code>), at most once per slot between blocks:
+<code>do_bump</code> clears the swept slots while the pool is open.</p>
+<blockquote>
+<p><strong>Invariant (Pool-Relay-1).</strong> A pooled tx is relayed to a slot only
+with the unconfirmed ancestry that slot lacks, only when their sum
+clears the slot's rate within a block, and at most once while the
+slot holds its mark.</p>
+</blockquote>
+<hr />
+<h2 id="8-error-inventory">8. Error inventory<a class="anchor" href="#8-error-inventory" aria-label="Link to this section">#</a></h2>
+<p>Sites are in <code>chaser_transaction.cpp</code> (<em>tx</em>), <code>chaser_transaction_context.cpp</code>
+(<em>context</em>), <code>chaser_transaction_submit.cpp</code> (<em>submit</em>) and
+<code>chaser_transaction_compact.cpp</code> (<em>compact</em>).</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -860,111 +1190,139 @@ mode. The cache only shortens the computation.</p>
 <tbody>
 <tr>
 <td><code>transaction1</code></td>
-<td><code>:134-138</code></td>
-<td>confirmed chain state of the top not obtainable</td>
+<td>context <code>:72-77</code></td>
+<td>chain state of the pool top not obtainable</td>
 </tr>
 <tr>
 <td><code>transaction2</code></td>
-<td><code>:235-239</code>, <code>:364-367</code>, <code>:613-614</code>, <code>:637-638</code></td>
-<td><code>set_pooled</code> failed</td>
+<td>context <code>:385-389</code>, <code>:480-484</code>; submit <code>:588-589</code>; compact <code>:229-230</code>, <code>:254-255</code></td>
+<td><code>set_pooled</code> or <code>set_pooled_contexts</code> failed</td>
 </tr>
 <tr>
 <td><code>transaction3</code></td>
-<td><code>:405-410</code></td>
+<td>compact <code>:104-109</code></td>
 <td><code>get_context</code> of the compact block's link failed</td>
 </tr>
 <tr>
 <td><code>transaction4</code></td>
-<td><code>:669-670</code></td>
+<td>compact <code>:288-289</code></td>
 <td><code>set_block_unconfirmable</code> of an invalid compact block failed</td>
 </tr>
 <tr>
 <td><code>transaction5</code></td>
-<td><code>:412-418</code></td>
+<td>compact <code>:111-117</code></td>
 <td>compact fill: terminal count ≠ tx count (protocol-side error, not a fault)</td>
 </tr>
 <tr>
 <td><code>transaction6</code></td>
-<td><code>:370-374</code>, <code>:616-618</code>, <code>:640-642</code></td>
+<td>submit <code>:601-602</code>; compact <code>:232-234</code>, <code>:257-259</code></td>
 <td><code>set_silent</code> failed</td>
 </tr>
 <tr>
 <td><code>transaction7</code></td>
-<td><code>:214-218</code>, <code>:228-232</code></td>
+<td>context <code>:456-460</code>, <code>:473-477</code></td>
 <td>reorganized block txs or context not readable</td>
 </tr>
 <tr>
 <td><code>transaction8</code></td>
-<td><code>:193-197</code></td>
+<td>context <code>:426-430</code></td>
 <td>scan start map failed</td>
 </tr>
 <tr>
 <td><code>transaction9</code></td>
-<td><code>:125-129</code>, <code>:254-258</code></td>
-<td>height of the confirmed top, or of the pruned block, not obtainable</td>
+<td>context <code>:66-70</code></td>
+<td>height of the pool top not obtainable</td>
 </tr>
 <tr>
-<td><code>pooling_disabled</code>, <code>insufficient_fee</code>, <code>empty_package</code>, <code>duplicate_transaction</code>, <code>database::error::pool_limit</code></td>
-<td><code>:315-319</code>, <code>:758-827</code></td>
-<td>package rejections returned to the submitter</td>
+<td><code>transaction10</code></td>
+<td>tx <code>:76-80</code>, <code>:89-93</code>, <code>:189-193</code>, <code>:236-240</code></td>
+<td>pool block transition, unvalidation or pool top write failed</td>
+</tr>
+<tr>
+<td><code>transaction11</code></td>
+<td>tx <code>:95-96</code>, <code>:245-246</code>; context <code>:89-93</code>, <code>:235-236</code>, <code>:366-367</code>, <code>:395-396</code>; submit <code>:596-597</code>; compact <code>:156-160</code></td>
+<td>pool context sweep failed</td>
+</tr>
+<tr>
+<td><code>pooling_disabled</code>, <code>insufficient_fee</code>, <code>empty_package</code>, <code>duplicate_transaction</code>, <code>missing_previous_output</code>, <code>database::error::pool_limit</code>, consensus codes</td>
+<td>submit <code>:110-298</code></td>
+<td>set rejections returned to the submitter</td>
+</tr>
+<tr>
+<td><code>duplicate_block</code>, <code>pooling_disabled</code>, consensus codes</td>
+<td>compact <code>:77-183</code></td>
+<td>compact fill results returned to the protocol</td>
 </tr>
 <tr>
 <td><code>estimate_disabled</code>, <code>estimate_premature</code>, <code>estimate_false</code></td>
-<td><code>:513-529</code>, <code>:574-578</code></td>
-<td>estimate results returned to the caller, not faults</td>
+<td><code>chaser_transaction_query.cpp:319-360</code>, <code>:408-418</code></td>
+<td>estimate and projection results returned to the caller, not faults</td>
 </tr>
 </tbody>
 </table></div>
-<p>All <code>transactionN</code> except <code>transaction5</code> are faults; store write codes
-from <code>set_code</code> are faulted and returned (<code>:356-360</code>, <code>:459-464</code>,
-<code>:631-632</code>), as are store codes from coverage other than <code>pool_limit</code>
-(<code>:811</code>) and from the estimate's projection and arrivals reads
-(<code>:545-547</code>, <code>:558-560</code>). A template store code is returned to
-<code>chaser_template</code>, which faults it (doc 12 §3.3).</p>
+<p>All <code>transactionN</code> except <code>transaction5</code> are faults. Store write codes
+from <code>set_code</code> are faulted and returned (submit <code>:577-578</code>, compact
+<code>:173-177</code>, <code>:248-249</code>), as are coverage codes other than <code>pool_limit</code>
+(submit <code>:475-476</code>) and compaction codes other than <code>not_coalesced</code>
+(context <code>:213-220</code>). Store read failures in candidates, relay, arrivals,
+revalidation, templates, projections and queries are faulted as
+<code>database::error::integrity</code>. A template fault is returned to
+<code>chaser_template</code> (doc 12 §3.3).</p>
 <hr />
-<h2 id="8-coupling-diagram">8. Coupling diagram<a class="anchor" href="#8-coupling-diagram" aria-label="Link to this section">#</a></h2>
+<h2 id="9-coupling-diagram">9. Coupling diagram<a class="anchor" href="#9-coupling-diagram" aria-label="Link to this section">#</a></h2>
 <div class="mermaid">
 flowchart LR
-    TIN["protocol_transaction_in_*"] -- "submit(txs)" --&gt; TX[chaser_transaction]
+    TIN["protocol_transaction_in_106"] -- "submit_announced(txs, slot)" --&gt; TX[chaser_transaction]
+    SRV["server RPC"] -- "submit(txs, test), estimate, pool queries" --&gt; TX
     HIN["protocol_header_in_70014"] -- "submit_compact(txs, links, link)" --&gt; TX
-    CNF[chaser_confirm] -- "chase::organized / reorganized" --&gt; TX
-    SNP[chaser_snapshot] -- "chase::pruned (link)" --&gt; TX
-    TPL[chaser_template] -- "build_template" --&gt; TX
-    EST["full_node::estimate&lt;br/&gt;(server RPC)"] -- "estimate(target, mode)" --&gt; TX
+    BIN["protocol_block_in_31800 / chaser_header"] -- "archive_block" --&gt; TX
+    PEER["protocol_peer"] -- "reserve/activate/release_relay,&lt;br/&gt;set_relay_rate, set_relayed" --&gt; TX
+    CNF[chaser_confirm] -- "chase::organized / reorganized / block" --&gt; TX
+    TPL[chaser_template] -- "build_template, pool_generation" --&gt; TX
 
-    TX -- "chase::transaction (link)" --&gt; TOUT["protocol_transaction_out_*"]
-    TX -- "chase::transaction (link)" --&gt; TPL
+    TX -- "chase::relay (tx, slots)" --&gt; TOUT["protocol_transaction_out_106"]
+    TX -- "chase::transaction (link)" --&gt; SVC["server protocols"]
+    TX -- "chase::block_settled (link)" --&gt; TPL
+    TX -- "chase::block_settled (link)" --&gt; SNP[chaser_snapshot]
     TX -- "chase::checked (h)" --&gt; CHK[chaser_download]
     TX -- "chase::checked (h)" --&gt; VAL[chaser_validate]
     TX -- "chase::unchecked (link)" --&gt; HDR[chaser_header]
 
-    TX -.-&gt;|"reads: is_tx, to_duplicates, is_witness_match, is_pooled,&lt;br/&gt;is_confirmed_tx, get_transaction, get_context, to_transactions,&lt;br/&gt;populate_with_metadata, get_scan_start, get_latch_tx,&lt;br/&gt;get_pool_coverage, get_pool_template, get_pool_projection, get_pool_arrivals"| STORE[(query)]
-    TX -.-&gt;|"writes: set_code (tx, block), set_pooled, set_silent,&lt;br/&gt;set_pooling, set_scan_starts, set_block_unconfirmable"| STORE
+    TX -.-&gt;|"reads: to_duplicates, is_witness_match, get_tx_state, is_pooled,&lt;br/&gt;is_confirmed_tx, get_transaction, get_context, to_transactions,&lt;br/&gt;populate_with_metadata, get_scan_start, get_latch_tx, pool.get_pool_candidate,&lt;br/&gt;pool.get_pool_coverage, pool.get_pool_template, pool.get_pool_projection,&lt;br/&gt;pool.get_pool_arrivals, pool.get_block_arrivals, pool.get_pooled_ancestry"| STORE[(query)]
+    TX -.-&gt;|"writes: set_code (tx, block), pool.set_pooled, set_silent, set_pooling,&lt;br/&gt;pool.set_pool_block, pool.set_pool_unvalidated, pool.set_pool_context,&lt;br/&gt;pool.set_pooled_contexts, set_pool_top, pool.compact,&lt;br/&gt;set_scan_starts, set_block_unconfirmable"| STORE
 </div>
 <hr />
-<h2 id="9-spec-view">9. Spec view<a class="anchor" href="#9-spec-view" aria-label="Link to this section">#</a></h2>
+<h2 id="10-spec-view">10. Spec view<a class="anchor" href="#10-spec-view" aria-label="Link to this section">#</a></h2>
 <pre><code>chaser_transaction : Process
-  state: pool_ctx : Context, pooling ∈ 𝔹, scanning ∈ 𝔹,
-         floor ∈ ℕ, projection (cache), arrivals (cache), projected ∈ 𝔹, arrived ∈ 𝔹
-  inputs:  chase::{organized, reorganized, pruned, stop}
-           submit(txs, test), submit_compact(txs, links, link),
-           build_template(), estimate(target, mode) RPCs
-  outputs: chase::{transaction, checked, unchecked}; handler codes, templates, rates
-  effects: tx archival, pooled/silent rows, block association, scan starts
+  state: pool_ctx : Context, top : Link, pooling ∈ 𝔹, scanning ∈ 𝔹, due ∈ 𝔹,
+         validating : Set(Hash), waiting : Seq(Set), projection (cache),
+         arrivals (cache), marks : Row → Slots, rates : Slot → Rate
+  inputs:  chase::{organized, block, reorganized, stop}
+           submit(txs, test), submit_announced(txs, slot),
+           submit_compact(txs, links, link), archive_block(block, link),
+           build_template(), estimate(target, mode), get_projection(count),
+           pool queries, relay slot calls
+  outputs: chase::{transaction, relay, checked, unchecked, block_settled};
+           handler codes, templates, rates, projections
+  effects: tx archival, pool rows and transitions, silent rows,
+           block association, scan starts, compaction
 </code></pre>
-<p>Safety: Pool-Validate-1 (every pooled tx is valid under the next-block
-context); Pool-Coverage-1 (a conflict enters only by raising the pool's
-best fee); Pool-Compact-1 (association after archival, in order);
-Pool-Reorg-1; Pool-Estimate-1. Liveness: pooling resumes on the first
-organized block after the chain becomes current; scan maps complete or
-fault.</p>
+<p>Safety: Pool-Validate-1 (every counted row is valid under a context
+sufficient for the next block); Pool-Suffice-1; Pool-Coverage-1 (a
+conflict enters only by paying for the component); Pool-Compact-1
+(association after archival, in order); Pool-Compact-3; Pool-Reorg-1;
+Pool-Estimate-1; Pool-Relay-1. Liveness: pooling resumes on the first
+bump after the chain becomes current; waiting sets re-enter on every
+completion; scan maps and revalidations complete or fault.</p>
 <hr />
-<h2 id="10-notes-for-the-formal-model">10. Notes for the formal model<a class="anchor" href="#10-notes-for-the-formal-model" aria-label="Link to this section">#</a></h2>
+<h2 id="11-notes-for-the-formal-model">11. Notes for the formal model<a class="anchor" href="#11-notes-for-the-formal-model" aria-label="Link to this section">#</a></h2>
 <ul>
-<li>Strand-confined except for the scan map, which only writes scan
-  starts and reports back by post.</li>
-<li>The pool is a store projection ("pooled under context C"); model it
-  as a set of (tx, context, arrival) rows with the latch as a one-way
+<li>Strand-confined except set validation, revalidation and the scan map,
+  which read under a captured context and report back by post, and
+  <code>archive_block</code>, which writes off the strand only while the pool is
+  closed.</li>
+<li>The pool is a store index ("pooled under context C"); model it as a
+  set of (tx, context, arrival, cell) rows with the latch as a one-way
   flag. Conflicting rows coexist; the projection and coverage choose
   among their outcomes.</li>
 <li>The compact fill is the only place where a block is archived by a
@@ -981,10 +1339,10 @@ fault.</p>
 <li><a href="confirmation-chaser.html"><code>05-chaser-confirm</code></a> §8 (organized/reorganized
   ordering)</li>
 <li><a href="header-protocols.html"><code>07-header-protocols</code></a> §4 (compact fill)</li>
-<li><a href="transaction-protocols.html"><code>10-tx-protocols</code></a> (submitters and announcers)</li>
+<li><a href="transaction-protocols.html"><code>10-tx-protocols</code></a> (submitters and relay)</li>
 <li><a href="periphery-chasers.html"><code>12-periphery-chasers</code></a> §1 (<code>chaser_snapshot</code>
-  emits <code>pruned</code>), §3 (<code>chaser_template</code> consumes <code>transaction</code> and
-  requests templates)</li>
+  consumes <code>block_settled</code>), §3 (<code>chaser_template</code> consumes
+  <code>block_settled</code> and requests templates)</li>
 </ul>
   </article>
 

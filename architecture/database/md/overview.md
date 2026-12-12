@@ -13,8 +13,8 @@ flowchart TB
     server["libbitcoin-server\nclient interfaces"]
     node["libbitcoin-node\nchasers, protocols"]
     subgraph database["libbitcoin-database"]
-        query["query\nnavigate, archive, consensus,\nheight, pool, batch, address, filters"]
-        store["store\ntables, envelope, transactor,\ncreate, open, snapshot, restore, prune, close"]
+        query["query\nnavigate, archive, consensus,\nheight, pool, rig, batch, address, filters"]
+        store["store\ntables, envelope, transactor,\ncreate, open, migrate, snapshot,\nrestore, trim, compact, close"]
         tables["tables\nheader, tx, ins, outs, txs, strong, ..."]
         prims["primitives\nhashmap, arraymap, nomap, headmap\nhashhead, arrayhead, nohead, body"]
         memory["memory\nmap, allocator, accessor"]
@@ -72,8 +72,8 @@ the store is append-only and blocks and transactions arrive out of order:
 - **Header → transactions.** Headers are archived first (headers-first
   sync), and a block's transactions arrive later. The association is a
   single `txs` row written once the header and all its transactions are
-  archived. In 2021 this was a search; it is now an array map indexed
-  directly by the header link, so it is navigation
+  archived. The 2021 design made this a search; it is an array map
+  indexed directly by the header link, so it is navigation
   (`tables/archives/txs.hpp:36-46`).
 - **Output → spending input.** An output can be archived before or after
   any input that spends it. The `ins` hash map is keyed by the spent point
@@ -99,9 +99,9 @@ unreachable ([`04 §6`](storage)).
 
 | Category  | Tables | Character |
 | --------- | ------ | --------- |
-| archive   | header, input, output, ins, outs, tx, txs | The blockchain itself. Append-only, never pruned. |
+| archive   | header, input, output, ins, outs, tx, txs | The blockchain itself. Append-only; a tx archived as pruned stores empty input scripts and witnesses. |
 | index     | candidate, confirmed, strong, state, duplicate, wtxid, scan, scan_prefix | Mutable state over the archive: chains, confirmation, validation. |
-| cache     | prevout, pool, spends, ecdsa, schnorr, silent, prevalid, presilent, envelope | Derived or transient data; prunable, truncated per batch, or rewritten in place. |
+| cache     | prevout, pool, spends, pool_index, spends_index, ecdsa, schnorr, silent, prevalid, presilent, rig, worker, share, envelope | Derived or transient data; trimmed, compacted, truncated per batch, or rewritten in place. |
 | optional  | filter_bk, filter_tx; address search in outs | Enabled by configuration at creation. |
 
 Details per table are in [`03-tables`](tables).
@@ -111,11 +111,13 @@ Details per table are in [`03-tables`](tables).
 ## 4. Files
 
 Each table has a head file and, unless it is a headmap, one body file per
-record (`store.hpp:346-359`, `tables/names.hpp`).
+record (`store.hpp:304-431`, `tables/names.hpp`). A multi-column headmap
+has one head file per column.
 
 ```
 <path>/
-├── flush.lock                  present while open; left behind by a faulted close
+├── fault.lock                  left by a faulted close, or a failed migrate or reconfigure
+├── flush.lock                  present while open; left behind by an unclean close
 ├── process.lock                exclusive OS file lock
 ├── heads/                      the live heads
 │   ├── archive_header.head

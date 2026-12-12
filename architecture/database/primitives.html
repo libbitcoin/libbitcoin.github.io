@@ -381,7 +381,7 @@
 fixed or slowly growing part that indexes the body; the body holds the
 elements and is append-only. A <strong>map</strong> template pairs one head type with
 one body type and exposes the query interface.</p>
-<p>Citations are to libbitcoin-database master at <code>d29fa3df</code>, relative to
+<p>Citations are to libbitcoin-database master at <code>baf5b89b</code>, relative to
 <code>include/bitcoin/database/</code>.</p>
 </blockquote>
 <div class="scroller"><table>
@@ -400,7 +400,7 @@ one body type and exposes the query interface.</p>
 <td><code>hashhead</code></td>
 <td>record or slab</td>
 <td>search by key</td>
-<td>header, tx, duplicate, wtxid</td>
+<td>header, tx, duplicate, wtxid, rig, worker</td>
 </tr>
 <tr>
 <td><code>hashmaps</code></td>
@@ -428,7 +428,7 @@ one body type and exposes the query interface.</p>
 <td><code>nohead</code></td>
 <td>record or slab</td>
 <td>link only</td>
-<td>input, output, spends, scan_prefix, batch banks</td>
+<td>input, output, spends, share, scan_prefix, batch banks</td>
 </tr>
 <tr>
 <td><code>nomaps</code></td>
@@ -444,6 +444,13 @@ one body type and exposes the query interface.</p>
 <td>index into the head</td>
 <td>candidate, confirmed, strong, state, envelope</td>
 </tr>
+<tr>
+<td><code>headmaps</code></td>
+<td>(is the head)</td>
+<td>none</td>
+<td>index into the head, by column</td>
+<td>pool_index, spends_index</td>
+</tr>
 </tbody>
 </table></div>
 <p><a class="figure" href="figures/heads.png"><img alt="Head types" src="figures/heads.png" /></a></p>
@@ -451,7 +458,7 @@ one body type and exposes the query interface.</p>
 <h2 id="1-links-and-keys">1. Links and keys<a class="anchor" href="#1-links-and-keys" aria-label="Link to this section">#</a></h2>
 <h3 id="11-linkagesize-bits">1.1 <code>linkage&lt;Size, Bits&gt;</code><a class="anchor" href="#11-linkagesize-bits" aria-label="Link to this section">#</a></h3>
 <p>A link is an unsigned integer of <code>Size</code> bytes, of which the low <code>Bits</code> are
-significant (<code>primitives/linkage.hpp:32-66</code>). The all-ones value of <code>Bits</code>
+significant (<code>primitives/linkage.hpp:29-73</code>). The all-ones value of <code>Bits</code>
 is <code>terminal</code>, which is both the null link and the mask used to read a link
 out of wider bytes. Serialization is non-endian.</p>
 <p>A link is a <strong>record ordinal</strong> in a record body (position = link × row
@@ -460,7 +467,7 @@ domain by bytes, slab links are wider: input, output, txs, prevout and
 filter_tx all use 5-byte links, while most record tables use 3 or 4 bytes.</p>
 <p>Several links are deliberately narrower than their bytes so that a flag can
 be merged into the spare bit wherever the link is stored
-(<code>tables/schema.hpp:105</code>, <code>:135</code>, <code>:181</code>):</p>
+(<code>tables/schema.hpp:135</code>, <code>:165</code>, <code>:212</code>):</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -496,7 +503,7 @@ is an empty bucket.</p>
 <p>A key is a fixed-width byte array (a hash), a <code>chain::point</code>
 (hash and index), or a <code>keys::search&lt;Width&gt;</code> that stores only <code>Width</code>
 bytes and verifies a match against the element itself
-(<code>primitives/keys.hpp:30-53</code>). A zero-width search key stores no key bytes
+(<code>primitives/keys.hpp:28-57</code>). A zero-width search key stores no key bytes
 at all: the outs (address) and wtxid tables find candidates by bucket and
 confirm them against the output script or the pool's witness hash.</p>
 <p>Bucket selection takes the low eight bytes of the key modulo the bucket
@@ -516,7 +523,7 @@ terminal).</p>
 <p>A cell holds the link of the bucket's newest element in its low
 <code>Link::bits</code>. When <code>CellSize</code> is wider than the link, the remaining high
 bits are a <strong>bucket filter</strong>: a small bloom filter over the keys pushed into
-the bucket (<code>hashhead.hpp:43-48</code>).</p>
+the bucket (<code>hashhead.hpp:42-47</code>).</p>
 <p><a class="figure" href="figures/hash-cell.png"><img alt="Hash head cell" src="figures/hash-cell.png" /></a></p>
 <ul>
 <li><strong>Push</strong> computes the new cell (new link, filter OR the key's k bits) and
@@ -540,7 +547,7 @@ absence, and a set bit only a possibility.</p>
 </blockquote>
 <h3 id="22-arrayheadlink-align">2.2 <code>arrayhead&lt;Link, Align&gt;</code><a class="anchor" href="#22-arrayheadlink-align" aria-label="Link to this section">#</a></h3>
 <p>The same <code>[body count][bucket ...]</code> layout, but the bucket index is the key
-itself, a dense integer such as a header link (<code>primitives/arrayhead.hpp:29-111</code>).
+itself, a dense integer such as a header link (<code>primitives/arrayhead.hpp:30-113</code>).
 There is no hash and no conflict list. The head expands as keys grow,
 through the storage's growth path. Each bucket is read and written
 atomically: as an atomic word when the bucket is integral-sized, otherwise
@@ -549,22 +556,26 @@ under a head mutex held only for the copy (<code>impl/primitives/arrayhead.ipp:1
 <code>align = false</code>.</p>
 <h3 id="23-noheadlink">2.3 <code>nohead&lt;Link&gt;</code><a class="anchor" href="#23-noheadlink" aria-label="Link to this section">#</a></h3>
 <p>A single cell holding the body count, and nothing else
-(<code>primitives/nohead.hpp:29-82</code>). The body is reachable only by links that
+(<code>primitives/nohead.hpp:29-100</code>). The body is reachable only by links that
 other tables hold.</p>
 <h3 id="24-headmaplink-cell-value">2.4 <code>headmap&lt;Link, Cell, Value&gt;</code><a class="anchor" href="#24-headmaplink-cell-value" aria-label="Link to this section">#</a></h3>
 <p>A head-only table: the head file is an array of cells with no count cell and
-no body (<code>primitives/headmap.hpp:30-195</code>). The logical file size is the
+no body (<code>primitives/headmap.hpp:31-205</code>). The logical file size is the
 count, so publishing the size publishes the newest cell. A value is either a
 link (masked to terminal) or an opaque integer no wider than the cell. A
 cell size of <code>max_size_t</code> makes the head a byte-addressed slab (used only by
 the envelope).</p>
 <p><a class="figure" href="figures/headmap.png"><img alt="Head map" src="figures/headmap.png" /></a></p>
 <p>Because a headmap has no body, its whole content is in the head, and it is
-restored with the heads at snapshot (<code>impl/primitives/headmap.ipp:51-62</code>).</p>
+restored with the heads at snapshot (<code>impl/primitives/headmap.ipp:63-75</code>).</p>
+<p><code>headmaps&lt;Link, Cells...&gt;</code> is the multi-column form: value columns of one
+count, allocated together and updated in place
+(<code>primitives/headmaps.hpp:32-147</code>). The pool index tables are headmaps
+and are not in the snapshot.</p>
 <hr />
 <h2 id="3-bodies">3. Bodies<a class="anchor" href="#3-bodies" aria-label="Link to this section">#</a></h2>
 <p><code>bodys&lt;Link, Key, Sizes...&gt;</code> wraps a storage and converts between links and
-positions (<code>primitives/body.hpp:29-120</code>). Each row is a set of records, one
+positions (<code>primitives/body.hpp:29-127</code>). Each row is a set of records, one
 per size and one file per record, all addressed by the same link. A body of
 one record, <code>body&lt;Link, Key, Size&gt;</code>, is the special case <code>bodys</code> of one
 size, and is what most tables use.</p>
@@ -581,16 +592,20 @@ size, and is what most tables use.</p>
 is written; the element becomes reachable only when something publishes its
 link (a head push, or a foreign key written in another table).</p>
 <blockquote>
-<p><strong>Invariant (Body-1).</strong> Bodies are append-only. The only exceptions are
-wholesale: batch banks are truncated to zero per batch, and prune
-reclaims the prevout, pool, spends, wtxid and batch bodies
-(<code>impl/store/store_prune.ipp</code>).</p>
+<p><strong>Invariant (Body-1).</strong> Bodies are append-only. The exceptions are
+the rejected, connected and active cells of a rig row, updated in place
+(<code>impl/query/rig_pool/rig_pool_writer.ipp</code>), and wholesale operations:
+batch banks are truncated to zero per batch, trim truncates the prevout
+body and shrinks the prevout and batch bodies
+(<code>impl/store/store_trim.ipp</code>), and compaction moves the kept pool,
+spends, rig, worker and share rows down and truncates those bodies,
+and rebuilds wtxid (<code>impl/store/store_compact.ipp</code>).</p>
 </blockquote>
 <hr />
 <h2 id="4-maps">4. Maps<a class="anchor" href="#4-maps" aria-label="Link to this section">#</a></h2>
 <h3 id="41-hashmap">4.1 <code>hashmap</code><a class="anchor" href="#41-hashmap" aria-label="Link to this section">#</a></h3>
 <p>A hash head over a body whose elements are <code>[next][key][value]</code>
-(<code>primitives/hashmap.hpp:38-275</code>). Elements in a bucket form a stack
+(<code>primitives/hashmap.hpp:34-291</code>). Elements in a bucket form a stack
 through <code>next</code>, newest first.</p>
 <p><a class="figure" href="figures/hashmap.png"><img alt="Hash map" src="figures/hashmap.png" /></a></p>
 <ul>
@@ -599,7 +614,7 @@ through <code>next</code>, newest first.</p>
   commit the element is unreachable by search, so a reader can never see a
   partly written element (<code>set</code>, <code>commit</code>, <code>put</code> = all three).</li>
 <li><strong>Search.</strong> <code>first</code> / <code>find</code> screen the cell, then walk the stack
-  comparing stored keys (<code>impl/primitives/hashmap.ipp:519-538</code>).</li>
+  comparing stored keys (<code>impl/primitives/hashmap.ipp:569-594</code>).</li>
 <li><strong>Duplicates.</strong> Keys are not unique. <code>it(key)</code> returns an <code>iterator</code> that
   walks the whole conflict stack, skipping keys that do not match
   (<code>primitives/iterator.hpp</code>). This is the multimap of the 2021 design.</li>
@@ -614,16 +629,16 @@ in no maps and array maps.</p>
 <blockquote>
 <p><strong>Invariant (Map-Hash-1).</strong> An element is searchable if and only if its
 commit completed, and once searchable it remains so (heads are never
-popped, only cleared wholesale by prune or restore).</p>
+popped, only cleared wholesale by trim, compaction or restore).</p>
 <p><strong>Caution.</strong> An iterator holds the body's shared remap lock until it is
 released. Writing to the same table while holding one will deadlock
 against the remap that the write's growth requires
-(<code>primitives/iterator.hpp:29-41</code>, <code>impl/query/query.ipp:50-58</code>). Reads
+(<code>primitives/iterator.hpp:30-47</code>, <code>impl/query/query.ipp:49-56</code>). Reads
 through the iterator use its own accessor (<code>get(iterator, ...)</code>).</p>
 </blockquote>
 <h3 id="42-arraymap">4.2 <code>arraymap</code><a class="anchor" href="#42-arraymap" aria-label="Link to this section">#</a></h3>
 <p>An array head over a body: <code>at(key)</code> reads the bucket and <code>get</code> reads the
-element (<code>primitives/arraymap.hpp:36-125</code>). <code>put(key, element)</code> appends the
+element (<code>primitives/arraymap.hpp:32-135</code>). <code>put(key, element)</code> appends the
 element and stores its link into the bucket, expanding the head as needed.
 Buckets are mutable, so a key can be repointed while the old element stays
 in the body unreachable.</p>
@@ -634,17 +649,18 @@ filter_tx (block to its BIP157 header and BIP158 filter). These replace the
 search that the 2021 design needed for Header→Txs: the header link is
 already known, so the association is a direct index.</p>
 <h3 id="43-nomap">4.3 <code>nomap</code><a class="anchor" href="#43-nomap" aria-label="Link to this section">#</a></h3>
-<p>A no head over a body, addressed only by link (<code>primitives/nomap.hpp:29-148</code>).
+<p>A no head over a body, addressed only by link (<code>primitives/nomap.hpp:31-166</code>).
 Inputs and outputs are slab no maps: a transaction's inputs and outputs are
 found through foreign keys held by ins and outs, never by search.</p>
 <p><a class="figure" href="figures/nomap.png"><img alt="No map" src="figures/nomap.png" /></a></p>
-<h3 id="44-multi-record-forms-hashmaps-arraymaps-nomaps">4.4 Multi-record forms: <code>hashmaps</code>, <code>arraymaps</code>, <code>nomaps</code><a class="anchor" href="#44-multi-record-forms-hashmaps-arraymaps-nomaps" aria-label="Link to this section">#</a></h3>
+<h3 id="44-multi-record-forms-hashmaps-arraymaps-nomaps-headmaps">4.4 Multi-record forms: <code>hashmaps</code>, <code>arraymaps</code>, <code>nomaps</code>, <code>headmaps</code><a class="anchor" href="#44-multi-record-forms-hashmaps-arraymaps-nomaps-headmaps" aria-label="Link to this section">#</a></h3>
 <p>The three maps are general over record(s); <code>hashmap</code>, <code>arraymap</code> and
 <code>nomap</code> are the case of record(1)
-(<code>primitives/hashmaps.hpp:28-317</code>, <code>arraymaps.hpp</code>, <code>nomaps.hpp</code>). In a
+(<code>primitives/hashmaps.hpp:34-335</code>, <code>arraymaps.hpp</code>, <code>nomaps.hpp</code>). In a
 hashmaps, record zero is keyed and searched; the other records are read by
 the same row link. A query that needs one record reads only that record's
-file, which keeps hot data dense in memory.</p>
+file, which keeps hot data dense in memory. <code>headmaps</code> is the same form
+for a head-only table (§2.4).</p>
 <p><a class="figure" href="figures/records.png"><img alt="Records" src="figures/records.png" /></a></p>
 <div class="scroller"><table>
 <thead>
@@ -668,7 +684,7 @@ file, which keeps hot data dense in memory.</p>
 <tr>
 <td>pool</td>
 <td>hashmaps</td>
-<td>context, keyed (38), id0..id3 (8 each)</td>
+<td>time, keyed (12), id0..id3 (8 each), totals (16), edges (8), flags, heights, medians (4 each)</td>
 </tr>
 <tr>
 <td>scan</td>
@@ -689,6 +705,16 @@ file, which keeps hot data dense in memory.</p>
 <td>silent</td>
 <td>nomaps</td>
 <td>identity (4), sum (33), hash (32), outputs (7)</td>
+</tr>
+<tr>
+<td>pool_index</td>
+<td>headmaps</td>
+<td>cells (4), children (4)</td>
+</tr>
+<tr>
+<td>spends_index</td>
+<td>headmaps</td>
+<td>rows (4), siblings (4), rivals (4)</td>
 </tr>
 </tbody>
 </table></div>

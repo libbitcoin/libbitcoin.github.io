@@ -376,7 +376,9 @@
 <blockquote>
 <p>Companion to <a href="tables.html"><code>03-tables</code></a> and <a href="storage.html"><code>04-storage</code></a>.</p>
 <p><code>query&lt;store&gt;</code> (<code>query.hpp</code>, <code>impl/query/</code>) is the whole interface the
-node uses. Apart from the two chain reorganization mutexes, its state
+node uses. Its <code>pool</code> and <code>rig</code> members (<code>query/tx_pool.hpp</code>,
+<code>query/rig_pool.hpp</code>) query the pool and rig tables. Apart from the two
+chain reorganization mutexes and the two compaction mutexes, its state
 is the store.</p>
 </blockquote>
 <hr />
@@ -393,7 +395,12 @@ is the store.</p>
 <tr>
 <td>store</td>
 <td><code>query.ipp</code></td>
-<td>Transactor, fault and disk-full state, snapshot, reload, prune, pooling latch</td>
+<td>Transactor, fault and disk-full state, coalescence, snapshot, reload, trim</td>
+</tr>
+<tr>
+<td>envelope</td>
+<td><code>envelope_state.ipp</code></td>
+<td>Pooling latch, scan frontier, pool top, fork activations</td>
 </tr>
 <tr>
 <td>extent, sizes</td>
@@ -437,8 +444,13 @@ is the store.</p>
 </tr>
 <tr>
 <td>pool</td>
-<td><code>pool.ipp</code></td>
-<td>Pooled tx records, confirmability, ancestors and descendants</td>
+<td><code>tx_pool/*.ipp</code> (<code>pool</code>)</td>
+<td>Pooled tx rows and their index, confirmability, ancestors and descendants, coverage, fee estimation, block templates, compaction</td>
+</tr>
+<tr>
+<td>rig</td>
+<td><code>rig_pool/*.ipp</code> (<code>rig</code>)</td>
+<td>Mining rigs, workers and shares, rig compaction</td>
 </tr>
 <tr>
 <td>batch</td>
@@ -469,9 +481,9 @@ the node maps each failure to a fault of its own
 <h2 id="2-archival">2. Archival<a class="anchor" href="#2-archival" aria-label="Link to this section">#</a></h2>
 <h3 id="21-transaction">2.1 Transaction<a class="anchor" href="#21-transaction" aria-label="Link to this section">#</a></h3>
 <p><code>set_code(tx_link, tx, bypass, prune)</code> is the only query that writes
-several tables for one object (<code>impl/query/archive/chain_writer.ipp:128-271</code>).
-The tx row is allocated first, so its link is known to every component,
-but it is published last.</p>
+several tables for one object (<code>impl/query/archive/chain_writer.ipp:136-288</code>).
+The caller allocates the tx row under the transactor, so its link is
+known to every component, but it is published last.</p>
 <div class="mermaid">
 sequenceDiagram
     participant Q as query
@@ -479,8 +491,8 @@ sequenceDiagram
     participant IN as input, output
     participant INS as ins
     participant OUTS as outs
-    Q-&gt;&gt;TX: allocate row (unpublished)
     Note over Q: lock transactor (shared)
+    Q-&gt;&gt;TX: allocate row (unpublished)
     Q-&gt;&gt;IN: put inputs and outputs (output carries tx link)
     Q-&gt;&gt;INS: allocate rows, write sequence records
     Q-&gt;&gt;OUTS: allocate rows, write puts records
@@ -495,33 +507,33 @@ sequenceDiagram
 its inputs, outputs, <code>ins</code>, <code>outs</code> and its own row are written and its
 points are searchable. Finding a tx therefore implies its spends are
 navigable, and finding a spender implies its tx row is complete
-(<code>chain_writer.ipp:188-201</code>, <code>:214-219</code>).</p>
+(<code>chain_writer.ipp:206-220</code>, <code>:284-287</code>).</p>
 </blockquote>
 <p>The point push precedes the tx commit because a spender found by point
 search navigates to its tx through <code>ins.sequence.tx_fk</code>; that row must be
 complete by then, though it need not yet be searchable.</p>
-<p>When the pool is enabled, a tx already archived and pooled with a matching
-witness is reused rather than archived again (<code>chain_writer.ipp:94-125</code>).</p>
+<p>When pooling is latched, a tx already archived with a matching witness is
+reused rather than archived again (<code>chain_writer.ipp:89-134</code>).</p>
 <h3 id="22-header">2.2 Header<a class="anchor" href="#22-header" aria-label="Link to this section">#</a></h3>
 <p><code>set_code(header_link, header, ctx, ...)</code> puts the header row (allocate,
 write and push in one call), then merges its initial flags into <code>state</code>:
 <code>milestoned</code>, <code>checkpointed</code>, and <code>scanned</code> or <code>filtered</code> when those
-features are off (<code>chain_writer.ipp:301-354</code>).</p>
+features are off (<code>chain_writer.ipp:318-371</code>).</p>
 <h3 id="23-block-association">2.3 Block association<a class="anchor" href="#23-block-association" aria-label="Link to this section">#</a></h3>
 <p>A block is associated once its header and every tx are archived
-(<code>chain_writer.ipp:424-547</code>):</p>
+(<code>chain_writer.ipp:441-580</code>). Under one transactor:</p>
 <ol>
-<li>Each tx not already archived is written as in §2.1, each under its own
-   transactor.</li>
-<li>Under one transactor, <code>set_txs</code>: if the block is already known strong,
-   write <code>strong</code> for each tx; put the <code>txs</code> row at the header link; merge
-   <code>associated</code> into <code>state</code>.</li>
+<li>Each tx not already archived (or pooled with a matching witness) is
+   written as in §2.1.</li>
+<li><code>set_txs</code>: if the block is already known strong, write <code>strong</code> for
+   each tx; put the <code>txs</code> row at the header link; merge <code>associated</code> into
+   <code>state</code>.</li>
 </ol>
 <blockquote>
 <p><strong>Invariant (Archive-2).</strong> <code>associated</code> implies a complete <code>txs</code> row,
 and a <code>txs</code> row implies every tx it lists is archived and searchable.
 The <code>txs</code> element is written before its array cell is set
-(<code>impl/primitives/arraymap.ipp:189-213</code>).</p>
+(<code>impl/primitives/arraymap.ipp:205-240</code>).</p>
 </blockquote>
 <hr />
 <h2 id="3-block-state">3. Block state<a class="anchor" href="#3-block-state" aria-label="Link to this section">#</a></h2>
@@ -572,14 +584,14 @@ The <code>txs</code> element is written before its array cell is set
 unconfirmable; <code>is_confirmable</code> = confirmable and not unconfirmable;
 <code>is_bypass</code> = milestoned or checkpointed. <code>set_block_unknown</code> clears the
 three validation flags. All updates are atomic read-modify-writes of the
-cell (<code>impl/primitives/headmap.ipp:364-402</code>,
+cell (<code>impl/primitives/headmap.ipp:380-462</code>,
 <code>impl/query/consensus/consensus_states.ipp</code>).</p>
 <hr />
 <h2 id="4-chains-and-the-strong-index">4. Chains and the strong index<a class="anchor" href="#4-chains-and-the-strong-index" aria-label="Link to this section">#</a></h2>
 <p><code>candidate</code> and <code>confirmed</code> map height to header link. A push reserves
 space outside the transactor, then writes the cell into unpublished
 capacity and publishes it by advancing the size; a pop truncates
-(<code>impl/query/height.ipp</code>, <code>impl/primitives/headmap.ipp:281-322</code>).</p>
+(<code>impl/query/height.ipp</code>, <code>impl/primitives/headmap.ipp:297-338</code>).</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -609,20 +621,20 @@ capacity and publishes it by advancing the size; a pop truncates
 <p><code>strong</code> records, per tx, the block that makes it strong. A tx is strong
 when its cell holds a positive association. Confirmation of a spend is
 then <code>find_strong(parent)</code>: the parent's own cell, or the cell of any
-duplicate of its txid (<code>impl/query/consensus/consensus_strong.ipp:83-121</code>).</p>
+duplicate of its txid (<code>impl/query/consensus/consensus_strong.ipp:83-142</code>).</p>
 <blockquote>
 <p><strong>Invariant (Confirm-1).</strong> A tx is strong only if a block containing it
 is strong: a candidate being confirmed, or confirmed. <code>strong</code> is set
 for a block's txs before the block is pushed to confirmed and cleared
-before it is popped (<code>impl/query/height.ipp:80-133</code>).</p>
+before it is popped (<code>impl/query/height.ipp:79-134</code>).</p>
 <p><strong>Invariant (Confirm-2).</strong> Each chain has a single writer, serialized by
-its reorganization mutex (<code>height.ipp:54-133</code>), and readers see a
+its reorganization mutex (<code>height.ipp:53-134</code>), and readers see a
 height only after its cell is written.</p>
 </blockquote>
 <hr />
 <h2 id="5-block_confirmable">5. block_confirmable<a class="anchor" href="#5-block_confirmable" aria-label="Link to this section">#</a></h2>
 <p><code>block_confirmable(link)</code> checks every spend of a validated block against
-the strong index (<code>impl/query/consensus/consensus_block.ipp:33-104</code>):</p>
+the strong index (<code>impl/query/consensus/consensus_block.ipp:33-112</code>):</p>
 <div class="mermaid">
 flowchart TB
     ctx["block context"] --&gt; pts["point sets of each&lt;br/&gt;non-coinbase tx (parallel)"]
@@ -640,21 +652,84 @@ flowchart TB
 <code>consensus_prevouts.ipp:78-118</code>). It holds each spend's parent tx link,
 coinbase bit and sequence, so confirmation searches nothing per input, and
 it holds the txs that spend any of the block's points that appear in
-<code>duplicate</code> (<code>get_doubles</code>, <code>:191-229</code>). A block with no double-spent
+<code>duplicate</code> (<code>get_doubles</code>, <code>:205-238</code>). A block with no double-spent
 points has no conflicts, and that is decided by the <code>duplicate</code> filter.</p>
 <hr />
 <h2 id="6-pool">6. Pool<a class="anchor" href="#6-pool" aria-label="Link to this section">#</a></h2>
 <p>The pool is an index over archived transactions, not a separate store.
 <code>set_pooling()</code> is a one-way latch recorded in the envelope with the tx
 and scan counts at the moment of latching; it marks the store dirty
-(<code>impl/store/store.ipp:263-279</code>).</p>
-<p><code>set_pooled(link, tx, ctx, time)</code> writes, under one transactor, the
-<code>spends</code> rows for the tx's prevouts, the <code>wtxid</code> row and the four id
-records, and last the <code>pool</code> record, keyed by tx link, which publishes it
-(<code>impl/query/pool.ipp:460-536</code>). <code>is_pooled(link)</code> is a search of <code>pool</code>
-by tx link.</p>
-<p>Prune keeps only pool records that can still confirm, compacting them
-through a separate directory (<code>impl/store/store_prune.ipp:125-338</code>).</p>
+(<code>impl/store/store.ipp:317-341</code>).</p>
+<p><code>pool.set_pooled(link, tx, ctx, time)</code> reserves every table it will write,
+so a disk-full failure precedes any allocation. It then writes the
+<code>spends</code> rows for the tx's prevouts, allocates the pool row and writes
+its <code>wtxid</code> row and its id, totals, edges and context columns, and last
+puts the <code>pool</code> time record keyed by tx link, which publishes it. The row
+is then indexed in <code>pool_index</code> and its inputs in <code>spends_index</code>. If the
+tx was archived before, any pooled spender of it at a lower row is purged
+and pooled again after it (<code>impl/query/tx_pool/tx_pool_writer.ipp:27-217</code>).
+<code>is_pooled(link)</code> is a search of <code>pool</code> by tx link.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Queries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tx_pool_writer.ipp</code></td>
+<td>Pool a tx, purge and pool again</td>
+</tr>
+<tr>
+<td><code>tx_pool_reader.ipp</code></td>
+<td>Pooled rows, tx states, witness hashes</td>
+</tr>
+<tr>
+<td><code>tx_pool_index.ipp</code></td>
+<td>Index rows and inputs, apply a block, conflicts, rebuild the index, compaction</td>
+</tr>
+<tr>
+<td><code>tx_pool_suffice.ipp</code></td>
+<td>Validation context of pooled txs, revalidation</td>
+</tr>
+<tr>
+<td><code>tx_pool_confirmable.ipp</code></td>
+<td>Confirmable txs, ancestors, descendants, totals, conflict components</td>
+</tr>
+<tr>
+<td><code>tx_pool_coverage.ipp</code></td>
+<td>Package fee coverage and limits</td>
+</tr>
+<tr>
+<td><code>tx_pool_estimate.ipp</code></td>
+<td>Fee projections and arrival rates</td>
+</tr>
+<tr>
+<td><code>tx_pool_template.ipp</code></td>
+<td>Block template selection</td>
+</tr>
+<tr>
+<td><code>tx_pool_compact.ipp</code></td>
+<td>Compact block short id matching</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>pool.compact(compacted, kept, handler)</code> requires a coalesced chain and
+compacts with the <code>compactor_ratio</code> setting, skipping while pool readers
+hold its compaction mutex (<code>impl/query/tx_pool/tx_pool_index.ipp:27-41</code>).
+It keeps only pool records that can still confirm, moving them down over
+those dropped and rebuilding the wtxid and pool indexes
+(<a href="storage.html"><code>04 §6.2</code></a>).</p>
+<h3 id="61-rigs">6.1 Rigs<a class="anchor" href="#61-rigs" aria-label="Link to this section">#</a></h3>
+<p><code>rig</code> writes rigs, workers and shares from a single writer
+(<code>impl/query/rig_pool/*.ipp</code>). A rig and a worker are found by a key
+given by the writer, and rows associate by key, as compaction moves them.
+A rig row is written with a zero connected cell and published by setting
+it; its rejected, connected and active cells are updated in place.
+<code>rig.compact(compacted, limit, handler)</code> drops the rows of inactive rigs
+and all but the newest <code>limit</code> shares, skipping while rows are held
+(<a href="storage.html"><code>04 §6.2</code></a>).</p>
 <hr />
 <h2 id="7-batches">7. Batches<a class="anchor" href="#7-batches" aria-label="Link to this section">#</a></h2>
 <p>Signature and silent-payment verification are batched through the

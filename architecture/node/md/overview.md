@@ -184,7 +184,7 @@ another.
   other work; a strand serializes handlers, not threads.
 - **Cross-thread state is atomic.** State shared outside a strand is
   `std::atomic`: latches and counters such as `chaser_validate`'s
-  `validate_backlog_` and bank flags ([doc 04](validation-chaser)), `chaser_snapshot::pruned_`
+  `validate_backlog_` and bank flags ([doc 04](validation-chaser)), `chaser_snapshot::trimmed_`
   ([doc 12](periphery-chasers)), `protocol_block_out_70012::superseded_` ([doc 08](block-out-protocols)), and the
   network's suspend flags and channel counts (`network/net.hpp:381-388`).
 - **Results cross strands by posting.** A broadcast that gathers a result
@@ -260,14 +260,15 @@ handler exists in source but has no live issuer.
 | `confirmable`     | `link`            | `confirm`                                        | *none*                                                           |
 | `unconfirmable`   | `link`            | `confirm`                                        | `header`                                                         |
 | **Confirm (chain)**                                                                                                                                          |
-| `block`           | `link`            | `confirm` (when confirmed chain current)         | `snapshot`, `session_outbound`, `protocol_block_out_106`, `protocol_header_out_70012`, `protocol_transaction_out_70013` ⚠ |
-| `pruned`          | `link`            | `snapshot`                                       | `transaction`                                                    |
+| `block`           | `link`            | `confirm` (when confirmed chain current)         | `transaction`, `session_outbound`, `protocol_block_out_106`, `protocol_header_out_70012`, `protocol_transaction_out_70013` ⚠ |
+| `block_settled`   | `link`            | `transaction` (after `block` is applied to the pool) | `snapshot`, `template` ⚠                                     |
 | `stale`           | —                 | `confirm` (stale timer)                          | `session_outbound`, `protocol_transaction_out_70013` ⚠           |
 | `organized`       | `link`            | `confirm`                                        | `transaction`, `template` ⚠                                      |
 | `reorganized`     | `link`            | `confirm`                                        | `transaction`, `template` ⚠                                      |
 | **Mining**                                                                                                                                                   |
-| `transaction`     | `link`            | `transaction`                                    | `template`, `protocol_transaction_out_106`                       |
-| `template_`       | `height`          | `template` (each completed build)                | (miners, external)                                               |
+| `transaction`     | `link`            | `transaction`                                    | (libbitcoin-server clients, external)                            |
+| `relay`           | `link`, `slots`   | `transaction` (tx newly clearing a slot's relay rate) | `protocol_transaction_out_106`                              |
+| `template_`       | `height`          | `template` (each template replacement)           | (libbitcoin-server mining and native protocols, external)        |
 | **Stop**                                                                                                                                                     |
 | `stop`            | —                 | `full_node` (`do_close`, `unsubscribe_chase`)    | all (chasers + subscribing protocols)                            |
 
@@ -324,15 +325,14 @@ flowchart LR
     B_in -- "checked" --> Val
     Val -- "valid / unvalid" --> Cnf
     Cnf -- "unconfirmable" --> H
-    Cnf -- "organized / reorganized" --> Tx
+    Cnf -- "block, organized / reorganized" --> Tx
     Cnf -- "organized / reorganized" --> Tpl
     T_in -- "submit" --> Tx
     H_in -- "submit_compact" --> Tx
     Tx -- "checked / unchecked (compact fill)" --> Chk
-    Tx -- "transaction" --> Tpl
+    Tx -- "block_settled" --> Tpl
     Tpl -- "build_template" --> Tx
-    Cnf -- "block" --> Snp
-    Snp -- "pruned" --> Tx
+    Tx -- "block_settled" --> Snp
     Stg -- "unfull" --> Val
 ```
 

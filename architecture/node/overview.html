@@ -574,7 +574,7 @@ another.</p>
   other work; a strand serializes handlers, not threads.</li>
 <li><strong>Cross-thread state is atomic.</strong> State shared outside a strand is
   <code>std::atomic</code>: latches and counters such as <code>chaser_validate</code>'s
-  <code>validate_backlog_</code> and bank flags (<a href="validation-chaser.html">doc 04</a>), <code>chaser_snapshot::pruned_</code>
+  <code>validate_backlog_</code> and bank flags (<a href="validation-chaser.html">doc 04</a>), <code>chaser_snapshot::trimmed_</code>
   (<a href="periphery-chasers.html">doc 12</a>), <code>protocol_block_out_70012::superseded_</code> (<a href="block-out-protocols.html">doc 08</a>), and the
   network's suspend flags and channel counts (<code>network/net.hpp:381-388</code>).</li>
 <li><strong>Results cross strands by posting.</strong> A broadcast that gathers a result
@@ -802,13 +802,13 @@ handler exists in source but has no live issuer.</p>
 <td><code>block</code></td>
 <td><code>link</code></td>
 <td><code>confirm</code> (when confirmed chain current)</td>
-<td><code>snapshot</code>, <code>session_outbound</code>, <code>protocol_block_out_106</code>, <code>protocol_header_out_70012</code>, <code>protocol_transaction_out_70013</code> ⚠</td>
+<td><code>transaction</code>, <code>session_outbound</code>, <code>protocol_block_out_106</code>, <code>protocol_header_out_70012</code>, <code>protocol_transaction_out_70013</code> ⚠</td>
 </tr>
 <tr>
-<td><code>pruned</code></td>
+<td><code>block_settled</code></td>
 <td><code>link</code></td>
-<td><code>snapshot</code></td>
-<td><code>transaction</code></td>
+<td><code>transaction</code> (after <code>block</code> is applied to the pool)</td>
+<td><code>snapshot</code>, <code>template</code> ⚠</td>
 </tr>
 <tr>
 <td><code>stale</code></td>
@@ -838,13 +838,19 @@ handler exists in source but has no live issuer.</p>
 <td><code>transaction</code></td>
 <td><code>link</code></td>
 <td><code>transaction</code></td>
-<td><code>template</code>, <code>protocol_transaction_out_106</code></td>
+<td>(libbitcoin-server clients, external)</td>
+</tr>
+<tr>
+<td><code>relay</code></td>
+<td><code>link</code>, <code>slots</code></td>
+<td><code>transaction</code> (tx newly clearing a slot's relay rate)</td>
+<td><code>protocol_transaction_out_106</code></td>
 </tr>
 <tr>
 <td><code>template_</code></td>
 <td><code>height</code></td>
-<td><code>template</code> (each completed build)</td>
-<td>(miners, external)</td>
+<td><code>template</code> (each template replacement)</td>
+<td>(libbitcoin-server mining and native protocols, external)</td>
 </tr>
 <tr>
 <td><strong>Stop</strong></td>
@@ -910,15 +916,14 @@ flowchart LR
     B_in -- "checked" --&gt; Val
     Val -- "valid / unvalid" --&gt; Cnf
     Cnf -- "unconfirmable" --&gt; H
-    Cnf -- "organized / reorganized" --&gt; Tx
+    Cnf -- "block, organized / reorganized" --&gt; Tx
     Cnf -- "organized / reorganized" --&gt; Tpl
     T_in -- "submit" --&gt; Tx
     H_in -- "submit_compact" --&gt; Tx
     Tx -- "checked / unchecked (compact fill)" --&gt; Chk
-    Tx -- "transaction" --&gt; Tpl
+    Tx -- "block_settled" --&gt; Tpl
     Tpl -- "build_template" --&gt; Tx
-    Cnf -- "block" --&gt; Snp
-    Snp -- "pruned" --&gt; Tx
+    Tx -- "block_settled" --&gt; Snp
     Stg -- "unfull" --&gt; Val
 </div>
 <p>Synchronization is <strong>headers-first only</strong>. Headers are synced by the

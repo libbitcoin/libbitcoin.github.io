@@ -385,8 +385,8 @@ flowchart TB
     server["libbitcoin-server&lt;br/&gt;client interfaces"]
     node["libbitcoin-node&lt;br/&gt;chasers, protocols"]
     subgraph database["libbitcoin-database"]
-        query["query&lt;br/&gt;navigate, archive, consensus,&lt;br/&gt;height, pool, batch, address, filters"]
-        store["store&lt;br/&gt;tables, envelope, transactor,&lt;br/&gt;create, open, snapshot, restore, prune, close"]
+        query["query&lt;br/&gt;navigate, archive, consensus,&lt;br/&gt;height, pool, rig, batch, address, filters"]
+        store["store&lt;br/&gt;tables, envelope, transactor,&lt;br/&gt;create, open, migrate, snapshot,&lt;br/&gt;restore, trim, compact, close"]
         tables["tables&lt;br/&gt;header, tx, ins, outs, txs, strong, ..."]
         prims["primitives&lt;br/&gt;hashmap, arraymap, nomap, headmap&lt;br/&gt;hashhead, arrayhead, nohead, body"]
         memory["memory&lt;br/&gt;map, allocator, accessor"]
@@ -500,8 +500,8 @@ the store is append-only and blocks and transactions arrive out of order:</p>
 <li><strong>Header → transactions.</strong> Headers are archived first (headers-first
   sync), and a block's transactions arrive later. The association is a
   single <code>txs</code> row written once the header and all its transactions are
-  archived. In 2021 this was a search; it is now an array map indexed
-  directly by the header link, so it is navigation
+  archived. The 2021 design made this a search; it is an array map
+  indexed directly by the header link, so it is navigation
   (<code>tables/archives/txs.hpp:36-46</code>).</li>
 <li><strong>Output → spending input.</strong> An output can be archived before or after
   any input that spends it. The <code>ins</code> hash map is keyed by the spent point
@@ -532,7 +532,7 @@ unreachable (<a href="storage.html"><code>04 §6</code></a>).</p>
 <tr>
 <td>archive</td>
 <td>header, input, output, ins, outs, tx, txs</td>
-<td>The blockchain itself. Append-only, never pruned.</td>
+<td>The blockchain itself. Append-only; a tx archived as pruned stores empty input scripts and witnesses.</td>
 </tr>
 <tr>
 <td>index</td>
@@ -541,8 +541,8 @@ unreachable (<a href="storage.html"><code>04 §6</code></a>).</p>
 </tr>
 <tr>
 <td>cache</td>
-<td>prevout, pool, spends, ecdsa, schnorr, silent, prevalid, presilent, envelope</td>
-<td>Derived or transient data; prunable, truncated per batch, or rewritten in place.</td>
+<td>prevout, pool, spends, pool_index, spends_index, ecdsa, schnorr, silent, prevalid, presilent, rig, worker, share, envelope</td>
+<td>Derived or transient data; trimmed, compacted, truncated per batch, or rewritten in place.</td>
 </tr>
 <tr>
 <td>optional</td>
@@ -555,9 +555,11 @@ unreachable (<a href="storage.html"><code>04 §6</code></a>).</p>
 <hr />
 <h2 id="4-files">4. Files<a class="anchor" href="#4-files" aria-label="Link to this section">#</a></h2>
 <p>Each table has a head file and, unless it is a headmap, one body file per
-record (<code>store.hpp:346-359</code>, <code>tables/names.hpp</code>).</p>
+record (<code>store.hpp:304-431</code>, <code>tables/names.hpp</code>). A multi-column headmap
+has one head file per column.</p>
 <pre><code>&lt;path&gt;/
-├── flush.lock                  present while open; left behind by a faulted close
+├── fault.lock                  left by a faulted close, or a failed migrate or reconfigure
+├── flush.lock                  present while open; left behind by an unclean close
 ├── process.lock                exclusive OS file lock
 ├── heads/                      the live heads
 │   ├── archive_header.head

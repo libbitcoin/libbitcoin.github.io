@@ -376,9 +376,9 @@
 <blockquote>
 <p>Companion to <a href="primitives.html"><code>02-primitives</code></a> and <a href="queries.html"><code>06-queries</code></a>.</p>
 <p>Each table is declared in <code>tables/&lt;category&gt;/&lt;name&gt;.hpp</code> with its schema
-in <code>tables/schema.hpp</code>. The store owns them (<code>store.hpp:367-406</code>) and
-binds them to storages and settings (<code>impl/store/store.ipp:42-198</code>).
-Schema version <code>{4,0,15,0}</code> (<code>tables/schema.hpp:62</code>).</p>
+in <code>tables/schema.hpp</code>. The store owns them (<code>store.hpp:530-573</code>) and
+binds them to storages and settings (<code>impl/store/store.ipp:41-198</code>).
+Schema version <code>{4,0,39,0}</code> (<code>tables/schema.hpp:86</code>).</p>
 </blockquote>
 <hr />
 <h2 id="1-relations">1. Relations<a class="anchor" href="#1-relations" aria-label="Link to this section">#</a></h2>
@@ -391,6 +391,7 @@ flowchart LR
     txid(["txid"]) -.-&gt; tx
     point(["spent point"]) -.-&gt; ins
     script(["script hash"]) -.-&gt; outs
+    witness(["wtxid"]) -.-&gt; wtxid
 
     header -- parent_fk --&gt; header
     candidate -- header_fk --&gt; header
@@ -406,6 +407,13 @@ flowchart LR
     ins -- "sequence.tx_fk" --&gt; tx
     outs -- "puts.output_fk" --&gt; output
     output -- parent_fk --&gt; tx
+    wtxid -. "aligned by&lt;br/&gt;pool link" .- pool
+    tx -. "tx link" .-&gt; pool
+    pool -- "edges.spends_fk" --&gt; spends
+    spends -- parent_fk --&gt; tx
+    share -. "worker key" .-&gt; worker
+    worker -. "rig key" .-&gt; rig
+    share -- header_fk --&gt; header
 </div>
 <p>Reading a block: <code>header</code> by hash, <code>txs</code> at the header link, then each
 <code>tx</code>, whose <code>point_fk</code> and <code>outs_fk</code> are the first of its contiguous
@@ -416,7 +424,7 @@ to the <code>output</code> (value and script).</p>
 <p><strong>Invariant (Table-2).</strong> A transaction's <code>ins</code> and <code>outs</code> rows are
 contiguous and allocated before the tx row is written, so <code>point_fk</code>
 and <code>outs_fk</code> with the two counts determine them exactly
-(<code>impl/query/archive/chain_writer.ipp:161-186</code>).</p>
+(<code>impl/query/archive/chain_writer.ipp:174-220</code>).</p>
 </blockquote>
 <hr />
 <h2 id="2-archive-tables">2. Archive tables<a class="anchor" href="#2-archive-tables" aria-label="Link to this section">#</a></h2>
@@ -437,7 +445,7 @@ and <code>outs_fk</code> with the two counts determine them exactly
 <td>hash_map, cell 4</td>
 <td>3 / 23</td>
 <td>block hash</td>
-<td>79 (+7 index)</td>
+<td>79 (+35 index)</td>
 <td>ctx flags 4, ctx height 3, ctx mtp 4, parent_fk 3, version 4, timestamp 4, bits 4, nonce 4, merkle root 32, work 16, flags 1</td>
 </tr>
 <tr>
@@ -446,7 +454,7 @@ and <code>outs_fk</code> with the two counts determine them exactly
 <td>4 / 31</td>
 <td>txid</td>
 <td>28 (+36 index)</td>
-<td>light 3 (coinbase bit 23), heavy 3, locktime 4, version 4, ins_count 3, outs_count 3, point_fk 4, outs_fk 4</td>
+<td>light 3 (coinbase bit 23), heavy 3 (pruned bit 23), locktime 4, version 4, ins_count 3, outs_count 3, point_fk 4, outs_fk 4</td>
 </tr>
 <tr>
 <td>ins</td>
@@ -470,7 +478,7 @@ and <code>outs_fk</code> with the two counts determine them exactly
 <td>5 / 40</td>
 <td>header link</td>
 <td>≥ 12</td>
-<td>light 3 (interval bit 23), heavy 3, count 2, tx_fk × count, optional interval hash 32</td>
+<td>light 3 (interval bit 23), heavy 3 (pruned bit 23), count 2, tx_fk × count, optional interval hash 32</td>
 </tr>
 <tr>
 <td>input</td>
@@ -490,7 +498,7 @@ and <code>outs_fk</code> with the two counts determine them exactly
 </tr>
 </tbody>
 </table></div>
-<p>Sources: <code>tables/archives/*.hpp</code>, <code>tables/schema.hpp:105-289</code>.</p>
+<p>Sources: <code>tables/archives/*.hpp</code>, <code>tables/schema.hpp:123-322</code>.</p>
 <ul>
 <li><strong>header</strong> stores the chain context (flags, height, median time past)
   computed at archival, so validation does not recompute it from ancestors.
@@ -500,7 +508,7 @@ and <code>outs_fk</code> with the two counts determine them exactly
   real point and land in bucket zero.</li>
 <li><strong>outs</strong> stores no key bytes. With the address index enabled, a bucket
   is selected by the output's script hash and each candidate is verified
-  against the output's script (<code>tables/archives/output.hpp:129-146</code>). With
+  against the output's script (<code>tables/archives/output.hpp:129-149</code>). With
   it disabled the keyed record is unbacked (width 0) and only <code>puts</code> is
   stored (<code>tables/archives/outs.hpp:277-291</code>).</li>
 <li><strong>txs</strong> is written once per block, after the header and every tx are
@@ -587,22 +595,22 @@ and <code>outs_fk</code> with the two counts determine them exactly
 </tr>
 </tbody>
 </table></div>
-<p>Sources: <code>tables/indexes/*.hpp</code>, <code>tables/schema.hpp:298-443</code>.</p>
+<p>Sources: <code>tables/indexes/*.hpp</code>, <code>tables/schema.hpp:324-553</code>.</p>
 <ul>
 <li><strong>candidate</strong> and <strong>confirmed</strong> are the two chains. Push and truncate
   change only the head's logical size (<a href="queries.html"><code>06 §4</code></a>).</li>
 <li><strong>strong</strong> associates each tx with the block that makes it strong, so
   confirmation of a spend is a cell read, not a search. A zero cell is a
   negative association, so an unset tx is never strong
-  (<code>tables/indexes/strong.hpp:30-57</code>).</li>
+  (<code>tables/indexes/strong.hpp:30-77</code>).</li>
 <li><strong>state</strong> holds <code>associated</code>, <code>valid</code>, <code>confirmable</code>, <code>unconfirmable</code>,
   <code>milestoned</code>, <code>checkpointed</code>, <code>scanned</code> and <code>filtered</code>
   (<code>types/block_state.hpp:28-56</code>), updated atomically by merge and clear.</li>
 <li><strong>duplicate</strong> is the set of points spent by more than one archived tx,
   written at archival when a point push collides with an existing spender
-  (<code>impl/query/archive/chain_writer.ipp:220-243</code>). Absence from it proves
+  (<code>impl/query/archive/chain_writer.ipp:239-261</code>). Absence from it proves
   a point has a single spender, so conflict detection for every other
-  point is a filter test (<code>consensus/consensus_prevouts.ipp:191-213</code>).</li>
+  point is a filter test (<code>consensus/consensus_prevouts.ipp:205-238</code>).</li>
 </ul>
 <hr />
 <h2 id="4-cache-tables">4. Cache tables<a class="anchor" href="#4-cache-tables" aria-label="Link to this section">#</a></h2>
@@ -628,8 +636,8 @@ and <code>outs_fk</code> with the two counts determine them exactly
 <td>pool</td>
 <td>hash_maps, cell 4</td>
 <td>4 / 32</td>
-<td>context 38, id0..id3 8 each</td>
-<td>key: tx link 4. ctx flags 4, height 3, mtp 4, fee 8, sigops 3, spends_fk 4, time 4</td>
+<td>time 12, id0..id3 8 each, totals 16, edges 8, flags 4, heights 4, medians 4</td>
+<td>key: tx link 4. time: arrival 4. id0..id3: witness hash lanes. totals: fee 8, weight 4, sigops 4. edges: spends_fk 4, inputs 4. flags, heights, medians: validation context</td>
 </tr>
 <tr>
 <td>spends</td>
@@ -637,6 +645,20 @@ and <code>outs_fk</code> with the two counts determine them exactly
 <td>4 / 32</td>
 <td>4</td>
 <td>parent tx_fk (coinbase bit 31), per pooled input</td>
+</tr>
+<tr>
+<td>pool_index</td>
+<td>head_maps, by pool link</td>
+<td>4 / 32</td>
+<td>cells 4, children 4</td>
+<td>state and component label of the row; first input spending the row</td>
+</tr>
+<tr>
+<td>spends_index</td>
+<td>head_maps, by spends link</td>
+<td>4 / 32</td>
+<td>rows 4, siblings 4, rivals 4</td>
+<td>pool row the input spends; next input spending the same row; next input spending the same point</td>
 </tr>
 <tr>
 <td>ecdsa0, ecdsa1</td>
@@ -681,6 +703,27 @@ and <code>outs_fk</code> with the two counts determine them exactly
 <td>header_fk pending silent batch</td>
 </tr>
 <tr>
+<td>rig</td>
+<td>hash_map, cell 4</td>
+<td>4 / 32</td>
+<td>76 (+8 index)</td>
+<td>key: rig id 4. rejected 4, connected 4, active 1, flags 1 (service, transport), extranonce size 1, extranonce 16, client 31, address 16, port 2</td>
+</tr>
+<tr>
+<td>worker</td>
+<td>hash_map, cell 4</td>
+<td>4 / 32</td>
+<td>100 (+12 index)</td>
+<td>key: worker id 8. rig id 4, address type 1, address hash 32, name 63</td>
+</tr>
+<tr>
+<td>share</td>
+<td>no_map</td>
+<td>4 / 32</td>
+<td>20</td>
+<td>worker id 8, target 4, time 4, outcome 1, header_fk 3</td>
+</tr>
+<tr>
 <td>envelope</td>
 <td>headmap slab</td>
 <td>2 / 16</td>
@@ -689,21 +732,33 @@ and <code>outs_fk</code> with the two counts determine them exactly
 </tr>
 </tbody>
 </table></div>
-<p>Sources: <code>tables/caches/*.hpp</code>, <code>tables/schema.hpp:336-516</code>.</p>
+<p>Sources: <code>tables/caches/*.hpp</code>, <code>tables/schema.hpp:364-661</code>.</p>
 <ul>
 <li><strong>prevout</strong> caches, per block, the parent tx and sequence of every
   spent output, and the txs that conflict with it, so confirmation reads
   one row instead of one search per input (<a href="queries.html"><code>06 §5</code></a>).</li>
 <li><strong>pool</strong>, <strong>spends</strong> and <strong>wtxid</strong> are the transaction pool index over
   archived transactions; a pooled tx is archived exactly like a
-  confirmed one (<a href="queries.html"><code>06 §6</code></a>).</li>
+  confirmed one (<a href="queries.html"><code>06 §6</code></a>). The pool's keyed record holds only
+  the arrival time; every other field is a column aligned with its row.
+  <strong>pool_index</strong> and <strong>spends_index</strong> are head-only columns aligned with
+  the pool and spends rows, updated in place. Compaction moves the pool
+  and spends rows and rebuilds wtxid and both indexes
+  (<a href="storage.html"><code>04 §6.2</code></a>).</li>
+<li><strong>rig</strong>, <strong>worker</strong> and <strong>share</strong> record the mining rigs of each
+  channel, their workers, and their accepted shares and found blocks
+  (<code>tables/caches/rig.hpp</code>). A worker refers to its rig and a share to its
+  worker by key, as compaction moves rows. A rig's rejected, connected
+  and active cells are updated in place.</li>
+<li>The pool and rig tables are not in the snapshot; restore creates them
+  empty (<a href="storage.html"><code>04 §6</code></a>).</li>
 <li>The <strong>batch</strong> tables come in two banks so one can be filled while the
   other is verified. Each is truncated to zero when its batch completes,
   and all are dropped at restore.</li>
 </ul>
 <h3 id="41-envelope">4.1 Envelope<a class="anchor" href="#41-envelope" aria-label="Link to this section">#</a></h3>
 <p>The envelope is a single slab element, written at create and read at open
-(<code>tables/envelope.hpp:30-111</code>, <code>src/tables/envelope.cpp</code>). Stored values
+(<code>tables/envelope.hpp:31-212</code>, <code>src/tables/envelope.cpp</code>). Stored values
 govern the store; configuration is consumed only at creation.</p>
 <div class="scroller"><table>
 <thead>
@@ -715,15 +770,15 @@ govern the store; configuration is consumed only at creation.</p>
 <tbody>
 <tr>
 <td>schema</td>
-<td>version, 4 × u32; an older migratable schema is migrated at open, any other mismatch fails</td>
+<td>version, 4 × u32; open requires the compiled schema, and <code>migrate</code> brings a migratable schema (<code>{4,0,30,0}</code> or later) to it</td>
 </tr>
 <tr>
 <td>system</td>
-<td>fork flags, subsidy, retarget and timing parameters, activation heights, checkpoints, milestone</td>
+<td>network, fork flags, subsidy, retarget and timing parameters, BIP9 deployments, activation heights and thresholds, top checkpoint, milestone, signet challenge</td>
 </tr>
 <tr>
 <td>database</td>
-<td>interval depth; bucket counts and filter k for header, ins, outs, tx, duplicate, pool, wtxid</td>
+<td>interval depth; bucket counts for header, ins, outs, tx, duplicate, pool, wtxid, rig, worker; filter k for header, ins, outs, tx, duplicate, pool, wtxid</td>
 </tr>
 <tr>
 <td>network</td>
@@ -735,7 +790,7 @@ govern the store; configuration is consumed only at creation.</p>
 </tr>
 <tr>
 <td>state</td>
-<td>pooling, scan_frontier, latch_tx (rewritten in place by <code>set_pooling</code>)</td>
+<td>pooling, scan_frontier, latch_tx, pool_top, fork activations (rewritten in place by <code>set_pooling</code>, <code>set_pool_top</code>, <code>set_activation</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -769,10 +824,10 @@ govern the store; configuration is consumed only at creation.</p>
 </tbody>
 </table></div>
 <p>Filters are enabled by <code>provide_filters</code> in the envelope
-(<code>impl/query/extent.ipp:319-322</code>), and their tables are created empty
+(<code>impl/query/extent.ipp:330-334</code>), and their tables are created empty
 without it. The address search is enabled when
-<code>outs</code> has buckets (<code>extent.ipp:312-316</code>). Silent-payment scanning is
-enabled by <code>silent_start_height</code> in the envelope (<code>extent.ipp:325-328</code>),
+<code>outs</code> has buckets (<code>extent.ipp:323-328</code>). Silent-payment scanning is
+enabled by <code>silent_start_height</code> in the envelope (<code>extent.ipp:336-340</code>),
 and the scan table is created empty without it.</p>
 <hr />
 <h2 id="6-hash-heads-and-their-filters">6. Hash heads and their filters<a class="anchor" href="#6-hash-heads-and-their-filters" aria-label="Link to this section">#</a></h2>
@@ -839,6 +894,22 @@ and the scan table is created empty without it.</p>
 <tr>
 <td>wtxid</td>
 <td><code>wtxid</code></td>
+<td>4</td>
+<td>32</td>
+<td>0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>rig</td>
+<td><code>rig</code></td>
+<td>4</td>
+<td>32</td>
+<td>0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>worker</td>
+<td><code>worker</code></td>
 <td>4</td>
 <td>32</td>
 <td>0</td>

@@ -3,8 +3,8 @@
 > Companion to [`02-primitives`](primitives) and [`06-queries`](queries).
 >
 > Heads and bodies sit on the `storage` interface
-> (`memory/interfaces/storage.hpp:31-143`), implemented by
-> `mmap<Widths...>` (`memory/mmap.hpp:43-551`): one memory-mapped file, or
+> (`memory/interfaces/storage.hpp:31-153`), implemented by
+> `mmap<Widths...>` (`memory/mmap.hpp:43-572`): one memory-mapped file, or
 > a multi-record aggregate of several files that share one size and one set of
 > locks (`memory/mmaps.hpp`).
 
@@ -12,7 +12,8 @@
 
 ## 1. Sizes
 
-Each storage keeps a chain of sizes as atomics (`memory/mmap.hpp:431-437`):
+Each storage keeps a chain of sizes as atomics (`memory/mmap.hpp:457-459`,
+`:519-520`):
 
 ```
 settled ≤ frontier ≤ logical ≤ capacity ≤ file
@@ -27,21 +28,21 @@ settled ≤ frontier ≤ logical ≤ capacity ≤ file
 | file     | Bytes reserved on disk. |
 
 > **Invariant (Storage-1).** The size chain is monotone in that order at
-> every observable point (`impl/memory/mmap.ipp:188-223`).
+> every observable point (`impl/memory/mmap.ipp:206-241`).
 
 ### 1.1 Allocation and growth
 
 `allocate(count)` claims rows by a compare-exchange on `logical` while
 the claim fits in capacity, which is the common case and takes no lock
-(`impl/memory/mmap_storage.ipp:457-470`). A claim past capacity takes the
+(`impl/memory/mmap_storage.ipp:484-497`). A claim past capacity takes the
 growth mutex (one grower at a time), then the remap lock exclusively, and
-grows (`:472-497`).
+grows (`:499-525`).
 
-Growth targets `required × (1 + rate/100)` (default rate 5%) for native
-maps, and whole chunks of `min(256 MiB, RAM/256)` for staged bodies
-(`impl/memory/mmap.ipp:119-160`). If the disk refuses the target, the
-surplus is halved toward the exact requirement before giving up
-(`impl/memory/mmap_private.ipp:150-184`).
+Growth targets `required × (1 + rate/100)` (default rate 5%). Staged maps
+grow by at least a chunk of `min(256 MiB, RAM/256)` within the file's
+provisioned extent (`impl/memory/mmap.ipp:138-178`). If the disk refuses
+the target, the surplus is halved toward the exact requirement before
+giving up (`impl/memory/mmap_private.ipp:164-198`).
 
 ---
 
@@ -49,25 +50,23 @@ surplus is halved toward the exact requirement before giving up
 
 Growing a map can move it, which invalidates every pointer into it. Each
 storage therefore has a shared mutex over its mapping
-(`memory/mmap.hpp:443-445`):
+(`memory/mmap.hpp:468-470`):
 
 - Every read and write goes through an **accessor** (`memory`), which holds
   the shared side for its lifetime and bounds access at the logical size
-  (`memory/accessor.hpp:30-34`, `impl/memory/mmap_dispatch.ipp:112-132`).
+  (`memory/accessor.hpp:28-34`, `impl/memory/mmap_dispatch.ipp:107-131`).
 - Growth, unload, reload and shrink take the exclusive side.
 
 Accessors are short-lived: a query takes one, reads or writes a row, and
 releases it. A table iterator holds one for its life, which is why writing
 to the same table while iterating it will deadlock
-(`impl/query/query.ipp:50-58`).
-
-On macOS the shared mutex is a `pthread_rwlock_t`, because the libc++
-`shared_mutex` serializes readers (`locks/shared_mutex.hpp:26-63`).
+(`impl/query/query.ipp:49-56`).
 
 > **Invariant (Storage-2).** No pointer into a storage outlives the shared
 > lock under which it was obtained, except the unguarded `get_raw` used
-> for fixed-size heads that never remap
-> (`impl/memory/mmap_dispatch.ipp:89-104`).
+> for fixed-size heads that never remap and for rows read under an
+> accessor already held on the same storage
+> (`impl/memory/mmap_dispatch.ipp:90-104`).
 
 ---
 
@@ -75,35 +74,40 @@ On macOS the shared mutex is a `pthread_rwlock_t`, because the libc++
 
 | Mode | Platform | Used by | Behaviour |
 | ---- | -------- | ------- | --------- |
-| native  | Windows (all storages) | — | File-backed shared mapping. Flush is `FlushViewOfFile` and `FlushFileBuffers` (`src/memory/mman.cpp`). A background reader touches head pages to keep them resident (`impl/memory/mmap_native.ipp:197-250`). |
+| native  | Windows (all storages) | — | File-backed shared mapping. Flush is `FlushViewOfFile` and `FlushFileBuffers` (`src/memory/mman.cpp`). A background reader touches head pages to keep them resident (`impl/memory/mmap_native.ipp:231-281`). |
 | staged  | Linux, macOS | bodies | Writes land in anonymous memory and are written to the file with `pwrite` at flush, then the flushed range is remapped read-only from the file (settled). A worker settles and evicts under memory pressure; writers are throttled at the staging bound (`impl/memory/mmap_body.ipp`). |
 | managed | Linux, macOS | heads | An anonymous copy of the head with a dirty-page bitmap. Dirty pages are written back lazily and at flush (`impl/memory/mmap_head.ipp`). |
-| shared  | Linux, macOS | the strong head | A file-backed shared mapping (`impl/store/store.ipp:76`). |
+| shared  | Linux, macOS | the strong, envelope, pool_index and spends_index heads; the rig and worker bodies | A file-backed shared mapping (`impl/store/store.ipp:76`, `:106`, `:128-135`). |
 
 Bodies are staged because they are append-only, and heads stay resident
 because they update in place. [`05-memory`](memory) describes each mode. The strong head is the exception: it is
 appended in tx order and goes cold behind its top, so it maps its file
-and its pages can be dropped (`store.hpp:338-344`).
+and its pages can be dropped (`store.hpp:504-506`). Rig rows are updated
+in place, so the rig and worker bodies map their files
+(`store.hpp:413-420`). Compaction maps a staged body shared while it moves
+rows, then stages it again (`restage`,
+`impl/memory/mmap_storage.ipp:277-315`).
 
 ---
 
 ## 4. Disk full and faults
 
-A storage has two error states (`memory/mmap.hpp:431-436`):
+A storage has two error states (`memory/mmap.hpp:455-460`):
 
-- **space**: the bytes a refused growth needed. Set when `fallocate`
-  returns `ENOSPC` or the free-space probe fails; the map stays loaded
-  (`impl/memory/mmap_private.ipp:218-282`).
+- **space**: the bytes a refused growth needed. Set when the free-space
+  probe leaves less than the configured disk headroom or `fallocate`
+  returns `ENOSPC`; the map stays loaded
+  (`impl/memory/mmap_private.ipp:164-198`, `:264-333`).
 - **fault**: the first unrecoverable error code, latched. Any other
   resize or map failure sets it and unmaps.
 
 At the query level, `is_full()` is space without fault, and `get_code()`
-reports `disk_full` before any fault (`impl/query/query.ipp:83-104`).
+reports `disk_full` before any fault (`impl/query/query.ipp:117-139`).
 
 Recovery from disk full is `store::reload()`: it takes the transactor
-exclusively, marks the store dirty, and reloads every storage, which clears
-space and discards orphaned staged extents
-(`impl/store/store_reload.ipp:30-51`, `impl/memory/mmap_storage.ipp:153-183`).
+exclusively, marks the store dirty if any storage was full, and reloads
+every storage, which clears space
+(`impl/store/store_reload.ipp:29-127`, `impl/memory/mmap_storage.ipp:153-164`).
 The node drives this from `chaser_storage` once space is freed.
 
 > **Invariant (Storage-3).** A refused allocation publishes nothing:
@@ -115,33 +119,45 @@ The node drives this from `chaser_storage` once space is freed.
 ## 5. The transactor and store lifecycle
 
 Every query write holds the store's **transactor**, the shared side of a
-timed mutex (`store.hpp:47`, `impl/store/store.ipp:281-284`). Lifecycle
+timed mutex (`store.hpp:47`, `impl/store/store.ipp:387-391`). Lifecycle
 operations take it exclusively, so they run only between writes: create,
-open and restore with `try_lock`; close, snapshot, reload and prune by
-waiting, raising `wait_lock` events while they wait.
+open, migrate and restore with `try_lock`; close, snapshot, reload and
+trim by waiting, raising `wait_lock` events while they wait.
 
 ```mermaid
 stateDiagram-v2
     [*] --> closed
+    closed --> closed: migrate
     closed --> open: create / open
     closed --> open: restore (flush.lock present)
-    open --> open: snapshot, reload, prune
+    open --> open: snapshot, reload, trim, compact, reconfigure
     open --> closed: close (no fault), flush.lock removed
-    open --> faulted: close (fault), flush.lock kept
-    faulted --> open: restore
+    open --> faulted: close (fault), flush.lock kept, fault.lock set
 ```
 
-- **open** takes the process lock (an OS file lock) and creates
-  `flush.lock`, which exists only while the store is open
-  (`impl/store/store_open.ipp:29-118`, `locks/flush_lock.hpp`). It loads
-  the envelope before any table, migrates an older migratable schema by
-  rewriting the envelope, and fails on any other schema mismatch. Stored
-  bucket counts and filter k override configuration.
+- **open** takes the process lock (an OS file lock), refuses a store
+  with `fault.lock`, and creates `flush.lock`, which exists only while the
+  store is open (`impl/store/store_open.ipp:28-140`, `locks/flush_lock.hpp`).
+  It loads the envelope before any table and fails unless the stored
+  schema is the compiled schema (`impl/store/store_open_load.ipp:50-64`).
+  Stored bucket counts and filter k override configuration. Once every
+  table verifies, it compacts the pool (§6.2); a failed compaction leaves
+  `flush.lock`.
+- **migrate** runs on a closed store. It steps the stored envelope from a
+  migratable schema to the compiled one, migrating the tables each step
+  changes, purges the snapshots, and rewrites the envelope. A failure once
+  the store is changed leaves `fault.lock` and `flush.lock`
+  (`impl/store/store_open.ipp:184-320`).
+- **reconfigure** brings the stored soft forks to those configured,
+  re-evaluating the affected block states. It holds `fault.lock` while it
+  changes the store (`impl/store/store_reconfigure.ipp:32-78`).
 - **close** writes each table's body count into its head, unloads and
   closes every storage, and removes `flush.lock` only if no storage
-  faulted (`impl/store/store_close.ipp:30-100`).
+  faulted; a fault sets `fault.lock` instead
+  (`impl/store/store_close.ipp:30-110`).
 - A `flush.lock` found at open means the store was not closed cleanly, and
-  only **restore** will open it.
+  only **restore** will open it. A `fault.lock` is refused by open,
+  migrate and restore.
 
 ---
 
@@ -149,7 +165,8 @@ stateDiagram-v2
 
 A snapshot is the heads alone. Bodies are flushed in place and never
 copied; each head records its body's count, and restore truncates every
-body back to that count.
+body back to that count. The pool and rig tables are not in the
+snapshot.
 
 ```mermaid
 sequenceDiagram
@@ -167,36 +184,85 @@ sequenceDiagram
     S->>D: delete secondary
 ```
 
-Sources: `impl/store/store_snapshot.ipp:30-82`,
-`impl/store/store_backup.ipp:31-127`, `impl/store/store_dump.ipp:28-88`.
+Sources: `impl/store/store_snapshot.ipp:29-80`,
+`impl/store/store_backup.ipp:29-127`, `impl/store/store_dump.ipp:30-80`.
 
 Heads are written from memory, not copied as files, so the snapshot does
 not depend on the head files having been flushed. Each rotation step is a
 rename, so at every instant at least one complete snapshot exists in
 `primary` or `secondary`.
 
-**Restore** (`impl/store/store_restore.ipp:29-204`) requires the
-`flush.lock` left by an unclean close. It replaces `heads/` with
-`primary` (or `secondary`, or recreates the store if neither exists),
-opens, and for each table verifies its head and truncates its body to the
-recorded count. The batch tables are dropped instead.
+**Restore** (`impl/store/store_restore.ipp:29-258`) requires the
+`flush.lock` left by an unclean close, and no `fault.lock`. It replaces
+`heads/` with `primary` (or `secondary`, or recreates the store if neither
+exists), creates empty pool and rig heads, opens, and for each snapshotted
+table verifies its head and truncates its body to the recorded count. The
+batch tables are dropped, and the pool and rig tables are created empty
+with no pool top.
 
 > **Invariant (Snapshot-1).** Restore yields a state that was reachable at
 > the snapshot: every row a restored head publishes was fully written and
 > flushed before the head was dumped, because bodies are flushed first
 > and are append-only (Body-1).
 
-> **Invariant (Snapshot-2).** Headmaps (candidate, confirmed, strong,
-> state, envelope) have no body; their content is restored with the heads
-> (`primitives/headmap.hpp:32-38`).
+> **Invariant (Snapshot-2).** The snapshotted headmaps (candidate,
+> confirmed, strong, state, envelope) have no body; their content is
+> restored with the heads (`primitives/headmap.hpp:31-37`).
 
-### 6.1 Prune
+### 6.1 Trim
 
-`prune()` requires the candidate and confirmed chains to coincide. It
-clears the prevout, pool and wtxid heads, snapshots with a zero count for
-the cache tables, truncates the prevout body, and shrinks the cache and
-batch bodies to reclaim disk (`impl/store/store_prune.ipp`). Pool records
-that can still confirm are compacted and kept.
+`trim()` requires the candidate and confirmed chains to coincide
+(`is_coalesced`). Under the exclusive transactor it clears the prevout
+head, snapshots with a zero body count for prevout, prevalid and
+presilent, truncates the prevout body, and shrinks the prevout and batch
+bodies to reclaim disk (`impl/store/store_trim.ipp:29-123`). The pool
+tables are untouched.
+
+### 6.2 Compaction
+
+Pool compaction drops the pool records that cannot confirm
+(`impl/store/store_compact.ipp:45-144`). It runs at open, in full, unless
+the pool top is the confirmed top (`:33-43`). The node also runs it
+through `pool.compact` after it applies a block to the pool, on a
+coalesced chain, with the `compactor_ratio` setting
+(`pool.compactor_ratio`, default 10): it compacts only if the rows it
+would drop are at least that percentage of the pool
+(`impl/query/tx_pool/tx_pool_index.ipp:27-41`).
+
+- When the pool top is the confirmed top, rows are retained by their
+  `pool_index` cells: a row is dropped if its cell is a boundary, or
+  absent for a lost cause (rivaled, conflicted or purged), or if it spends
+  a pooled parent dropped other than as a boundary (`retain_cells`,
+  `impl/store/store_compact.ipp:179-225`).
+- Otherwise the first record of each tx is retained if the tx is not
+  confirmed, every unconfirmed ancestor is pooled, and no confirmed tx
+  spends a point of it or of its unconfirmed ancestry (`retain_pool`,
+  `is_retained`, `impl/store/store_compact.ipp:146-286`).
+- Kept records and their spends runs move down over dropped ones in
+  order; the pool head is cleared and each record committed at its new
+  row; pool and spends are truncated to the kept counts; wtxid is rebuilt
+  from the id columns, and pool_index and spends_index from the pool
+  (`impl/store/store_compact.ipp:288-399`,
+  `impl/query/tx_pool/tx_pool_index.ipp:43-118`).
+- With nothing to drop, a pool whose top is not the confirmed top has
+  pool_index and spends_index rebuilt.
+
+The pool and spends bodies are mapped shared for the move and staged
+again after it, which reclaims disk to the logical extent. A failure
+leaves the pool undefined.
+
+Rig compaction (`compact_rigs`, `impl/store/store_compact.ipp:401-552`)
+keeps each rig that is active and connected, each worker of a kept rig,
+and the newest `limit` shares of kept workers. Kept rows move down in row order, each rig and worker
+committed to its cleared head under its key. The node runs it through
+`rig.compact` every `mine.compactor_blocks` organized blocks, with limit
+`mine.maximum_shares`.
+
+Both compactions require that nothing reads the tables they move. Each
+query member tries its compaction mutex exclusively and skips the
+compaction while readers hold it
+(`impl/query/tx_pool/tx_pool_index.ipp:36-38`,
+`impl/query/rig_pool/rig_pool_writer.ipp:143-145`).
 
 ---
 
@@ -206,10 +272,10 @@ that can still confirm are compacted and kept.
 tx archival must detect duplicates ([`06 §2.1`](queries)). It is set at
 open when the header table holds more than genesis, by a candidate pop
 (reorganization), by `set_pooling`, and by a reload after disk full
-(`impl/store/store.ipp:233-243`, `impl/store/store_reload.ipp:42-47`,
-`impl/query/height.ipp:66`). While clean, archival of a bypassed
-(milestone or checkpoint) block skips the duplicate search
-(`impl/query/archive/chain_writer.ipp:214-220`).
+(`impl/store/store_open_load.ipp:210-212`, `impl/store/store.ipp:317-341`,
+`impl/store/store_reload.ipp:43-47`, `impl/query/height.ipp:66`). While
+clean, archival of a bypassed (milestone or checkpoint) block skips the
+duplicate search (`impl/query/archive/chain_writer.ipp:233-271`).
 
 ---
 
@@ -241,12 +307,12 @@ on it.
 
 | Mechanism | Progress | Source |
 | --------- | -------- | ------ |
-| Head reads (hash cells, array buckets, headmap cells) | wait-free | `impl/primitives/hashhead.ipp:329-359`, `arrayhead.ipp:142-177`, `headmap.ipp:140-207` |
-| Headmap push (single writer, published by size) | wait-free | `impl/primitives/headmap.ipp:283-322` |
-| Hash head push | lock-free | `impl/primitives/hashhead.ipp:361-411` |
-| Headmap `set` (`state` merge and clear, `strong` replace) | lock-free | `impl/primitives/headmap.ipp:367-402` |
-| `allocate` within capacity | lock-free | `impl/memory/mmap_storage.ipp:457-470` |
-| Staged write completion (extent `claim_`) | lock-free | `impl/memory/mmap_extent.ipp:118-155` |
+| Head reads (hash cells, array buckets, headmap cells) | wait-free | `impl/primitives/hashhead.ipp:328-357`, `arrayhead.ipp:142-178`, `headmap.ipp:153-220` |
+| Headmap push (single writer, published by size) | wait-free | `impl/primitives/headmap.ipp:297-338` |
+| Hash head push | lock-free | `impl/primitives/hashhead.ipp:360-412` |
+| Headmap `set` (`state` merge and clear, `strong` replace) | lock-free | `impl/primitives/headmap.ipp:380-462` |
+| `allocate` within capacity | lock-free | `impl/memory/mmap_storage.ipp:484-497` |
+| Staged write completion (extent `claim_`) | lock-free | `impl/memory/mmap_extent.ipp:146-183` |
 
 Each lock-free step is a compare-exchange loop in which a failed exchange
 means another thread's exchange succeeded.
@@ -266,13 +332,13 @@ contend only among accessors of that storage.
 
 | Lock | Held across | Waiters | Source |
 | ---- | ----------- | ------- | ------ |
-| Remap lock (exclusive side) | growing a storage's mapping | every accessor of that storage | `memory/mmap.hpp:443-445`, `impl/memory/mmap_storage.ipp:436-450`, `:472-497`, `impl/memory/mmap_dispatch.ipp:33-72` |
-| Growth mutex | the growth of one storage | other writers that need growth | `memory/mmap.hpp:439-441` |
-| Extent ring mutex | ring maintenance and a staged claim | other staged writers of that body | `impl/memory/mmap_extent.ipp:161-200` |
-| Restore mutex | restoring a released head segment | head writers and the head worker | `impl/memory/mmap_head.ipp:572-580`, `:660-663` |
+| Remap lock (exclusive side) | growing a storage's mapping | every accessor of that storage | `memory/mmap.hpp:468-470`, `impl/memory/mmap_storage.ipp:417-442`, `:499-525`, `impl/memory/mmap_dispatch.ipp:33-62` |
+| Growth mutex | the growth of one storage | other writers that need growth | `memory/mmap.hpp:464-466` |
+| Extent ring mutex | ring maintenance and a staged claim | other staged writers of that body | `impl/memory/mmap_extent.ipp:188-241` |
+| Restore mutex | restoring a released head segment | head writers and the head worker | `impl/memory/mmap_head.ipp:574`, `:656` |
 
 The write throttle parks a staged writer until the settle worker has
-written to disk (`impl/memory/mmap_body.ipp:196-212`). That is a wait on
+written to disk (`impl/memory/mmap_body.ipp:186-203`). That is a wait on
 I/O, not on another thread's progress.
 
 **Store and query.** These locks are taken by queries and lifecycle
@@ -280,31 +346,36 @@ operations.
 
 | Lock | Held across | Waiters | Source |
 | ---- | ----------- | ------- | ------ |
-| Candidate reorganization mutex | a candidate pop | candidate height readers (fork, sequence queries) | `query.hpp:1393`, `impl/query/height.ipp:69`, `impl/query/consensus/consensus_forks.ipp:53`, `:68`, `:124`, `impl/query/sequences.ipp:41` |
-| Confirmed reorganization mutex | a confirmed pop | confirmed height readers (fork, sequence queries) | `query.hpp:1394`, `impl/query/height.ipp:126`, `impl/query/consensus/consensus_forks.ipp:54`, `:95`, `impl/query/sequences.ipp:62` |
-| Transactor (exclusive side) | create, open, restore, snapshot, prune, reload, close | all writers | `store.hpp:303`, §5 |
+| Candidate reorganization mutex | a candidate pop | candidate height readers (fork, sequence queries) | `query.hpp:1392`, `impl/query/height.ipp:69`, `impl/query/consensus/consensus_forks.ipp:53`, `:106`, `:126`, `:182`, `impl/query/sequences.ipp:41` |
+| Confirmed reorganization mutex | a confirmed pop | confirmed height readers (fork, sequence queries) | `query.hpp:1393`, `impl/query/height.ipp:126`, `impl/query/consensus/consensus_forks.ipp:54`, `:107`, `:153`, `impl/query/sequences.ipp:62` |
+| Pool compaction mutex (exclusive side) | a pool compaction | pool readers off the pool strand | `query/tx_pool.hpp:378`, `impl/query/tx_pool/tx_pool_index.ipp:36-38` |
+| Rig compaction mutex (exclusive side) | a rig compaction | rig readers off the writer's thread | `query/rig_pool.hpp:110`, `impl/query/rig_pool/rig_pool_writer.ipp:143-145` |
+| Transactor (exclusive side) | create, open, migrate, restore, snapshot, trim, reload, close | all writers | `store.hpp:440`, §5 |
 
 These locks are extremely low frequency and contention. Readers and writers take
 only their shared sides, which do not contend with each other. The
 reorganization mutexes are taken exclusively only by a chain pop, which
-occurs only in a reorganization. The transactor is taken exclusively only
-by:
+occurs only in a reorganization. The compaction mutexes are taken
+exclusively only by a compaction, which tries them and skips if readers
+hold them. The transactor is taken exclusively only by:
 
-- create, open and restore, which only try the lock, before any writer
-  exists (`impl/store/store_create.ipp:31`, `store_open.ipp:34`,
-  `store_restore.ipp:31`);
+- create, open, migrate and restore, which only try the lock, before any
+  writer exists (`impl/store/store_create.ipp:31`, `store_open.ipp:34`,
+  `:195`, `store_restore.ipp:31`); open compacts the pool under the same
+  hold;
 - snapshot (`impl/store/store_snapshot.ipp:32`);
-- prune, which snapshots under the same hold (`impl/store/store_prune.ipp:34`);
+- trim, which snapshots under the same hold (`impl/store/store_trim.ipp:34`);
 - reload after disk full (`impl/store/store_reload.ipp:32`);
 - close (`impl/store/store_close.ipp:33`).
 
-**Files.** Two file locks guard the store directory, not threads. Both are
-only tried, never waited on.
+**Files.** Three file locks guard the store directory, not threads. All
+are only tried, never waited on.
 
 | Lock | Taken | Released | Purpose | Source |
 | ---- | ----- | -------- | ------- | ------ |
-| Process lock (`process.lock`) | create, open, restore | close | an exclusive OS file lock, so one process opens the store | `locks/interprocess_lock.hpp`, `impl/store/store_open.ipp:37`, `store_close.ipp:89` |
-| Flush lock (`flush.lock`) | create, open | close, if no storage faulted | a sentinel whose presence at open marks an unclean close, which only restore accepts | `locks/flush_lock.hpp`, `impl/store/store_open.ipp:43`, `store_close.ipp:95`, `store_restore.ipp:41` |
+| Process lock (`process.lock`) | create, open, migrate, restore | close, migrate | an exclusive OS file lock, so one process opens the store | `locks/interprocess_lock.hpp`, `impl/store/store_open.ipp:37`, `store_close.ipp:94` |
+| Flush lock (`flush.lock`) | create, open, migrate | close, if no storage faulted; migrate, unless it failed after changing the store | a sentinel whose presence at open marks an unclean close, which only restore accepts | `locks/flush_lock.hpp`, `impl/store/store_open.ipp:50`, `store_close.ipp:103`, `store_restore.ipp:48` |
+| Fault lock (`fault.lock`) | close with a fault; migrate and reconfigure while they change the store | migrate and reconfigure, on success | a sentinel whose presence refuses open, migrate and restore | `locks/flush_lock.hpp`, `impl/store/store_open.ipp:43`, `store_close.ipp:97-101`, `store_restore.ipp:40`, `store_reconfigure.ipp:60-75` |
 
 ### 8.3 Deadlock-freedom
 
@@ -319,16 +390,17 @@ By design every blocking lock is a leaf or is taken in a fixed order:
   both shared; a pop takes one exclusively.
 - Lifecycle operations take the transactor exclusively only between
   writes; a writer holds its shared side only for the duration of a write.
+- A compaction only tries its compaction mutex.
 
 > **Invariant (Storage-4).** No accessor or iterator on a storage is held
 > while allocating on that storage. Growth waits for every accessor of the
 > storage to release, so an accessor held across an allocation on the same
-> storage deadlocks against it (`impl/memory/mmap_storage.ipp:410-415`,
-> `impl/query/query.ipp:50-58`).
+> storage deadlocks against it (`impl/memory/mmap_storage.ipp:438-442`,
+> `impl/query/query.ipp:49-56`).
 
 This is the one rule deadlock-freedom depends on, and it binds only code
 inside the store. The query interface exposes no accessor or iterator
-(the accessor sets are protected, `query.hpp:1297-1346`), so no caller can
+(the accessor sets are protected, `query.hpp:1313-1334`), so no caller can
 hold one across a write. The store is deadlock-free for any use of its
 public interface.
 

@@ -396,9 +396,9 @@
 <tbody>
 <tr>
 <td><code>chaser_snapshot</code></td>
-<td>One-shot prune on first current block, explicit snapshot</td>
+<td>One-shot trim on first settled block, explicit snapshot</td>
 <td>Live (snapshot trigger dormant)</td>
-<td>Consumes <code>block</code>, <code>snap</code>; emits <code>pruned</code></td>
+<td>Consumes <code>block_settled</code>, <code>snap</code>; emits none</td>
 </tr>
 <tr>
 <td><code>chaser_storage</code></td>
@@ -408,9 +408,9 @@
 </tr>
 <tr>
 <td><code>chaser_template</code></td>
-<td>Holds the latest mining template, rebuilt on pool and chain change</td>
-<td>Live while the pool is open</td>
-<td>Consumes <code>transaction</code>, <code>organized</code>, <code>reorganized</code>; emits <code>template_</code></td>
+<td>Holds the next block's template, built on demand; hosts the mining pool</td>
+<td>Fully live (templates while the pool is open)</td>
+<td>Consumes <code>organized</code>, <code>reorganized</code>, <code>block_settled</code>; emits <code>template_</code></td>
 </tr>
 </tbody>
 </table></div>
@@ -435,11 +435,11 @@ projection, not a chaser of its own (§4).</p>
 </tr>
 <tr>
 <td><code>src/chasers/chaser_template.cpp</code></td>
-<td>164</td>
+<td>908</td>
 </tr>
 <tr>
 <td><code>include/bitcoin/node/chasers/chaser_template.hpp</code></td>
-<td>67</td>
+<td>186</td>
 </tr>
 </tbody>
 </table></div>
@@ -450,61 +450,64 @@ network pool, and subscribe to the bus in <code>start()</code>.</p>
 <h3 id="11-role">1.1 Role<a class="anchor" href="#11-role" aria-label="Link to this section">#</a></h3>
 <p>Two triggers:</p>
 <ul>
-<li><strong>One-shot prune on announce</strong>: when the confirmed chain first
-  announces a current block (<code>chase::block</code>), prune the prevout cache
-  once if the store is coalesced and emit <code>chases::pruned{ link }</code>;
-  latched by <code>pruned_</code> (<code>chaser_snapshot.cpp:115-122</code>, <code>:140-176</code>).</li>
+<li><strong>One-shot trim on settle</strong>: when the pool first settles a current
+  block (<code>chase::block_settled</code>), trim the store's cache tables (the
+  prevout cache) once if the store is coalesced; latched by <code>trimmed_</code>
+  (<code>chaser_snapshot.cpp:115-121</code>, <code>:140-179</code>).</li>
 <li><strong>Explicit snapshot</strong>: on <code>chase::snap(height)</code>, take a full store
   snapshot. <em>No issuer of <code>chase::snap</code> exists in this repo</em> — dormant
   (doc 01 §2.1).</li>
 </ul>
 <p><code>start()</code> only subscribes to the bus (<code>:53-70</code>); it performs no store
-operation.</p>
+operation. The chaser emits no bus events.</p>
 <h3 id="12-state">1.2 State<a class="anchor" href="#12-state" aria-label="Link to this section">#</a></h3>
 <pre><code class="language-cpp">// chaser_snapshot.hpp:70
-std::atomic_bool pruned_{};   // one-shot latch for prune
+std::atomic_bool trimmed_{};   // one-shot latch for trim
 </code></pre>
 <p>The periodic-snapshot thresholds (<code>snapshot_bytes/valid/confirm</code>) remain
 commented out in source and settings.</p>
 <blockquote>
-<p><strong>Invariant (Snapshot-State-1).</strong> <code>pruned_</code> is set at most once per
-process lifetime, by the first successful announce-time prune. After
-it is set, <code>chase::block</code> events are dropped at the handler
+<p><strong>Invariant (Snapshot-State-1).</strong> <code>trimmed_</code> is set at most once per
+process lifetime, by the first successful settle-time trim. After it
+is set, <code>chase::block_settled</code> events are dropped at the handler
 (<code>:117-118</code>).</p>
 </blockquote>
 <h3 id="13-live-event-handlers">1.3 Live event handlers<a class="anchor" href="#13-live-event-handlers" aria-label="Link to this section">#</a></h3>
 <pre><code class="language-cpp">// :75-135 handle_chase (ignored while suspended, :82-83)
-case chase::block: if (!pruned_) POST(do_prune, link);
-case chase::snap:  POST(do_snap, height);
+case chase::block_settled: if (!trimmed_) POST(do_trim);
+case chase::snap:          POST(do_snap, height);
 </code></pre>
-<h4 id="do_prunelink--140-176"><code>do_prune(link)</code> — <code>:140-176</code><a class="anchor" href="#do_prunelink--140-176" aria-label="Link to this section">#</a></h4>
-<p>Returns silently if already pruned, closed, or not coalesced. Calls the
-base <code>chaser::prune</code> (a wrapper around <code>full_node::prune</code>, doc 00 §6.2),
-which suspends the network, runs <code>query.prune</code>, and leaves the network
-suspended. On success: latch <code>pruned_</code>, emit <code>chases::pruned{ link }</code>,
-and <code>resume()</code> if the chaser was running before and the store is not
-full. On failure (typically not coalesced following a suspend) the prune
-is retried on the next announce.</p>
+<h4 id="do_trim--140-179"><code>do_trim()</code> — <code>:140-179</code><a class="anchor" href="#do_trim--140-179" aria-label="Link to this section">#</a></h4>
+<p>Returns silently if already trimmed, closed, or not coalesced. Calls the
+base <code>chaser::trim</code> (a wrapper around <code>full_node::trim</code>,
+<code>src/full_node.cpp:520-538</code>), which suspends the network with
+<code>error::store_trim</code>, runs <code>query.trim</code>, fires <code>trim_msecs</code>, and leaves
+the network suspended. On success: latch <code>trimmed_</code>, and <code>resume()</code> if
+the chaser was running before and the store is not full. On a
+<code>not_coalesced</code> failure (following a suspend) it resumes if it was
+running, and the trim is retried on the next settled block; any other
+failure is logged and leaves the network suspended.</p>
 <blockquote>
-<p><strong>Invariant (Snapshot-Prune-1).</strong> <code>pruned_</code> is latched and
-<code>chase::pruned</code> emitted <em>before</em> <code>resume()</code>, because the resumption
-is observable (organization resumes with it).</p>
-<p><strong>Invariant (Snapshot-Prune-2).</strong> Prune is gated on
+<p><strong>Invariant (Snapshot-Trim-1).</strong> <code>trimmed_</code> is latched <em>before</em>
+<code>resume()</code>, because the resumption is observable.</p>
+<p><strong>Invariant (Snapshot-Trim-2).</strong> Trim is gated on
 <code>archive().is_coalesced()</code>. If the store isn't ready, the handler
-returns silently; the next <code>chase::block</code> re-triggers it.</p>
+returns silently; the next <code>chase::block_settled</code> re-triggers it.</p>
 </blockquote>
-<h4 id="do_snapheight--178-186"><code>do_snap(height)</code> — <code>:178-186</code><a class="anchor" href="#do_snapheight--178-186" aria-label="Link to this section">#</a></h4>
-<p>Calls <code>take_snapshot(height)</code> (<code>:222-262</code>), which calls the base
-<code>chaser::snapshot(handler)</code>: same suspend/resume dance as prune.
+<h4 id="do_snapheight--181-189"><code>do_snap(height)</code> — <code>:181-189</code><a class="anchor" href="#do_snapheight--181-189" aria-label="Link to this section">#</a></h4>
+<p>Calls <code>take_snapshot(height)</code> (<code>:225-265</code>), which calls the base
+<code>chaser::snapshot(handler)</code>: same suspend/resume dance as trim.
 Currently unreachable — no <code>chase::snap</code> issuer in source.</p>
 <h3 id="14-coupling">1.4 Coupling<a class="anchor" href="#14-coupling" aria-label="Link to this section">#</a></h3>
 <div class="mermaid">
 flowchart LR
-    CNF[chaser_confirm] -- "chase::block (link)&lt;br/&gt;only when current" --&gt; SNP[chaser_snapshot]
+    TX[chaser_transaction] -- "chase::block_settled (link)&lt;br/&gt;only when current" --&gt; SNP[chaser_snapshot]
     DEAD[(no issuer)] -. "chase::snap (height)" .-&gt; SNP
-    SNP -- "chase::pruned (link)" --&gt; TX[chaser_transaction]
-    SNP -- "calls archive().prune,&lt;br/&gt;archive().snapshot,&lt;br/&gt;resume()" --&gt; NODE[full_node]
+    SNP -- "calls archive().trim,&lt;br/&gt;archive().snapshot,&lt;br/&gt;resume()" --&gt; NODE[full_node]
 </div>
+<p><code>chase::block_settled</code> follows <code>chase::block</code>, which <code>chaser_confirm</code>
+issues only when the confirmed chain is current
+(<code>chaser_transaction.cpp:152-155</code>, <code>:213-220</code>).</p>
 <hr />
 <h2 id="2-chaser_storage">2. <code>chaser_storage</code><a class="anchor" href="#2-chaser_storage" aria-label="Link to this section">#</a></h2>
 <h3 id="21-role">2.1 Role<a class="anchor" href="#21-role" aria-label="Link to this section">#</a></h3>
@@ -568,64 +571,231 @@ flowchart LR
 <hr />
 <h2 id="3-chaser_template">3. <code>chaser_template</code><a class="anchor" href="#3-chaser_template" aria-label="Link to this section">#</a></h2>
 <h3 id="31-role">3.1 Role<a class="anchor" href="#31-role" aria-label="Link to this section">#</a></h3>
-<p>Holds the latest <strong>block template</strong>: the pooled transactions of the
-next block, parents first, and the height of that block. It rebuilds the
-template whenever the pool or the confirmed chain changes, and emits
-<code>chase::template_(height)</code> after each build to wake a miner. The
-template itself is built on the <code>chaser_transaction</code> strand
-(<code>build_template</code>, doc 11 §6.1), because the pool context and the
-projection are owned there; this chaser only sequences the builds and
-holds the result.</p>
-<h3 id="32-state">3.2 State<a class="anchor" href="#32-state" aria-label="Link to this section">#</a></h3>
-<pre><code class="language-cpp">// chaser_template.hpp:57-61 (strand-protected)
-database::tx_links links_{};   // template txs, parents first
-size_t height_{};              // height of the template block
-bool building_{};              // a build is in flight on the transaction strand
-bool stale_{};                 // the pool changed during the build
-</code></pre>
-<h3 id="33-events-and-builds">3.3 Events and builds<a class="anchor" href="#33-events-and-builds" aria-label="Link to this section">#</a></h3>
-<pre><code class="language-cpp">// :63-93 handle_chase (ignored while suspended, :70-71)
-case chase::transaction:
-case chase::organized:
-case chase::reorganized: POST(do_update);
-
-// :96-107 do_update
-if (building_) { stale_ = true; return; }
-build();
-
-// :119-126 build
-building_ = true; stale_ = false;
-request_template(BIND(handle_build, _1, _2, _3));   // chaser::request_template → full_node::build_template → chaser_transaction
-</code></pre>
-<p><code>handle_build</code> (<code>:129-133</code>) posts the result back to this chaser's
-strand; <code>do_build</code> (<code>:136-159</code>) clears <code>building_</code>, then:</p>
+<p>Two roles on one strand (<code>chaser_template.hpp:33-38</code>):</p>
 <ul>
-<li>returns without a template when the node is closed or the result is
-  <code>service_stopped</code> or <code>pooling_disabled</code> (the pool is closed because
-  relay is disabled or the confirmed chain is not current);</li>
-<li>faults on any other error code (a store read failure);</li>
-<li>otherwise stores <code>links_</code> and <code>height_</code>, emits
-  <code>chases::template_{ height }</code>, and starts one more build if <code>stale_</code>.</li>
+<li><strong>Template</strong>: holds the <strong>block template</strong> of the next block
+  (<code>block_template</code>, <code>types/block_template.hpp:29-61</code>): the previous
+  block's hash and link, the context, a sequence, the fees, the tx links
+  less the coinbase (parents first), the coinbase's witness commitment
+  and merkle branch, and, when detailed, the ids, totals and parent
+  positions of the txs. Templates are built on demand on the
+  <code>chaser_transaction</code> strand (<code>build_template</code>, doc 11 §6.1), because
+  the pool context and the projection are owned there; this chaser
+  sequences the builds, decides replacement and holds the result.</li>
+<li><strong>Mining pool</strong>: implements <code>mining_pool</code>
+  (<code>types/mining_pool.hpp:32</code>), writing the rigs, workers and shares of
+  connected miners to the store's rig tables, organizing the blocks they
+  find, and compacting the rig tables.</li>
 </ul>
-<p><code>get_template(handler)</code> (<code>:52-58</code>, <code>full_node::get_template</code>) posts
-<code>do_get_template</code> (<code>:109-113</code>), which returns <code>success</code> with the stored
-height and links. Before the first build completes the template is
-height zero with no txs.</p>
+<p><code>start()</code> (<code>:48-58</code>) creates the interval timer and clears the rig,
+worker and share tables (<code>archive().rig.clear()</code>); a failed clear fails
+start with <code>database::error::integrity</code>. <code>stopping</code> (<code>:60-76</code>) stops the
+timer and answers waiting template requests with <code>service_stopped</code>.</p>
+<h3 id="32-state">3.2 State<a class="anchor" href="#32-state" aria-label="Link to this section">#</a></h3>
+<pre><code class="language-cpp">// chaser_template.hpp:162-180
+std::atomic&lt;uint64_t&gt; generation_{};       // sequence of the template held (thread safe)
+
+// strand-protected
+block_template::cptr held_{};              // template held
+std::vector&lt;block_template_handler&gt; waiting_{};   // requests awaiting a build
+network::deadline::ptr timer_{};           // interval timer
+uint64_t built_{};                         // pool generation of the held build
+size_t moves_{};                           // chain moves seen
+size_t moved_{};                           // moves_ as of the held build
+size_t demand_{};                          // interval demands counted
+bool building_{};                          // a build is in flight on the transaction strand
+bool detailed_{};                          // detail requested
+std::chrono::steady_clock::time_point requested_{};   // time of the last detailed request
+std::set&lt;database::rig_id&gt; active_{};      // registered rigs
+database::rig_id rigs_{};                  // next rig id
+database::worker_id workers_{};            // next worker id
+size_t organized_{};                       // organized blocks, paces compaction
+tally tally_{};                            // pool totals
+</code></pre>
+<p>Rig and worker ids count from zero at each start, as the tables are
+cleared at start.</p>
+<h3 id="33-events">3.3 Events<a class="anchor" href="#33-events" aria-label="Link to this section">#</a></h3>
+<pre><code class="language-cpp">// :81-115 handle_chase
+case chase::organized:     POST(do_moved, false); POST(do_compact);
+case chase::reorganized:   POST(do_moved, false);
+case chase::block_settled: POST(do_moved, true);
+case chase::stop:          return false;
+
+// :119-128 do_moved
+⁣+moves_;⁤
+if (settled &amp;&amp; is_nonzero(demand_)) build();
+</code></pre>
+<p><code>organized</code> and <code>reorganized</code> advance <code>moves_</code>, so the held template is
+no longer of the top. <code>block_settled</code> is issued by <code>chaser_transaction</code>
+on <code>chase::block</code>, after the organized block has been applied to the
+pool (<code>chaser_transaction.cpp:213-220</code>); it builds the template of the
+new top if any interval demand is counted, and otherwise the next
+request builds it. <code>organized</code> also paces rig compaction (§3.5).</p>
+<h3 id="34-requests-builds-and-replacement">3.4 Requests, builds and replacement<a class="anchor" href="#34-requests-builds-and-replacement" aria-label="Link to this section">#</a></h3>
+<p><code>get_template(detailed, handler)</code> (<code>:167-174</code>,
+<code>full_node::get_template</code>) posts <code>do_get_template</code> (<code>:177-203</code>). A
+detailed request sets <code>detailed_</code> and stamps <code>requested_</code>. The held
+template answers the request when it is of the current chain position
+(<code>moved_ == moves_</code>) and pool (<code>built_ == pool_generation()</code>), and is
+detailed if detail is requested; a detailed template serves either kind.
+Otherwise the handler joins <code>waiting_</code> and <code>build()</code> is called.</p>
+<pre><code class="language-cpp">// :753-765 build
+if (building_) return;
+detailed_ = detailed_ &amp;&amp; (now - requested_ &lt; template_detail_seconds);   // 120 s, types/constants.hpp:44
+building_ = true;
+request_template(detailed_, BIND(handle_build, ..., pool_generation(), moves_, detailed_));   // chaser::request_template → full_node::build_template → chaser_transaction
+</code></pre>
+<p><code>handle_build</code> (<code>:768-775</code>) posts the result to this strand; <code>do_build</code>
+(<code>:779-817</code>) clears <code>building_</code>, then:</p>
+<ul>
+<li>answers waiting requests with <code>service_stopped</code> when closed;</li>
+<li>drops <code>held_</code> and answers with the code when it is <code>service_stopped</code>
+  or <code>pooling_disabled</code> (the pool is closed because relay is disabled or
+  the confirmed chain is not current);</li>
+<li>faults on any other code (a store read failure);</li>
+<li>builds again, leaving the requests waiting, when the chain moved during
+  the build or detail is requested of a build without it;</li>
+<li>otherwise records <code>built_</code>, calls <code>replace</code>, records <code>moved_</code>, and
+  answers every waiting request with <code>held_</code> (<code>complete</code>, <code>:858-864</code>).</li>
+</ul>
+<pre><code class="language-cpp">// :821-855 replace
+current = held_ &amp;&amp; (moved_ == moves_) &amp;&amp; (held_-&gt;previous == previous) &amp;&amp; (held_-&gt;detailed || !detailed);
+if (current &amp;&amp; floored_subtract(built.fees, held_-&gt;fees) &lt;= mine.template_fee_increase) return;
+held_ = { previous, to_header(previous), context, sequence = generation_ + 1, built.fees, built.links,
+          double_hash(witness root, null_hash), merkle_branch(zero, leaves), detailed, txs };
+generation_ = sequence;
+fire(events::template_issued, built.links.size());
+notify(error::success, chases::template_{ context.height });
+</code></pre>
+<p>A held template of the current chain position is kept unless the build
+adds detail or its fees exceed the held fees by more than
+<code>mine.template_fee_increase</code> (default 0, <code>settings.cpp:63</code>). A rebuild
+over a changed pool may therefore answer its requests with the
+unchanged held template. <code>template_generation()</code> (<code>:162-165</code>) reads the
+held sequence off the strand; zero means no template yet.</p>
+<p><code>demand_template(bool)</code> (<code>:205-226</code>, <code>full_node::demand_template</code>)
+counts demands for interval replacement; the first starts the timer and
+the last stops it. The timer (<code>:870-903</code>) fires every
+<code>mine.template_interval_seconds</code> (default 30, <code>settings.cpp:62</code>; zero
+disables it) and, while demand is counted, builds if the chain or the
+pool has moved since the held build. libbitcoin-server counts demand for
+each stratum v1, v2 and sl channel with jobs started
+(<code>channel_mining::start_jobs</code>), each <code>getblocktemplate</code> long poll, and
+each native template subscription.</p>
 <blockquote>
-<p><strong>Invariant (Template-Coalesce-1).</strong> At most one build is in flight.
-Events that arrive during a build set <code>stale_</code>, and the completion of
-that build starts exactly one more, so a burst of pool changes costs
-at most two builds and the last template reflects every change before
-the last build started.</p>
+<p><strong>Invariant (Template-Coalesce-1).</strong> At most one build is in flight
+(<code>building_</code>). Requests that arrive during a build wait on it and are
+answered together on its completion, unless the chain moved during the
+build or it lacks requested detail, in which case exactly one more
+build starts and they wait on that.</p>
+<p><strong>Invariant (Template-Replace-1).</strong> <code>chase::template_</code> is notified and
+<code>template_issued</code> fired exactly once per replacement, with a sequence
+one above the last. A build that does not replace the held template
+emits nothing.</p>
 </blockquote>
-<h3 id="34-coupling">3.4 Coupling<a class="anchor" href="#34-coupling" aria-label="Link to this section">#</a></h3>
+<h3 id="35-mining-pool">3.5 Mining pool<a class="anchor" href="#35-mining-pool" aria-label="Link to this section">#</a></h3>
+<p><code>full_node</code> forwards the <code>mining_pool</code> interface to this chaser
+(<code>src/full_node.cpp:290-331</code>). Each call posts to the strand; a call
+with a handler is answered <code>service_stopped</code> when closed.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Lines</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>register_rig</code></td>
+<td><code>:268-361</code></td>
+<td>writes the rig, its first worker and the share together (<code>rig.set_rig</code>); <code>oversubscribed</code> when rig ids are exhausted; fires <code>rig_registered</code></td>
+</tr>
+<tr>
+<td><code>register_worker</code></td>
+<td><code>:363-423</code></td>
+<td>writes the worker and the share together (<code>rig.set_worker</code>)</td>
+</tr>
+<tr>
+<td><code>credit_share</code></td>
+<td><code>:425-526</code></td>
+<td>writes the share to its worker (<code>rig.set_share</code>); the handler overload reports the submission</td>
+</tr>
+<tr>
+<td><code>reject_share</code></td>
+<td><code>:528-558</code></td>
+<td>counts a rejection against the rig (<code>rig.set_rejected</code>); fires <code>share_rejected</code></td>
+</tr>
+<tr>
+<td><code>deregister_rigs</code></td>
+<td><code>:560-591</code></td>
+<td>marks each rig inactive (<code>rig.set_inactive</code>); fires <code>rig_deregistered</code> per rig</td>
+</tr>
+<tr>
+<td><code>get_tally</code></td>
+<td><code>:593-618</code></td>
+<td>returns the pool totals with the count of active rigs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every written share passes <code>set_accepted</code> (<code>:713-747</code>), which adds to
+the tally (shares accepted, the work of the share's target, blocks
+found) and fires <code>block_found</code> for a share of a found block, otherwise
+<code>share_accepted</code>; event payloads are read only when subscribed. A share
+row (<code>to_row</code>, <code>:245-266</code>) references the found block's header,
+otherwise the header its job builds on, with outcome bits for a block, a
+miner-built coinbase and a pool-paid coinbase. A failed store write
+faults with <code>database::error::integrity</code>.</p>
+<h4 id="found-blocks">Found blocks<a class="anchor" href="#found-blocks" aria-label="Link to this section">#</a></h4>
+<p>A share carrying a solution is submitted before it is written (<code>submit</code>,
+<code>:650-666</code>), as one of two kinds:</p>
+<ul>
+<li><strong>Pool-built</strong> (the solution carries no block): the block is the held
+  template under the miner's header and coinbase (<code>to_block</code>,
+  <code>:622-646</code>), its txs read from the store. It is organized via
+  <code>organize_submitted</code> as a milestone (<code>full_node::organize_submitted</code> →
+  <code>chaser_header::organize_submitted</code>, <code>chaser_header.cpp:125-134</code>): valid
+  by construction. Its header is archived with the <code>milestoned</code> state
+  (<code>archive_header</code> → libbitcoin-database <code>set_code</code>,
+  <code>chain_writer.ipp:338-339</code>), a bypass state (<code>block_state.hpp:62</code>), so
+  validation skips its consensus checks (<code>is_bypass</code>,
+  <code>chaser_validate.cpp:242</code>; <code>validate_block</code> bypass branch,
+  <code>chaser_validate_parallel.cpp:83-90</code>) and confirmation skips
+  <code>confirm_block</code> (<code>chaser_confirm.cpp:278-286</code>). A missing tx, an invalid
+  assembly, or an organize error other than <code>service_stopped</code> faults
+  (<code>do_submit</code>, <code>:678-709</code>).</li>
+<li><strong>Miner-supplied</strong> (libbitcoin-server <code>submitblock</code>,
+  <code>protocol_bitcoind_mining::organize_block</code>): organized via
+  <code>organize_submitted</code> as a non-milestone, so validated as any block. An
+  organize error is returned to the caller and the share is not written.</li>
+</ul>
+<p>An organized block's share references the archived header
+(<code>to_header</code>). A header short of minimum work is not archived, so its
+share is written as a share of its job, not a block.</p>
+<h4 id="rig-compaction">Rig compaction<a class="anchor" href="#rig-compaction" aria-label="Link to this section">#</a></h4>
+<pre><code class="language-cpp">// :130-157 do_compact (on each organized)
+if (is_zero(compactor_blocks) || is_nonzero(++organized_ % compactor_blocks)) return;
+if (archive().rig.compact(compacted, maximum_shares, handler)) fault(database::error::integrity);
+if (compacted) fire(events::rig_compaction_usecs, span);
+</code></pre>
+<p>Every <code>mine.compactor_blocks</code> organized blocks (default 128,
+<code>settings.cpp:65</code>; zero disables) the rig tables are compacted
+(<code>store::compact_rigs</code>, libbitcoin-database <code>store_compact.ipp:401-466</code>):
+rigs inactive or never connected are dropped with their workers and
+shares, and shares of kept workers beyond the newest
+<code>mine.maximum_shares</code> (default 1,000,000, <code>settings.cpp:64</code>) are dropped.
+A compaction already in progress makes the call a no-op
+(<code>rig_pool_writer.ipp:139-148</code>).</p>
+<h3 id="36-coupling">3.6 Coupling<a class="anchor" href="#36-coupling" aria-label="Link to this section">#</a></h3>
 <div class="mermaid">
 flowchart LR
-    TX[chaser_transaction] -- "chase::transaction" --&gt; TPL[chaser_template]
-    CNF[chaser_confirm] -- "chase::organized / reorganized" --&gt; TPL
+    CNF[chaser_confirm] -- "chase::organized / reorganized" --&gt; TPL[chaser_template]
+    TX[chaser_transaction] -- "chase::block_settled" --&gt; TPL
     TPL -- "request_template → build_template&lt;br/&gt;(on the transaction strand)" --&gt; TX
-    TPL -- "chase::template_ (height)" --&gt; MIN["miners (external)"]
-    SRV["full_node::get_template"] -- "get_template" --&gt; TPL
+    TPL -- "organize_submitted&lt;br/&gt;(found blocks)" --&gt; HDR[chaser_header]
+    TPL -- "rig, worker, share writes;&lt;br/&gt;rig compaction" --&gt; DB[(rig tables)]
+    TPL -- "chase::template_ (height)" --&gt; SRV["libbitcoin-server&lt;br/&gt;(mining, native)"]
+    SRV -- "get_template, demand_template,&lt;br/&gt;mining_pool calls" --&gt; TPL
 </div>
 <hr />
 <h2 id="4-fee-estimation">4. Fee estimation<a class="anchor" href="#4-fee-estimation" aria-label="Link to this section">#</a></h2>
@@ -647,8 +817,8 @@ pool in <a href="transaction-chaser.html#62-fee-estimation">doc 11 §6.2</a>.</p
 <tbody>
 <tr>
 <td><code>chaser_snapshot</code></td>
-<td><code>chase::block</code>, <code>chase::snap</code> (dormant)</td>
-<td><code>chase::pruned</code></td>
+<td><code>chase::block_settled</code>, <code>chase::snap</code> (dormant)</td>
+<td><em>none</em></td>
 </tr>
 <tr>
 <td><code>chaser_storage</code></td>
@@ -657,24 +827,27 @@ pool in <a href="transaction-chaser.html#62-fee-estimation">doc 11 §6.2</a>.</p
 </tr>
 <tr>
 <td><code>chaser_template</code></td>
-<td><code>chase::transaction</code>, <code>organized</code>, <code>reorganized</code>, <code>stop</code></td>
+<td><code>chase::organized</code>, <code>reorganized</code>, <code>block_settled</code>, <code>stop</code></td>
 <td><code>chase::template_</code></td>
 </tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Invariant (Periphery-Bus-1).</strong> The periphery emits exactly three
-events: two store-maintenance signals (<code>pruned</code>, <code>unfull</code>) and the
-template signal to miners (<code>template_</code>). It never writes chain order
-and never affects validation outcomes.</p>
+<p><strong>Invariant (Periphery-Bus-1).</strong> The periphery emits exactly two
+events: the store-maintenance signal <code>unfull</code> and the template signal
+<code>template_</code>. Its one path into chain order is
+<code>chaser_template</code>'s <code>organize_submitted</code> of a found block, which
+<code>chaser_header</code> organizes as any submitted block: a pool-built block as
+a milestone (bypassing validation), a miner-supplied block for
+validation (§3.5).</p>
 </blockquote>
 <hr />
 <h2 id="6-spec-view-combined">6. Spec view (combined)<a class="anchor" href="#6-spec-view-combined" aria-label="Link to this section">#</a></h2>
 <pre><code>chaser_snapshot : Process
-  state: pruned : Bool                      -- one-way latch
-  inputs:  chase::block(link) — fires do_prune unless pruned
+  state: trimmed : Bool                     -- one-way latch
+  inputs:  chase::block_settled(link) — fires do_trim unless trimmed
            chase::snap(height) — fires do_snap (dormant; no issuer)
-  effects: archive.prune (network suspend → resume), archive.snapshot; emits pruned
+  effects: archive.trim (network suspend → resume), archive.snapshot; emits none
 
 chaser_storage : Process
   state: in {IDLE, POLLING}
@@ -683,42 +856,51 @@ chaser_storage : Process
   effects: archive.reload (clears the full condition), emits unfull, resume()
 
 chaser_template : Process
-  state: links : Seq TxLink, height : ℕ, building : Bool, stale : Bool
-  inputs:  chase::transaction, organized, reorganized — build, or mark stale while building
-           build result (height, links) from chaser_transaction
-           get_template RPC — returns (height, links)
-  effects: none on the store; emits template_(height) per completed build
+  state: held : Option Template, waiting : Seq Handler, moves, moved : ℕ,
+         built : ℕ, demand : ℕ, building : Bool, detailed : Bool,
+         active : Set RigId, tally : Tally
+  inputs:  chase::organized, reorganized — moves += 1 (organized also paces rig compaction)
+           chase::block_settled — moves += 1; build if demand &gt; 0
+           get_template(detailed) — held if current, else wait on a build
+           demand_template(bool) — demand ± 1; timer builds while demand &gt; 0
+           build result (context, previous, template) from chaser_transaction
+           mining_pool calls — rig, worker, share, rejection, deregistration
+  effects: rig/worker/share table writes and compaction;
+           organize_submitted(found block, milestone = pool-built);
+           emits template_(height) per replacement
 </code></pre>
 <hr />
 <h2 id="7-notes-for-the-formal-model">7. Notes for the formal model<a class="anchor" href="#7-notes-for-the-formal-model" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>These three chasers contribute little to the global proof obligation
-  set; the one obligation that touches the pipeline is
-  Storage-Unfull-1 (ordering of <code>unfull</code> before <code>resume</code>).</li>
-<li><code>chaser_snapshot</code>'s <code>pruned_</code> latch is a standard monotone Boolean;
-  Snapshot-Prune-1 orders the latch and <code>pruned</code> before the resumption.</li>
+  set; the obligations that touch the pipeline are Storage-Unfull-1
+  (ordering of <code>unfull</code> before <code>resume</code>) and <code>chaser_template</code>'s
+  submission of found blocks to <code>chaser_header</code> (Periphery-Bus-1).</li>
+<li><code>chaser_snapshot</code>'s <code>trimmed_</code> latch is a standard monotone Boolean;
+  Snapshot-Trim-1 orders the latch before the resumption.</li>
 <li><code>chaser_storage</code>'s polling loop is a classic "wait until precondition
   holds" pattern; formally a liveness property "if <code>chase::space</code> is
   emitted and disk eventually has capacity, the system eventually
   resumes".</li>
-<li><code>chaser_template</code> is a read-only cache of a function of the pool
-  (<code>get_pool_template</code>); Template-Coalesce-1 is its only ordering
-  property. Its template is the first block of the projection that fee
-  estimation extends (doc 11 §6).</li>
+<li><code>chaser_template</code>'s held template is a cache of a function of the
+  pool (<code>get_pool_template</code>), replaced under Template-Replace-1;
+  Template-Coalesce-1 orders its builds. The template is the first block
+  of the projection that fee estimation extends (doc 11 §6).</li>
 </ul>
 <hr />
 <h2 id="cross-references">Cross-references<a class="anchor" href="#cross-references" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><a href="overview.html"><code>00-overview</code></a> §6.2 (the suspend/resume/fault
   cycle that <code>chaser_storage</code> and <code>chaser_snapshot</code> participate in)</li>
-<li><a href="event-bus.html"><code>01-event-bus</code></a> §2 (rows for <code>block</code>, <code>snap</code>, <code>space</code>,
-  <code>unfull</code>, <code>pruned</code>, <code>transaction</code>, <code>template_</code>)</li>
+<li><a href="event-bus.html"><code>01-event-bus</code></a> §2 (rows for <code>block_settled</code>, <code>snap</code>,
+  <code>space</code>, <code>unfull</code>, <code>template_</code>)</li>
 <li><a href="validation-chaser.html"><code>04-chaser-validate</code></a> §6.2 (recovery from
   <code>unfull</code>)</li>
-<li><a href="confirmation-chaser.html"><code>05-chaser-confirm</code></a> §7 (emits <code>chase::block</code>)</li>
+<li><a href="confirmation-chaser.html"><code>05-chaser-confirm</code></a> §7 (emits <code>chase::block</code>,
+  which precedes <code>chase::block_settled</code>)</li>
 <li><a href="transaction-chaser.html"><code>11-chaser-transaction</code></a> (emits
-  <code>chase::transaction</code>, consumes <code>chase::pruned</code>, builds templates and
-  estimates fees)</li>
+  <code>chase::block_settled</code>, builds templates and estimates fees)</li>
+<li><a href="header-chaser.html"><code>02-chaser-header</code></a> (organizes submitted blocks)</li>
 </ul>
   </article>
 

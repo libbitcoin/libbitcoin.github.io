@@ -28,7 +28,7 @@ with explicit unsubscription via a key. All subscribers share one bus.
 `event_value` is a `std::variant` with one alternative per `chase`
 enumerator, declared in enum order in `namespace chases`
 (`include/bitcoin/node/chase.hpp`). Each payload struct carries a
-`static constexpr chase id` and zero or one field:
+`static constexpr chase id` and zero to two fields:
 
 | Field          | Type            | Events                                                                                      |
 | -------------- | --------------- | ------------------------------------------------------------------------------------------- |
@@ -37,8 +37,9 @@ enumerator, declared in enum order in `namespace chases`
 | `branch_point` | `height_t`      | `purge`, `headers`, `regressed`, `disorganized`                                             |
 | `channel`      | `object_t`      | `starved`, `split`, `stall`                                                                 |
 | `count` / `sequence` | `count_t` | `download` / `report`                                                                       |
-| `link`         | `header_t`      | `unchecked`, `unvalid`, `confirmable`, `unconfirmable`, `block`, `pruned`, `organized`, `reorganized` |
+| `link`         | `header_t`      | `unchecked`, `unvalid`, `confirmable`, `unconfirmable`, `block`, `block_settled`, `organized`, `reorganized` |
 | `link`         | `transaction_t` | `transaction`                                                                               |
+| `link`, `slots` | `transaction_t`, `uint64_t` | `relay`                                                                         |
 
 A `static_assert(is_chase_ordered(...))` guarantees the variant index equals
 the enumerator, so `to_chase(value)` is `static_cast<chase>(value.index())`
@@ -102,7 +103,7 @@ it is used for `chase::split` (targeting the slowest channel) and for
 
 `full_node::unsubscribe_chase(key)` does not remove the entry; it sends a
 single `chases::stop` to that subscriber only
-(`src/full_node.cpp:277-280`). The subscriber's `handle_chase` returns
+(`src/full_node.cpp:453-456`). The subscriber's `handle_chase` returns
 `false` on `chase::stop`, and the `desubscriber` interprets that as
 removal. So:
 
@@ -112,7 +113,7 @@ removal. So:
 
 > **Invariant (Bus-2).** The bus is torn down only in `full_node::do_close`,
 > which broadcasts `chases::stop` to all subscribers
-> (`src/full_node.cpp:149`). After that point no further `notify` will
+> (`src/full_node.cpp:184`). After that point no further `notify` will
 > deliver.
 
 ---
@@ -131,86 +132,93 @@ Notation:
 
 | Event       | Issuer (file:line)                                                                                   | Handler (file:line)                                                                                    |
 | ----------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `start`     | `src/full_node.cpp:112` (`do_run`, direct `do_notify`)                                               | `chaser_download.cpp:132`, `chaser_validate.cpp:122`, `chaser_confirm.cpp:92`                             |
-| `space`     | `src/full_node.cpp:319` (`fault` when `query_.is_full()`)                                            | `chaser_storage.cpp:83`                                                                                |
+| `start`     | `src/full_node.cpp:145` (`do_run`, direct `do_notify`)                                               | `chaser_download.cpp:132`, `chaser_validate.cpp:137`, `chaser_confirm.cpp:92`                             |
+| `space`     | `src/full_node.cpp:501` (`fault` when `query_.is_full()`)                                            | `chaser_storage.cpp:83`                                                                                |
 | `snap`      | **none** ⚠ — chase.hpp says issued by `confirm`; no live issuer                                      | `chaser_snapshot.cpp:123`                                                                              |
-| `bump`      | `chaser_header.cpp:379` (first current strong header, and first after each regression); `chaser_validate_batch.cpp:419` (silent batch drained) ⚠; *self*: `chaser_validate.cpp:297`, `chaser_confirm.cpp:292` | `chaser_download.cpp:133`, `chaser_validate.cpp:123`, `chaser_confirm.cpp:93` |
-| `suspend`   | `src/full_node.cpp:310` (`suspend`, with `error::suspended_channel`); `chaser_header.cpp:562` (after `do_disorganize`) ⚠ | `protocol_observer.cpp:77` (only)                                                  |
-| `resume`    | `src/full_node.cpp:301` (after `net::resume`)                                                        | `chaser_download.cpp:131`, `chaser_validate.cpp:128`, `chaser_confirm.cpp:91`                             |
-| `unfull`    | `chaser_storage.cpp:168` (reload from disk full succeeded, before `resume`)                           | `chaser_validate.cpp:101` (latched before the suspension gate)                                         |
-| `starved`   | `protocol_block_in_31800.cpp:426`                                                                    | `chaser_download.cpp:123`                                                                                 |
-| `split`     | `chaser_download.cpp:243` (via `notify_one` to the slowest channel)                                     | `protocol_block_in_31800.cpp:107`                                                                      |
-| `stall`     | `chaser_download.cpp:248`                                                                               | `protocol_block_in_31800.cpp:114`                                                                      |
-| `purge`     | `chaser_download.cpp:359`                                                                               | `protocol_block_in_31800.cpp:122`                                                                      |
-| `report`    | **external** — issued by the executor in libbitcoin-server                                           | `protocol_block_in_31800.cpp:137`                                                                      |
+| `bump`      | `chaser_header.cpp:621` (first current strong header, and first after each regression); `chaser_validate_batch.cpp:419` (silent batch drained) ⚠; *self*: `chaser_validate.cpp:305`, `chaser_confirm.cpp:315` | `chaser_download.cpp:133`, `chaser_validate.cpp:138`, `chaser_confirm.cpp:93` |
+| `suspend`   | `src/full_node.cpp:492` (`suspend`, with `error::suspended_channel`); `chaser_header.cpp:802` (after `do_disorganize`) ⚠ | `protocol_observer.cpp:79` (only)                                                  |
+| `resume`    | `src/full_node.cpp:483` (after `net::resume`)                                                        | `chaser_download.cpp:131`, `chaser_validate.cpp:143`, `chaser_confirm.cpp:91`                             |
+| `unfull`    | `chaser_storage.cpp:159` (reload from disk full succeeded, before `resume`)                           | `chaser_validate.cpp:102` (latched before the suspension gate)                                         |
+| `starved`   | `protocol_block_in_31800.cpp:500`                                                                    | `chaser_download.cpp:123`                                                                                 |
+| `split`     | `chaser_download.cpp:243` (via `notify_one` to the slowest channel)                                     | `protocol_block_in_31800.cpp:109`                                                                      |
+| `stall`     | `chaser_download.cpp:248`                                                                               | `protocol_block_in_31800.cpp:116`                                                                      |
+| `purge`     | `chaser_download.cpp:358` (`do_regressed`)                                                              | `protocol_block_in_31800.cpp:124`                                                                      |
+| `report`    | **external** — issued by the executor in libbitcoin-server                                           | `protocol_block_in_31800.cpp:139`                                                                      |
 
 Discrepancy notes:
 - ⚠ **`bump`**: chase.hpp says issued by 'organize'. `chaser_validate` also
   issues it when a silent-payment bank drains, because the blocks of that
   bank may now be confirmable (`chaser_validate_batch.cpp:418-419`).
 - ⚠ **`suspend`** is also issued by `chaser_header` after a
-  disorganization (`chaser_header.cpp:558-562`), to reset all connections.
+  disorganization (`chaser_header.cpp:799-802`), to reset all connections.
 - ⚠ **`snap`** has no live issuer anywhere in this repo. Treat as dormant.
 
 ### 2.2 Candidate chain
 
 | Event          | Issuer (file:line)                                                      | Handler (file:line)                                                                |
 | -------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `headers`      | `chaser_header.cpp:385` (every current strong organize)                 | `chaser_download.cpp:157`                                                             |
-| `download`     | `chaser_download.cpp:417` (`do_headers`), `:463` (`do_put_hashes`)         | `protocol_block_in_31800.cpp:129`                                                  |
-| `regressed`    | `chaser_header.cpp:326`                                                 | `chaser_download.cpp:143`, `chaser_validate.cpp:151`, `chaser_confirm.cpp:103`        |
-| `disorganized` | `chaser_header.cpp:559`                                                 | `chaser_download.cpp:149`, `chaser_validate.cpp:157`, `chaser_confirm.cpp:109`        |
+| `headers`      | `chaser_header.cpp:627` (every current strong organize)                 | `chaser_download.cpp:157`, `chaser_confirm.cpp:98` ⚠                                  |
+| `download`     | `chaser_download.cpp:416` (`do_headers`), `:471` (`do_put_hashes`), `:630` (`do_get_unfilled`) | `protocol_block_in_31800.cpp:131`                                       |
+| `regressed`    | `chaser_header.cpp:581` (`reorganize`)                                  | `chaser_download.cpp:143`, `chaser_validate.cpp:116`, `chaser_confirm.cpp:108`        |
+| `disorganized` | `chaser_header.cpp:799` (`do_disorganize`)                              | `chaser_download.cpp:149`, `chaser_validate.cpp:123`, `chaser_confirm.cpp:114`        |
+
+Discrepancy notes:
+- ⚠ **`headers`**: chase.hpp lists `download`; `chaser_confirm` also
+  consumes it (`do_headers`).
 
 ### 2.3 Check / Identify
 
 | Event       | Issuer (file:line)                                                                  | Handler (file:line)                                                                       |
 | ----------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `checked`   | `protocol_block_in_31800.cpp:352`; `chaser_transaction.cpp:466` (compact block fill) | `chaser_download.cpp:138`, `chaser_validate.cpp:136` (also clears `window_archived_` at `:109`) |
-| `unchecked` | `protocol_block_in_31800.cpp:325`; `chaser_transaction.cpp:673` (compact block with an invalid tx) | `chaser_header.cpp:150` (gated on `database.mark_unconfirmable`)              |
-| `windowed`  | `chaser_download.cpp:403` (position reached the last requested height)                 | `chaser_validate.cpp:107` (latch) and `:141` (drain batches, called directly)              |
+| `checked`   | `protocol_block_in_31800.cpp:371`; `chaser_header.cpp:413`, `:457`, `:514` (submitted block archived); `chaser_transaction_compact.cpp:180` (compact block fill) | `chaser_download.cpp:138`, `chaser_validate.cpp:151` (also clears `window_archived_` at `:112`) |
+| `unchecked` | `protocol_block_in_31800.cpp:340`; `chaser_transaction_compact.cpp:292` (compact block with an invalid tx) | `chaser_header.cpp:164` (gated on `database.mark_unconfirmable`)              |
+| `windowed`  | `chaser_download.cpp:402` (position reached the last requested height)                 | `chaser_validate.cpp:110` (latch) and `:156` (drain batches, called directly)              |
 
 ### 2.4 Accept / Connect
 
 | Event     | Issuer (file:line)                                                                              | Handler (file:line)                                                    |
 | --------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `valid`   | `chaser_validate.cpp:375` (`notify_block`; reached directly and from the batch drain's `mark_valids`) | `chaser_download.cpp:162`, `chaser_confirm.cpp:98`                  |
-| `unvalid` | `chaser_validate.cpp:367` (`notify_block`; suppressed at startup)                               | `chaser_header.cpp:159` (gated on `database.mark_unconfirmable`)       |
+| `valid`   | `chaser_validate.cpp:383` (`notify_block`; reached directly and from the batch drain's `mark_valids`) | `chaser_download.cpp:162`, `chaser_confirm.cpp:103`                  |
+| `unvalid` | `chaser_validate.cpp:375` (`notify_block`; suppressed at startup)                               | `chaser_header.cpp:173` (gated on `database.mark_unconfirmable`)       |
 
 ### 2.5 Confirm (block)
 
 | Event           | Issuer (file:line)        | Handler (file:line)                                            |
 | --------------- | ------------------------- | -------------------------------------------------------------- |
-| `confirmable`   | `chaser_confirm.cpp:368`  | None (chase.hpp agrees: "handled by none")                     |
-| `unconfirmable` | `chaser_confirm.cpp:361`  | `chaser_header.cpp:168` (gated on `database.mark_unconfirmable`) |
+| `confirmable`   | `chaser_confirm.cpp:391`  | None (chase.hpp agrees: "handled by none")                     |
+| `unconfirmable` | `chaser_confirm.cpp:384`  | `chaser_header.cpp:182` (gated on `database.mark_unconfirmable`) |
 
 ### 2.6 Confirm (chain) and Mining
 
 | Event           | Issuer (file:line)                                       | Handler (file:line)                                                                                                                                                 |
 | --------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `block`         | `chaser_confirm.cpp:462` (`announce`, only when confirmed chain is current) | `chaser_snapshot.cpp:115`, `session_outbound.cpp:73`, `protocol_block_out_106.cpp:80`, `protocol_header_out_70012.cpp:71`, `protocol_transaction_out_70013.cpp:80` ⚠ |
-| `pruned`        | `chaser_snapshot.cpp:166` (prune on first current block)  | `chaser_transaction.cpp:89`                                                                                                                                         |
-| `stale`         | `chaser_confirm.cpp:523` (stale timer expiry)            | `session_outbound.cpp:74`, `protocol_transaction_out_70013.cpp:81` ⚠                                                                                                |
-| `organized`     | `chaser_confirm.cpp:420` (`set_organized`)               | `chaser_transaction.cpp:79`, `chaser_template.cpp:76` ⚠                                                                                                             |
-| `reorganized`   | `chaser_confirm.cpp:386` (`set_reorganized`)             | `chaser_transaction.cpp:84`, `chaser_template.cpp:77` ⚠                                                                                                             |
-| `transaction`   | `chaser_transaction.cpp:241` (pooled from a reorganized block), `:378` (submitted package), `:620`, `:648` (compact fill) | `chaser_template.cpp:75`, `protocol_transaction_out_106.cpp:94` |
-| `template_`     | `chaser_template.cpp:155` (each completed template build) | (miners, external)                                                                                                                                                  |
+| `block`         | `chaser_confirm.cpp:497` (`announce`, only when confirmed chain is current) | `chaser_transaction.cpp:152`, `session_outbound.cpp:73`, `protocol_block_out_106.cpp:80`, `protocol_header_out_70012.cpp:71`, `protocol_transaction_out_70013.cpp:107` ⚠ |
+| `block_settled` | `chaser_transaction.cpp:219` (`do_block`, after the announced block is applied to the pool) | `chaser_snapshot.cpp:115`, `chaser_template.cpp:99` ⚠ |
+| `stale`         | `chaser_confirm.cpp:558` (stale timer expiry)            | `session_outbound.cpp:74`, `protocol_transaction_out_70013.cpp:108` ⚠                                                                                                |
+| `organized`     | `chaser_confirm.cpp:444` (`set_organized`)               | `chaser_transaction.cpp:147`, `chaser_template.cpp:88` ⚠                                                                                                             |
+| `reorganized`   | `chaser_confirm.cpp:410` (`set_reorganized`)             | `chaser_transaction.cpp:157`, `chaser_template.cpp:94` ⚠                                                                                                             |
+| `transaction`   | `chaser_transaction_context.cpp:487` (`repool`, pooled from a reorganized block), `chaser_transaction_submit.cpp:606` (`admit`, submitted), `chaser_transaction_compact.cpp:237`, `:266` (`fill`, compact fill) | (libbitcoin-server clients, external) |
+| `relay`         | `chaser_transaction_relay.cpp:273-277` (each pooled tx newly clearing a slot's relay rate; `notify_one` when keyed to one subscriber) | `protocol_transaction_out_106.cpp:114` |
+| `template_`     | `chaser_template.cpp:854` (`replace`, each template replacement) | (libbitcoin-server mining and native protocols, external) |
 
 Discrepancies:
-- ⚠ **`block`**: chase.hpp lists `protocol_header/block_out`.
-  `chaser_snapshot` (one-shot prune trigger), `session_outbound`
-  (connection count) and `protocol_transaction_out_70013` (fee filter
-  refresh) are also live consumers.
+- ⚠ **`block`**: chase.hpp lists `transaction` and
+  `protocol_header/block_out`. `session_outbound` (connection count) and
+  `protocol_transaction_out_70013` (fee filter refresh) are also live
+  consumers.
+- ⚠ **`block_settled`**: chase.hpp lists `snapshot`; `chaser_template`
+  also consumes it, to build the template of the new top when demanded.
 - ⚠ **`stale`**: chase.hpp lists `protocol_transaction_out`;
   `session_outbound` also consumes it.
 - ⚠ **`organized`**, **`reorganized`**: chase.hpp lists `transaction`;
-  `chaser_template` also consumes both, to rebuild the template when the
-  confirmed chain changes.
+  `chaser_template` also consumes both, to mark its template as not of
+  the top (`organized` also paces rig compaction).
 
 ### 2.7 Stop
 
 | Event  | Issuer (file:line)                                                                                                                                  | Handler                  |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| `stop` | `full_node::unsubscribe_chase` via `notify_one` (`src/full_node.cpp:279`); `full_node::do_close` via `event_subscriber_.stop(...)` (`:149`)          | Every chaser & protocol  |
+| `stop` | `full_node::unsubscribe_chase` via `notify_one` (`src/full_node.cpp:455`); `full_node::do_close` via `event_subscriber_.stop(...)` (`:184`)          | Every chaser & protocol  |
 
 ---
 
@@ -231,7 +239,7 @@ flowchart LR
     SNP[chaser_snapshot]
     STG[chaser_storage]
     TPL[chaser_template]
-    MIN["miners (external)"]
+    MIN["libbitcoin-server (external)"]
     OBS[protocol_observer]
     SOUT[session_outbound]
     POUT_B["protocol_block_out_106"]
@@ -245,7 +253,9 @@ flowchart LR
     FN -- "suspend" --> OBS
     HDR -- "headers, bump, regressed, disorganized" --> CHK
     HDR -- "bump, regressed, disorganized" --> VAL
-    HDR -- "bump, regressed, disorganized" --> CNF
+    HDR -- "headers, bump, regressed, disorganized" --> CNF
+    HDR -- "checked (submitted block)" --> CHK
+    HDR -- "checked (submitted block)" --> VAL
     HDR -- "suspend (after disorganize)" --> OBS
     PIN -- "checked" --> CHK
     PIN -- "checked" --> VAL
@@ -258,17 +268,16 @@ flowchart LR
     VAL -- "unvalid" --> HDR
     VAL -- "bump (silent drain)" --> CHK
     CNF -- "unconfirmable" --> HDR
-    CNF -- "block" --> SNP
     CNF -- "organized, reorganized" --> TPL
     CNF -- "block, stale" --> SOUT
     CNF -- "block" --> POUT_B
     CNF -- "block" --> POUT_H
     CNF -- "block, stale" --> POUT_T
-    CNF -- "organized, reorganized" --> TX
+    CNF -- "block, organized, reorganized" --> TX
     TX -- "checked, unchecked (compact fill)" --> CHK
-    TX -- "transaction" --> TPL
-    TX -- "transaction" --> POUT_T
-    SNP -- "pruned" --> TX
+    TX -- "block_settled" --> SNP
+    TX -- "block_settled" --> TPL
+    TX -- "relay" --> POUT_T
     TPL -- "template_" --> MIN
     STG -- "unfull" --> VAL
 
@@ -323,7 +332,8 @@ process `P` with:
 **Bus.** The bus is broadcast-with-filter: every `notify(ec, v)` is
 delivered to every subscriber, and each subscriber's `handle_chase`
 inspects `to_chase(v)` to decide whether to act. `notify_one` is a
-point-to-point exception used only for `split` and `stop`.
+point-to-point exception used only for `split`, `relay` (when keyed to
+one subscriber) and `stop`.
 
 **Invariants worth proving.**
 1. *Liveness of stop*: after `full_node::do_close`, every process
@@ -331,10 +341,10 @@ point-to-point exception used only for `split` and `stop`.
    `case chase::stop: return false;`.)
 2. *Disorganize convergence*: every `chase::regressed`/`disorganized` is
    eventually responded to by the consuming chasers' "rewind" branches
-   (`chaser_download.cpp:344-360`, `chaser_validate.cpp:179-186`,
-   `chaser_confirm.cpp:131-134`) before the next forward event is processed.
+   (`chaser_download.cpp:344-359`, `chaser_validate.cpp:182-189`,
+   `chaser_confirm.cpp:152-157`) before the next forward event is processed.
 3. *No spurious validation*: `chase::valid` is emitted only from
-   `chaser_validate::notify_block` (`chaser_validate.cpp:375`), after either
+   `chaser_validate::notify_block` (`chaser_validate.cpp:383`), after either
    full validation, bypass processing, or batch verification of the height.
 4. *Confirm uniqueness*: `chase::confirmable`, `unconfirmable`,
    `organized`, `reorganized`, `block`, `stale` all have a single issuer
