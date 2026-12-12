@@ -482,15 +482,15 @@ bind = [::1]
 
 async def main():
     async with websockets.connect(&quot;ws://localhost:8080/&quot;) as ws:
-        await ws.send(&quot;/v1/event/subscribe?filter=256&quot;)
+        await ws.send(&quot;/v1/event/subscribe?filter=128&quot;)
         while True:
             print(await ws.recv())
 
 asyncio.run(main())
 </code></pre>
 <pre><code>{&quot;previous&quot;:0}
-{&quot;notify&quot;:&quot;event&quot;,&quot;data&quot;:{&quot;event&quot;:8,&quot;value&quot;:920001,&quot;time&quot;:1792987200123}}
-{&quot;notify&quot;:&quot;event&quot;,&quot;data&quot;:{&quot;event&quot;:8,&quot;value&quot;:920002,&quot;time&quot;:1792987201456}}
+{&quot;notify&quot;:&quot;event&quot;,&quot;data&quot;:{&quot;event&quot;:7,&quot;value&quot;:920001,&quot;time&quot;:1792987200123}}
+{&quot;notify&quot;:&quot;event&quot;,&quot;data&quot;:{&quot;event&quot;:7,&quot;value&quot;:920002,&quot;time&quot;:1792987201456}}
 </code></pre>
 <p>The same request over HTTP/S returns the <code>previous</code> object, and the
 subscription is dormant until the connection is upgraded to WS/S.</p>
@@ -549,10 +549,10 @@ n (§3). To select levels 0 to 6, add their masks:</p>
 </tbody>
 </table></div>
 <h3 id="24-formats">2.4 Formats<a class="anchor" href="#24-formats" aria-label="Link to this section">#</a></h3>
-<p>The admin methods respond in JSON, except <a href="#metrics"><code>metrics</code></a>, which
-responds in text. A request must ask for its format, with <code>format=json</code>
-or an <code>Accept: application/json</code> header (<code>format=text</code> or
-<code>Accept: text/plain</code> for metrics), or it returns 406. A websocket request
+<p>The admin methods respond in JSON, and <a href="#metrics"><code>metrics</code></a> also in
+text. A request must ask for its format, with <code>format=json</code> or an
+<code>Accept: application/json</code> header (<code>format=text</code> or <code>Accept: text/plain</code>
+for metrics in text), or it returns 406. A websocket request
 is JSON by default.</p>
 <pre class="console"><code>$ curl &quot;http://localhost:8080/v1/log/subscribe?filter=0&amp;format=json&quot;
 {&quot;previous&quot;:0}
@@ -587,15 +587,15 @@ is JSON by default.</p>
 </tr>
 <tr>
 <td>404</td>
-<td>A console file was not found, or <code>metrics</code> without <code>metrics.enable</code></td>
+<td>A console file was not found, or <code>metrics</code> without <code>metrics.enable</code> or before its first collection</td>
 </tr>
 <tr>
 <td>405</td>
-<td>Any method other than <code>GET</code></td>
+<td>A method other than <code>GET</code>, except the <code>POST</code> of <a href="native.html">native</a> transactions</td>
 </tr>
 <tr>
 <td>406</td>
-<td>The method's format was not requested, <code>mining_subscribe</code> was not over a websocket, or <code>metrics</code> was</td>
+<td>The method's format was not requested, or <code>mining_subscribe</code> was not over a websocket</td>
 </tr>
 </tbody>
 </table></div>
@@ -605,7 +605,7 @@ permit, is answered with an error and closes the connection.</p>
 <h3 id="26-credentials">2.6 Credentials<a class="anchor" href="#26-credentials" aria-label="Link to this section">#</a></h3>
 <p>A credential's method list names <code>log_subscribe</code>, <code>event_subscribe</code>,
 <code>mining</code>, <code>mining_subscribe</code>, <code>metrics</code> and the native method names (see
-<a href="../configuration/services.html#3-authentication">Configuration §7.3</a>). A
+<a href="../configuration/services.html#3-authentication">Service Settings §3</a>). A
 credential with no method list permits every method. One with a list
 permits only those named, so for the console it names <code>log_subscribe</code>,
 <code>event_subscribe</code>, <code>mining_subscribe</code>, <code>configuration</code>, <code>top</code>,
@@ -730,208 +730,213 @@ messages only if it was built in. The <code>[log]</code> settings do not apply h
 </tr>
 <tr>
 <td>7</td>
-<td><code>tx_archived</code></td>
-<td>Fee rate, satoshis per virtual kilobyte</td>
-</tr>
-<tr>
-<td>8</td>
 <td><code>block_organized</code></td>
 <td>Height</td>
 </tr>
 <tr>
-<td>9</td>
+<td>8</td>
 <td><code>block_reorganized</code></td>
 <td>Height</td>
 </tr>
 <tr>
+<td>9</td>
+<td><code>tx_archived</code></td>
+<td>Fee rate, satoshis per virtual kilobyte</td>
+</tr>
+<tr>
 <td>10</td>
-<td><code>template_issued</code></td>
-<td>Transaction count</td>
-</tr>
-<tr>
-<td>11</td>
-<td><code>snapshot_secs</code></td>
-<td>Seconds</td>
-</tr>
-<tr>
-<td>12</td>
-<td><code>trim_msecs</code></td>
-<td>Milliseconds</td>
-</tr>
-<tr>
-<td>13</td>
-<td><code>reload_msecs</code></td>
-<td>Milliseconds</td>
-</tr>
-<tr>
-<td>14</td>
-<td><code>block_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>15</td>
-<td><code>ancestry_msecs</code></td>
-<td>Milliseconds</td>
-</tr>
-<tr>
-<td>16</td>
-<td><code>filter_msecs</code></td>
-<td>Milliseconds</td>
-</tr>
-<tr>
-<td>17</td>
-<td><code>filterhashes_msecs</code></td>
-<td>Milliseconds</td>
-</tr>
-<tr>
-<td>18</td>
-<td><code>filterchecks_msecs</code></td>
-<td>Milliseconds</td>
-</tr>
-<tr>
-<td>19</td>
-<td><code>ecdsa_secs</code></td>
-<td>Seconds</td>
-</tr>
-<tr>
-<td>20</td>
-<td><code>schnorr_secs</code></td>
-<td>Seconds</td>
-</tr>
-<tr>
-<td>21</td>
-<td><code>silent_secs</code></td>
-<td>Seconds</td>
-</tr>
-<tr>
-<td>22</td>
-<td><code>validate_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>23</td>
-<td><code>top_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>24</td>
-<td><code>pool_rows</code></td>
-<td>Row count</td>
-</tr>
-<tr>
-<td>25</td>
-<td><code>pool_submit_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>26</td>
-<td><code>pool_coverage_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>27</td>
-<td><code>pool_connect_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>28</td>
-<td><code>pool_admit_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>29</td>
-<td><code>pool_compact_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>30</td>
-<td><code>pool_block_in_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>31</td>
-<td><code>pool_block_out_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>32</td>
-<td><code>pool_context_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>33</td>
-<td><code>pool_template_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>34</td>
-<td><code>pool_project_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>35</td>
-<td><code>pool_confirmable_usecs</code></td>
-<td>Microseconds</td>
-</tr>
-<tr>
-<td>36</td>
 <td><code>tx_refused</code></td>
 <td>Transaction count</td>
 </tr>
 <tr>
-<td>37</td>
+<td>11</td>
 <td><code>tx_unserved</code></td>
 <td>Transaction count</td>
 </tr>
 <tr>
-<td>38</td>
+<td>12</td>
 <td><code>tx_dropped</code></td>
 <td>Transaction count</td>
 </tr>
 <tr>
-<td>39</td>
+<td>13</td>
 <td><code>channel_opened</code></td>
 <td>Peer direction</td>
 </tr>
 <tr>
-<td>40</td>
+<td>14</td>
 <td><code>channel_closed</code></td>
 <td>Closure reason</td>
 </tr>
 <tr>
+<td>15</td>
+<td><code>template_issued</code></td>
+<td>Transaction count</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>rig_registered</code></td>
+<td>0 (rig)</td>
+</tr>
+<tr>
+<td>17</td>
+<td><code>rig_deregistered</code></td>
+<td>0 (rig)</td>
+</tr>
+<tr>
+<td>18</td>
+<td><code>share_accepted</code></td>
+<td>0 (share)</td>
+</tr>
+<tr>
+<td>19</td>
+<td><code>share_rejected</code></td>
+<td>0 (rig)</td>
+</tr>
+<tr>
+<td>20</td>
+<td><code>block_found</code></td>
+<td>0 (share)</td>
+</tr>
+<tr>
+<td>21</td>
+<td><code>pool_rows</code></td>
+<td>Row count</td>
+</tr>
+<tr>
+<td>22</td>
+<td><code>snapshot_secs</code></td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>23</td>
+<td><code>trim_msecs</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>24</td>
+<td><code>reload_msecs</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>25</td>
+<td><code>block_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>26</td>
+<td><code>ancestry_msecs</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>27</td>
+<td><code>filter_msecs</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>28</td>
+<td><code>filterhashes_msecs</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>29</td>
+<td><code>filterchecks_msecs</code></td>
+<td>Milliseconds</td>
+</tr>
+<tr>
+<td>30</td>
+<td><code>ecdsa_secs</code></td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>31</td>
+<td><code>schnorr_secs</code></td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>32</td>
+<td><code>silent_secs</code></td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>33</td>
+<td><code>validate_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>34</td>
+<td><code>top_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>35</td>
+<td><code>pool_submit_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>36</td>
+<td><code>pool_coverage_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>37</td>
+<td><code>pool_connect_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>38</td>
+<td><code>pool_admit_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>39</td>
+<td><code>pool_compact_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>40</td>
+<td><code>pool_block_in_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
 <td>41</td>
-<td><code>pool_compaction_usecs</code></td>
+<td><code>pool_block_out_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
 <td>42</td>
-<td><code>pool_arrivals_usecs</code></td>
+<td><code>pool_context_usecs</code></td>
 <td>Microseconds</td>
 </tr>
 <tr>
 <td>43</td>
-<td><code>rig_registered</code></td>
-<td>Rig</td>
+<td><code>pool_template_usecs</code></td>
+<td>Microseconds</td>
 </tr>
 <tr>
 <td>44</td>
-<td><code>rig_deregistered</code></td>
-<td>Rig</td>
+<td><code>pool_project_usecs</code></td>
+<td>Microseconds</td>
 </tr>
 <tr>
 <td>45</td>
-<td><code>share_accepted</code></td>
-<td>Share</td>
+<td><code>pool_confirmable_usecs</code></td>
+<td>Microseconds</td>
 </tr>
 <tr>
 <td>46</td>
-<td><code>share_rejected</code></td>
-<td>Rig</td>
+<td><code>pool_compaction_usecs</code></td>
+<td>Microseconds</td>
 </tr>
 <tr>
 <td>47</td>
-<td><code>block_found</code></td>
-<td>Share</td>
+<td><code>pool_arrivals_usecs</code></td>
+<td>Microseconds</td>
+</tr>
+<tr>
+<td>48</td>
+<td><code>rig_compaction_usecs</code></td>
+<td>Microseconds</td>
 </tr>
 </tbody>
 </table></div>
@@ -948,8 +953,9 @@ a set not admitted in full for which the peer was kept, and <code>tx_unserved</c
 the count of requested transactions that a peer did not send.</p>
 <pre><code class="language-json">{&quot;notify&quot;: &quot;event&quot;, &quot;data&quot;: {&quot;event&quot;: 3, &quot;value&quot;: 920001, &quot;time&quot;: 1792987200123}}
 </code></pre>
-<p>A rig or share value is the row of the mining pool that the event
-reports, as given by <a href="#mining"><code>mining</code></a>.</p>
+<p>A rig or share event carries the value 0. Its rig or share is reported
+by <a href="#mining_subscribe"><code>mining_subscribe</code></a> and the
+<a href="accounting.html">Accounting</a> interface.</p>
 <p><code>time</code> is in milliseconds since the epoch.</p>
 <h3 id="mining">mining<a class="anchor" href="#mining" aria-label="Link to this section">#</a></h3>
 <p>The active rigs of the mining pool, and the blocks they found.</p>
@@ -987,7 +993,10 @@ connection, or a Bitcoind RPC connection once it submits a block. The
 pool records each rig, its workers and their shares in the store, and
 <code>rigs</code> has those registered since the node started, until they close.
 <code>blocks</code> has the last 10 blocks found since the node started, newest
-first, each with the <code>id</code> of its rig.</p>
+first, each with the <code>id</code> of its rig. Counts are of the shares the store
+retains: every <code>mine.compactor_blocks</code> organized blocks, the shares of
+closed rigs are dropped and the rest capped at <code>mine.maximum_shares</code>
+(<a href="accounting.html">Accounting</a>).</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -1002,7 +1011,7 @@ first, each with the <code>id</code> of its rig.</p>
 </tr>
 <tr>
 <td><code>service</code></td>
-<td><code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code>, <code>bitcoind</code> or <code>btcd</code></td>
+<td><code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code> or <code>bitcoind</code> (also for BTCD <code>submitblock</code>)</td>
 </tr>
 <tr>
 <td><code>transport</code></td>
@@ -1038,7 +1047,7 @@ first, each with the <code>id</code> of its rig.</p>
 </tr>
 <tr>
 <td><code>accepted</code></td>
-<td>Shares accepted since the node started</td>
+<td>Shares accepted since the node started, including blocks found</td>
 </tr>
 <tr>
 <td><code>blocks</code></td>
@@ -1046,7 +1055,7 @@ first, each with the <code>id</code> of its rig.</p>
 </tr>
 <tr>
 <td><code>last_share</code></td>
-<td>When its last share was received, or <code>null</code></td>
+<td>When its last accepted share was received, or <code>null</code></td>
 </tr>
 <tr>
 <td><code>shares</code></td>
@@ -1067,9 +1076,10 @@ over 60 seconds, so a rig shows 0 for its first minute.</p>
 <h3 id="mining_subscribe">mining_subscribe<a class="anchor" href="#mining_subscribe" aria-label="Link to this section">#</a></h3>
 <p>Responds with <a href="#mining"><code>mining</code></a>, then pushes each change to the pool
 as it is recorded.</p>
-<pre><code>/v1/mining/subscribe
+<pre><code>/v1/mining/subscribe?stop={bool}
 </code></pre>
-<p>It is served over a websocket only. Over HTTP/S it returns 406. Each
+<p><code>stop=true</code> ends the feed, with an empty response. It is served over a
+websocket only. Over HTTP/S it returns 406. Each
 change is enveloped as <code>{"notify":"mining","data":{…}}</code>, where <code>data</code> has
 one member:</p>
 <div class="scroller"><table>
@@ -1110,12 +1120,14 @@ interface, which serves this feed on its own port, without the snapshot.</p>
 accepted while the snapshot is read can be both in it and in the feed,
 or in neither.</p>
 <h3 id="metrics">metrics<a class="anchor" href="#metrics" aria-label="Link to this section">#</a></h3>
-<p>The node's statistics, in the Prometheus text format.</p>
+<p>The node's statistics, in the Prometheus text format or as JSON.</p>
 <pre><code>/v1/metrics
 </code></pre>
 <p>Metrics are collected only with <code>metrics.enable</code>, otherwise the method
-returns 404. It is served over HTTP/S only, as text: a request asks for it
-with <code>format=text</code> or an <code>Accept: text/plain</code> header.</p>
+returns 404, as it does until the first collection. Text is requested with
+<code>format=text</code> or an <code>Accept: text/plain</code> header. JSON, the default over a
+websocket, is an array of metric families, each
+<code>{"name", "type", "samples"}</code>, and each sample <code>{"name", "labels", "value"}</code>.</p>
 <pre><code class="language-ini"><span class="section">[metrics]</span>
 enable = true
 </code></pre>
@@ -1135,10 +1147,15 @@ bs_confirmed_height 925000
     static_configs:
       - targets: [&quot;localhost:8080&quot;]
 </code></pre>
-<p>Event counts and timings accumulate from the node's start. Peer
-statistics are collected every <code>metrics.diagnostics_seconds</code> (default 60),
-and network totals every <code>metrics.totals_seconds</code> (default 10). The rest is
-read at each request.</p>
+<p>Event counts and timings accumulate from the node's start. The metrics
+are those of the latest snapshot, taken every
+<code>metrics.diagnostics_seconds</code> (default 60), with network totals every
+<code>metrics.totals_seconds</code> (default 10). Only <code>process_start_time_seconds</code>,
+<code>bs_build_info</code> and the age of peers are read at each request.</p>
+<p>The server repository has a Grafana dashboard of these metrics, with a
+Prometheus scrape configuration and a script that checks a node serves
+every metric it queries
+(<a href="https://github.com/libbitcoin/libbitcoin-server/tree/master/diagnostics/grafana">diagnostics/grafana</a>).</p>
 <p>The console shows these metrics on its Metrics page (<code>/v1/metrics</code> in
 the browser), opened from the Lifecycle heights heading of the overview.
 It polls every 5 seconds, with each value's change since the last poll,
@@ -1155,7 +1172,7 @@ and can be searched by name or help text, and paused.</p>
 <tr>
 <td><code>bs_{event}_total</code></td>
 <td>counter</td>
-<td>Events of each chain event, such as <code>header_archived</code>, <code>block_validated</code>, <code>block_confirmed</code>, <code>block_organized</code> and <code>tx_validated</code></td>
+<td>Events of each chain event, such as <code>header_archived</code>, <code>block_validated</code>, <code>block_confirmed</code> and <code>block_organized</code></td>
 </tr>
 <tr>
 <td><code>bs_{event}_sum</code>, <code>bs_{event}_count</code></td>
@@ -1263,6 +1280,11 @@ and can be searched by name or help text, and paused.</p>
 <td>Free space of the store's volume, absent if unknown</td>
 </tr>
 <tr>
+<td><code>bs_store_disk_read_bytes_total</code>, <code>bs_store_disk_written_bytes_total</code></td>
+<td>counter</td>
+<td>Bytes read and written by the process, absent if unknown</td>
+</tr>
+<tr>
 <td><code>bs_store_fault</code>, <code>bs_store_full</code></td>
 <td>gauge</td>
 <td>1 while the store is faulted or full, otherwise 0</td>
@@ -1275,7 +1297,7 @@ and can be searched by name or help text, and paused.</p>
 <tr>
 <td><code>bs_connections</code></td>
 <td>gauge</td>
-<td>Connected channels of each client <code>service</code>: <code>admin</code>, <code>native</code>, <code>bitcoind</code>, <code>btcd</code>, <code>electrum</code>, <code>sparrow</code>, <code>esplora</code>, <code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code> and <code>zmq</code></td>
+<td>Connected channels of each client <code>service</code>: <code>admin</code>, <code>native</code>, <code>bitcoind</code>, <code>btcd</code>, <code>electrum</code>, <code>sparrow</code>, <code>esplora</code>, <code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code>, <code>zmq</code> and <code>accounting</code></td>
 </tr>
 <tr>
 <td><code>bs_connections_limit</code></td>

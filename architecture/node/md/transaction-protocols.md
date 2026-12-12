@@ -73,7 +73,7 @@ sequenceDiagram
     alt not current
         Note over TIN: ignore (relay implied by attachment, not a violation)
     else requested_.size() > max_inventory
-        TIN->>PEER: stop(excessive_backlog)
+        TIN->>PEER: stop(stalled_channel)
     else
         TIN->>TIN: set_announced(each hash)
         TIN->>PEER: getdata(hashes not archived), requested_ ∪= hashes
@@ -232,7 +232,7 @@ stateDiagram-v2
 
 | Site                                              | Code                                  | Trigger                                                     |
 | ------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------- |
-| `in_106.cpp:100-106`                              | `error::excessive_backlog`            | more than `max_inventory` requested txs outstanding         |
+| `in_106.cpp:100-106`                              | `error::stalled_channel`              | more than `max_inventory` requested txs outstanding         |
 | `in_106.cpp:164-170`, `in_70001.cpp:68-74`        | `protocol_violation`                  | unrequested `tx` or `not_found`                             |
 | `in_106.cpp:204-216`                              | submit code                           | consensus failure or fault from the pool                    |
 | `in_70013.cpp:47-52`                              | `insufficient_fee`, `pooling_disabled`| tx sent against the advertised fee filter / suspension      |

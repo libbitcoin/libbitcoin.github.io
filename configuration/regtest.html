@@ -434,17 +434,22 @@ subsidy_interval = 150
 <span class="section">[forks]</span>
 retarget = false
 
+<span class="section">[node]</span>
+currency_window_minutes = 0
+
 <span class="section">[peer]</span>
 identifier = 3669344250
 
-<span class="section">[wallet]</span>
-hd_private_prefix = 70615956
-hd_public_prefix = 70617039
-p2kh_prefix = 111
-p2sh_prefix = 196
-silent_prefix = tsp
-wif_prefix = 239
-witness_prefix = bcrt
+<span class="section">[prefix]</span>
+hd_private = 70615956
+hd_public = 70617039
+p2kh = 111
+p2sh = 196
+silent = tsp
+silent_scan = tspscan
+silent_spend = tspspend
+wif = 239
+witness = bcrt
 
 <span class="section">[inbound]</span>
 bind = 0.0.0.0:18444
@@ -488,17 +493,22 @@ buckets = 10001
 <span class="section">[table.state]</span>
 buckets = 10001
 
-<span class="section">[table.scan]</span>
-buckets = 10001
+<span class="section">[table.pool]</span>
+expected = 25000
+
+<span class="section">[table.wtxid]</span>
+expected = 25000
 </code></pre>
 <ul>
 <li><code>[bitcoin]</code> sets the regtest genesis block and difficulty limit, all
   soft forks active from genesis, and a 150 block subsidy interval.
   There are no checkpoints and no minimum work.</li>
 <li><code>forks.retarget = false</code> disables difficulty retargeting.</li>
+<li><code>node.currency_window_minutes = 0</code> keeps the node current, so the pool
+  and the services open on a fresh chain, whose top is the 2011 genesis block.</li>
 <li><code>peer.identifier</code> is the regtest network magic.</li>
-<li><code>[wallet]</code> sets the regtest address and key prefixes used by the server
-  (<a href="reference.html#6-wallet">Settings Reference</a>).</li>
+<li><code>[prefix]</code> sets the regtest address and key prefixes used by the server
+  (<a href="reference.html#6-prefix-and-wallet">Settings Reference</a>).</li>
 <li><code>[outbound]</code> disables seeding and outbound connections.</li>
 <li><code>[table.*]</code> keeps the store small, since the mainnet defaults
   preallocate for the mainnet chain.</li>

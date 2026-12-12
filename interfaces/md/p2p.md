@@ -140,7 +140,7 @@ banning. `network.blacklist` and `network.whitelist` set which addresses
 connect at all.
 
 Limits that protect against denial of service apply to every service,
-including P2P (see [Configuration §7.5](../configuration/services#5-limits)).
+including P2P (see [Service Settings §5](../configuration/services#5-limits)).
 
 ## 3. Handshake
 

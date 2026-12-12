@@ -76,7 +76,7 @@ a prefix, such as `/api`, needs that prefix removed.
 | ---------- | ---- |
 | Block, transaction hash | 64 hex characters, in the usual reversed (display) order |
 | Height, index, start, output index | Decimal, optionally with leading zeros or `+` |
-| Address | An address, encoded with the [`[wallet]`](../configuration/reference#6-wallet) prefixes |
+| Address | An address, encoded with the [`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes |
 | Script hash | 64 hex characters, the SHA-256 of an output script, not reversed |
 
 An invalid optional last segment, the `{txid}` of `/{key}/txs/chain/{txid}`,
@@ -102,7 +102,7 @@ Each response carries one of these statuses
 | Status | Meaning |
 | ------ | ------- |
 | 200 | Success |
-| 400 | Invalid address, query value or broadcast |
+| 400 | Invalid address, query value or broadcast, or a history beyond `esplora.maximum_history` |
 | 401 | Credentials are configured and none were given |
 | 403 | The credential does not permit the method, or the origin is not allowed |
 | 404 | The object was not found, or the path is not supported |
@@ -113,7 +113,7 @@ Each response carries one of these statuses
 ### 2.4 Credentials
 
 A credential's method list names Esplora endpoints by the method names in
-§1 (see [Configuration §7.3](../configuration/services#3-authentication)).
+§1 (see [Service Settings §3](../configuration/services#3-authentication)).
 The `/hex` and `/raw` paths share the method of their object.
 
 ### 2.5 Websocket
@@ -218,7 +218,7 @@ $ curl "http://localhost:8780/tx/0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68beb
 
 Each input that spends a known output also carries that output as
 `prevout`, and each output with an address carries it as
-`scriptpubkey_address`, encoded with the [`[wallet]`](../configuration/reference#6-wallet) prefixes. An unconfirmed transaction's status is
+`scriptpubkey_address`, encoded with the [`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes. An unconfirmed transaction's status is
 `{"confirmed": false}`. `/hex` is the transaction in wire format, with
 witness data, as hex, and `/raw` the same bytes.
 
@@ -356,11 +356,12 @@ An empty package, or one of more than 25 transactions, returns 400.
 
 ## 4. Addresses
 
-These require the address index (`database.address.buckets`), and return
+These require the address index (`table.outs.buckets`), and return
 501 without it. Each path takes either form of `{key}`, and the examples
 use the output script of the block 1 coinbase,
 `scripthash/348dc4a6a27203ca9acb1c9073872fff5c7c837e794c82f1249ffebe11710dcc`.
-`esplora.maximum_history` limits the history read for one key.
+`esplora.maximum_history`, if set, limits the history read for one key,
+and a longer history returns 400.
 
 ### address
 

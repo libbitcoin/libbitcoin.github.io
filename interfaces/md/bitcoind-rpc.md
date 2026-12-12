@@ -118,7 +118,7 @@ credential = monitor:secret:getblockcount,getblockchaininfo
 
 Each `credential` is `username:password`, optionally followed by the
 methods it may call (see
-[Configuration §7.3](../configuration/services#3-authentication)). With no
+[Service Settings §3](../configuration/services#3-authentication)). With no
 credential, no authentication is required. The credential is stored as
 written, and its password may not contain `:`.
 
@@ -140,7 +140,7 @@ Client certificates are a `bs` extension, though this does not support
 method binding. With `bitcoind.cert_auth` set, each secure
 connection must present a client certificate trusted by one of the files
 in that directory (see
-[Configuration §7.2](../configuration/services#2-secure-connections)).
+[Service Settings §2](../configuration/services#2-secure-connections)).
 This also restricts TCPS clients, which carry no credentials.
 
 ### 2.4 Transports
@@ -157,7 +157,7 @@ a port. A WS/S connection is authorized by its upgrade request.
 ### 2.5 Addresses
 
 Addresses, keys and descriptors in requests and responses are encoded
-with the [`[wallet]`](../configuration/reference#6-wallet) prefixes, so a
+with the [`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes, so a
 test chain uses its own. An address of another chain is rejected.
 
 ### 2.6 Versions
@@ -273,8 +273,9 @@ The state of the chain. **Parameters:** none.
 
 `headers` is the top candidate height, and `verificationprogress` the
 ratio of `blocks` to `headers`. `size_on_disk` is the size of the store.
-`bip9_softforks`, read by btcd clients such as lnd, lists taproot once it
-is active. The pruning and signet fields are not included.
+`bip9_softforks`, read by btcd clients such as lnd, lists csv, segwit and
+taproot, each once it is active, with its `status`, `bit`, `startTime`,
+`timeout`, `min_activation_height` and `since` (activation height). The pruning and signet fields are not included.
 
 `chain` names the network of the configured genesis block: `main`,
 `test` (testnet3), `testnet4`, `testnet5`, `regtest` or `signet`, and
@@ -333,7 +334,7 @@ The receives and spends of descriptors, in blocks and in the memory
 pool. **Parameters:** `blockhashes` (`[]`), `scanobjects` (`[]`),
 `include_mempool` (`true`). `include_mempool` requires the address index,
 and returns -1 without it. Blocks are reported in the order given. More
-than `bitcoind.maximum_history` entries for a descriptor returns -37
+than `bitcoind.maximum_history` entries (if set) for a descriptor returns -37
 (`limit_exceeded`).
 
 ### getdifficulty
@@ -384,7 +385,7 @@ With the address index, each script is found directly, and `txouts` is
 0. Without it, the store is scanned, which requires
 `bitcoind.enable_utxo`, and returns -32601 without it. `desc` in the
 result is inferred from the script. More than `bitcoind.maximum_history`
-entries for a script returns -37 (`limit_exceeded`).
+entries (if set) for a script returns -37 (`limit_exceeded`).
 
 ### scanblocks
 
@@ -634,9 +635,11 @@ Submits a block (BIP22). **Parameters:** `hexdata`, `dummy` (ignored).
 `duplicate-invalid`, `duplicate-inconclusive` or `inconclusive`, or the
 reject reason. A block that cannot be decoded returns -22. The result is
 sent once the block is found confirmable or not, and a block that does
-not then extend the candidate chain is `inconclusive`. With
-`bitcoind.trust_blocks = true` (default `false`), a submitted block is
-organized as a milestone, without validation.
+not then extend the candidate chain is `inconclusive`. A submitted block is
+always fully validated. One on a weaker branch, with a valid header and a
+branch of at least minimum work, is archived, so it can win a later
+reorganization. A block whose parent is unconfirmable returns
+`bad-prevblk`, and an internal failure returns -32603.
 
 ### submitheader
 

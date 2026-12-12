@@ -88,7 +88,7 @@ Each response carries one of these statuses
 
 A credential's method list names REST endpoints by these method names,
 which are distinct from the RPC names (see
-[Configuration §7.3](../configuration/services#3-authentication)):
+[Service Settings §3](../configuration/services#3-authentication)):
 
 | Endpoint | Method name |
 | -------- | ----------- |
@@ -180,8 +180,18 @@ $ curl "http://localhost:8280/rest/deploymentinfo/000000009b7262315dbf071787ad36
         "bip34": { "type": "buried", "active": false, "height": 227931 },
         "bip66": { "type": "buried", "active": false, "height": 363725 },
         "bip65": { "type": "buried", "active": false, "height": 388381 },
-        "csv": { "type": "buried", "active": false, "height": 419328 },
-        "segwit": { "type": "buried", "active": false, "height": 481824 }
+        "csv": {
+            "type": "bip9", "active": false, "height": 419328,
+            "bip9": { "start_time": 1462060800, "timeout": 1493596800, "min_activation_height": 0, "status": "defined" }
+        },
+        "segwit": {
+            "type": "bip9", "active": false, "height": 481824,
+            "bip9": { "start_time": 1479168000, "timeout": 1510704000, "min_activation_height": 0, "status": "defined" }
+        },
+        "consensuscleanup": {
+            "type": "bip9", "active": false,
+            "bip9": { "start_time": -2, "timeout": 0, "min_activation_height": 0, "status": "failed" }
+        }
     }
 }
 ```
@@ -381,7 +391,7 @@ empty. For a block with only a coinbase:
 
 Each spent output is `{"value", "scriptPubKey"}`, where `scriptPubKey`
 also carries `desc`, and `address` where one exists. Addresses and
-descriptors are encoded with the [`[wallet]`](../configuration/reference#6-wallet) prefixes.
+descriptors are encoded with the [`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes.
 
 ## 5. Transactions
 

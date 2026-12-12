@@ -151,7 +151,7 @@ The admin interface is libbitcoin's own, and provides:
 
 - HTTP and websocket on each port. Over a websocket, each frame is one
   request path, `log_subscribe` and `event_subscribe` stream the node's
-  log and events, and `mining_subscribe` its stratum mining channels.
+  log and events, and `mining_subscribe` its mining rigs.
 - The full [native interface](../interfaces/native), under the `[admin]`
   settings.
 - TLS on its `safe` addresses ([Secure connections](services#2-secure-connections)), with optional client certificates
@@ -674,7 +674,7 @@ maximum_chunk_depth = 25
 - `node.provide_filters` requires a store created with it ([Client filters (BIP157/158)](#12-client-filters-bip157158)).
 - `node.require_witness` is fixed at store creation ([Settings fixed at store creation](store#3-settings-fixed-at-store-creation)).
 - `node.delay_inbound` refuses inbound peers, and client services other
-  than `[admin]`, until the chain is current.
+  than `[admin]` and `[accounting]`, until the chain is current.
 - `pool.minimum_fee_rate` is the lowest fee rate, in BTC per thousand
   virtual bytes, of an unconfirmed transaction the node accepts. It is
   reported to clients as the relay fee and as the incremental relay fee,
@@ -692,8 +692,10 @@ maximum_chunk_depth = 25
   transactions. At 0 the choice is by total fee. It may not exceed
   `pool.minimum_fee_rate`, or `bs` stops with "cutoff rate exceeds the
   minimum fee rate".
-- `mine.coinbase_weight` is the weight reserved in a block template for
-  the miner's coinbase transaction.
+- `mine.coinbase_weight` and `mine.coinbase_sigops` are the weight and
+  signature operations reserved in a block template for the miner's
+  coinbase transaction. With a stratum service enabled, those not
+  configured are derived from its coinbase.
 - `mine.maximum_chunk_depth` limits the generations of ancestors that
   enter a block template together with a transaction (its ancestors not
   already in the template). A transaction with more generations of such
@@ -969,9 +971,10 @@ name, `<address>.<worker>`, is its payout.
   small miner ([Start difficulty](../interfaces/stratum-v1#start-difficulty)).
 - Connections have no time limits by default; a nonzero
   `inactivity_minutes` must exceed the time between a miner's shares.
-- Miners connect over raw TCP, which carries no credentials, so leave
-  `credential` unset and limit access by `bind` address or firewall
-  ([Authentication](services#3-authentication)).
+- Miners connect over raw TCP, and a configured `credential` is checked
+  in-band, against the worker name up to any dot and the password of
+  `mining.authorize`. Access may also be limited by `bind` address or
+  firewall ([Authentication](services#3-authentication)).
 - Like the other services, the binding accepts connections only once the
   chain is current ([Until current](services#until-current)).
 - The admin site's Mining page shows each miner's hash rate and shares,

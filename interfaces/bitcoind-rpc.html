@@ -604,7 +604,7 @@ credential = monitor:secret:getblockcount,getblockchaininfo
 </code></pre>
 <p>Each <code>credential</code> is <code>username:password</code>, optionally followed by the
 methods it may call (see
-<a href="../configuration/services.html#3-authentication">Configuration §7.3</a>). With no
+<a href="../configuration/services.html#3-authentication">Service Settings §3</a>). With no
 credential, no authentication is required. The credential is stored as
 written, and its password may not contain <code>:</code>.</p>
 <p>Clients of <code>bs</code> and of bitcoind can authenticate with HTTP basic
@@ -636,7 +636,7 @@ connection is closed.</p>
 method binding. With <code>bitcoind.cert_auth</code> set, each secure
 connection must present a client certificate trusted by one of the files
 in that directory (see
-<a href="../configuration/services.html#2-secure-connections">Configuration §7.2</a>).
+<a href="../configuration/services.html#2-secure-connections">Service Settings §2</a>).
 This also restricts TCPS clients, which carry no credentials.</p>
 <h3 id="24-transports">2.4 Transports<a class="anchor" href="#24-transports" aria-label="Link to this section">#</a></h3>
 <div class="scroller"><table>
@@ -669,7 +669,7 @@ This also restricts TCPS clients, which carry no credentials.</p>
 a port. A WS/S connection is authorized by its upgrade request.</p>
 <h3 id="25-addresses">2.5 Addresses<a class="anchor" href="#25-addresses" aria-label="Link to this section">#</a></h3>
 <p>Addresses, keys and descriptors in requests and responses are encoded
-with the <a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes, so a
+with the <a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes, so a
 test chain uses its own. An address of another chain is rejected.</p>
 <h3 id="26-versions">2.6 Versions<a class="anchor" href="#26-versions" aria-label="Link to this section">#</a></h3>
 <p>The interface follows bitcoind releases 30.0, 31.0 and 32.0. A
@@ -788,8 +788,9 @@ height, confirmations, median time, chain work and adjacent hashes.</p>
 </code></pre>
 <p><code>headers</code> is the top candidate height, and <code>verificationprogress</code> the
 ratio of <code>blocks</code> to <code>headers</code>. <code>size_on_disk</code> is the size of the store.
-<code>bip9_softforks</code>, read by btcd clients such as lnd, lists taproot once it
-is active. The pruning and signet fields are not included.</p>
+<code>bip9_softforks</code>, read by btcd clients such as lnd, lists csv, segwit and
+taproot, each once it is active, with its <code>status</code>, <code>bit</code>, <code>startTime</code>,
+<code>timeout</code>, <code>min_activation_height</code> and <code>since</code> (activation height). The pruning and signet fields are not included.</p>
 <p><code>chain</code> names the network of the configured genesis block: <code>main</code>,
 <code>test</code> (testnet3), <code>testnet4</code>, <code>testnet5</code>, <code>regtest</code> or <code>signet</code>, and
 otherwise <code>unknown</code>.</p>
@@ -833,7 +834,7 @@ it. Taproot is not reported, as bitcoind no longer reports it.</p>
 pool. <strong>Parameters:</strong> <code>blockhashes</code> (<code>[]</code>), <code>scanobjects</code> (<code>[]</code>),
 <code>include_mempool</code> (<code>true</code>). <code>include_mempool</code> requires the address index,
 and returns -1 without it. Blocks are reported in the order given. More
-than <code>bitcoind.maximum_history</code> entries for a descriptor returns -37
+than <code>bitcoind.maximum_history</code> entries (if set) for a descriptor returns -37
 (<code>limit_exceeded</code>).</p>
 <h3 id="getdifficulty">getdifficulty<a class="anchor" href="#getdifficulty" aria-label="Link to this section">#</a></h3>
 <p>The difficulty of the top block. <strong>Parameters:</strong> none.</p>
@@ -887,7 +888,7 @@ with any hash type. <code>muhash</code> and <code>none</code> are also accepted.
 <li>Without it, the store is scanned, which requires
 <code>bitcoind.enable_utxo</code>, and returns -32601 without it. <code>desc</code> in the
 result is inferred from the script. More than <code>bitcoind.maximum_history</code>
-entries for a script returns -37 (<code>limit_exceeded</code>).</li>
+entries (if set) for a script returns -37 (<code>limit_exceeded</code>).</li>
 </ol>
 <h3 id="scanblocks">scanblocks<a class="anchor" href="#scanblocks" aria-label="Link to this section">#</a></h3>
 <p>The blocks whose client filters match descriptors. <strong>Parameters:</strong>
@@ -1114,9 +1115,11 @@ and <code>blockmintxfee</code> is <code>pool.minimum_fee_rate</code>.</p>
 <code>duplicate-invalid</code>, <code>duplicate-inconclusive</code> or <code>inconclusive</code>, or the
 reject reason. A block that cannot be decoded returns -22. The result is
 sent once the block is found confirmable or not, and a block that does
-not then extend the candidate chain is <code>inconclusive</code>. With
-<code>bitcoind.trust_blocks = true</code> (default <code>false</code>), a submitted block is
-organized as a milestone, without validation.</p>
+not then extend the candidate chain is <code>inconclusive</code>. A submitted block is
+always fully validated. One on a weaker branch, with a valid header and a
+branch of at least minimum work, is archived, so it can win a later
+reorganization. A block whose parent is unconfirmable returns
+<code>bad-prevblk</code>, and an internal failure returns -32603.</p>
 <h3 id="submitheader">submitheader<a class="anchor" href="#submitheader" aria-label="Link to this section">#</a></h3>
 <p>Submits a block header. <strong>Parameters:</strong> <code>hexdata</code>. <strong>Result:</strong> <code>null</code>.</p>
 <h2 id="7-network">7. Network<a class="anchor" href="#7-network" aria-label="Link to this section">#</a></h2>

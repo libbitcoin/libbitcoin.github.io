@@ -461,13 +461,12 @@ can subscribe to any of them. bitcoind instead binds an address for each
 topic, set by its <code>-zmqpub</code> options.</p>
 <p>A subscription is a topic prefix. The empty prefix subscribes to every
 topic, and <code>raw</code> to both <code>rawblock</code> and <code>rawtx</code>. Topics with no
-subscription are not sent. Each subscription counts, and a cancel
-removes one subscription of the same prefix, so a topic is sent while any
-remaining subscription matches it. Subscribing to a prefix twice requires
-two cancels.</p>
-<p><code>zmq.maximum_subscriptions</code> (default 100) limits the subscribe
-commands of one connection. Each counts, and each cancel releases one.
-Exceeding it closes the connection.</p>
+subscription are not sent. Subscribing to a prefix already subscribed has
+no effect, and a cancel removes the prefix, so a topic is sent while any
+remaining prefix matches it.</p>
+<p><code>zmq.maximum_subscriptions</code> (default 100) limits the distinct prefixes
+of one connection, and a cancel releases one. Exceeding it closes the
+connection.</p>
 <h3 id="23-messages">2.3 Messages<a class="anchor" href="#23-messages" aria-label="Link to this section">#</a></h3>
 <p>Each notification is a message of three frames:</p>
 <div class="scroller"><table>

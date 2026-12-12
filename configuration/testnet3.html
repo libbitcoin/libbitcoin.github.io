@@ -431,14 +431,16 @@ bind = 0.0.0.0:18333
 <span class="section">[peer]</span>
 identifier = 118034699
 
-<span class="section">[wallet]</span>
-hd_private_prefix = 70615956
-hd_public_prefix = 70617039
-p2kh_prefix = 111
-p2sh_prefix = 196
-silent_prefix = tsp
-wif_prefix = 239
-witness_prefix = tb
+<span class="section">[prefix]</span>
+hd_private = 70615956
+hd_public = 70617039
+p2kh = 111
+p2sh = 196
+silent = tsp
+silent_scan = tspscan
+silent_spend = tspspend
+wif = 239
+witness = tb
 
 <span class="section">[outbound]</span>
 seed = testnet3.libbitcoin.net:18333
@@ -486,8 +488,11 @@ buckets = 5100001
 <span class="section">[table.state]</span>
 buckets = 5100001
 
-<span class="section">[table.scan]</span>
-buckets = 5100001
+<span class="section">[table.pool]</span>
+expected = 25000
+
+<span class="section">[table.wtxid]</span>
+expected = 25000
 </code></pre>
 <ul>
 <li><code>[bitcoin]</code> replaces the chain parameters: genesis block, soft fork
@@ -495,8 +500,8 @@ buckets = 5100001
 <li><code>forks.difficult = false</code> enables testnet's minimum difficulty blocks.</li>
 <li><code>peer.identifier</code> is the testnet3 network magic.</li>
 <li><code>[outbound]</code> replaces the mainnet seeds.</li>
-<li><code>[wallet]</code> sets the testnet address and key prefixes used by the server
-  (<a href="reference.html#6-wallet">Settings Reference</a>).</li>
+<li><code>[prefix]</code> sets the testnet address and key prefixes used by the server
+  (<a href="reference.html#6-prefix-and-wallet">Settings Reference</a>).</li>
 <li><code>[table.*]</code> sizes the store for the chain at 5.1 million blocks.</li>
 <li><code>node.maximum_concurrency</code> raises the download window, since testnet
   blocks are small.</li>

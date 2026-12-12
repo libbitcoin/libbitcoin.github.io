@@ -447,7 +447,6 @@ bip34_enforcement_threshold = 0
 bip34_freeze = 0
 bip65_freeze = 0
 bip66_freeze = 0
-bip9_activation_period = 0
 bip9_bit0_start = 4294967295
 bip9_bit0_threshold = 0
 bip9_bit0_timeout = 0
@@ -469,14 +468,16 @@ proof_of_work_limit = 437256191
 <span class="section">[peer]</span>
 identifier = 1163282758
 
-<span class="section">[wallet]</span>
-hd_private_prefix = 70615956
-hd_public_prefix = 70617039
-p2kh_prefix = 111
-p2sh_prefix = 196
-silent_prefix = tsp
-wif_prefix = 239
-witness_prefix = tb
+<span class="section">[prefix]</span>
+hd_private = 70615956
+hd_public = 70617039
+p2kh = 111
+p2sh = 196
+silent = tsp
+silent_scan = tspscan
+silent_spend = tspspend
+wif = 239
+witness = tb
 
 <span class="section">[inbound]</span>
 bind = 0.0.0.0:18353
@@ -524,8 +525,11 @@ buckets = 150001
 <span class="section">[table.state]</span>
 buckets = 150001
 
-<span class="section">[table.scan]</span>
-buckets = 150001
+<span class="section">[table.pool]</span>
+expected = 25000
+
+<span class="section">[table.wtxid]</span>
+expected = 25000
 </code></pre>
 <ul>
 <li><code>[bitcoin]</code> replaces the chain parameters, with soft forks active from
@@ -534,8 +538,8 @@ buckets = 150001
   difficulty than mainnet's.</li>
 <li><code>peer.identifier</code> is the testnet5 network magic (<code>FIVE</code>).</li>
 <li><code>[outbound]</code> seeds from the community servers (<a href="public.html">Community servers</a>).</li>
-<li><code>[wallet]</code> sets the testnet address and key prefixes used by the server
-  (<a href="reference.html#6-wallet">Settings Reference</a>).</li>
+<li><code>[prefix]</code> sets the testnet address and key prefixes used by the server
+  (<a href="reference.html#6-prefix-and-wallet">Settings Reference</a>).</li>
 <li><code>[table.*]</code> sizes the store as for testnet4, at 150,000 blocks.</li>
 <li><code>node.maximum_concurrency</code> raises the download window, since testnet
   blocks are small.</li>

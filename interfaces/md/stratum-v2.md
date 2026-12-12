@@ -55,9 +55,8 @@ Noise with `noise_secret`, or both on the same port.
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
 | `stratum_v2.payout_address` | empty | Address paid by the coinbase; empty, the user identity |
-| `stratum_v2.check_blocks` | false | Validate found blocks; false, organize them as a milestone |
 | `stratum_v2.coinbase_tag` | empty | Text carried by the coinbase input script (at most 75 bytes) |
-| `stratum_v2.extranonce_prefix_size` | 4 | Coinbase extranonce bytes assigned to each extended channel (at least 4) |
+| `stratum_v2.extranonce_prefix_size` | 8 | Coinbase extranonce bytes assigned to each extended channel (at least 8) |
 | `stratum_v2.extranonce_size` | 8 | Coinbase extranonce bytes rolled by an extended channel miner |
 | `stratum_v2.maximum_channels` | 1024 | Mining channels open on a connection |
 | `stratum_v2.minimum_difficulty` | 1 | Share difficulty floor of a channel |
@@ -70,12 +69,12 @@ Noise with `noise_secret`, or both on the same port.
 | `stratum_v2.noise_authority_key` | empty | Authority public key, against which the certificate is checked at startup |
 | `stratum_v2.noise_validity_days` | 1 | Days either side of each handshake that a self-issued certificate is valid |
 | `mine.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
-| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
+| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must exceed |
 
 A standard channel is assigned the whole extranonce, prefix and rolled
-bytes together, so the two sizes together may not exceed 32 bytes.
-Startup fails if `extranonce_prefix_size` is below 4, `extranonce_size`
-or `maximum_channels` is zero, the extranonce exceeds 32 bytes, the tag
+bytes together, so the two sizes together may not exceed 16 bytes, as with
+the defaults. Startup fails if `extranonce_prefix_size` is below 8,
+`extranonce_size` or `maximum_channels` is zero, the extranonce exceeds 16 bytes, the tag
 exceeds 75 bytes, the coinbase input script would exceed 100 bytes, or
 the minimum difficulty is not positive. It also fails on any Noise
 setting that is malformed, on both or neither of `noise_authority` and

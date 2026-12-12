@@ -59,17 +59,22 @@ subsidy_interval = 150
 [forks]
 retarget = false
 
+[node]
+currency_window_minutes = 0
+
 [peer]
 identifier = 3669344250
 
-[wallet]
-hd_private_prefix = 70615956
-hd_public_prefix = 70617039
-p2kh_prefix = 111
-p2sh_prefix = 196
-silent_prefix = tsp
-wif_prefix = 239
-witness_prefix = bcrt
+[prefix]
+hd_private = 70615956
+hd_public = 70617039
+p2kh = 111
+p2sh = 196
+silent = tsp
+silent_scan = tspscan
+silent_spend = tspspend
+wif = 239
+witness = bcrt
 
 [inbound]
 bind = 0.0.0.0:18444
@@ -113,17 +118,22 @@ buckets = 10001
 [table.state]
 buckets = 10001
 
-[table.scan]
-buckets = 10001
+[table.pool]
+expected = 25000
+
+[table.wtxid]
+expected = 25000
 ```
 
 - `[bitcoin]` sets the regtest genesis block and difficulty limit, all
   soft forks active from genesis, and a 150 block subsidy interval.
   There are no checkpoints and no minimum work.
 - `forks.retarget = false` disables difficulty retargeting.
+- `node.currency_window_minutes = 0` keeps the node current, so the pool
+  and the services open on a fresh chain, whose top is the 2011 genesis block.
 - `peer.identifier` is the regtest network magic.
-- `[wallet]` sets the regtest address and key prefixes used by the server
-  ([Settings Reference](reference#6-wallet)).
+- `[prefix]` sets the regtest address and key prefixes used by the server
+  ([Settings Reference](reference#6-prefix-and-wallet)).
 - `[outbound]` disables seeding and outbound connections.
 - `[table.*]` keeps the store small, since the mainnet defaults
   preallocate for the mainnet chain.

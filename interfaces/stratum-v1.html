@@ -445,11 +445,6 @@ and <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path<
 <td>Address paid by the coinbase; empty, the worker name</td>
 </tr>
 <tr>
-<td><code>stratum_v1.check_blocks</code></td>
-<td>false</td>
-<td>Validate found blocks; false, organize them as a milestone</td>
-</tr>
-<tr>
 <td><code>stratum_v1.coinbase_tag</code></td>
 <td>empty</td>
 <td>Text carried by the coinbase input script (at most 75 bytes)</td>
@@ -457,7 +452,7 @@ and <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path<
 <tr>
 <td><code>stratum_v1.extranonce1_size</code></td>
 <td>4</td>
-<td>Coinbase extranonce bytes assigned to each connection (at least 4)</td>
+<td>Coinbase extranonce bytes assigned to each connection (4 to 8)</td>
 </tr>
 <tr>
 <td><code>stratum_v1.extranonce2_size</code></td>
@@ -492,12 +487,12 @@ and <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path<
 <tr>
 <td><code>mine.template_fee_increase</code></td>
 <td>0</td>
-<td>Satoshis of fees a replacement template must add</td>
+<td>Satoshis of fees a replacement template must exceed</td>
 </tr>
 </tbody>
 </table></div>
 <p>Startup fails if <code>extranonce1_size</code> is below 4 (so that the prefixes of
-connections are distinct), <code>extranonce2_size</code> is zero, the tag exceeds 75
+connections are distinct) or above 8, <code>extranonce2_size</code> is zero, the tag exceeds 75
 bytes, the two extranonce sizes together exceed 75 bytes, the coinbase
 input script would exceed 100 bytes, or the minimum difficulty is not
 positive.</p>
@@ -692,7 +687,7 @@ than the job's minimum time (the <code>mintime</code> of
 <a href="bitcoind-rpc.html#getblocktemplate"><code>getblocktemplate</code></a>), and no more than two hours
 (<code>bitcoin.timestamp_limit_seconds</code>) ahead of the present. Since the
 miner sets only header fields, a valid header makes a valid block, so
-found blocks are organized as a milestone unless <code>check_blocks</code> is set.</p>
+found blocks are organized as a milestone, without validation.</p>
 <p>The share is accepted if its hash does not exceed the target of the
 job's difficulty: the difficulty one target (bits <code>1d00ffff</code>) divided by
 the difficulty. A share that also meets the network target is submitted

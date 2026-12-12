@@ -498,18 +498,19 @@ full block object (`src/protocols/protocol_block_in_31800.cpp:263-365`).
 Errors flow as `std::error_code` values. The node-specific category is
 defined in `include/bitcoin/node/error.hpp`. Categories:
 
-- **store**: `store_uninitialized`, `store_reload`, `store_prune`, `store_snapshot`
+- **store**: `store_uninitialized`, `store_reload`, `store_trim`, `store_snapshot`
 - **network**: `slow_channel`, `stalled_channel`, `exhausted_channel`,
   `sacrificed_channel`, `suspended_channel`, `suspended_service`
 - **blockchain**: `orphan_block`, `orphan_header`, `duplicate_block`,
   `duplicate_header`, `unexpected_header`
 - **transaction pool**: `pooling_disabled`, `insufficient_fee`,
-  `empty_package`, `duplicate_transaction`, `excessive_backlog`
+  `empty_package`, `duplicate_transaction`
 - **fee estimation**: `estimate_disabled`, `estimate_premature`, `estimate_false`
   (returned by `chaser_transaction::estimate`, [doc 11 §6.2](transaction-chaser#62-fee-estimation))
-- **faults (terminal)**: `protocol1-2`, `header1`, `organize1-15`,
-  `validate1-12`, `confirm1-12`, `transaction1-9`, `batch1-8`
-- **configuration**: `silent_unwitnessed`, `silent_pruned`, `filter_pruned`
+- **faults (terminal)**: `protocol1-2`, `header1`, `organize1-17`,
+  `validate1-12`, `confirm1-12`, `transaction1-11`, `batch1-8`
+- **configuration**: `silent_unwitnessed`, `silent_pruned`, `filter_pruned`,
+  `filter_unindexed`, `excessive_cutoff`, `signet_unwitnessed`
   (returned by `configuration::initialize`, `src/configuration.cpp:38-69`)
 
 > **Note for the spec.** The numbered codes are *terminal* error markers
@@ -544,18 +545,34 @@ the architecture docs refer to:
 | `compact_timeout_seconds`, `compact_missing_percent` | compact block fill ([03](download-chaser), [07](header-protocols))              |
 | `currency_window_minutes`  | all currency predicates (§6.3); header tree window ([02](header-chaser)); stale timer ([05](confirmation-chaser)) |
 
-The `[pool]` settings are the member `pool` of the node settings
-(`settings::transaction_pool`, `include/bitcoin/node/settings.hpp:36-57`,
-defaults at `src/settings.cpp:30-37`). All are read by `chaser_transaction`
-([11](transaction-chaser)):
+The `[pool]` settings are split between the node and the store. The member
+`pool` of the node settings (`settings::transaction_pool`) holds those of
+`chaser_transaction` ([11](transaction-chaser)), and the database settings
+hold those of the pool queries:
 
 | Setting                    | Default    | Used by                                                            |
 | -------------------------- | ---------- | ------------------------------------------------------------------ |
-| `minimum_fee_rate`         | 0.000001   | BTC per virtual kilobyte, ceilinged to satoshis (`minimum_fee_rate_()`, `:40-45`): package rate and coverage at admission ([11 §3](transaction-chaser)); fee filter sent to peers while current ([10](transaction-protocols)); floor of every fee estimate ([11 §6.2](transaction-chaser#62-fee-estimation)) |
-| `maximum_outcomes`         | 1024       | most outcomes evaluated for one conflict component, in coverage, templates and projections; a larger component is `pool_limit` at admission |
-| `bytes_per_sigop`          | 20         | virtual bytes charged per signature operation: a tx's chargeable size is the greater of its virtual size and its sigops times this |
+| `minimum_fee_rate`         | 0.000001   | BTC per virtual kilobyte, ceilinged to satoshis (`minimum_fee_rate_()`): package rate and coverage at admission ([11 §3](transaction-chaser)); fee filter sent to peers while current ([10](transaction-protocols)); floor of every fee estimate ([11 §6.2](transaction-chaser#62-fee-estimation)) |
+| `estimate_cache_seconds`   | 7          | time that fee estimates share one projection of the pool |
+| `estimate_room`            | 1000       | virtual bytes of block room below a fee estimate's rate |
+| `thread_priority`          | true       | high processing priority of the pool thread |
+| `cutoff_rate` (database)   | 0          | fee rate charged for block space in choosing among conflicting txs; may not exceed `minimum_fee_rate` (`excessive_cutoff`) |
+| `maximum_outcomes` (database) | 1024    | most outcomes evaluated for one conflict component, in coverage, templates and projections; a larger component is `pool_limit` at admission |
+| `bytes_per_sigop` (database) | 20       | virtual bytes charged per signature operation: a tx's chargeable size is the greater of its virtual size and its sigops times this |
+| `compactor_ratio` (database) | 10       | percentage of pool rows a compaction would drop that triggers it |
+
+The `[mine]` settings are the member `mining` of the node settings
+(`settings::mining`), except `maximum_chunk_depth`, a database setting:
+
+| Setting                    | Default    | Used by                                                            |
+| -------------------------- | ---------- | ------------------------------------------------------------------ |
 | `coinbase_weight`          | 2000       | weight reserved for the coinbase in the block budget of templates, projections and coverage (`block_limit()`) |
+| `coinbase_sigops`          | 400        | signature operations reserved for the coinbase in the same budget |
 | `maximum_chunk_depth`      | 25         | most levels of untaken ancestors a chunk may include when txs are taken into a template or projected block |
+| `template_interval_seconds` | 30        | time between template replacements (`chaser_template`) |
+| `template_fee_increase`    | 0          | satoshis of fees a replacement template must exceed |
+| `maximum_shares`           | 1000000    | shares retained by rig compaction |
+| `compactor_blocks`         | 128        | organized blocks between rig compactions |
 
 ---
 

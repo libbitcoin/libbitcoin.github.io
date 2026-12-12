@@ -849,33 +849,39 @@ uses that version from then on.</p>
 <tbody>
 <tr>
 <td><code>"1.4"</code></td>
-<td>1.0–1.7</td>
+<td>1.4–1.7</td>
 <td>1.4</td>
 </tr>
 <tr>
 <td><code>["1.4", "2.0"]</code></td>
-<td>1.0–1.7</td>
+<td>1.4–1.7</td>
 <td>1.7</td>
 </tr>
 <tr>
 <td><code>["1.4", "1.5"]</code></td>
-<td>1.0–1.7</td>
+<td>1.4–1.7</td>
 <td>1.4.2</td>
 </tr>
 <tr>
+<td><code>"1.2"</code></td>
+<td>1.4–1.7</td>
+<td>Error, and the connection closes</td>
+</tr>
+<tr>
 <td><code>"1.8"</code></td>
-<td>1.0–1.7</td>
+<td>1.4–1.7</td>
 <td>Error, and the connection closes</td>
 </tr>
 <tr>
 <td>Omitted</td>
-<td>1.0–1.7</td>
-<td>1.0</td>
+<td>1.4–1.7</td>
+<td>1.4</td>
 </tr>
 </tbody>
 </table></div>
 <p><code>electrum.protocol_minimum</code> and <code>electrum.protocol_maximum</code> set the
-server's range (default 1.0 and 1.7).</p>
+server's range (default 1.4 and 1.7). The methods of versions below 1.4
+are served only when <code>electrum.protocol_minimum</code> is lowered.</p>
 <p>From 1.6, <code>server.version</code> must be the first message. Before 1.6, <code>bs</code>
 also accepts other messages first, and serves them at the minimum
 version. Such a connection may then negotiate up to 1.4.2. From 1.4,
@@ -948,7 +954,7 @@ to WS/S.</p>
 </tr>
 <tr>
 <td>Address</td>
-<td>Encoded with the <a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes, so a test chain uses its own</td>
+<td>Encoded with the <a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes, so a test chain uses its own</td>
 </tr>
 <tr>
 <td>Header</td>
@@ -1026,7 +1032,7 @@ entry, as hex, and <code>null</code> for an empty history.</p>
 </tr>
 <tr>
 <td>10001</td>
-<td>History too large (<code>electrum.maximum_history</code>)</td>
+<td>History too large (<code>electrum.maximum_history</code>, if set)</td>
 </tr>
 <tr>
 <td>-101</td>
@@ -1053,7 +1059,7 @@ connections = 100
 script, script hash and address methods require the address index, and
 return -32601 without it. To serve clients that expect the usual ports,
 bind 50001 and 50002 instead. See
-<a href="../configuration/setups.html#7-electrum-server">Configuration §5.7</a> for TLS,
+<a href="../configuration/setups.html#7-electrum-server">Common Setups §7</a> for TLS,
 credentials and limits.</p>
 <h2 id="3-server">3. Server<a class="anchor" href="#3-server" aria-label="Link to this section">#</a></h2>
 <h3 id="serverversion">server.version<a class="anchor" href="#serverversion" aria-label="Link to this section">#</a></h3>
@@ -1091,8 +1097,9 @@ followed by the server version (major.minor).</p>
 <p>The server's banner, <code>electrum.banner_message</code>.</p>
 <p><strong>Versions:</strong> 1.0+. <strong>Parameters:</strong> none. <strong>Result:</strong> a string.</p>
 <h3 id="serverdonation_address">server.donation_address<a class="anchor" href="#serverdonation_address" aria-label="Link to this section">#</a></h3>
-<p>The server's donation address, <code>electrum.donation_address</code>.</p>
-<p><strong>Versions:</strong> 1.0+. <strong>Parameters:</strong> none. <strong>Result:</strong> a string.</p>
+<p>The server's donation address, <code>wallet.donate_address</code>
+(<a href="../configuration/reference.html#6-prefix-and-wallet">Settings Reference</a>).</p>
+<p><strong>Versions:</strong> 1.0+. <strong>Parameters:</strong> none. <strong>Result:</strong> a string, empty if none is configured.</p>
 <h3 id="serverfeatures">server.features<a class="anchor" href="#serverfeatures" aria-label="Link to this section">#</a></h3>
 <p>The server's features.</p>
 <p><strong>Versions:</strong> 1.1+, changed in 1.7. <strong>Parameters:</strong> none.</p>
@@ -1140,7 +1147,7 @@ this method at 1.0.</p>
 <tr>
 <td>1.7</td>
 <td><code>pong_len</code> (0), <code>data</code> (<code>""</code>)</td>
-<td><code>{"data": hex}</code>, of length <code>pong_len</code></td>
+<td><code>{"data": hex}</code>, of <code>pong_len</code> characters, at most 1024</td>
 </tr>
 </tbody>
 </table></div>
@@ -1396,7 +1403,7 @@ submitting them.</p>
 </table></div>
 <p><strong>Result:</strong> the transaction as hex, or with <code>verbose</code> as bitcoind's
 <code>getrawtransaction</code> object, with addresses encoded by the
-<a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes. An
+<a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes. An
 unconfirmed transaction is served only where the conflict settings
 present it (<a href="../configuration/services.html#6-unconfirmed-conflicts">Service Settings §6</a>).</p>
 <h3 id="blockchaintransactionget_merkle">blockchain.transaction.get_merkle<a class="anchor" href="#blockchaintransactionget_merkle" aria-label="Link to this section">#</a></h3>
@@ -1415,7 +1422,7 @@ position in the block. <code>bs</code> serves this method from 1.4.</p>
 <h3 id="blockchainutxoget_address">blockchain.utxo.get_address<a class="anchor" href="#blockchainutxoget_address" aria-label="Link to this section">#</a></h3>
 <p>The address of an output.</p>
 <p><strong>Versions:</strong> 1.0, deprecated. <strong>Parameters:</strong> <code>tx_hash</code>, <code>index</code>.
-<strong>Result:</strong> the base58 address, with the <a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes, or <code>null</code>
+<strong>Result:</strong> the base58 address, with the <a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes, or <code>null</code>
 for an output without one.</p>
 <h3 id="blockchainoutpointget_status">blockchain.outpoint.get_status<a class="anchor" href="#blockchainoutpointget_status" aria-label="Link to this section">#</a></h3>
 <p>The funding and spending of an output.</p>
@@ -1444,7 +1451,9 @@ reorganization that changes the block of a transaction without changing
 its height.</p>
 <h3 id="blockchainscriptpubkeyget_balance">blockchain.scriptpubkey.get_balance<a class="anchor" href="#blockchainscriptpubkeyget_balance" aria-label="Link to this section">#</a></h3>
 <p><strong>Versions:</strong> 1.7. <strong>Result:</strong> <code>{"confirmed", "unconfirmed"}</code>, in
-satoshis. <code>bs</code> returns <code>0</code> for <code>unconfirmed</code>.</p>
+satoshis. <code>unconfirmed</code> is the change that unconfirmed transactions make to
+the confirmed balance, funded less spent, under the <code>electrum.balance</code>
+outcome (<a href="../configuration/services.html#6-unconfirmed-conflicts">Unconfirmed conflicts</a>).</p>
 <h3 id="blockchainscriptpubkeyget_history">blockchain.scriptpubkey.get_history<a class="anchor" href="#blockchainscriptpubkeyget_history" aria-label="Link to this section">#</a></h3>
 <p><strong>Versions:</strong> 1.7. <strong>Result:</strong> <code>{"history": [...]}</code>, the history (§2.6).</p>
 <h3 id="blockchainscriptpubkeyget_mempool">blockchain.scriptpubkey.get_mempool<a class="anchor" href="#blockchainscriptpubkeyget_mempool" aria-label="Link to this section">#</a></h3>
@@ -1480,8 +1489,8 @@ each change.</p>
 <p>These identify an output by its address, and are replaced by the script
 hash methods. Each takes <code>address</code>. Results are as for the script hash
 methods. <code>bs</code> accepts base58 addresses, P2PKH and P2SH, with the
-<code>wallet.p2kh_prefix</code> and <code>wallet.p2sh_prefix</code> of its chain (see
-<a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a>).</p>
+<code>prefix.p2kh</code> and <code>prefix.p2sh</code> of its chain (see
+<a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a>).</p>
 <h3 id="blockchainaddressget_balance">blockchain.address.get_balance<a class="anchor" href="#blockchainaddressget_balance" aria-label="Link to this section">#</a></h3>
 <p><strong>Versions:</strong> 1.0–1.2, deprecated in 1.1.</p>
 <h3 id="blockchainaddressget_history">blockchain.address.get_history<a class="anchor" href="#blockchainaddressget_history" aria-label="Link to this section">#</a></h3>

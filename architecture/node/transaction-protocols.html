@@ -511,7 +511,7 @@ sequenceDiagram
     alt not current
         Note over TIN: ignore (relay implied by attachment, not a violation)
     else requested_.size() &gt; max_inventory
-        TIN-&gt;&gt;PEER: stop(excessive_backlog)
+        TIN-&gt;&gt;PEER: stop(stalled_channel)
     else
         TIN-&gt;&gt;TIN: set_announced(each hash)
         TIN-&gt;&gt;PEER: getdata(hashes not archived), requested_ ∪= hashes
@@ -672,7 +672,7 @@ stateDiagram-v2
 <tbody>
 <tr>
 <td><code>in_106.cpp:100-106</code></td>
-<td><code>error::excessive_backlog</code></td>
+<td><code>error::stalled_channel</code></td>
 <td>more than <code>max_inventory</code> requested txs outstanding</td>
 </tr>
 <tr>

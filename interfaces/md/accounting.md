@@ -104,7 +104,7 @@ A rig registers.
 | `address` | The rig's address and port |
 | `client` | The user agent or firmware that the rig gave |
 | `extranonce` | The extranonce assigned to the rig, in hex |
-| `workers` | The name of the worker that registered, if it gave one |
+| `workers` | An array of the name of the worker that registered, empty if it gave none |
 | `connected` | When the rig connected |
 | `rejected` | The rig's count of rejected shares |
 

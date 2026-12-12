@@ -46,7 +46,7 @@ credential = user:pass
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
 | `btcd.maximum_filters` | 1,000,000 | Addresses and outputs one connection may watch, by all notification methods together |
-| `btcd.maximum_history` | 1,000,000 | History read for one address |
+| `btcd.maximum_history` | 0 (0 disables) | History read for one address |
 
 The bitcoind methods are versioned as on the bitcoind interface
 ([Bitcoind JSON-RPC §2.6](bitcoind-rpc#26-versions)), over releases 30.0
@@ -55,7 +55,7 @@ range is not configurable on `[btcd]`.
 
 Address search and address watches require the address index, and return
 -1 without it. Addresses are encoded with the
-[`[wallet]`](../configuration/reference#6-wallet) prefixes.
+[`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes.
 
 A connection, with its subscriptions and watches, lasts up to
 `btcd.expiration_minutes` (default 60). Set it to 0 for a subscriber that
@@ -308,7 +308,7 @@ Addresses and outputs require the address index, and return -1 without
 it. An address that cannot be decoded is ignored, as by btcd. A block
 hash or outpoint that cannot be read returns -22, and a block that is not
 confirmed returns -5. A `beginblock` above `endblock` returns -8, and an address with more
-than `btcd.maximum_history` transactions in the range returns an error.
+than `btcd.maximum_history` transactions (if set) in the range returns an error.
 `rescanprogress` is not sent.
 
 btcd deprecates this method in favor of `loadtxfilter` with

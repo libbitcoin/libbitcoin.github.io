@@ -80,6 +80,7 @@ rather than none.
 | bitcoind RPC | [`estimatesmartfee`](../../../interfaces/bitcoind-rpc#estimatesmartfee) | `economical` by default, or `conservative`; a target of 1 is reported as 2 blocks |
 | btcd | [`estimatefee`](../../../interfaces/btcd#estimatefee) | `basic` |
 | Esplora | [`/fee-estimates`](../../../interfaces/esplora#fee_estimates) | `basic` |
+| Native | [`/v1/fees`](../../../interfaces/native#fees) | All four, for targets of 1, 3, 6, 12 and 144 blocks |
 
 Estimates require `peer.enable_relay`, and a target is at most 1,008
 blocks.

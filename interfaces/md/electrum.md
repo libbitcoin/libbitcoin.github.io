@@ -111,14 +111,16 @@ uses that version from then on.
 
 | Client | Server range | Negotiated |
 | ------ | ------------ | ---------- |
-| `"1.4"` | 1.0–1.7 | 1.4 |
-| `["1.4", "2.0"]` | 1.0–1.7 | 1.7 |
-| `["1.4", "1.5"]` | 1.0–1.7 | 1.4.2 |
-| `"1.8"` | 1.0–1.7 | Error, and the connection closes |
-| Omitted | 1.0–1.7 | 1.0 |
+| `"1.4"` | 1.4–1.7 | 1.4 |
+| `["1.4", "2.0"]` | 1.4–1.7 | 1.7 |
+| `["1.4", "1.5"]` | 1.4–1.7 | 1.4.2 |
+| `"1.2"` | 1.4–1.7 | Error, and the connection closes |
+| `"1.8"` | 1.4–1.7 | Error, and the connection closes |
+| Omitted | 1.4–1.7 | 1.4 |
 
 `electrum.protocol_minimum` and `electrum.protocol_maximum` set the
-server's range (default 1.0 and 1.7).
+server's range (default 1.4 and 1.7). The methods of versions below 1.4
+are served only when `electrum.protocol_minimum` is lowered.
 
 From 1.6, `server.version` must be the first message. Before 1.6, `bs`
 also accepts other messages first, and serves them at the minimum
@@ -165,7 +167,7 @@ $ curl -d '[{"jsonrpc":"2.0","id":0,"method":"server.version","params":["curl","
 | Transaction, block hash | Hex, in the usual reversed (display) order |
 | Script hash | SHA-256 of the output script, as hex in reversed order |
 | Script | Hex of the output script, without its length |
-| Address | Encoded with the [`[wallet]`](../configuration/reference#6-wallet) prefixes, so a test chain uses its own |
+| Address | Encoded with the [`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes, so a test chain uses its own |
 | Header | Hex of the 80 byte header, as serialized |
 | Transaction | Hex of the transaction, as serialized with witness data |
 | Amount, fee | Integer satoshis |
@@ -209,7 +211,7 @@ An error response carries a code and a message:
 | ---- | ------- |
 | 1 | Bad request: an invalid argument, an object not found, or a method not defined at the negotiated version |
 | 2 | Daemon error: the node could not complete the request |
-| 10001 | History too large (`electrum.maximum_history`) |
+| 10001 | History too large (`electrum.maximum_history`, if set) |
 | -101 | Too many subscriptions (`electrum.maximum_subscriptions`) |
 | -32601 | Method not found |
 
@@ -232,7 +234,7 @@ The service starts only with an address and a connection limit. The
 script, script hash and address methods require the address index, and
 return -32601 without it. To serve clients that expect the usual ports,
 bind 50001 and 50002 instead. See
-[Configuration §5.7](../configuration/setups#7-electrum-server) for TLS,
+[Common Setups §7](../configuration/setups#7-electrum-server) for TLS,
 credentials and limits.
 
 ## 3. Server
@@ -268,9 +270,10 @@ The server's banner, `electrum.banner_message`.
 
 ### server.donation_address
 
-The server's donation address, `electrum.donation_address`.
+The server's donation address, `wallet.donate_address`
+([Settings Reference](../configuration/reference#6-prefix-and-wallet)).
 
-**Versions:** 1.0+. **Parameters:** none. **Result:** a string.
+**Versions:** 1.0+. **Parameters:** none. **Result:** a string, empty if none is configured.
 
 ### server.features
 
@@ -320,7 +323,7 @@ Keeps the connection open.
 | Versions | Parameters | Result |
 | -------- | ---------- | ------ |
 | 1.2–1.6 | none | `null` |
-| 1.7 | `pong_len` (0), `data` (`""`) | `{"data": hex}`, of length `pong_len` |
+| 1.7 | `pong_len` (0), `data` (`""`) | `{"data": hex}`, of `pong_len` characters, at most 1024 |
 
 From 1.7, both sides may also send `server.ping` as a notification. `bs`
 sends one every `electrum.ping_interval_seconds` over TCP and websocket,
@@ -540,7 +543,7 @@ A transaction, confirmed or unconfirmed.
 
 **Result:** the transaction as hex, or with `verbose` as bitcoind's
 `getrawtransaction` object, with addresses encoded by the
-[`[wallet]`](../configuration/reference#6-wallet) prefixes. An
+[`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes. An
 unconfirmed transaction is served only where the conflict settings
 present it ([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)).
 
@@ -572,7 +575,7 @@ The hash of the transaction at a position in a block.
 The address of an output.
 
 **Versions:** 1.0, deprecated. **Parameters:** `tx_hash`, `index`.
-**Result:** the base58 address, with the [`[wallet]`](../configuration/reference#6-wallet) prefixes, or `null`
+**Result:** the base58 address, with the [`[prefix]`](../configuration/reference#6-prefix-and-wallet) prefixes, or `null`
 for an output without one.
 
 ### blockchain.outpoint.get_status
@@ -617,7 +620,9 @@ its height.
 ### blockchain.scriptpubkey.get_balance
 
 **Versions:** 1.7. **Result:** `{"confirmed", "unconfirmed"}`, in
-satoshis. `bs` returns `0` for `unconfirmed`.
+satoshis. `unconfirmed` is the change that unconfirmed transactions make to
+the confirmed balance, funded less spent, under the `electrum.balance`
+outcome ([Unconfirmed conflicts](../configuration/services#6-unconfirmed-conflicts)).
 
 ### blockchain.scriptpubkey.get_history
 
@@ -679,8 +684,8 @@ These identify an output script by its hash (§2.5). Each takes
 These identify an output by its address, and are replaced by the script
 hash methods. Each takes `address`. Results are as for the script hash
 methods. `bs` accepts base58 addresses, P2PKH and P2SH, with the
-`wallet.p2kh_prefix` and `wallet.p2sh_prefix` of its chain (see
-[`[wallet]`](../configuration/reference#6-wallet)).
+`prefix.p2kh` and `prefix.p2sh` of its chain (see
+[`[prefix]`](../configuration/reference#6-prefix-and-wallet)).
 
 ### blockchain.address.get_balance
 

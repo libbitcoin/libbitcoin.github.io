@@ -471,7 +471,7 @@ credential = user:pass
 </tr>
 <tr>
 <td><code>btcd.maximum_history</code></td>
-<td>1,000,000</td>
+<td>0 (0 disables)</td>
 <td>History read for one address</td>
 </tr>
 </tbody>
@@ -482,7 +482,7 @@ to 32.0, and <code>negotiateversion</code> is served without <code>authenticate<
 range is not configurable on <code>[btcd]</code>.</p>
 <p>Address search and address watches require the address index, and return
 -1 without it. Addresses are encoded with the
-<a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes.</p>
+<a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes.</p>
 <p>A connection, with its subscriptions and watches, lasts up to
 <code>btcd.expiration_minutes</code> (default 60). Set it to 0 for a subscriber that
 stays connected. <code>btcd.enable_utxo</code> enables utxo set queries, as
@@ -765,7 +765,7 @@ searched. <strong>Result:</strong> <code>null</code>, after the notifications.</
 it. An address that cannot be decoded is ignored, as by btcd. A block
 hash or outpoint that cannot be read returns -22, and a block that is not
 confirmed returns -5. A <code>beginblock</code> above <code>endblock</code> returns -8, and an address with more
-than <code>btcd.maximum_history</code> transactions in the range returns an error.
+than <code>btcd.maximum_history</code> transactions (if set) in the range returns an error.
 <code>rescanprogress</code> is not sent.</p>
 <p>btcd deprecates this method in favor of <code>loadtxfilter</code> with
 <code>rescanblocks</code>, which <code>bs</code> serves.</p>

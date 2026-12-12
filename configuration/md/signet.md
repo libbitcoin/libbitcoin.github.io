@@ -60,14 +60,16 @@ signet = true
 [peer]
 identifier = 1087308554
 
-[wallet]
-hd_private_prefix = 70615956
-hd_public_prefix = 70617039
-p2kh_prefix = 111
-p2sh_prefix = 196
-silent_prefix = tsp
-wif_prefix = 239
-witness_prefix = tb
+[prefix]
+hd_private = 70615956
+hd_public = 70617039
+p2kh = 111
+p2sh = 196
+silent = tsp
+silent_scan = tspscan
+silent_spend = tspspend
+wif = 239
+witness = tb
 
 [inbound]
 bind = 0.0.0.0:38333
@@ -86,15 +88,15 @@ buckets = 330001
 size = 0
 
 [table.tx]
-expected = 100000
+expected = 35000000
 size = 0
 
 [table.ins]
-expected = 200000
+expected = 90000000
 size = 0
 
 [table.outs]
-expected = 300000
+expected = 175000000
 size = 0
 
 [table.input]
@@ -112,8 +114,11 @@ buckets = 330001
 [table.state]
 buckets = 330001
 
-[table.scan]
-buckets = 330001
+[table.pool]
+expected = 25000
+
+[table.wtxid]
+expected = 25000
 ```
 
 - `[bitcoin]` replaces the chain parameters: genesis block, soft fork
@@ -123,8 +128,8 @@ buckets = 330001
 - `forks.signet` requires the block signatures (BIP325).
 - `peer.identifier` is the signet network magic.
 - `[outbound]` replaces the mainnet seeds.
-- `[wallet]` sets the testnet address and key prefixes used by the server
-  ([Settings Reference](reference#6-wallet)).
+- `[prefix]` sets the testnet address and key prefixes used by the server
+  ([Settings Reference](reference#6-prefix-and-wallet)).
 - `[table.*]` sizes the chain-height tables for about 330,000 blocks and
   starts every table body empty.
 

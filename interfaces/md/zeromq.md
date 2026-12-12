@@ -45,14 +45,13 @@ topic, set by its `-zmqpub` options.
 
 A subscription is a topic prefix. The empty prefix subscribes to every
 topic, and `raw` to both `rawblock` and `rawtx`. Topics with no
-subscription are not sent. Each subscription counts, and a cancel
-removes one subscription of the same prefix, so a topic is sent while any
-remaining subscription matches it. Subscribing to a prefix twice requires
-two cancels.
+subscription are not sent. Subscribing to a prefix already subscribed has
+no effect, and a cancel removes the prefix, so a topic is sent while any
+remaining prefix matches it.
 
-`zmq.maximum_subscriptions` (default 100) limits the subscribe
-commands of one connection. Each counts, and each cancel releases one.
-Exceeding it closes the connection.
+`zmq.maximum_subscriptions` (default 100) limits the distinct prefixes
+of one connection, and a cancel releases one. Exceeding it closes the
+connection.
 
 ### 2.3 Messages
 

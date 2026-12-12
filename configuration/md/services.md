@@ -27,7 +27,8 @@ and `127.0.0.1` (or `[::1]` for IPv6) on the local machine only.
 ### Until current
 
 By default, while the node syncs it accepts no inbound connections other
-than to `[admin]`, the admin site, which also serves the native interface.
+than to `[admin]`, the admin site, which also serves the native interface,
+and `[accounting]`.
 P2P peers (`[inbound]`), `[native]` (the block explorer) and the other
 client services are refused until the
 chain is current: until the confirmed top block is within
@@ -110,12 +111,14 @@ Every client service except `[zmq]` has:
 `[bitcoind]`, `[btcd]`, `[electrum]` and `[sparrow]` accept raw TCP,
 HTTP and websocket clients on the same port. Raw TCP carries no HTTP
 headers, so when a credential is set, a raw TCP connection is closed at
-its first request, except by `[btcd]`, whose clients authenticate in-band
-([BTCD RPC](setups#9-btcd-rpc)). To restrict raw TCP clients, require client
+its first request, except by `[btcd]` and `[stratum_v1]`, whose clients
+authenticate in-band ([BTCD RPC](setups#9-btcd-rpc),
+[Stratum v1](../interfaces/stratum-v1)). To restrict raw TCP clients, require client
 certificates (`cert_auth`) instead.
 
 A credential may end with a list of the methods it permits,
-`user:password:method,...`. A request for any other method is refused,
+`user:password:method,...`, except for the stratum services, where it
+fails startup. A request for any other method is refused,
 with HTTP 403 or by closing a websocket. JSON-RPC interfaces use their
 RPC method names, such as `getblock` or `blockchain.headers.subscribe`.
 REST interfaces use these names, one for each kind of request path:
@@ -180,7 +183,8 @@ services, and also have:
 | `host` | Allowed `Host` header values ([RFC 9110 §7.2](https://www.rfc-editor.org/rfc/rfc9110.txt)). Multiple allowed. With an `origin` list, a request whose `Origin` is the same as its `Host` is admitted only if that `Host` is listed here. |
 | `origin` | An origin allowed to make cross-origin requests ([RFC 6454](https://www.rfc-editor.org/rfc/rfc6454.txt)), as a host and port without a scheme, matched against the request's `Origin` header. Multiple allowed. When any are set, the service's own pages are admitted only if the request's `Host` is in `host`. |
 | `allow_opaque_origin` | Allow requests with an opaque origin ([RFC 6454 §7.3](https://www.rfc-editor.org/rfc/rfc6454.txt)), such as from a page opened as a local file. |
-| `compression` | Compress response bodies as accepted by the request's `Accept-Encoding` ([RFC 9110 §12.5.3](https://www.rfc-editor.org/rfc/rfc9110.txt)), as gzip or deflate, preferring gzip when the quality values tie. Defaults to `true`. A request with no `Accept-Encoding`, or with `identity`, gets an uncoded body. Only successful responses built in memory are coded (JSON, text, binary and streamed data, and JSON-RPC results), never errors, files, `HEAD` responses or websocket frames. `[electrum]` and `[sparrow]` also have this setting, for their HTTP responses. |
+| `compression` | Compress response bodies as accepted by the request's `Accept-Encoding` ([RFC 9110 §12.5.3](https://www.rfc-editor.org/rfc/rfc9110.txt)), as gzip or deflate, preferring gzip when the quality values tie. Defaults to `false`, as the
+defaults serve the local machine: enable it to serve over a network. A request with no `Accept-Encoding`, or with `identity`, gets an uncoded body. Only successful responses built in memory are coded (JSON, text, binary and streamed data, and JSON-RPC results), never errors, files, `HEAD` responses or websocket frames. `[electrum]` and `[sparrow]` also have this setting, for their HTTP responses. |
 
 ## 5. Limits
 
@@ -208,7 +212,7 @@ each connection separately.
 | ------- | ------- |
 | `maximum_request` | Largest request accepted, in bytes, by every service: an HTTP body, a websocket message, an Electrum JSON-RPC message, a ZMQ frame, or a P2P message (`[inbound]`, `[outbound]` and `[manual]`). A larger request closes the connection. This protects against denial of service by bounding the memory a client can make the server allocate. |
 | `minimum_buffer` | Buffer memory a connection keeps for reading requests, and for writing responses. A buffer expanded beyond this by a large request or response is trimmed back to this size once it is idle. While more messages are waiting to be sent to a connection, small ones are held in the write buffer, up to this size, and sent together in one write, each still a whole message in order. |
-| `maximum_buffer` | Size of the buffer a JSON response is written through. A larger response is sent in pieces of this size, so it limits the memory per connection, not the response size. |
+| `maximum_buffer` | Size of the buffer a JSON response is written through. A larger response is sent in pieces of this size, so it limits the memory per connection, not the response size. A block or hex response is serialized into the buffer as it is sent, and one larger than the buffer is held whole. |
 
 ## 6. Unconfirmed conflicts
 
@@ -254,9 +258,7 @@ transaction the template chooses, and any other is not found. With
 `conflicts = true`, or a `balance` of `pessimistic` or `optimistic`, it
 is every confirmable transaction.
 
-`[native]` and `[admin]` have no such settings. Each request selects
-with its `conflicts` and `balance` options, and `conflicts` there
-defaults to `true` ([Native REST §2.3](../interfaces/native#23-options)).
-An address subscription's notifications follow the options of its
-subscription. Account results, and the notifications of account,
-transaction and block subscriptions, present every conflict.
+`[native]` and `[admin]` have no such settings. Their results and
+notifications present every confirmable transaction, with every conflict,
+except [`fees`](../interfaces/native#fees), which follows the template's
+choice.

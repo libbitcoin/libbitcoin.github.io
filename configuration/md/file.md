@@ -19,10 +19,10 @@ Section map:
 | Files | `[folders]` |
 | Logging | `[log]` |
 | Store | `[database]`, `[table.*]` |
-| Chain | `[bitcoin]`, `[forks]`, `[wallet]` |
-| Node | `[node]` |
+| Chain | `[bitcoin]`, `[signet]`, `[forks]`, `[prefix]` |
+| Node | `[node]`, `[pool]`, `[mine]`, `[metrics]` |
 | P2P network | `[network]`, `[peer]`, `[outbound]`, `[inbound]`, `[manual]` |
-| Client-server | `[admin]`, `[native]`, `[bitcoind]`, `[zmq]`, `[btcd]`, `[electrum]`, `[sparrow]`, `[esplora]` |
+| Client-server | `[admin]`, `[native]`, `[bitcoind]`, `[zmq]`, `[btcd]`, `[electrum]`, `[sparrow]`, `[esplora]`, `[stratum_v1]`, `[stratum_v2]`, `[stratum_sl]`, `[accounting]`, `[statsd]`, `[wallet]` |
 
 Simple example config file:
 

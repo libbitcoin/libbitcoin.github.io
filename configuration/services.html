@@ -422,7 +422,8 @@ connections. Only <code>[admin]</code> and <code>[native]</code> run by default,
 and <code>127.0.0.1</code> (or <code>[::1]</code> for IPv6) on the local machine only.</p>
 <h3 id="until-current">Until current<a class="anchor" href="#until-current" aria-label="Link to this section">#</a></h3>
 <p>By default, while the node syncs it accepts no inbound connections other
-than to <code>[admin]</code>, the admin site, which also serves the native interface.
+than to <code>[admin]</code>, the admin site, which also serves the native interface,
+and <code>[accounting]</code>.
 P2P peers (<code>[inbound]</code>), <code>[native]</code> (the block explorer) and the other
 client services are refused until the
 chain is current: until the confirmed top block is within
@@ -514,11 +515,13 @@ does not trust until it is imported or accepted.</p>
 <p><code>[bitcoind]</code>, <code>[btcd]</code>, <code>[electrum]</code> and <code>[sparrow]</code> accept raw TCP,
 HTTP and websocket clients on the same port. Raw TCP carries no HTTP
 headers, so when a credential is set, a raw TCP connection is closed at
-its first request, except by <code>[btcd]</code>, whose clients authenticate in-band
-(<a href="setups.html#9-btcd-rpc">BTCD RPC</a>). To restrict raw TCP clients, require client
+its first request, except by <code>[btcd]</code> and <code>[stratum_v1]</code>, whose clients
+authenticate in-band (<a href="setups.html#9-btcd-rpc">BTCD RPC</a>,
+<a href="../interfaces/stratum-v1.html">Stratum v1</a>). To restrict raw TCP clients, require client
 certificates (<code>cert_auth</code>) instead.</p>
 <p>A credential may end with a list of the methods it permits,
-<code>user:password:method,...</code>. A request for any other method is refused,
+<code>user:password:method,...</code>, except for the stratum services, where it
+fails startup. A request for any other method is refused,
 with HTTP 403 or by closing a websocket. JSON-RPC interfaces use their
 RPC method names, such as <code>getblock</code> or <code>blockchain.headers.subscribe</code>.
 REST interfaces use these names, one for each kind of request path:</p>
@@ -605,7 +608,11 @@ services, and also have:</p>
 </tr>
 <tr>
 <td><code>compression</code></td>
-<td>Compress response bodies as accepted by the request's <code>Accept-Encoding</code> (<a href="https://www.rfc-editor.org/rfc/rfc9110.txt">RFC 9110 §12.5.3</a>), as gzip or deflate, preferring gzip when the quality values tie. Defaults to <code>true</code>. A request with no <code>Accept-Encoding</code>, or with <code>identity</code>, gets an uncoded body. Only successful responses built in memory are coded (JSON, text, binary and streamed data, and JSON-RPC results), never errors, files, <code>HEAD</code> responses or websocket frames. <code>[electrum]</code> and <code>[sparrow]</code> also have this setting, for their HTTP responses.</td>
+<td>Compress response bodies as accepted by the request's <code>Accept-Encoding</code> (<a href="https://www.rfc-editor.org/rfc/rfc9110.txt">RFC 9110 §12.5.3</a>), as gzip or deflate, preferring gzip when the quality values tie. Defaults to <code>false</code>, as the</td>
+</tr>
+<tr>
+<td>defaults serve the local machine: enable it to serve over a network. A request with no <code>Accept-Encoding</code>, or with <code>identity</code>, gets an uncoded body. Only successful responses built in memory are coded (JSON, text, binary and streamed data, and JSON-RPC results), never errors, files, <code>HEAD</code> responses or websocket frames. <code>[electrum]</code> and <code>[sparrow]</code> also have this setting, for their HTTP responses.</td>
+<td></td>
 </tr>
 </tbody>
 </table></div>
@@ -673,7 +680,7 @@ each connection separately.</p>
 </tr>
 <tr>
 <td><code>maximum_buffer</code></td>
-<td>Size of the buffer a JSON response is written through. A larger response is sent in pieces of this size, so it limits the memory per connection, not the response size.</td>
+<td>Size of the buffer a JSON response is written through. A larger response is sent in pieces of this size, so it limits the memory per connection, not the response size. A block or hex response is serialized into the buffer as it is sent, and one larger than the buffer is held whole.</td>
 </tr>
 </tbody>
 </table></div>
@@ -748,12 +755,10 @@ settings present it in some address's results: Electrum
 transaction the template chooses, and any other is not found. With
 <code>conflicts = true</code>, or a <code>balance</code> of <code>pessimistic</code> or <code>optimistic</code>, it
 is every confirmable transaction.</p>
-<p><code>[native]</code> and <code>[admin]</code> have no such settings. Each request selects
-with its <code>conflicts</code> and <code>balance</code> options, and <code>conflicts</code> there
-defaults to <code>true</code> (<a href="../interfaces/native.html#23-options">Native REST §2.3</a>).
-An address subscription's notifications follow the options of its
-subscription. Account results, and the notifications of account,
-transaction and block subscriptions, present every conflict.</p>
+<p><code>[native]</code> and <code>[admin]</code> have no such settings. Their results and
+notifications present every confirmable transaction, with every conflict,
+except <a href="../interfaces/native.html#fees"><code>fees</code></a>, which follows the template's
+choice.</p>
   </article>
 
   <nav class="pager"><a href="forks.html">&larr; Soft Forks</a><a href="performance.html">Performance Settings &rarr;</a></nav>

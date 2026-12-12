@@ -75,7 +75,7 @@ import asyncio, websockets
 
 async def main():
     async with websockets.connect("ws://localhost:8080/") as ws:
-        await ws.send("/v1/event/subscribe?filter=256")
+        await ws.send("/v1/event/subscribe?filter=128")
         while True:
             print(await ws.recv())
 
@@ -84,8 +84,8 @@ asyncio.run(main())
 
 ```
 {"previous":0}
-{"notify":"event","data":{"event":8,"value":920001,"time":1792987200123}}
-{"notify":"event","data":{"event":8,"value":920002,"time":1792987201456}}
+{"notify":"event","data":{"event":7,"value":920001,"time":1792987200123}}
+{"notify":"event","data":{"event":7,"value":920002,"time":1792987201456}}
 ```
 
 The same request over HTTP/S returns the `previous` object, and the
@@ -109,10 +109,10 @@ n (§3). To select levels 0 to 6, add their masks:
 
 ### 2.4 Formats
 
-The admin methods respond in JSON, except [`metrics`](#metrics), which
-responds in text. A request must ask for its format, with `format=json`
-or an `Accept: application/json` header (`format=text` or
-`Accept: text/plain` for metrics), or it returns 406. A websocket request
+The admin methods respond in JSON, and [`metrics`](#metrics) also in
+text. A request must ask for its format, with `format=json` or an
+`Accept: application/json` header (`format=text` or `Accept: text/plain`
+for metrics in text), or it returns 406. A websocket request
 is JSON by default.
 
 ```
@@ -133,9 +133,9 @@ Each response carries one of these statuses
 | 400 | Invalid filter or format |
 | 401 | Credentials are configured and none were given |
 | 403 | The credential does not permit the method, or the origin is not allowed |
-| 404 | A console file was not found, or `metrics` without `metrics.enable` |
-| 405 | Any method other than `GET` |
-| 406 | The method's format was not requested, `mining_subscribe` was not over a websocket, or `metrics` was |
+| 404 | A console file was not found, or `metrics` without `metrics.enable` or before its first collection |
+| 405 | A method other than `GET`, except the `POST` of [native](native) transactions |
+| 406 | The method's format was not requested, or `mining_subscribe` was not over a websocket |
 
 Over a websocket, an invalid path is answered with 400 and the connection
 is kept. An invalid filter or format, or a method the credential does not
@@ -145,7 +145,7 @@ permit, is answered with an error and closes the connection.
 
 A credential's method list names `log_subscribe`, `event_subscribe`,
 `mining`, `mining_subscribe`, `metrics` and the native method names (see
-[Configuration §7.3](../configuration/services#3-authentication)). A
+[Service Settings §3](../configuration/services#3-authentication)). A
 credential with no method list permits every method. One with a list
 permits only those named, so for the console it names `log_subscribe`,
 `event_subscribe`, `mining_subscribe`, `configuration`, `top`,
@@ -198,47 +198,48 @@ Streams the node's events, of the types selected by the filter.
 | 4 | `block_validated` | Height |
 | 5 | `block_confirmed` | Height |
 | 6 | `block_unconfirmable` | Height |
-| 7 | `tx_archived` | Fee rate, satoshis per virtual kilobyte |
-| 8 | `block_organized` | Height |
-| 9 | `block_reorganized` | Height |
-| 10 | `template_issued` | Transaction count |
-| 11 | `snapshot_secs` | Seconds |
-| 12 | `trim_msecs` | Milliseconds |
-| 13 | `reload_msecs` | Milliseconds |
-| 14 | `block_usecs` | Microseconds |
-| 15 | `ancestry_msecs` | Milliseconds |
-| 16 | `filter_msecs` | Milliseconds |
-| 17 | `filterhashes_msecs` | Milliseconds |
-| 18 | `filterchecks_msecs` | Milliseconds |
-| 19 | `ecdsa_secs` | Seconds |
-| 20 | `schnorr_secs` | Seconds |
-| 21 | `silent_secs` | Seconds |
-| 22 | `validate_usecs` | Microseconds |
-| 23 | `top_usecs` | Microseconds |
-| 24 | `pool_rows` | Row count |
-| 25 | `pool_submit_usecs` | Microseconds |
-| 26 | `pool_coverage_usecs` | Microseconds |
-| 27 | `pool_connect_usecs` | Microseconds |
-| 28 | `pool_admit_usecs` | Microseconds |
-| 29 | `pool_compact_usecs` | Microseconds |
-| 30 | `pool_block_in_usecs` | Microseconds |
-| 31 | `pool_block_out_usecs` | Microseconds |
-| 32 | `pool_context_usecs` | Microseconds |
-| 33 | `pool_template_usecs` | Microseconds |
-| 34 | `pool_project_usecs` | Microseconds |
-| 35 | `pool_confirmable_usecs` | Microseconds |
-| 36 | `tx_refused` | Transaction count |
-| 37 | `tx_unserved` | Transaction count |
-| 38 | `tx_dropped` | Transaction count |
-| 39 | `channel_opened` | Peer direction |
-| 40 | `channel_closed` | Closure reason |
-| 41 | `pool_compaction_usecs` | Microseconds |
-| 42 | `pool_arrivals_usecs` | Microseconds |
-| 43 | `rig_registered` | Rig |
-| 44 | `rig_deregistered` | Rig |
-| 45 | `share_accepted` | Share |
-| 46 | `share_rejected` | Rig |
-| 47 | `block_found` | Share |
+| 7 | `block_organized` | Height |
+| 8 | `block_reorganized` | Height |
+| 9 | `tx_archived` | Fee rate, satoshis per virtual kilobyte |
+| 10 | `tx_refused` | Transaction count |
+| 11 | `tx_unserved` | Transaction count |
+| 12 | `tx_dropped` | Transaction count |
+| 13 | `channel_opened` | Peer direction |
+| 14 | `channel_closed` | Closure reason |
+| 15 | `template_issued` | Transaction count |
+| 16 | `rig_registered` | 0 (rig) |
+| 17 | `rig_deregistered` | 0 (rig) |
+| 18 | `share_accepted` | 0 (share) |
+| 19 | `share_rejected` | 0 (rig) |
+| 20 | `block_found` | 0 (share) |
+| 21 | `pool_rows` | Row count |
+| 22 | `snapshot_secs` | Seconds |
+| 23 | `trim_msecs` | Milliseconds |
+| 24 | `reload_msecs` | Milliseconds |
+| 25 | `block_usecs` | Microseconds |
+| 26 | `ancestry_msecs` | Milliseconds |
+| 27 | `filter_msecs` | Milliseconds |
+| 28 | `filterhashes_msecs` | Milliseconds |
+| 29 | `filterchecks_msecs` | Milliseconds |
+| 30 | `ecdsa_secs` | Seconds |
+| 31 | `schnorr_secs` | Seconds |
+| 32 | `silent_secs` | Seconds |
+| 33 | `validate_usecs` | Microseconds |
+| 34 | `top_usecs` | Microseconds |
+| 35 | `pool_submit_usecs` | Microseconds |
+| 36 | `pool_coverage_usecs` | Microseconds |
+| 37 | `pool_connect_usecs` | Microseconds |
+| 38 | `pool_admit_usecs` | Microseconds |
+| 39 | `pool_compact_usecs` | Microseconds |
+| 40 | `pool_block_in_usecs` | Microseconds |
+| 41 | `pool_block_out_usecs` | Microseconds |
+| 42 | `pool_context_usecs` | Microseconds |
+| 43 | `pool_template_usecs` | Microseconds |
+| 44 | `pool_project_usecs` | Microseconds |
+| 45 | `pool_confirmable_usecs` | Microseconds |
+| 46 | `pool_compaction_usecs` | Microseconds |
+| 47 | `pool_arrivals_usecs` | Microseconds |
+| 48 | `rig_compaction_usecs` | Microseconds |
 
 `validate_usecs` is fired only for a block validated alone, and
 `top_usecs`, from a candidate header to its block organized as the
@@ -256,8 +257,9 @@ the count of requested transactions that a peer did not send.
 {"notify": "event", "data": {"event": 3, "value": 920001, "time": 1792987200123}}
 ```
 
-A rig or share value is the row of the mining pool that the event
-reports, as given by [`mining`](#mining).
+A rig or share event carries the value 0. Its rig or share is reported
+by [`mining_subscribe`](#mining_subscribe) and the
+[Accounting](accounting) interface.
 
 `time` is in milliseconds since the epoch.
 
@@ -303,12 +305,15 @@ connection, or a Bitcoind RPC connection once it submits a block. The
 pool records each rig, its workers and their shares in the store, and
 `rigs` has those registered since the node started, until they close.
 `blocks` has the last 10 blocks found since the node started, newest
-first, each with the `id` of its rig.
+first, each with the `id` of its rig. Counts are of the shares the store
+retains: every `mine.compactor_blocks` organized blocks, the shares of
+closed rigs are dropped and the rest capped at `mine.maximum_shares`
+([Accounting](accounting)).
 
 | Field | Meaning |
 | ----- | ------- |
 | `id` | The rig, a decimal string issued by the pool ([Accounting §2.4](accounting#24-identifiers)) |
-| `service` | `stratum_v1`, `stratum_v2`, `stratum_sl`, `bitcoind` or `btcd` |
+| `service` | `stratum_v1`, `stratum_v2`, `stratum_sl` or `bitcoind` (also for BTCD `submitblock`) |
 | `transport` | `tcp`, `tls`, `ws`, `wss`, `noise`, `http` or `https` |
 | `address` | The miner's address and port |
 | `client` | The user agent of `mining.subscribe` (v1), the vendor and firmware of `SetupConnection` (v2), the user agent of `RegisterRequest` (local), or the HTTP user agent (bitcoind) |
@@ -317,9 +322,9 @@ first, each with the `id` of its rig.
 | `rejected` | Shares rejected |
 | `difficulty` | The difficulty of its newest accepted share |
 | `hashrate` | Hashes per second, the mean of `history` |
-| `accepted` | Shares accepted since the node started |
+| `accepted` | Shares accepted since the node started, including blocks found |
 | `blocks` | Blocks found since the node started |
-| `last_share` | When its last share was received, or `null` |
+| `last_share` | When its last accepted share was received, or `null` |
 | `shares` | Its last 20 shares, newest first |
 | `history` | The rate of each completed minute since it registered, to 30, as `[minute, hashes per second]` |
 
@@ -337,10 +342,11 @@ Responds with [`mining`](#mining), then pushes each change to the pool
 as it is recorded.
 
 ```
-/v1/mining/subscribe
+/v1/mining/subscribe?stop={bool}
 ```
 
-It is served over a websocket only. Over HTTP/S it returns 406. Each
+`stop=true` ends the feed, with an empty response. It is served over a
+websocket only. Over HTTP/S it returns 406. Each
 change is enveloped as `{"notify":"mining","data":{…}}`, where `data` has
 one member:
 
@@ -365,15 +371,17 @@ or in neither.
 
 ### metrics
 
-The node's statistics, in the Prometheus text format.
+The node's statistics, in the Prometheus text format or as JSON.
 
 ```
 /v1/metrics
 ```
 
 Metrics are collected only with `metrics.enable`, otherwise the method
-returns 404. It is served over HTTP/S only, as text: a request asks for it
-with `format=text` or an `Accept: text/plain` header.
+returns 404, as it does until the first collection. Text is requested with
+`format=text` or an `Accept: text/plain` header. JSON, the default over a
+websocket, is an array of metric families, each
+`{"name", "type", "samples"}`, and each sample `{"name", "labels", "value"}`.
 
 ```ini
 [metrics]
@@ -401,10 +409,16 @@ scrape_configs:
       - targets: ["localhost:8080"]
 ```
 
-Event counts and timings accumulate from the node's start. Peer
-statistics are collected every `metrics.diagnostics_seconds` (default 60),
-and network totals every `metrics.totals_seconds` (default 10). The rest is
-read at each request.
+Event counts and timings accumulate from the node's start. The metrics
+are those of the latest snapshot, taken every
+`metrics.diagnostics_seconds` (default 60), with network totals every
+`metrics.totals_seconds` (default 10). Only `process_start_time_seconds`,
+`bs_build_info` and the age of peers are read at each request.
+
+The server repository has a Grafana dashboard of these metrics, with a
+Prometheus scrape configuration and a script that checks a node serves
+every metric it queries
+([diagnostics/grafana](https://github.com/libbitcoin/libbitcoin-server/tree/master/diagnostics/grafana)).
 
 The console shows these metrics on its Metrics page (`/v1/metrics` in
 the browser), opened from the Lifecycle heights heading of the overview.
@@ -413,7 +427,7 @@ and can be searched by name or help text, and paused.
 
 | Metric | Type | Value |
 | ------ | ---- | ----- |
-| `bs_{event}_total` | counter | Events of each chain event, such as `header_archived`, `block_validated`, `block_confirmed`, `block_organized` and `tx_validated` |
+| `bs_{event}_total` | counter | Events of each chain event, such as `header_archived`, `block_validated`, `block_confirmed` and `block_organized` |
 | `bs_{event}_sum`, `bs_{event}_count` | summary | The count and summed value of `template_issued`, `tx_dropped`, `tx_refused` and `tx_unserved` |
 | `bs_{timing}_seconds` | histogram | Durations of each timed event, such as `block`, `validate`, `ecdsa`, `schnorr`, `snapshot` and the `pool_*` operations, in buckets from 10 µs to 100 s |
 | `bs_tx_archived_fee_rate` | histogram | Fee rates of archived transactions, in satoshis per virtual kilobyte, in buckets from 100 to 1,000,000 |
@@ -435,9 +449,10 @@ and can be searched by name or help text, and paused.
 | `bs_store_bytes`, `bs_archive_bytes` | gauge | Sizes of the store and of its archive, by `part` (`head`, `body`) |
 | `bs_pool_bytes` | gauge | Size of the transaction pool and its indexes |
 | `bs_store_disk_free_bytes` | gauge | Free space of the store's volume, absent if unknown |
+| `bs_store_disk_read_bytes_total`, `bs_store_disk_written_bytes_total` | counter | Bytes read and written by the process, absent if unknown |
 | `bs_store_fault`, `bs_store_full` | gauge | 1 while the store is faulted or full, otherwise 0 |
 | `bs_store_space_required_bytes` | gauge | Space the store needs to resume while full |
-| `bs_connections` | gauge | Connected channels of each client `service`: `admin`, `native`, `bitcoind`, `btcd`, `electrum`, `sparrow`, `esplora`, `stratum_v1`, `stratum_v2`, `stratum_sl` and `zmq` |
+| `bs_connections` | gauge | Connected channels of each client `service`: `admin`, `native`, `bitcoind`, `btcd`, `electrum`, `sparrow`, `esplora`, `stratum_v1`, `stratum_v2`, `stratum_sl`, `zmq` and `accounting` |
 | `bs_connections_limit` | gauge | The `connections` setting of each `service` |
 | `bs_mining_rigs` | gauge | Registered rigs of the mining pool |
 | `bs_mining_shares_total` | counter | Shares, by `result` (`accepted`, `rejected`) |

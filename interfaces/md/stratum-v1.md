@@ -43,19 +43,18 @@ and `safe` serves TLS with `cert_path` and `key_path`
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
 | `stratum_v1.payout_address` | empty | Address paid by the coinbase; empty, the worker name |
-| `stratum_v1.check_blocks` | false | Validate found blocks; false, organize them as a milestone |
 | `stratum_v1.coinbase_tag` | empty | Text carried by the coinbase input script (at most 75 bytes) |
-| `stratum_v1.extranonce1_size` | 4 | Coinbase extranonce bytes assigned to each connection (at least 4) |
+| `stratum_v1.extranonce1_size` | 4 | Coinbase extranonce bytes assigned to each connection (4 to 8) |
 | `stratum_v1.extranonce2_size` | 4 | Coinbase extranonce bytes rolled by the miner |
 | `stratum_v1.minimum_difficulty` | 1 | Share difficulty floor of a connection |
 | `stratum_v1.start_difficulty` | 0 | Share difficulty of a new connection; 0, `minimum_difficulty` |
 | `stratum_v1.share_interval_seconds` | 10 | Target seconds between shares (0 fixes the difficulty) |
 | `stratum_v1.authorize_timeout_seconds` | 15 | Seconds to subscribe and authorize before the connection is closed (0 is unlimited) |
 | `mine.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
-| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
+| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must exceed |
 
 Startup fails if `extranonce1_size` is below 4 (so that the prefixes of
-connections are distinct), `extranonce2_size` is zero, the tag exceeds 75
+connections are distinct) or above 8, `extranonce2_size` is zero, the tag exceeds 75
 bytes, the two extranonce sizes together exceed 75 bytes, the coinbase
 input script would exceed 100 bytes, or the minimum difficulty is not
 positive.
@@ -223,7 +222,7 @@ than the job's minimum time (the `mintime` of
 [`getblocktemplate`](bitcoind-rpc#getblocktemplate)), and no more than two hours
 (`bitcoin.timestamp_limit_seconds`) ahead of the present. Since the
 miner sets only header fields, a valid header makes a valid block, so
-found blocks are organized as a milestone unless `check_blocks` is set.
+found blocks are organized as a milestone, without validation.
 
 The share is accepted if its hash does not exceed the target of the
 job's difficulty: the difficulty one target (bits `1d00ffff`) divided by

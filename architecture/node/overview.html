@@ -1121,18 +1121,19 @@ immutable values; the allocator is below the spec layer.</p>
 <p>Errors flow as <code>std::error_code</code> values. The node-specific category is
 defined in <code>include/bitcoin/node/error.hpp</code>. Categories:</p>
 <ul>
-<li><strong>store</strong>: <code>store_uninitialized</code>, <code>store_reload</code>, <code>store_prune</code>, <code>store_snapshot</code></li>
+<li><strong>store</strong>: <code>store_uninitialized</code>, <code>store_reload</code>, <code>store_trim</code>, <code>store_snapshot</code></li>
 <li><strong>network</strong>: <code>slow_channel</code>, <code>stalled_channel</code>, <code>exhausted_channel</code>,
   <code>sacrificed_channel</code>, <code>suspended_channel</code>, <code>suspended_service</code></li>
 <li><strong>blockchain</strong>: <code>orphan_block</code>, <code>orphan_header</code>, <code>duplicate_block</code>,
   <code>duplicate_header</code>, <code>unexpected_header</code></li>
 <li><strong>transaction pool</strong>: <code>pooling_disabled</code>, <code>insufficient_fee</code>,
-  <code>empty_package</code>, <code>duplicate_transaction</code>, <code>excessive_backlog</code></li>
+  <code>empty_package</code>, <code>duplicate_transaction</code></li>
 <li><strong>fee estimation</strong>: <code>estimate_disabled</code>, <code>estimate_premature</code>, <code>estimate_false</code>
   (returned by <code>chaser_transaction::estimate</code>, <a href="transaction-chaser.html#62-fee-estimation">doc 11 §6.2</a>)</li>
-<li><strong>faults (terminal)</strong>: <code>protocol1-2</code>, <code>header1</code>, <code>organize1-15</code>,
-  <code>validate1-12</code>, <code>confirm1-12</code>, <code>transaction1-9</code>, <code>batch1-8</code></li>
-<li><strong>configuration</strong>: <code>silent_unwitnessed</code>, <code>silent_pruned</code>, <code>filter_pruned</code>
+<li><strong>faults (terminal)</strong>: <code>protocol1-2</code>, <code>header1</code>, <code>organize1-17</code>,
+  <code>validate1-12</code>, <code>confirm1-12</code>, <code>transaction1-11</code>, <code>batch1-8</code></li>
+<li><strong>configuration</strong>: <code>silent_unwitnessed</code>, <code>silent_pruned</code>, <code>filter_pruned</code>,
+  <code>filter_unindexed</code>, <code>excessive_cutoff</code>, <code>signet_unwitnessed</code>
   (returned by <code>configuration::initialize</code>, <code>src/configuration.cpp:38-69</code>)</li>
 </ul>
 <blockquote>
@@ -1220,10 +1221,10 @@ the architecture docs refer to:</p>
 </tr>
 </tbody>
 </table></div>
-<p>The <code>[pool]</code> settings are the member <code>pool</code> of the node settings
-(<code>settings::transaction_pool</code>, <code>include/bitcoin/node/settings.hpp:36-57</code>,
-defaults at <code>src/settings.cpp:30-37</code>). All are read by <code>chaser_transaction</code>
-(<a href="transaction-chaser.html">11</a>):</p>
+<p>The <code>[pool]</code> settings are split between the node and the store. The member
+<code>pool</code> of the node settings (<code>settings::transaction_pool</code>) holds those of
+<code>chaser_transaction</code> (<a href="transaction-chaser.html">11</a>), and the database settings
+hold those of the pool queries:</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -1236,27 +1237,90 @@ defaults at <code>src/settings.cpp:30-37</code>). All are read by <code>chaser_t
 <tr>
 <td><code>minimum_fee_rate</code></td>
 <td>0.000001</td>
-<td>BTC per virtual kilobyte, ceilinged to satoshis (<code>minimum_fee_rate_()</code>, <code>:40-45</code>): package rate and coverage at admission (<a href="transaction-chaser.html">11 §3</a>); fee filter sent to peers while current (<a href="transaction-protocols.html">10</a>); floor of every fee estimate (<a href="transaction-chaser.html#62-fee-estimation">11 §6.2</a>)</td>
+<td>BTC per virtual kilobyte, ceilinged to satoshis (<code>minimum_fee_rate_()</code>): package rate and coverage at admission (<a href="transaction-chaser.html">11 §3</a>); fee filter sent to peers while current (<a href="transaction-protocols.html">10</a>); floor of every fee estimate (<a href="transaction-chaser.html#62-fee-estimation">11 §6.2</a>)</td>
 </tr>
 <tr>
-<td><code>maximum_outcomes</code></td>
+<td><code>estimate_cache_seconds</code></td>
+<td>7</td>
+<td>time that fee estimates share one projection of the pool</td>
+</tr>
+<tr>
+<td><code>estimate_room</code></td>
+<td>1000</td>
+<td>virtual bytes of block room below a fee estimate's rate</td>
+</tr>
+<tr>
+<td><code>thread_priority</code></td>
+<td>true</td>
+<td>high processing priority of the pool thread</td>
+</tr>
+<tr>
+<td><code>cutoff_rate</code> (database)</td>
+<td>0</td>
+<td>fee rate charged for block space in choosing among conflicting txs; may not exceed <code>minimum_fee_rate</code> (<code>excessive_cutoff</code>)</td>
+</tr>
+<tr>
+<td><code>maximum_outcomes</code> (database)</td>
 <td>1024</td>
 <td>most outcomes evaluated for one conflict component, in coverage, templates and projections; a larger component is <code>pool_limit</code> at admission</td>
 </tr>
 <tr>
-<td><code>bytes_per_sigop</code></td>
+<td><code>bytes_per_sigop</code> (database)</td>
 <td>20</td>
 <td>virtual bytes charged per signature operation: a tx's chargeable size is the greater of its virtual size and its sigops times this</td>
 </tr>
+<tr>
+<td><code>compactor_ratio</code> (database)</td>
+<td>10</td>
+<td>percentage of pool rows a compaction would drop that triggers it</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <code>[mine]</code> settings are the member <code>mining</code> of the node settings
+(<code>settings::mining</code>), except <code>maximum_chunk_depth</code>, a database setting:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td><code>coinbase_weight</code></td>
 <td>2000</td>
 <td>weight reserved for the coinbase in the block budget of templates, projections and coverage (<code>block_limit()</code>)</td>
 </tr>
 <tr>
+<td><code>coinbase_sigops</code></td>
+<td>400</td>
+<td>signature operations reserved for the coinbase in the same budget</td>
+</tr>
+<tr>
 <td><code>maximum_chunk_depth</code></td>
 <td>25</td>
 <td>most levels of untaken ancestors a chunk may include when txs are taken into a template or projected block</td>
+</tr>
+<tr>
+<td><code>template_interval_seconds</code></td>
+<td>30</td>
+<td>time between template replacements (<code>chaser_template</code>)</td>
+</tr>
+<tr>
+<td><code>template_fee_increase</code></td>
+<td>0</td>
+<td>satoshis of fees a replacement template must exceed</td>
+</tr>
+<tr>
+<td><code>maximum_shares</code></td>
+<td>1000000</td>
+<td>shares retained by rig compaction</td>
+</tr>
+<tr>
+<td><code>compactor_blocks</code></td>
+<td>128</td>
+<td>organized blocks between rig compactions</td>
 </tr>
 </tbody>
 </table></div>

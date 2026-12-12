@@ -454,11 +454,6 @@ current (<a href="../configuration/services.html#until-current">Service Settings
 <td>Address paid by the coinbase, required without <code>miner_outputs</code></td>
 </tr>
 <tr>
-<td><code>stratum_sl.check_blocks</code></td>
-<td>false</td>
-<td>Validate found blocks; false, organize them as a milestone</td>
-</tr>
-<tr>
 <td><code>stratum_sl.coinbase_tag</code></td>
 <td>empty</td>
 <td>Text carried by the coinbase input script (at most 75 bytes)</td>
@@ -516,12 +511,13 @@ current (<a href="../configuration/services.html#until-current">Service Settings
 <tr>
 <td><code>mine.template_fee_increase</code></td>
 <td>0</td>
-<td>Satoshis of fees a replacement template must add</td>
+<td>Satoshis of fees a replacement template must exceed</td>
 </tr>
 </tbody>
 </table></div>
 <p>Startup fails if <code>extranonce_prefix_size</code> is below 4, <code>extranonce_size</code>
-is zero, the tag exceeds 75 bytes, the coinbase input script would exceed
+is zero, the two together exceed 16 bytes, the session extranonce exceeds
+8 bytes (the prefix, or on a signed signet the whole extranonce), the tag exceeds 75 bytes, the coinbase input script would exceed
 100 bytes, or the minimum difficulty is not positive. An open coinbase
 also fails startup if its input script, with the whole graffiti budget,
 would exceed 100 bytes, or <code>miner_outputs</code> exceeds 250.</p>
@@ -618,8 +614,7 @@ nominal hash rate. It is sent once, first.</p>
 node's network and the session's extranonce prefix. It is sent once the
 first job is ready, followed by <code>SetTarget</code> and that job.</p>
 <p>A registration is rejected, and the connection closed, with
-<code>invalid-identity</code> if the user identity exceeds 64 bytes, or
-<code>extranonce-exhausted</code> if no prefix is free.</p>
+<code>invalid-identity</code> if the user identity exceeds 64 bytes.</p>
 <h3 id="settarget">SetTarget<a class="anchor" href="#settarget" aria-label="Link to this section">#</a></h3>
 <p>Sets the target of the shares the session submits: the session's
 difficulty, bounded by that of the block. It is sent before the first
@@ -641,8 +636,13 @@ the witness commitment.</p>
 <p>Submits a share: its job, extranonce, version, time and nonce.</p>
 <h3 id="shareresponse">ShareResponse<a class="anchor" href="#shareresponse" aria-label="Link to this section">#</a></h3>
 <p>Answers a share as <code>accepted</code> (with <code>blockFound</code> where it mined a
-block), <code>stale</code> (<code>stale-job</code>, a job no longer held), or <code>rejected</code>
-(<code>low-difficulty</code> or <code>duplicate</code>). A share that cannot be valid is
+block), <code>stale</code> (<code>stale-prevhash</code>, a job superseded by a later one,
+<code>stale-job</code>, a job no longer held, or <code>stale-target</code>, a share below the
+block target of a target no longer held), or <code>rejected</code> (<code>low-difficulty</code>,
+<code>duplicate</code>, <code>time-too-old</code>, earlier than the job, or <code>time-too-new</code>,
+beyond <code>bitcoin.timestamp_limit_seconds</code> ahead). A share whose
+<code>coinbase_weight_need</code> is zero or too large closes the connection,
+unanswered. A share that cannot be valid is
 answered as <code>rejected</code> and the connection closed: <code>invalid-session</code>,
 <code>graffiti-budget-exceeded</code>, <code>unexpected-miner-vouts</code>,
 <code>coinbase-weight-exceeded</code>, <code>invalid-scriptsig-length</code>,
@@ -663,7 +663,7 @@ rejected with the connection closed:</p>
 <td>Graffiti exceeds <code>graffiti_budget</code></td>
 </tr>
 <tr>
-<td><code>malformed-payout-output</code>, <code>payout-output-size-mismatch</code>, <code>unexpected-miner-vouts</code></td>
+<td><code>malformed-payout-output</code>, <code>malformed-payout-script</code>, <code>payout-output-size-mismatch</code>, <code>unexpected-miner-vouts</code></td>
 <td>Outputs do not parse as the count given</td>
 </tr>
 <tr>

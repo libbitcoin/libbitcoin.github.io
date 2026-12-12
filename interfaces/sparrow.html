@@ -445,8 +445,8 @@ serves silent payment version 0, at every negotiated Electrum version.</p>
 <p>Silent payments are indexed from a height set when the store is created,
 <code>node.silent_start_height</code>, which requires witness data
 (<code>node.require_witness</code>). Without the index, subscription returns
--32601. The silent payment address prefix is <code>wallet.silent_prefix</code>
-(see <a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a>).</p>
+-32601. The silent payment address prefix is <code>prefix.silent</code>
+(see <a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a>).</p>
 <pre><code class="language-ini"><span class="section">[node]</span>
 silent_start_height = 709632
 
@@ -534,8 +534,8 @@ are then notified as they are found.</p>
 <p>Each history entry is a transaction paying the wallet: its height (<code>0</code>
 if unconfirmed), its hash, and the tweak key with which the wallet
 derives its outputs. Confirmed entries come first, by height.</p>
-<p>Subscribing again with the same keys replaces the subscription, and scans
-again from the lower of the two starts. Each connection may hold up to
+<p>Subscribing again with the same keys replaces the subscription. When both
+starts are heights, or both times, it scans again from the lower of the two. Each connection may hold up to
 <code>sparrow.maximum_subscriptions</code>, beyond which -32602 is returned. Invalid
 keys, labels or start return -32602.</p>
 <h3 id="blockchainsilentpaymentsunsubscribe">blockchain.silentpayments.unsubscribe<a class="anchor" href="#blockchainsilentpaymentsunsubscribe" aria-label="Link to this section">#</a></h3>
@@ -562,7 +562,7 @@ return -32602.</p>
 </tr>
 <tr>
 <td>Electrum versions</td>
-<td>1.0–1.7</td>
+<td>1.4–1.7</td>
 <td>1.4–1.6</td>
 </tr>
 <tr>

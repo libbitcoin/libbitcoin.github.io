@@ -583,7 +583,7 @@ a prefix, such as <code>/api</code>, needs that prefix removed.</p>
 </tr>
 <tr>
 <td>Address</td>
-<td>An address, encoded with the <a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes</td>
+<td>An address, encoded with the <a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes</td>
 </tr>
 <tr>
 <td>Script hash</td>
@@ -636,7 +636,7 @@ the <code>{start}</code> of <code>/block/{hash}/txs/{start}</code> or the <code>
 </tr>
 <tr>
 <td>400</td>
-<td>Invalid address, query value or broadcast</td>
+<td>Invalid address, query value or broadcast, or a history beyond <code>esplora.maximum_history</code></td>
 </tr>
 <tr>
 <td>401</td>
@@ -666,7 +666,7 @@ the <code>{start}</code> of <code>/block/{hash}/txs/{start}</code> or the <code>
 </table></div>
 <h3 id="24-credentials">2.4 Credentials<a class="anchor" href="#24-credentials" aria-label="Link to this section">#</a></h3>
 <p>A credential's method list names Esplora endpoints by the method names in
-§1 (see <a href="../configuration/services.html#3-authentication">Configuration §7.3</a>).
+§1 (see <a href="../configuration/services.html#3-authentication">Service Settings §3</a>).
 The <code>/hex</code> and <code>/raw</code> paths share the method of their object.</p>
 <h3 id="25-websocket">2.5 Websocket<a class="anchor" href="#25-websocket" aria-label="Link to this section">#</a></h3>
 <p>Esplora is an HTTP/S interface. WS/S is a <code>bs</code> extension, which carries
@@ -781,7 +781,7 @@ negotiation.</p>
 </code></pre>
 <p>Each input that spends a known output also carries that output as
 <code>prevout</code>, and each output with an address carries it as
-<code>scriptpubkey_address</code>, encoded with the <a href="../configuration/reference.html#6-wallet"><code>[wallet]</code></a> prefixes. An unconfirmed transaction's status is
+<code>scriptpubkey_address</code>, encoded with the <a href="../configuration/reference.html#6-prefix-and-wallet"><code>[prefix]</code></a> prefixes. An unconfirmed transaction's status is
 <code>{"confirmed": false}</code>. <code>/hex</code> is the transaction in wire format, with
 witness data, as hex, and <code>/raw</code> the same bytes.</p>
 <h3 id="tx_status">tx_status<a class="anchor" href="#tx_status" aria-label="Link to this section">#</a></h3>
@@ -871,11 +871,12 @@ ignored. The response is that of bitcoind's <code>submitpackage</code>:</p>
 </code></pre>
 <p>An empty package, or one of more than 25 transactions, returns 400.</p>
 <h2 id="4-addresses">4. Addresses<a class="anchor" href="#4-addresses" aria-label="Link to this section">#</a></h2>
-<p>These require the address index (<code>database.address.buckets</code>), and return
+<p>These require the address index (<code>table.outs.buckets</code>), and return
 501 without it. Each path takes either form of <code>{key}</code>, and the examples
 use the output script of the block 1 coinbase,
 <code>scripthash/348dc4a6a27203ca9acb1c9073872fff5c7c837e794c82f1249ffebe11710dcc</code>.
-<code>esplora.maximum_history</code> limits the history read for one key.</p>
+<code>esplora.maximum_history</code>, if set, limits the history read for one key,
+and a longer history returns 400.</p>
 <h3 id="address">address<a class="anchor" href="#address" aria-label="Link to this section">#</a></h3>
 <p>The funding and spending totals of an address.</p>
 <pre><code>/address/{address}

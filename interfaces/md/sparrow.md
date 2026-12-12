@@ -32,8 +32,8 @@ serves silent payment version 0, at every negotiated Electrum version.
 Silent payments are indexed from a height set when the store is created,
 `node.silent_start_height`, which requires witness data
 (`node.require_witness`). Without the index, subscription returns
--32601. The silent payment address prefix is `wallet.silent_prefix`
-(see [`[wallet]`](../configuration/reference#6-wallet)).
+-32601. The silent payment address prefix is `prefix.silent`
+(see [`[prefix]`](../configuration/reference#6-prefix-and-wallet)).
 
 ```ini
 [node]
@@ -126,8 +126,8 @@ Each history entry is a transaction paying the wallet: its height (`0`
 if unconfirmed), its hash, and the tweak key with which the wallet
 derives its outputs. Confirmed entries come first, by height.
 
-Subscribing again with the same keys replaces the subscription, and scans
-again from the lower of the two starts. Each connection may hold up to
+Subscribing again with the same keys replaces the subscription. When both
+starts are heights, or both times, it scans again from the lower of the two. Each connection may hold up to
 `sparrow.maximum_subscriptions`, beyond which -32602 is returned. Invalid
 keys, labels or start return -32602.
 
@@ -148,7 +148,7 @@ Statistics of a block. Not yet implemented, and returns -32601.
 | Topic | `bs` | Frigate |
 | ----- | ---- | ------- |
 | Port | Its own binding, beside `[electrum]` | The Electrum port |
-| Electrum versions | 1.0–1.7 | 1.4–1.6 |
+| Electrum versions | 1.4–1.7 | 1.4–1.6 |
 | Time start | First block with median time past at or after it, returned as given | Last block with header time at or before it, returned as a height |
 | Ranges | Heights or times; also limit later notifications | Heights only |
 | Labels | Any number | Up to 10, nonzero |

@@ -457,19 +457,14 @@ Noise with <code>noise_secret</code>, or both on the same port.</p>
 <td>Address paid by the coinbase; empty, the user identity</td>
 </tr>
 <tr>
-<td><code>stratum_v2.check_blocks</code></td>
-<td>false</td>
-<td>Validate found blocks; false, organize them as a milestone</td>
-</tr>
-<tr>
 <td><code>stratum_v2.coinbase_tag</code></td>
 <td>empty</td>
 <td>Text carried by the coinbase input script (at most 75 bytes)</td>
 </tr>
 <tr>
 <td><code>stratum_v2.extranonce_prefix_size</code></td>
-<td>4</td>
-<td>Coinbase extranonce bytes assigned to each extended channel (at least 4)</td>
+<td>8</td>
+<td>Coinbase extranonce bytes assigned to each extended channel (at least 8)</td>
 </tr>
 <tr>
 <td><code>stratum_v2.extranonce_size</code></td>
@@ -534,14 +529,14 @@ Noise with <code>noise_secret</code>, or both on the same port.</p>
 <tr>
 <td><code>mine.template_fee_increase</code></td>
 <td>0</td>
-<td>Satoshis of fees a replacement template must add</td>
+<td>Satoshis of fees a replacement template must exceed</td>
 </tr>
 </tbody>
 </table></div>
 <p>A standard channel is assigned the whole extranonce, prefix and rolled
-bytes together, so the two sizes together may not exceed 32 bytes.
-Startup fails if <code>extranonce_prefix_size</code> is below 4, <code>extranonce_size</code>
-or <code>maximum_channels</code> is zero, the extranonce exceeds 32 bytes, the tag
+bytes together, so the two sizes together may not exceed 16 bytes, as with
+the defaults. Startup fails if <code>extranonce_prefix_size</code> is below 8,
+<code>extranonce_size</code> or <code>maximum_channels</code> is zero, the extranonce exceeds 16 bytes, the tag
 exceeds 75 bytes, the coinbase input script would exceed 100 bytes, or
 the minimum difficulty is not positive. It also fails on any Noise
 setting that is malformed, on both or neither of <code>noise_authority</code> and

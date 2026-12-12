@@ -118,23 +118,23 @@ rate = 1
 size = 0
 
 [table.filter_bk]
-# The number of buckets in the filter_bk table head, defaults to '950001'.
-buckets = 950001
+# The number of buckets in the filter_bk table head, defaults to '0'.
+buckets = 0
 # The percentage expansion of the filter_bk table body, defaults to '1'.
 rate = 1
 # The minimum allocation of the filter_bk table body, defaults to '0'.
 size = 0
 
 [table.filter_tx]
-# The number of buckets in the filter_tx table head, defaults to '950001'.
-buckets = 950001
+# The number of buckets in the filter_tx table head, defaults to '0'.
+buckets = 0
 # The percentage expansion of the filter_tx table body, defaults to '1'.
 rate = 1
 # The minimum allocation of the filter_tx table body, defaults to '0'.
 size = 0
 
 [table.header]
-# The number of buckets in the header table head, derived from expected and memory, defaults to '385181'.
+# The number of buckets in the header table head, defaults to '385181'.
 buckets = 385181
 # The expected element count of the header table, defaults to '962953'.
 expected = 962953
@@ -150,7 +150,7 @@ rate = 1
 size = 67269346
 
 [table.ins]
-# The number of buckets in the ins table head, derived from expected and memory, defaults to '1345386900'.
+# The number of buckets in the ins table head, defaults to '1345386900'.
 buckets = 1345386900
 # The expected element count of the ins table, defaults to '3363467251'.
 expected = 3363467251
@@ -166,7 +166,7 @@ rate = 1
 size = 1278023220
 
 [table.outs]
-# The number of buckets in the outs table head, derived from expected and memory, defaults to '748385817' (0 disables address index).
+# The number of buckets in the outs table head, defaults to '748385817' (0 disables address index).
 buckets = 748385817
 # The expected element count of the outs table, defaults to '3741929086'.
 expected = 3741929086
@@ -176,10 +176,10 @@ rate = 1
 size = 336773618
 
 [table.pool]
-# The number of buckets in the pool table head, derived from expected and memory, defaults to '4000000' (0 disables).
-buckets = 4000000
-# The expected element count of the pool table, defaults to '10000000'.
-expected = 10000000
+# The number of buckets in the pool table head, defaults to '100000' (0 disables).
+buckets = 100000
+# The expected element count of the pool table, defaults to '250000'.
+expected = 250000
 # The percentage expansion of the pool table body, defaults to '1'.
 rate = 1
 # The minimum allocation of the pool table body, defaults to '0'.
@@ -213,8 +213,8 @@ rate = 1
 # The minimum allocation of the rig table body, defaults to '0'.
 size = 0
 [table.scan]
-# The number of buckets provisioned in the scan table head, defaults to '950001'.
-buckets = 950001
+# The number of buckets provisioned in the scan table head, defaults to '0'.
+buckets = 0
 # The percentage expansion of the scan table body, defaults to '1'.
 rate = 1
 # The minimum allocation of the scan table body, defaults to '0'.
@@ -250,13 +250,13 @@ buckets = 950001
 rate = 1
 
 [table.strong]
-# The number of buckets provisioned in the strong table head, derived from tx expected, defaults to '1359871695'.
+# The number of buckets provisioned in the strong table head, defaults to '1359871695'.
 buckets = 1359871695
 # The percentage expansion of the strong table head, defaults to '1'.
 rate = 1
 
 [table.tx]
-# The number of buckets in the tx table head, derived from expected and memory, defaults to '543948678'.
+# The number of buckets in the tx table head, defaults to '543948678'.
 buckets = 543948678
 # The expected element count of the tx table, defaults to '1359871695'.
 expected = 1359871695
@@ -281,10 +281,10 @@ rate = 1
 # The minimum allocation of the worker table body, defaults to '0'.
 size = 0
 [table.wtxid]
-# The number of buckets in the wtxid table head, derived from expected and memory, defaults to '4000000' (0 disables).
-buckets = 4000000
-# The expected element count of the wtxid table, defaults to '10000000'.
-expected = 10000000
+# The number of buckets in the wtxid table head, defaults to '100000' (0 disables).
+buckets = 100000
+# The expected element count of the wtxid table, defaults to '250000'.
+expected = 250000
 # The percentage expansion of the wtxid table body, defaults to '1'.
 rate = 1
 # The minimum allocation of the wtxid table body, defaults to '0'.
@@ -445,7 +445,7 @@ bip68 = true
 bip90 = false
 # Assume block_storm_patch activation if enabled, defaults to 'false' (testnet4).
 block_storm_patch = false
-# Require difficult blocks, defaults to 'true' (use false for testnet).
+# Require difficult blocks, defaults to 'true'.
 difficult = true
 # Fix target overflow for very low difficulty, defaults to 'false' (litecoin).
 ltc_retarget_overflow_patch = false
@@ -453,7 +453,7 @@ ltc_retarget_overflow_patch = false
 ltc_scrypt_proof_of_work = false
 # Fix time warp bug, defaults to 'false' (litecoin).
 ltc_time_warp_patch = false
-# Retarget difficulty, defaults to 'true' (use false for regtest).
+# Retarget difficulty, defaults to 'true'.
 retarget = true
 # Require signet block solutions, defaults to 'false' (signet).
 signet = false
@@ -461,7 +461,7 @@ signet = false
 time_warp_patch = false
 ```
 
-## 6. `[wallet]`
+## 6. `[prefix]` and `[wallet]`
 
 Address and key prefixes, which the server uses to read and write
 addresses, keys and descriptors in client requests and responses:
@@ -474,32 +474,56 @@ addresses, keys and descriptors in client requests and responses:
   [configuration](../interfaces/native#configuration), which the native
   web site uses to read and write addresses.
 
+The prefixes do not affect the node or the store. The defaults are mainnet, and each
+test chain has its own, as on the [Testnet3](testnet3),
+[Testnet4](testnet4), [Testnet5](testnet5), [Signet](signet) and [Regtest](regtest) pages.
+
+```ini
+[prefix]
+# The extended private key prefix, defaults to '76066276'.
+hd_private = 76066276
+# The extended public key prefix, defaults to '76067358'.
+hd_public = 76067358
+# The pay-to-public-key-hash address prefix, defaults to '0'.
+p2kh = 0
+# The pay-to-script-hash address prefix, defaults to '5'.
+p2sh = 5
+# The silent payment address prefix, defaults to 'sp'.
+silent = sp
+# The silent payment scan key prefix, defaults to 'spscan'.
+silent_scan = spscan
+# The silent payment spend key prefix, defaults to 'spspend'.
+silent_spend = spspend
+# The wallet import format prefix, defaults to '128'.
+wif = 128
+# The witness address prefix, defaults to 'bc'.
+witness = bc
+```
+
 `account` gives the descriptors of the admin site's wallet
 ([Admin site](setups#5-admin-site)), public output script descriptors
 that are checked at startup.
 
-The prefixes do not affect the node or the store. The defaults are mainnet, and a
-test chain sets its own, as on the [Testnet3](testnet3),
-[Testnet4](testnet4), [Testnet5](testnet5), [Signet](signet) and [Regtest](regtest) pages.
+`donate_address` is the node's donation address, which the Electrum and
+Sparrow interfaces return for `server.donation_address`, and which the
+Native interface reports with `donate_name` and `donate_message` in its
+[configuration](../interfaces/native#configuration). It is an address of
+the configured chain, or a public descriptor that gives one address: not
+ranged, without private keys, and with a silent payment address or a
+single output script. Any other value fails startup. The admin
+configuration also reports it as the `donate` account descriptor, an
+address as `addr(<address>)`, except a silent payment address.
 
 ```ini
 [wallet]
 # An account descriptor of the admin wallet, multiple allowed.
 #account =
-# The extended private key prefix, defaults to '76066276' (use '70615956' for testnet).
-hd_private_prefix = 76066276
-# The extended public key prefix, defaults to '76067358' (use '70617039' for testnet).
-hd_public_prefix = 76067358
-# The pay-to-public-key-hash address prefix, defaults to '0' (use '111' for testnet).
-p2kh_prefix = 0
-# The pay-to-script-hash address prefix, defaults to '5' (use '196' for testnet).
-p2sh_prefix = 5
-# The silent payment address prefix, defaults to 'sp' (use 'tsp' for testnet).
-silent_prefix = sp
-# The wallet import format prefix, defaults to '128' (use '239' for testnet).
-wif_prefix = 128
-# The witness address prefix, defaults to 'bc' (use 'tb' for testnet).
-witness_prefix = bc
+# The donation payment address of the node.
+donate_address =
+# The donation message of the node.
+donate_message =
+# The donation name of the node.
+donate_name =
 ```
 
 ## 7. `[node]`, `[pool]`, `[mine]` and `[metrics]`
@@ -555,6 +579,9 @@ use_gpu = true
 ```
 
 The transaction pool: fee policy, conflict resolution, compaction and fee estimates.
+The pool is compacted at startup, and after each organized block once the
+store is current, when the rows that would be dropped are at least
+`compactor_ratio` percent of the pool.
 
 ```ini
 [pool]
@@ -576,7 +603,10 @@ minimum_fee_rate = 0.000001
 thread_priority = true
 ```
 
-Mining: the block template and the rig tables of the mining pool.
+Mining: the block template and the rig tables of the mining pool. With a
+stratum service enabled, an unconfigured `coinbase_weight` and
+`coinbase_sigops` are derived from the larger coinbase of the enabled
+services, so the defaults below apply otherwise.
 
 ```ini
 [mine]
@@ -832,8 +862,8 @@ bind = 127.0.0.1:8080
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '100'.
@@ -856,8 +886,8 @@ key_path =
 maximum_backlog = 1073741824
 # The maximum json response buffer size, defaults to '65536'.
 maximum_buffer = 65536
-# The maximum number of address history entries, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '4000000'.
 maximum_request = 4000000
 # The maximum address subscriptions per connection, defaults to '1000000'.
@@ -891,8 +921,8 @@ bind = 127.0.0.1:8180
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '100'.
@@ -915,8 +945,8 @@ key_path =
 maximum_backlog = 1048576
 # The maximum json response buffer size, defaults to '65536'.
 maximum_buffer = 65536
-# The maximum number of address history entries, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '4000000'.
 maximum_request = 4000000
 # The maximum address subscriptions per connection, defaults to '1000000'.
@@ -953,8 +983,8 @@ balance = expected
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # Present conflicting unconfirmed transactions together, defaults to 'false'.
 conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
@@ -979,8 +1009,8 @@ key_path =
 maximum_backlog = 1048576
 # The maximum json response buffer size, defaults to '65536'.
 maximum_buffer = 65536
-# The maximum number of address history entries, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '8004096'.
 maximum_request = 8004096
 # The minimum retained read buffer size, defaults to '4096'.
@@ -1047,8 +1077,8 @@ balance = expected
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # Present conflicting unconfirmed transactions together, defaults to 'false'.
 conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
@@ -1075,8 +1105,8 @@ maximum_backlog = 20971520
 maximum_buffer = 65536
 # The maximum number of loadtxfilter watches, defaults to '1000000'.
 maximum_filters = 1000000
-# The maximum number of address history entries, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '8004096'.
 maximum_request = 8004096
 # The minimum retained read buffer size, defaults to '4096'.
@@ -1111,8 +1141,8 @@ banner_message =
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # Present conflicting unconfirmed transactions together, defaults to 'false'.
 conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
@@ -1121,8 +1151,6 @@ connect_timeout_seconds = 0
 connections = 0
 # The 'username:password[:method,...]' authorization (not secure), multiple allowed.
 #credential =
-# String returned by server.donation_address, defaults to empty.
-donation_address =
 # The maximum connection duration, defaults to '60'.
 expiration_minutes = 60
 # The host name (http verification), multiple allowed, defaults to empty (disabled).
@@ -1139,8 +1167,8 @@ maximum_backlog = 1048576
 maximum_buffer = 65536
 # The maximum allowed headers returned per request, defaults to '20160'.
 maximum_headers = 20160
-# The maximum number of address history entries upon one subscription, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries upon one subscription, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '8004096'.
 maximum_request = 8004096
 # The maximum allowed address subscriptions per channel, defaults to '1000000'.
@@ -1193,8 +1221,8 @@ banner_message =
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # Present conflicting unconfirmed transactions together, defaults to 'false'.
 conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
@@ -1203,8 +1231,6 @@ connect_timeout_seconds = 0
 connections = 0
 # The 'username:password[:method,...]' authorization (not secure), multiple allowed.
 #credential =
-# String returned by server.donation_address, defaults to empty.
-donation_address =
 # The maximum connection duration, defaults to '60'.
 expiration_minutes = 60
 # The host name (http verification), multiple allowed, defaults to empty (disabled).
@@ -1221,8 +1247,8 @@ maximum_backlog = 1048576
 maximum_buffer = 65536
 # The maximum allowed headers returned per request, defaults to '20160'.
 maximum_headers = 20160
-# The maximum number of address history entries upon one subscription, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries upon one subscription, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '8004096'.
 maximum_request = 8004096
 # The maximum allowed address subscriptions per channel, defaults to '1000000'.
@@ -1273,8 +1299,8 @@ balance = expected
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # Present conflicting unconfirmed transactions together, defaults to 'false'.
 conflicts = false
 # The time limit for connection establishment, defaults to '0' (network controls).
@@ -1297,8 +1323,8 @@ key_path =
 maximum_backlog = 1048576
 # The maximum json response buffer size, defaults to '65536'.
 maximum_buffer = 65536
-# The maximum number of address history entries, defaults to '1000000'.
-maximum_history = 1000000
+# The maximum number of address history entries, defaults to '0' (0 disables).
+maximum_history = 0
 # The maximum allowed request size, defaults to '8004096'.
 maximum_request = 8004096
 # The minimum retained read buffer size, defaults to '4096'.
@@ -1335,8 +1361,8 @@ cert_auth =
 cert_path =
 # The text carried by the coinbase input script, defaults to empty.
 coinbase_tag =
-# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.
@@ -1401,8 +1427,8 @@ cert_auth =
 cert_path =
 # The text carried by the coinbase input script, defaults to empty.
 coinbase_tag =
-# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.
@@ -1411,8 +1437,8 @@ connections = 0
 #credential =
 # The maximum connection duration, defaults to '0'.
 expiration_minutes = 0
-# The bytes of coinbase extranonce assigned to each channel, defaults to '4'.
-extranonce_prefix_size = 4
+# The bytes of coinbase extranonce assigned to each channel, defaults to '8'.
+extranonce_prefix_size = 8
 # The bytes of coinbase extranonce rolled by an extended channel miner, defaults to '8'.
 extranonce_size = 8
 # The host name (http verification), multiple allowed, defaults to empty (disabled).
@@ -1477,12 +1503,10 @@ authorize_timeout_seconds = 15
 cert_auth =
 # The path to the server certificate file (.PEM), defaults to empty.
 cert_path =
-# Validate found blocks, otherwise organized as a milestone, defaults to 'false'.
-check_blocks = false
 # The text carried by the coinbase input script, defaults to empty.
 coinbase_tag =
-# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'true'.
-compression = true
+# Compress http response bodies as accepted by the request (gzip, deflate), defaults to 'false'.
+compression = false
 # The time limit for connection establishment, defaults to '0' (network controls).
 connect_timeout_seconds = 0
 # The required maximum number of connections, defaults to '0'.

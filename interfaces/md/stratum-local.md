@@ -52,7 +52,6 @@ current ([Service Settings](../configuration/services#until-current)).
 | Setting | Default | Purpose |
 | ------- | ------- | ------- |
 | `stratum_sl.payout_address` | empty | Address paid by the coinbase, required without `miner_outputs` |
-| `stratum_sl.check_blocks` | false | Validate found blocks; false, organize them as a milestone |
 | `stratum_sl.coinbase_tag` | empty | Text carried by the coinbase input script (at most 75 bytes) |
 | `stratum_sl.extranonce_prefix_size` | 4 | Coinbase extranonce bytes assigned to each session (at least 4) |
 | `stratum_sl.extranonce_size` | 4 | Coinbase extranonce bytes rolled by the miner (at least 1) |
@@ -64,10 +63,11 @@ current ([Service Settings](../configuration/services#until-current)).
 | `stratum_sl.authorize_timeout_seconds` | 15 | Seconds to register before the connection is closed (0 is unlimited) |
 | `stratum_sl.credential` | empty | `username:password` required at the websocket upgrade |
 | `mine.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
-| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
+| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must exceed |
 
 Startup fails if `extranonce_prefix_size` is below 4, `extranonce_size`
-is zero, the tag exceeds 75 bytes, the coinbase input script would exceed
+is zero, the two together exceed 16 bytes, the session extranonce exceeds
+8 bytes (the prefix, or on a signed signet the whole extranonce), the tag exceeds 75 bytes, the coinbase input script would exceed
 100 bytes, or the minimum difficulty is not positive. An open coinbase
 also fails startup if its input script, with the whole graffiti budget,
 would exceed 100 bytes, or `miner_outputs` exceeds 250.
@@ -148,8 +148,7 @@ node's network and the session's extranonce prefix. It is sent once the
 first job is ready, followed by `SetTarget` and that job.
 
 A registration is rejected, and the connection closed, with
-`invalid-identity` if the user identity exceeds 64 bytes, or
-`extranonce-exhausted` if no prefix is free.
+`invalid-identity` if the user identity exceeds 64 bytes.
 
 ### SetTarget
 
@@ -180,8 +179,13 @@ Submits a share: its job, extranonce, version, time and nonce.
 ### ShareResponse
 
 Answers a share as `accepted` (with `blockFound` where it mined a
-block), `stale` (`stale-job`, a job no longer held), or `rejected`
-(`low-difficulty` or `duplicate`). A share that cannot be valid is
+block), `stale` (`stale-prevhash`, a job superseded by a later one,
+`stale-job`, a job no longer held, or `stale-target`, a share below the
+block target of a target no longer held), or `rejected` (`low-difficulty`,
+`duplicate`, `time-too-old`, earlier than the job, or `time-too-new`,
+beyond `bitcoin.timestamp_limit_seconds` ahead). A share whose
+`coinbase_weight_need` is zero or too large closes the connection,
+unanswered. A share that cannot be valid is
 answered as `rejected` and the connection closed: `invalid-session`,
 `graffiti-budget-exceeded`, `unexpected-miner-vouts`,
 `coinbase-weight-exceeded`, `invalid-scriptsig-length`,
@@ -194,7 +198,7 @@ rejected with the connection closed:
 | Reason | Share |
 | ------ | ----- |
 | `graffiti-budget-exceeded` | Graffiti exceeds `graffiti_budget` |
-| `malformed-payout-output`, `payout-output-size-mismatch`, `unexpected-miner-vouts` | Outputs do not parse as the count given |
+| `malformed-payout-output`, `malformed-payout-script`, `payout-output-size-mismatch`, `unexpected-miner-vouts` | Outputs do not parse as the count given |
 | `script0-prohibited` | An output has an empty script |
 | `dust-output` | A spendable output is below 546 satoshis |
 | `reward-overclaim` | Outputs exceed the unallocated value |

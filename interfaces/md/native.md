@@ -123,7 +123,7 @@ http://localhost:8180/v1/{object}/{identifier}/{component}?format={format}
 
 ```
 $ curl "http://localhost:8180/v1/top?format=json"
-{"confirmed":{"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","height":0,"header":{"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","version":1,"previous":"0000000000000000000000000000000000000000000000000000000000000000","merkle_root":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","timestamp":1231006505,"bits":486604799,"nonce":2083236893}},"candidate":{"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","height":0,"header":{"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","version":1,"previous":"0000000000000000000000000000000000000000000000000000000000000000","merkle_root":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","timestamp":1231006505,"bits":486604799,"nonce":2083236893}}}
+[{"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","height":0,"header":{"hash":"000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f","version":1,"previous":"0000000000000000000000000000000000000000000000000000000000000000","merkle_root":"4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b","timestamp":1231006505,"bits":486604799,"nonce":2083236893},"chain":"confirmed"}]
 ```
 
 ### 2.1 Identifiers
@@ -132,8 +132,8 @@ $ curl "http://localhost:8180/v1/top?format=json"
 | ---------- | ---- |
 | Block, transaction hash | 64 hex characters, in the usual reversed (display) order |
 | Height, position, index | Decimal, no leading zeros |
-| Script hash | SHA-256 of an output script, reversed (display) hex, as in Electrum |
-| Descriptor | A [BIP380](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki) output script descriptor with public keys only, percent-encoded, with or without its checksum |
+| Script hash | SHA-256 of an output script, reversed (display) hex, as in Electrum. An address method also takes an address (base58 or bech32/bech32m, of the `[prefix]` settings), and an undecodable one is refused with 400 |
+| Descriptor | A [BIP380](https://github.com/bitcoin/bips/blob/master/bip-0380.mediawiki) output script descriptor with public keys only, percent-encoded, with or without its checksum. `addr()` also takes a 64 hex character script hash, and `sp()` a silent payment address, which requires the silent payment index (501 without it) |
 | Filter type | `0` (BIP158 basic filter) |
 
 ### 2.2 Formats
@@ -165,20 +165,17 @@ formats, and an unsupported one is refused with 406.
 | Option | Default | Applies to | Purpose |
 | ------ | ------- | ---------- | ------- |
 | `witness` | `true` | block, transaction and input methods | `false` omits witness data |
-| `turbo` | `true` | address methods | `false` runs the query on one thread, as when `database.turbo` is off |
+| `turbo` | `true` | address and account methods | `false` runs the query on one thread, as when `database.turbo` is off |
 | `stop` | `false` | subscribe methods | `true` ends the subscription |
 | `gap` | `20` | account methods | Consecutive unused addresses that end the scan of a ranged descriptor |
-| `conflicts` | `true` | methods that read the pool | `false` presents one outcome of each set of conflicting pool transactions |
-| `balance` | `expected` | address methods that read the pool | The outcome of address results where `conflicts` is `false`: `pessimistic`, `optimistic` or `expected` |
 
-Each option but `balance` and `gap` takes only `true` or `false`, and `gap` a decimal number. An option the
-method does not take, or any other value, is refused with 400.
-
-`conflicts` and `balance` select as the settings of the same names do
-for the other services
+Each option but `gap` takes only `true` or `false`, and `gap` a decimal
+number. Any other value is refused with 400, and an unknown option is
+ignored. Methods that read the pool give every confirmable transaction,
+with every conflicting one included
 ([Service Settings §6](../configuration/services#6-unconfirmed-conflicts)),
-and results without an address take the expected outcome where
-`conflicts` is `false`.
+except [`fees`](#fees), which follows the template's choice among
+conflicting transactions.
 
 ### 2.4 HTTP status codes
 
@@ -193,6 +190,7 @@ there is no status (§2.6).
 | 401 | Credentials are configured and none were given |
 | 403 | The credential does not permit the method, or the origin is not allowed |
 | 404 | The object was not found |
+| 405 | A `GET` of a `POST` method, or a `POST` of a `GET` method |
 | 406 | The format is not supported by the method |
 | 500 | Store integrity fault |
 | 501 | A required index or feature is disabled (address index, client filters, transaction relay), or the path is reserved |
@@ -227,12 +225,13 @@ Upgrade any request on the native port to a websocket.
 - HTTP subscriptions are dormant until a websocket upgrade.
 - A JSON notification is enveloped by its type,
   `{"notify":"<type>","data":<notification>}`, where the type is `top`,
-  `block`, `tx`, `template`, `address` or `account`. The first reply to a
+  `block`, `tx`, `template`, `output`, `address` or `account`. The first reply to a
   subscription is not enveloped. `data` and `text` notifications are not
   enveloped.
 - Address and account subscriptions on one connection are limited to
-  `native.maximum_subscriptions` addresses, beyond which the subscription
-  is refused with 400.
+  `native.maximum_subscriptions` addresses, and output subscriptions
+  separately to as many outputs, beyond which the subscription is refused
+  with 400.
 
 To subscribe with the `websockets` package (`pip install websockets`):
 
@@ -287,14 +286,21 @@ $ curl "http://localhost:8180/v1/configuration?format=json"
         "filters": false,
         "privacy": true
     },
-    "wallet": {
+    "prefix": {
         "p2kh": 0,
         "p2sh": 5,
         "wif": 128,
         "witness": "bc",
         "silent": "sp",
+        "silent_scan": "spscan",
+        "silent_spend": "spspend",
         "hd_private": 76066276,
         "hd_public": 76067358
+    },
+    "wallet": {
+        "donate_address": null,
+        "donate_name": null,
+        "donate_message": null
     },
     "network": {
         "relay": true,
@@ -364,13 +370,10 @@ $ curl "http://localhost:8180/v1/configuration?format=json"
 | `node.witness` | `node.provide_witness` |
 | `node.filters` | `node.provide_filters` |
 | `node.privacy` | `node.provide_privacy` |
-| `wallet.p2kh` | `wallet.p2kh_prefix` |
-| `wallet.p2sh` | `wallet.p2sh_prefix` |
-| `wallet.wif` | `wallet.wif_prefix` |
-| `wallet.witness` | `wallet.witness_prefix` |
-| `wallet.silent` | `wallet.silent_prefix` |
-| `wallet.hd_private` | `wallet.hd_private_prefix` |
-| `wallet.hd_public` | `wallet.hd_public_prefix` |
+| `prefix.*` | Each `[prefix]` setting of the same name |
+| `wallet.donate_address` | `wallet.donate_address`, as an address, or `null` |
+| `wallet.donate_name` | `wallet.donate_name`, or `null` |
+| `wallet.donate_message` | `wallet.donate_message`, or `null` |
 | `network.relay` | `peer.enable_relay` |
 | `network.alert` | `peer.enable_alert` |
 | `network.reject` | `peer.enable_reject` |
@@ -1021,7 +1024,7 @@ Sizes, value and fee of a transaction, and where it is confirmed.
 /v1/tx/{tx hash}/details
 ```
 
-Formats: `json`. Options: `conflicts`.
+Formats: `json`.
 
 ```
 $ curl "http://localhost:8180/v1/tx/0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098/details?format=json"
@@ -1257,13 +1260,22 @@ The response is an array of points, as for
 
 ### output_subscribe
 
-The output, as for [`output`](#output).
+The output's height and its spenders, followed by a notification each
+time either changes.
 
 ```
 /v1/output/{tx hash}/{index}/subscribe
 ```
 
-Formats: `json`, `data`, `text`. Options: `stop`.
+Formats: `json`. Options: `stop`.
+
+The reply and each notification (type `output`) are
+`{"hash", "index", "height", "spenders"}`, where `height` is `null` while
+unconfirmed, and each spender is `{"hash", "index", "height"}`. An output
+whose transaction is removed is sent as `{"hash", "index", "removed"}`,
+with the state that removed it, and the subscription ends. An unknown
+output returns 404, and each subscription counts against
+`native.maximum_subscriptions`, with 400 beyond it.
 
 ## 8. Addresses
 
@@ -1281,7 +1293,7 @@ unconfirmed.
 /v1/address/{script hash}
 ```
 
-Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`.
+Formats: `json`, `data`, `text`. Options: `turbo`.
 
 ```
 $ curl "http://localhost:8180/v1/address/cc0d7111befe9f24f1824c797e837c5cff2f8773901ccb9aca0372a2a6c48d34?format=json"
@@ -1322,7 +1334,7 @@ The address's unconfirmed unspent outputs.
 /v1/address/{script hash}/unconfirmed
 ```
 
-Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`.
+Formats: `json`, `data`, `text`. Options: `turbo`.
 
 The response has the same form as [`address`](#address).
 
@@ -1351,7 +1363,7 @@ The address's outputs, as for [`address`](#address).
 /v1/address/{script hash}/subscribe
 ```
 
-Formats: `json`, `data`, `text`. Options: `turbo`, `conflicts`, `balance`, `stop`.
+Formats: `json`, `data`, `text`. Options: `turbo`, `stop`.
 
 The reply is the address's outputs, as for [`address`](#address). Its
 notifications depend on the format of the subscription:
@@ -1360,8 +1372,8 @@ notifications depend on the format of the subscription:
   transaction touches the address, or a pooled transaction of its
   outputs changes state. `outpoints` are the outputs added, and
   `removed` those dropped, each with the state of its transaction
-  (`confirmed`, `confirmable`, `unconfirmable` or `unknown`). Both follow
-  the subscription's `conflicts` and `balance`.
+  (`confirmed`, `confirmable`, `unconfirmable` or `unknown`), and each
+  removal its `reason`.
 - `data`, `text`: the hash of each transaction that touches the address.
 
 ```
@@ -1398,7 +1410,7 @@ The account's addresses, transactions and pool conflicts.
 /v1/account/{descriptor}
 ```
 
-Formats: `json`. Options: `gap`.
+Formats: `json`, `data`, `text`. Options: `gap`, `turbo`.
 
 ```json
 {
@@ -1484,7 +1496,7 @@ The account, with only its confirmed transactions.
 /v1/account/{descriptor}/confirmed
 ```
 
-Formats: `json`. Options: `gap`.
+Formats: `json`, `data`, `text`. Options: `gap`, `turbo`.
 
 The response has the same form as [`account`](#account).
 
@@ -1496,7 +1508,7 @@ The account, with only its unconfirmed transactions.
 /v1/account/{descriptor}/unconfirmed
 ```
 
-Formats: `json`. Options: `gap`.
+Formats: `json`, `data`, `text`. Options: `gap`, `turbo`.
 
 The response has the same form as [`account`](#account).
 
@@ -1508,7 +1520,7 @@ The total value of the account's confirmed unspent outputs.
 /v1/account/{descriptor}/balance
 ```
 
-Formats: `json`, `data`, `text`. Options: `gap`.
+Formats: `json`, `data`, `text`. Options: `gap`, `turbo`.
 
 The response has the same form as [`address_balance`](#address_balance).
 
@@ -1521,13 +1533,14 @@ each time it changes.
 /v1/account/{descriptor}/subscribe
 ```
 
-Formats: `json`. Options: `gap`, `stop`.
+Formats: `json`, `data`, `text`. Options: `gap`, `turbo`, `stop`. The
+reply is in the format requested, and notifications are JSON.
 
 A notification is the account with only the transactions that changed:
 those newly paying or spending it, those confirmed, and those that
 returned to the pool. Transactions that dropped from it are listed in
 `removed`, each with the state that dropped it (`unconfirmable` or
-`unknown`). One is also sent when its conflicts change. When an address
+`unknown`), as `{"hash", "reason"}`. One is also sent when its conflicts change. When an address
 at or past `next_index` is used, the scan extends to `gap` addresses past
 it.
 
@@ -1556,14 +1569,21 @@ The fee rates of the confirmable transactions of the pool.
 /v1/fees
 ```
 
-Formats: `json`. Options: `conflicts`.
+Formats: `json`.
 
 ```json
 {
     "count": 17054,
     "virtual": 9734212,
     "fee": 41208733,
-    "histogram": [[12.5, 50211], [4.1, 50004], [1.0, 23119]]
+    "histogram": [[12.5, 50211], [4.1, 50004], [1.0, 23119]],
+    "estimates": {
+        "economical": {"1": 12.5, "3": 8.2, "6": 5.0, "12": 3.1, "144": 1.0},
+        "conservative": {"1": 14.0, "3": 9.6, "6": 6.3, "12": 4.0, "144": 1.2},
+        "geometric": {"1": 12.9, "3": 8.5, "6": 5.2, "12": 3.3, "144": 1.0},
+        "basic": {"1": 12.0, "3": 8.0, "6": 4.8, "12": 3.0, "144": 1.0}
+    },
+    "projection": [[[25.0, 20113], [12.5, 20480], [9.8, 20007]], [[8.1, 20096]]]
 }
 ```
 
@@ -1573,6 +1593,8 @@ Formats: `json`. Options: `conflicts`.
 | `virtual` | Their total virtual size |
 | `fee` | Their total fee, in satoshis |
 | `histogram` | `[rate, virtual]` bins in descending fee rate (satoshis per virtual byte), each closed once it exceeds 50,000 virtual bytes |
+| `estimates` | The fee estimate of each mode (`economical`, `conservative`, `geometric`, `basic`) for targets of 1, 3, 6, 12 and 144 blocks, in satoshis per virtual byte, each `null` where none is made; `null` while estimates are disabled or premature ([Fee Estimation](../architecture/node/fees/index)) |
+| `projection` | The pool projected into the blocks of the next 144, each as a histogram of the transactions it takes, in bins closed once they exceed 20,000 virtual bytes; `null` while estimates are disabled or premature |
 
 ### template
 
@@ -1669,7 +1691,7 @@ pool order.
 /v1/txs/unconfirmed
 ```
 
-Formats: `json`, `data`, `text`. Options: `conflicts`.
+Formats: `json`, `data`, `text`.
 
 `data` is the 32 byte hashes concatenated, in internal order.
 
@@ -1683,7 +1705,7 @@ The details of each confirmable transaction of the pool, in the order of
 /v1/txs/unconfirmed/details
 ```
 
-Formats: `json`, `data`, `text`. Options: `conflicts`.
+Formats: `json`, `data`, `text`.
 
 There is no coinbase entry. Each object adds `time`, when the
 transaction was pooled, in Unix seconds. Its `data` record adds `time`

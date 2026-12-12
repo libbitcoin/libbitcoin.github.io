@@ -674,7 +674,7 @@
     <p class="lede">
       Libbitcoin and <strong>Bitcoin Core 32.1</strong> run on the same machine, stratton (2 x Xeon
       E5-2683 v4 32C/64T, 256 GB, performance CPU governor), and both reserve 2,332 WU and 400 sigops for the coinbase
-      (Libbitcoin <code>pool.coinbase_weight = 2000</code>, Bitcoin Core
+      (Libbitcoin <code>mine.coinbase_weight = 2000</code>, Bitcoin Core
       <code>blockreservedweight=2332</code>). Regtest runs use a third Bitcoin Core node as the
       miner, and run Bitcoin Core without its regtest consistency checks
       (<code>-checkmempool=0 -checkblockindex=0</code>).

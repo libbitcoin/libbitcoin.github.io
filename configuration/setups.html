@@ -531,7 +531,7 @@ set <code>folders.admin</code>. A request for <code>/</code> returns <code>admin
 <ul>
 <li>HTTP and websocket on each port. Over a websocket, each frame is one
   request path, <code>log_subscribe</code> and <code>event_subscribe</code> stream the node's
-  log and events, and <code>mining_subscribe</code> its stratum mining channels.</li>
+  log and events, and <code>mining_subscribe</code> its mining rigs.</li>
 <li>The full <a href="../interfaces/native.html">native interface</a>, under the <code>[admin]</code>
   settings.</li>
 <li>TLS on its <code>safe</code> addresses (<a href="services.html#2-secure-connections">Secure connections</a>), with optional client certificates
@@ -1031,7 +1031,7 @@ maximum_chunk_depth = 25
 <li><code>node.provide_filters</code> requires a store created with it (<a href="#12-client-filters-bip157158">Client filters (BIP157/158)</a>).</li>
 <li><code>node.require_witness</code> is fixed at store creation (<a href="store.html#3-settings-fixed-at-store-creation">Settings fixed at store creation</a>).</li>
 <li><code>node.delay_inbound</code> refuses inbound peers, and client services other
-  than <code>[admin]</code>, until the chain is current.</li>
+  than <code>[admin]</code> and <code>[accounting]</code>, until the chain is current.</li>
 <li><code>pool.minimum_fee_rate</code> is the lowest fee rate, in BTC per thousand
   virtual bytes, of an unconfirmed transaction the node accepts. It is
   reported to clients as the relay fee and as the incremental relay fee,
@@ -1049,8 +1049,10 @@ maximum_chunk_depth = 25
   transactions. At 0 the choice is by total fee. It may not exceed
   <code>pool.minimum_fee_rate</code>, or <code>bs</code> stops with "cutoff rate exceeds the
   minimum fee rate".</li>
-<li><code>mine.coinbase_weight</code> is the weight reserved in a block template for
-  the miner's coinbase transaction.</li>
+<li><code>mine.coinbase_weight</code> and <code>mine.coinbase_sigops</code> are the weight and
+  signature operations reserved in a block template for the miner's
+  coinbase transaction. With a stratum service enabled, those not
+  configured are derived from its coinbase.</li>
 <li><code>mine.maximum_chunk_depth</code> limits the generations of ancestors that
   enter a block template together with a transaction (its ancestors not
   already in the template). A transaction with more generations of such
@@ -1270,9 +1272,10 @@ name, <code>&lt;address&gt;.&lt;worker&gt;</code>, is its payout.</p>
   small miner (<a href="../interfaces/stratum-v1.html#start-difficulty">Start difficulty</a>).</li>
 <li>Connections have no time limits by default; a nonzero
   <code>inactivity_minutes</code> must exceed the time between a miner's shares.</li>
-<li>Miners connect over raw TCP, which carries no credentials, so leave
-  <code>credential</code> unset and limit access by <code>bind</code> address or firewall
-  (<a href="services.html#3-authentication">Authentication</a>).</li>
+<li>Miners connect over raw TCP, and a configured <code>credential</code> is checked
+  in-band, against the worker name up to any dot and the password of
+  <code>mining.authorize</code>. Access may also be limited by <code>bind</code> address or
+  firewall (<a href="services.html#3-authentication">Authentication</a>).</li>
 <li>Like the other services, the binding accepts connections only once the
   chain is current (<a href="services.html#until-current">Until current</a>).</li>
 <li>The admin site's Mining page shows each miner's hash rate and shares,
