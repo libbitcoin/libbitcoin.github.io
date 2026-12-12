@@ -420,6 +420,9 @@ Prometheus scrape configuration and a script that checks a node serves
 every metric it queries
 ([diagnostics/grafana](https://github.com/libbitcoin/libbitcoin-server/tree/master/diagnostics/grafana)).
 
+[Monitoring](monitoring) covers the setup of Prometheus and StatsD, and
+the Grafana dashboard of these metrics.
+
 The console shows these metrics on its Metrics page (`/v1/metrics` in
 the browser), opened from the Lifecycle heights heading of the overview.
 It polls every 5 seconds, with each value's change since the last poll,
@@ -449,7 +452,7 @@ and can be searched by name or help text, and paused.
 | `bs_store_bytes`, `bs_archive_bytes` | gauge | Sizes of the store and of its archive, by `part` (`head`, `body`) |
 | `bs_pool_bytes` | gauge | Size of the transaction pool and its indexes |
 | `bs_store_disk_free_bytes` | gauge | Free space of the store's volume, absent if unknown |
-| `bs_store_disk_read_bytes_total`, `bs_store_disk_written_bytes_total` | counter | Bytes read and written by the process, absent if unknown |
+| `bs_store_disk_read_bytes_total`, `bs_store_disk_written_bytes_total` | counter | Bytes read from and written to the store's volume since system start, by all processes, absent if unknown |
 | `bs_store_fault`, `bs_store_full` | gauge | 1 while the store is faulted or full, otherwise 0 |
 | `bs_store_space_required_bytes` | gauge | Space the store needs to resume while full |
 | `bs_connections` | gauge | Connected channels of each client `service`: `admin`, `native`, `bitcoind`, `btcd`, `electrum`, `sparrow`, `esplora`, `stratum_v1`, `stratum_v2`, `stratum_sl`, `zmq` and `accounting` |

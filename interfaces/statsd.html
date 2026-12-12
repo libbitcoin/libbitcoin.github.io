@@ -333,6 +333,7 @@
         <a href="../interfaces/stratum-local.html">Stratum Local</a>
         <a href="../interfaces/accounting.html">Accounting</a>
         <a href="../interfaces/statsd.html" class="here">StatsD</a>
+        <a href="../interfaces/monitoring.html">Monitoring</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -378,6 +379,7 @@
     <a href="stratum-local.html">Stratum Local</a>
     <a href="accounting.html">Accounting</a>
     <a href="statsd.html" class="here">StatsD</a>
+    <a href="monitoring.html">Monitoring</a>
     <a href="clients.html">Client Compatibility</a>
     <a href="deviations.html">Standards Deviations</a>
   </nav>
@@ -387,7 +389,8 @@
 from the <code>[statsd]</code> settings. The metrics are those that the <a href="admin.html#metrics">Admin
 Console</a> serves to Prometheus, sent in the StatsD line
 format to each configured client. It sends rather than listens, so it
-has no port of its own.</p>
+has no port of its own. <a href="monitoring.html">Monitoring</a> compares it with
+Prometheus.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -479,7 +482,7 @@ is no longer retained, which is when <code>metrics.retention_seconds</code>
 since a signed gauge value in StatsD is a change rather than a value.</p>
   </article>
 
-  <nav class="pager"><a href="accounting.html">&larr; Accounting</a><a href="clients.html">Client Compatibility &rarr;</a></nav>
+  <nav class="pager"><a href="accounting.html">&larr; Accounting</a><a href="monitoring.html">Monitoring &rarr;</a></nav>
 
   <p class="foot">
     <span>Copyright &copy; 2011-2026 libbitcoin developers</span>

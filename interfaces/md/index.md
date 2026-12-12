@@ -32,6 +32,9 @@ addresses of `statsd.client`.
 [Client Compatibility](clients) records which clients have been run
 against each interface.
 
+[Monitoring](monitoring) covers the metrics that the Admin Console and
+StatsD deliver, and the Grafana dashboard that shows them.
+
 [Standards Deviations](deviations) records where the interfaces depart
 from HTTP, TLS, WebSocket, JSON and JSON-RPC, and for which clients.
 
