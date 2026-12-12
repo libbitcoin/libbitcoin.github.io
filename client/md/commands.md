@@ -12,7 +12,8 @@ libbitcoin-network (see
 Each command is run as `bx <command>`, with `bx <command> --help`
 describing its arguments. Every command takes `-n` (`--network`), one of
 `mainnet`, `testnet3`, `testnet4`, `regtest`, `signet` or `testnet5`,
-whose prefixes, versions and forks are then the defaults of its options
+whose prefixes, versions and forks are then the defaults of its options,
+such as `-x` (`--prefix`) for a witness address
 ([BX Settings](../configuration/bx)). Commands read their main argument from the
 command line or from standard input, so they can be piped together. For
 example, the key at BIP32 path `m/0'/1` of a seed, and its legacy and
@@ -25,7 +26,7 @@ $ bx hd-new 000102030405060708090a0b0c0d0e0f | bx hd-private --hard --index 0 | 
 $ bx ec-to-address 03501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bedb3cd711c
 1JQheacLPdM5ySCkrZkV66G2ApAXe1mqLj
 
-$ bx ec-to-witness bc 03501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bedb3cd711c
+$ bx ec-to-witness 03501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bedb3cd711c
 bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 ```
 
@@ -245,7 +246,7 @@ one. The witness is the signature alone:
 $ bx ec-to-public e8f32e723decf4051aefac8e2c93c9c5b214313817cdb01a1494b917c8436b35
 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2
 
-$ bx ec-to-taproot bc 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2 | bx bech32-decode | bx get-program
+$ bx ec-to-taproot 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2 | bx bech32-decode | bx get-program
 f1ab61b4cb4b994dbb8abdc1a228330d370c1f73c0ad418dfa1439f1ce25a084
 
 $ bx tx-encode -v 2 -i 6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d:0 -o "1 [f1ab61b4cb4b994dbb8abdc1a228330d370c1f73c0ad418dfa1439f1ce25a084]:99000"
@@ -268,7 +269,7 @@ control block:
 $ bx taproot-root "[46d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3] checksig"
 722fa633ac8ea27156b70b6b3372d5e30be4970de56f7d6f725fbbbf053559b3
 
-$ bx ec-to-taproot -r 722fa633ac8ea27156b70b6b3372d5e30be4970de56f7d6f725fbbbf053559b3 bc 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2
+$ bx ec-to-taproot -r 722fa633ac8ea27156b70b6b3372d5e30be4970de56f7d6f725fbbbf053559b3 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2
 bc1p9zd3tq058hhmtzguuneu02r8kxr8xaq82wk9h243856z5knypfjsrkxsp0
 
 $ bx taproot-control 0339a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2 "[46d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3] checksig"
@@ -293,8 +294,7 @@ $ bx taproot-root "[501e454bf00751f24b1b489aa925215d66af2234e3891c3b21a52bedb3cd
 bc1z84sl0ksafrr6uttu3nkdm9g7hp77gl5cpaan3sq08flclxuswkqscgmrf8
 ```
 
-Its arguments are the prefix, then the root, so a root given alone on the
-command line is read as the prefix. `p2mr-control` makes the control
+`p2mr-control` makes the control
 block of a leaf, with `--path` for each hash of its path in a larger
 tree. `shrincs-public` derives the public key of a SHRINCS secret, and
 `shrincs-sign` signs a leaf of a transaction input with it: in a leaf of
