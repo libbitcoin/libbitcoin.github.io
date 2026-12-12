@@ -13,7 +13,7 @@
 
 ## Abstract
 
-This document specifies the deployment of three consensus proposals as one soft fork: pay to merkle root (BIP360), the CHECKSIG multiplexer (CHECKSIGMUX) and the SHRINCS signature scheme (SHRINCS). Each is specified by its own document. None of them specifies activation, or how it combines with the others. This document names the rule that BIP360 and CHECKSIGMUX each contribute, adds the rule that makes SHRINCS a CHECKSIGMUX scheme, states the dependencies between the rules, and gives the activation parameters.
+This document specifies the deployment of three consensus proposals as one soft fork: pay to merkle root (P2MR, BIP360), the CHECKSIG multiplexer (CHECKSIGMUX) and the SHRINCS signature scheme (SHRINCS). Each is specified by its own document. None of them specifies activation, or how it combines with the others. This document names the rule that BIP360 and CHECKSIGMUX each contribute, adds the rule that makes SHRINCS a CHECKSIGMUX scheme, states the dependencies between the rules, and gives the activation parameters.
 
 The working name of this proposal, and of its rule, is `bip_panic`. The working name `bip_csmux` stands for CHECKSIGMUX, which has no number. It is replaced by its number when one is assigned.
 
@@ -42,7 +42,7 @@ BIP360 is enforced by `bip360`, and the two CHECKSIGMUX documents by `bip_csmux`
 
 ### Rules
 
-**`bip360`** enforces witness version 2 outputs with a 32 byte program as pay to merkle root. The program is the merkle root of a script tree. There is no key path: the witness is the script arguments, the leaf script and a control block of 1 + 32m bytes. Leaf version `0xc0` is tapscript, as under BIP342. Any other leaf version is unencumbered by this rule.
+**`bip360`** enforces witness version 2 outputs with a 32 byte program as pay to merkle root (P2MR). The program is the merkle root of a script tree. There is no key path: the witness is the script arguments, the leaf script and a control block of 1 + 32m bytes. Leaf version `0xc0` is tapscript, as under BIP342. Any other leaf version is unencumbered by this rule.
 
 **`bip_csmux`** enforces leaf version `0xc2` in every output type that carries a script tree. `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and `OP_CHECKSIGADD` take a public key of the form `flag || pubkey_data`, and the flag selects the signature scheme. A signature is `signature_data || hash_type`, and `hash_type` zero is invalid. The signature message is that of BIP342 with the key version set to the flag. The stack element size limit is 6000 bytes. Each scheme states the cost of a verification, debited from the BIP342 signature operations budget. A key with a reserved flag is satisfied by any non-empty signature. Flag `0x02` is BIP340, with a 32 byte public key, a 64 byte signature and a cost of 50, as its own document specifies.
 
