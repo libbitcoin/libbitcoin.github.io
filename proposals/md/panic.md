@@ -60,9 +60,11 @@ No rule requires `bip360`. `bip_csmux` applies to a leaf of either output type: 
 
 A rule whose requirement is not active has no effect.
 
+This deployment is a strict superset of the deployment of BIP360 proposed with CHECKSHRINCS, excluding CHECKSIGMUX. The P2MR output type is the same, and this document adds nothing to BIP360 and changes nothing in it. The SHRINCS constants of `bip_panic` are aligned with CHECKSHRINCS. The two differ only where CHECKSIGMUX does: it requires an explicit `hash_type`, and limits a stack element in a `0xc2` leaf to 6000 bytes.
+
 ### Draft values
 
-The first five values are those that the referenced drafts specify, and change with them. The last three are assigned by this document.
+The first five values are those that the referenced drafts specify, and change with them. The last three are assigned by this document, as by CHECKSHRINCS.
 
 | Value | Draft | Rule | Assigned by |
 | ----- | ----- | ---- | ----------- |
@@ -71,11 +73,11 @@ The first five values are those that the referenced drafts specify, and change w
 | Stack element size limit | 6000 bytes | `bip_csmux` | CHECKSIGMUX |
 | BIP340 flag | `0x02` | `bip_csmux` | CHECKSIGMUX, flag 0x02 |
 | BIP340 verification cost | 50 | `bip_csmux` | CHECKSIGMUX, flag 0x02 |
-| SHRINCS flag | `0x03` | `bip_panic` | This document |
-| SHRINCS context | `bitcoin/tapscript` | `bip_panic` | This document |
-| SHRINCS verification cost | 75 stateful, 750 stateless | `bip_panic` | This document |
+| SHRINCS flag | `0x03` | `bip_panic` | This document, CHECKSHRINCS |
+| SHRINCS context | `bitcoin/tapscript` | `bip_panic` | This document, CHECKSHRINCS |
+| SHRINCS verification cost | 75 stateful, 750 stateless | `bip_panic` | This document, CHECKSHRINCS |
 
-Neither CHECKSIGMUX nor SHRINCS assigns the SHRINCS flag, context or cost, so the rule of this document does. The flag is the first that follows BIP340. The costs are 1.5 and 15 times that of BIP340, the baseline that CHECKSIGMUX gives for scaling the cost of a scheme, from measured verification time. The context and costs are those of CHECKSHRINCS.
+Neither CHECKSIGMUX nor SHRINCS assigns the SHRINCS flag, context or cost, so the rule of this document does. The flag is the first that follows BIP340. The costs are 1.5 and 15 times that of BIP340, the baseline that CHECKSIGMUX gives for scaling the cost of a scheme, from measured verification time. The flag, context and costs are those of CHECKSHRINCS, where the flag is the key version.
 
 ### Activation
 
@@ -106,7 +108,7 @@ No parameters are proposed for testnet3 or testnet4, so the deployment is not si
 
 **SHRINCS in any `0xc2` leaf.** A SHRINCS key is valid in a `0xc2` leaf of a BIP341 output as well as of a P2MR output, as CHECKSIGMUX selects a scheme by the flag of the key alone. A scheme limited to P2MR would make verification depend on the output type, and would leave the flag either reserved in a BIP341 leaf, where any signature satisfies it, or invalid there by a rule that no referenced document has. That a BIP341 output is spendable by its key path is the exposure of the output, not of the scheme.
 
-**The constants of CHECKSHRINCS.** CHECKSHRINCS binds SHRINCS to P2MR by new opcodes rather than by a CHECKSIGMUX flag. Its context and costs are not determined by that choice, so this document adopts them. The two bindings then verify the same signature over the same message, apart from the key version.
+**The constants of CHECKSHRINCS.** CHECKSHRINCS binds SHRINCS to tapscript by new opcodes rather than by a CHECKSIGMUX flag. Its key version, context and costs are not determined by that choice, so this document adopts them. The two bindings then verify the same signature over the same message, apart from the leaf version.
 
 **An explicit `hash_type` for BIP340.** The documents of `bip_csmux` differ. CHECKSIGMUX requires every signature to be `signature_data || hash_type` and excludes `hash_type` zero. Its companion for flag `0x02` also accepts a signature of 64 bytes, with `hash_type` taken as zero. An element of 64 bytes cannot be both: under CHECKSIGMUX it is 63 bytes of signature data and a `hash_type`. This deployment follows CHECKSIGMUX. A BIP340 signature is 65 bytes, and one of 64 bytes is invalid. The opcode parses the signature for every scheme, so a scheme cannot restore a form that the opcode excludes, and CHECKSIGMUX makes the byte mandatory so that one parse serves all schemes. A signer uses `SIGHASH_ALL` in place of the default, at a cost of one byte.
 
@@ -133,7 +135,7 @@ Libbitcoin. The implementation is in development and is not yet published.
 - [BIP341](https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki): Taproot: SegWit version 1 spending rules.
 - [BIP342](https://github.com/bitcoin/bips/blob/master/bip-0342.mediawiki): Validation of Taproot Scripts.
 - [BIP360](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki): Pay-to-Merkle-Root (P2MR).
-- [CHECKSHRINCS](https://github.com/bitcoin-hashcover/bips/blob/p2mr-checkshrincs/bip-checkshrincs.md): SHRINCS signature verification in P2MR by opcode.
+- [CHECKSHRINCS](https://github.com/bitcoin-hashcover/bips/blob/p2mr-checkshrincs/bip-checkshrincs.md): OP_CHECKSHRINCS: SHRINCS Signatures in Tapscript.
 - [CHECKSIGMUX](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/leaf-version-0xc2.mediawiki): CHECKSIG Multiplexer, multiple signature schemes via a public key flag byte.
 - [CHECKSIGMUX flag 0x02](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/schnorr-bip340.mediawiki): Multi-Scheme Flag 0x02, BIP 340 Schnorr.
 - [SHRINCS](https://github.com/bitcoin/bips/pull/2407): A Compact Hash-Based Signature Scheme.

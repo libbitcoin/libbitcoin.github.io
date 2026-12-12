@@ -15,7 +15,7 @@ chooses either by configuration.
   to tapscript (leaf version `0xc0`), in P2MR leaves and P2TR script paths.
 
 Both verify the same SHRINCS signature over the same message, apart from
-the key version, with the same context (`bitcoin/tapscript`) and costs
+the leaf version, with the same context (`bitcoin/tapscript`) and costs
 (75 stateful, 750 stateless).
 
 ### Configuration
