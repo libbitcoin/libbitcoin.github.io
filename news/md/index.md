@@ -14,9 +14,9 @@ chooses either by configuration.
   adds `OP_CHECKSHRINCS`, `OP_CHECKSHRINCSVERIFY` and `OP_CHECKSHRINCSADD`
   to tapscript (leaf version `0xc0`), in P2MR leaves and P2TR script paths.
 
-Both verify the same SHRINCS signature over the same message, apart from
-the leaf version, with the same context (`bitcoin/tapscript`) and costs
-(75 stateful, 750 stateless).
+Both verify SHRINCS with the same key version (`0x03`), context
+(`bitcoin/tapscript`) and costs (75 stateful, 750 stateless), over the
+BIP342 signature message of their own leaf.
 
 ### Configuration
 

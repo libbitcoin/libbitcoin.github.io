@@ -376,9 +376,9 @@ chooses either by configuration.</p>
   adds <code>OP_CHECKSHRINCS</code>, <code>OP_CHECKSHRINCSVERIFY</code> and <code>OP_CHECKSHRINCSADD</code>
   to tapscript (leaf version <code>0xc0</code>), in P2MR leaves and P2TR script paths.</li>
 </ul>
-<p>Both verify the same SHRINCS signature over the same message, apart from
-the leaf version, with the same context (<code>bitcoin/tapscript</code>) and costs
-(75 stateful, 750 stateless).</p>
+<p>Both verify SHRINCS with the same key version (<code>0x03</code>), context
+(<code>bitcoin/tapscript</code>) and costs (75 stateful, 750 stateless), over the
+BIP342 signature message of their own leaf.</p>
 <h3 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h3>
 <p>Each rule is a <code>[forks]</code> setting, off by default on every network. The
 two sets share pay to merkle root (BIP360):</p>
