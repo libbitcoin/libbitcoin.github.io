@@ -63,8 +63,8 @@ current ([Service Settings](../configuration/services#until-current)).
 | `stratum_sl.share_interval_seconds` | 10 | Target seconds between shares (0 fixes the difficulty) |
 | `stratum_sl.authorize_timeout_seconds` | 15 | Seconds to register before the connection is closed (0 is unlimited) |
 | `stratum_sl.credential` | empty | `username:password` required at the websocket upgrade |
-| `pool.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
-| `pool.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
+| `mine.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
+| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
 
 Startup fails if `extranonce_prefix_size` is below 4, `extranonce_size`
 is zero, the tag exceeds 75 bytes, the coinbase input script would exceed
@@ -72,8 +72,8 @@ is zero, the tag exceeds 75 bytes, the coinbase input script would exceed
 also fails startup if its input script, with the whole graffiti budget,
 would exceed 100 bytes, or `miner_outputs` exceeds 250.
 
-With the service enabled, `pool.coinbase_weight` and
-`pool.coinbase_sigops` are derived from this coinbase, as for
+With the service enabled, `mine.coinbase_weight` and
+`mine.coinbase_sigops` are derived from this coinbase, as for
 [Stratum v1](stratum-v1#1-setup), the largest of the stratum services
 enabled. An open coinbase reserves for the whole graffiti budget and for
 `miner_outputs` outputs of the largest address script, of one sigop each.

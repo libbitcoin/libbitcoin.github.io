@@ -752,9 +752,9 @@ excluded from the projection. Projection runs in the store
 (<code>get_pool_template</code>, <code>get_pool_projection</code>) on the chaser strand.</p>
 <p><code>block_limit()</code> (<code>:737-753</code>) is the block budget of a projected block:
 the maximum block weight less the header, the largest possible tx count
-prefix and <code>pool.coinbase_weight</code>, as virtual size, with the sigop limit
+prefix and <code>mine.coinbase_weight</code>, as virtual size, with the sigop limit
 of the pool context (the bip141 limit once segwit is active). A chunk
-deeper than <code>pool.maximum_chunk_depth</code> levels of untaken ancestors is
+deeper than <code>mine.maximum_chunk_depth</code> levels of untaken ancestors is
 not taken.</p>
 <h3 id="61-template-build">6.1 Template build<a class="anchor" href="#61-template-build" aria-label="Link to this section">#</a></h3>
 <p><code>build_template(handler)</code> (<code>:286-292</code>) posts <code>do_build_template</code>

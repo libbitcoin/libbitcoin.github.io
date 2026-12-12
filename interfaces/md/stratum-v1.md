@@ -51,8 +51,8 @@ and `safe` serves TLS with `cert_path` and `key_path`
 | `stratum_v1.start_difficulty` | 0 | Share difficulty of a new connection; 0, `minimum_difficulty` |
 | `stratum_v1.share_interval_seconds` | 10 | Target seconds between shares (0 fixes the difficulty) |
 | `stratum_v1.authorize_timeout_seconds` | 15 | Seconds to subscribe and authorize before the connection is closed (0 is unlimited) |
-| `pool.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
-| `pool.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
+| `mine.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
+| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
 
 Startup fails if `extranonce1_size` is below 4 (so that the prefixes of
 connections are distinct), `extranonce2_size` is zero, the tag exceeds 75
@@ -60,8 +60,8 @@ bytes, the two extranonce sizes together exceed 75 bytes, the coinbase
 input script would exceed 100 bytes, or the minimum difficulty is not
 positive.
 
-With the service enabled, `pool.coinbase_weight` and
-`pool.coinbase_sigops` are derived from this coinbase, so that templates
+With the service enabled, `mine.coinbase_weight` and
+`mine.coinbase_sigops` are derived from this coinbase, so that templates
 reserve exactly its space: weight 656 and 4 sigops with the defaults and
 no payout address (the largest address output, P2PKH for the sigops),
 and 608 and 0 with a P2WPKH payout address. A configured value governs,
@@ -326,7 +326,7 @@ when that time arrives.
 A job is sent for each new template of the block above the confirmed
 top: on each new block, which voids earlier jobs, and while the block is
 pending, as the pool replaces the template
-(`pool.template_interval_seconds`), which does not. The last 16
+(`mine.template_interval_seconds`), which does not. The last 16
 jobs of a connection are retained for shares.
 
 ### client.reconnect

@@ -1017,6 +1017,8 @@ minimum_fee_rate = 0.000001
 cutoff_rate = 0
 bytes_per_sigop = 20
 maximum_outcomes = 1024
+
+<span class="section">[mine]</span>
 coinbase_weight = 2000
 maximum_chunk_depth = 25
 </code></pre>
@@ -1044,9 +1046,9 @@ maximum_chunk_depth = 25
   transactions. At 0 the choice is by total fee. It may not exceed
   <code>pool.minimum_fee_rate</code>, or <code>bs</code> stops with "cutoff rate exceeds the
   minimum fee rate".</li>
-<li><code>pool.coinbase_weight</code> is the weight reserved in a block template for
+<li><code>mine.coinbase_weight</code> is the weight reserved in a block template for
   the miner's coinbase transaction.</li>
-<li><code>pool.maximum_chunk_depth</code> limits the generations of ancestors that
+<li><code>mine.maximum_chunk_depth</code> limits the generations of ancestors that
   enter a block template together with a transaction (its ancestors not
   already in the template). A transaction with more generations of such
   ancestors is not taken until enough of them are in the template.</li>

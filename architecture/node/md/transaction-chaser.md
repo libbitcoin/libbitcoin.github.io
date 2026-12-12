@@ -336,9 +336,9 @@ excluded from the projection. Projection runs in the store
 
 `block_limit()` (`:737-753`) is the block budget of a projected block:
 the maximum block weight less the header, the largest possible tx count
-prefix and `pool.coinbase_weight`, as virtual size, with the sigop limit
+prefix and `mine.coinbase_weight`, as virtual size, with the sigop limit
 of the pool context (the bip141 limit once segwit is active). A chunk
-deeper than `pool.maximum_chunk_depth` levels of untaken ancestors is
+deeper than `mine.maximum_chunk_depth` levels of untaken ancestors is
 not taken.
 
 ### 6.1 Template build

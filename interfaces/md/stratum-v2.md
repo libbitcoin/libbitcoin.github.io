@@ -69,8 +69,8 @@ Noise with `noise_secret`, or both on the same port.
 | `stratum_v2.noise_authority` | empty | Authority secret key, with which the server issues its own certificate |
 | `stratum_v2.noise_authority_key` | empty | Authority public key, against which the certificate is checked at startup |
 | `stratum_v2.noise_validity_days` | 1 | Days either side of each handshake that a self-issued certificate is valid |
-| `pool.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
-| `pool.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
+| `mine.template_interval_seconds` | 30 | Seconds between replacements of the template (0 disables) |
+| `mine.template_fee_increase` | 0 | Satoshis of fees a replacement template must add |
 
 A standard channel is assigned the whole extranonce, prefix and rolled
 bytes together, so the two sizes together may not exceed 32 bytes.
@@ -83,8 +83,8 @@ setting that is malformed, on both or neither of `noise_authority` and
 verify against `noise_authority_key`, and on `safe` binds with neither
 TLS nor Noise configured.
 
-With the service enabled, `pool.coinbase_weight` and
-`pool.coinbase_sigops` are derived from this coinbase, as for
+With the service enabled, `mine.coinbase_weight` and
+`mine.coinbase_sigops` are derived from this coinbase, as for
 [Stratum v1](stratum-v1#1-setup), the larger of the two when both
 services are enabled.
 

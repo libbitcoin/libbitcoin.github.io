@@ -524,12 +524,12 @@ Noise with <code>noise_secret</code>, or both on the same port.</p>
 <td>Days either side of each handshake that a self-issued certificate is valid</td>
 </tr>
 <tr>
-<td><code>pool.template_interval_seconds</code></td>
+<td><code>mine.template_interval_seconds</code></td>
 <td>30</td>
 <td>Seconds between replacements of the template (0 disables)</td>
 </tr>
 <tr>
-<td><code>pool.template_fee_increase</code></td>
+<td><code>mine.template_fee_increase</code></td>
 <td>0</td>
 <td>Satoshis of fees a replacement template must add</td>
 </tr>
@@ -545,8 +545,8 @@ setting that is malformed, on both or neither of <code>noise_authority</code> an
 <code>noise_certificate</code> with <code>noise_secret</code>, on a certificate that does not
 verify against <code>noise_authority_key</code>, and on <code>safe</code> binds with neither
 TLS nor Noise configured.</p>
-<p>With the service enabled, <code>pool.coinbase_weight</code> and
-<code>pool.coinbase_sigops</code> are derived from this coinbase, as for
+<p>With the service enabled, <code>mine.coinbase_weight</code> and
+<code>mine.coinbase_sigops</code> are derived from this coinbase, as for
 <a href="stratum-v1.html#1-setup">Stratum v1</a>, the larger of the two when both
 services are enabled.</p>
 <h3 id="noise-keys">Noise keys<a class="anchor" href="#noise-keys" aria-label="Link to this section">#</a></h3>

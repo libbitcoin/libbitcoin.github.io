@@ -482,12 +482,12 @@ and <code>safe</code> serves TLS with <code>cert_path</code> and <code>key_path<
 <td>Seconds to subscribe and authorize before the connection is closed (0 is unlimited)</td>
 </tr>
 <tr>
-<td><code>pool.template_interval_seconds</code></td>
+<td><code>mine.template_interval_seconds</code></td>
 <td>30</td>
 <td>Seconds between replacements of the template (0 disables)</td>
 </tr>
 <tr>
-<td><code>pool.template_fee_increase</code></td>
+<td><code>mine.template_fee_increase</code></td>
 <td>0</td>
 <td>Satoshis of fees a replacement template must add</td>
 </tr>
@@ -498,8 +498,8 @@ connections are distinct), <code>extranonce2_size</code> is zero, the tag exceed
 bytes, the two extranonce sizes together exceed 75 bytes, the coinbase
 input script would exceed 100 bytes, or the minimum difficulty is not
 positive.</p>
-<p>With the service enabled, <code>pool.coinbase_weight</code> and
-<code>pool.coinbase_sigops</code> are derived from this coinbase, so that templates
+<p>With the service enabled, <code>mine.coinbase_weight</code> and
+<code>mine.coinbase_sigops</code> are derived from this coinbase, so that templates
 reserve exactly its space: weight 656 and 4 sigops with the defaults and
 no payout address (the largest address output, P2PKH for the sigops),
 and 608 and 0 with a P2WPKH payout address. A configured value governs,
@@ -834,7 +834,7 @@ when that time arrives.</p>
 <p>A job is sent for each new template of the block above the confirmed
 top: on each new block, which voids earlier jobs, and while the block is
 pending, as the pool replaces the template
-(<code>pool.template_interval_seconds</code>), which does not. The last 16
+(<code>mine.template_interval_seconds</code>), which does not. The last 16
 jobs of a connection are retained for shares.</p>
 <h3 id="clientreconnect">client.reconnect<a class="anchor" href="#clientreconnect" aria-label="Link to this section">#</a></h3>
 <p>Not sent: <code>bs</code> does not move a miner to another server.</p>

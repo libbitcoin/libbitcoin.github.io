@@ -506,12 +506,12 @@ current (<a href="../configuration/services.html#until-current">Service Settings
 <td><code>username:password</code> required at the websocket upgrade</td>
 </tr>
 <tr>
-<td><code>pool.template_interval_seconds</code></td>
+<td><code>mine.template_interval_seconds</code></td>
 <td>30</td>
 <td>Seconds between replacements of the template (0 disables)</td>
 </tr>
 <tr>
-<td><code>pool.template_fee_increase</code></td>
+<td><code>mine.template_fee_increase</code></td>
 <td>0</td>
 <td>Satoshis of fees a replacement template must add</td>
 </tr>
@@ -522,8 +522,8 @@ is zero, the tag exceeds 75 bytes, the coinbase input script would exceed
 100 bytes, or the minimum difficulty is not positive. An open coinbase
 also fails startup if its input script, with the whole graffiti budget,
 would exceed 100 bytes, or <code>miner_outputs</code> exceeds 250.</p>
-<p>With the service enabled, <code>pool.coinbase_weight</code> and
-<code>pool.coinbase_sigops</code> are derived from this coinbase, as for
+<p>With the service enabled, <code>mine.coinbase_weight</code> and
+<code>mine.coinbase_sigops</code> are derived from this coinbase, as for
 <a href="stratum-v1.html#1-setup">Stratum v1</a>, the largest of the stratum services
 enabled. An open coinbase reserves for the whole graffiti budget and for
 <code>miner_outputs</code> outputs of the largest address script, of one sigop each.</p>

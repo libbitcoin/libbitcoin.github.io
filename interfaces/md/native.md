@@ -1632,7 +1632,7 @@ The details of each transaction of the template, in block order, as for
 Formats: `json`, `data`, `text`.
 
 Position 0 models the coinbase from the space reserved for it
-(`pool.coinbase_weight`): `maximal` is the size the reservation allows
+(`mine.coinbase_weight`): `maximal` is the size the reservation allows
 with witness, and `nominal` that less the witness and its commitment
 output (527 and 444 at the default 2000, so `weight` 1859 and `virtual`
 465). `value` and `spend` are the block reward, the subsidy and the
@@ -1658,7 +1658,7 @@ Formats: `json`, `data`, `text`. Options: `stop`.
 The reply is empty, and each new template then sends its height: a JSON
 number (enveloped, §2.6), or four bytes little-endian as `data`, or their hex as `text`.
 While subscribed, the node keeps building templates, replacing them on
-each new block and as the pool changes (`pool.template_interval_seconds`).
+each new block and as the pool changes (`mine.template_interval_seconds`).
 
 ### txs_unconfirmed
 

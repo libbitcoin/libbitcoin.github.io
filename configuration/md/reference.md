@@ -205,6 +205,13 @@ rate = 1
 # The minimum allocation of the prevout table body, defaults to '0'.
 size = 0
 
+[table.rig]
+# The number of buckets in the rig table head, defaults to '4096'.
+buckets = 4096
+# The percentage expansion of the rig table body, defaults to '1'.
+rate = 1
+# The minimum allocation of the rig table body, defaults to '0'.
+size = 0
 [table.scan]
 # The number of buckets provisioned in the scan table head, defaults to '950001'.
 buckets = 950001
@@ -219,6 +226,11 @@ rate = 1
 # The minimum allocation of each batch_schnorr table body, defaults to '0'.
 size = 0
 
+[table.share]
+# The percentage expansion of the share table body, defaults to '1'.
+rate = 1
+# The minimum allocation of the share table body, defaults to '0'.
+size = 0
 [table.silent]
 # The percentage expansion of each batch_silent table body, defaults to '1'.
 rate = 1
@@ -261,6 +273,13 @@ rate = 1
 # The minimum allocation of the txs table body, defaults to '54471017'.
 size = 54471017
 
+[table.worker]
+# The number of buckets in the worker table head, defaults to '16384'.
+buckets = 16384
+# The percentage expansion of the worker table body, defaults to '1'.
+rate = 1
+# The minimum allocation of the worker table body, defaults to '0'.
+size = 0
 [table.wtxid]
 # The number of buckets in the wtxid table head, derived from expected and memory, defaults to '4000000' (0 disables).
 buckets = 4000000
@@ -483,7 +502,7 @@ wif_prefix = 128
 witness_prefix = bc
 ```
 
-## 7. `[node]`, `[pool]` and `[metrics]`
+## 7. `[node]`, `[pool]`, `[mine]` and `[metrics]`
 
 The node: validation threads, batching and GPU use, the download window, and what is served to peers.
 
@@ -535,36 +554,46 @@ threads = 0
 use_gpu = true
 ```
 
-The transaction pool: fee policy, conflict resolution, and the block template.
+The transaction pool: fee policy, conflict resolution, compaction and fee estimates.
 
 ```ini
 [pool]
 # Virtual bytes charged per signature operation, defaults to '20'.
 bytes_per_sigop = 20
-# Declared sigops of the miner's coinbase transaction, defaults to '400'.
-coinbase_sigops = 400
-# Declared weight of the miner's coinbase transaction, defaults to '2000'.
-coinbase_weight = 2000
 # Percentage of pool rows a compaction would drop that triggers it, defaults to '10'.
-compact_ratio = 10
+compactor_ratio = 10
 # Fee rate on space when resolving template conflicts, defaults to '0.0'.
 cutoff_rate = 0.0
 # Seconds that fee estimates share a projection of the pool, defaults to '7' (0 disables).
 estimate_cache_seconds = 7
 # Virtual bytes of block room below a fee estimate's rate, defaults to '1000'.
 estimate_room = 1000
-# Maximum ancestor depth of a block template chunk, defaults to '25'.
-maximum_chunk_depth = 25
 # Maximum conflict outcomes evaluated to accept a transaction, defaults to '1024'.
 maximum_outcomes = 1024
 # Minimum fee rate for non-conflicting tx acceptance, defaults to '0.000001'.
 minimum_fee_rate = 0.000001
+# Set the transaction pool thread to high processing priority, defaults to 'true'.
+thread_priority = true
+```
+
+Mining: the block template and the rig tables of the mining pool.
+
+```ini
+[mine]
+# Declared sigops of the miner's coinbase transaction, defaults to '400'.
+coinbase_sigops = 400
+# Declared weight of the miner's coinbase transaction, defaults to '2000'.
+coinbase_weight = 2000
+# The blocks between compactions of the rig tables, defaults to '128' (0 disables).
+compactor_blocks = 128
+# Maximum ancestor depth of a block template chunk, defaults to '25'.
+maximum_chunk_depth = 25
+# The accepted shares of active rigs retained, defaults to '1000000'.
+maximum_shares = 1000000
 # Satoshis of fee increase a block template must exceed to be replaced, defaults to '0'.
 template_fee_increase = 0
 # Seconds between replacements of a demanded block template, defaults to '30' (0 disables).
 template_interval_seconds = 30
-# Set the transaction pool thread to high processing priority, defaults to 'true'.
-thread_priority = true
 ```
 
 Metrics of the node, served by the admin interface ([Admin Console](../interfaces/admin#metrics)).
