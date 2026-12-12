@@ -4,7 +4,8 @@ The StatsD interface sends the node's metrics to StatsD servers over UDP,
 from the `[statsd]` settings. The metrics are those that the [Admin
 Console](admin#metrics) serves to Prometheus, sent in the StatsD line
 format to each configured client. It sends rather than listens, so it
-has no port of its own.
+has no port of its own. [Monitoring](monitoring) compares it with
+Prometheus.
 
 | Setting | Default | Protocol |
 | ------- | ------- | -------- |
