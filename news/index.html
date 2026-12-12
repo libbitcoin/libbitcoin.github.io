@@ -381,8 +381,7 @@ the key version, with the same context (<code>bitcoin/tapscript</code>) and cost
 (75 stateful, 750 stateless).</p>
 <h3 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h3>
 <p>Each rule is a <code>[forks]</code> setting, off by default on every network. The
-two sets share two rules, pay to merkle root (BIP360) and the SHRINCS
-scheme:</p>
+two sets share pay to merkle root (BIP360):</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -394,11 +393,6 @@ scheme:</p>
 <tbody>
 <tr>
 <td><code>bip360</code></td>
-<td>yes</td>
-<td>yes</td>
-</tr>
-<tr>
-<td><code>bip_shrincs</code></td>
 <td>yes</td>
 <td>yes</td>
 </tr>
@@ -422,7 +416,8 @@ scheme:</p>
 <p>The rules are deployed by version bits on bit 4, set by the
 <code>[bitcoin] bip9_bit4_*</code> settings. The forks of a store are recorded in
 it (<a href="../configuration/forks.html">Soft Forks</a>). <code>bx shrincs-sign</code> signs for
-PANIC by default and for Hashcover with <code>--tapscript</code>.</p>
+PANIC by default and for Hashcover with <code>--tapscript</code>, stateless, or
+stateful with <code>--depth</code> and <code>--count</code>.</p>
 <p>SHRINCS verification performance is on the
 <a href="../computation.html#post-quantum">Computation</a> page.</p>
 <h2 id="2026-12-11-post-quantum-signature-deployment-proposal">2026-12-11: Post-quantum signature deployment proposal<a class="anchor" href="#2026-12-11-post-quantum-signature-deployment-proposal" aria-label="Link to this section">#</a></h2>

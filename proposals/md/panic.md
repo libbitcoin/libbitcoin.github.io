@@ -13,9 +13,9 @@
 
 ## Abstract
 
-This document specifies the deployment of three consensus proposals as one soft fork: pay to merkle root (BIP360), the CHECKSIG multiplexer (CHECKSIGMUX) and the SHRINCS signature scheme (SHRINCS). Each is specified by its own document. None of them specifies activation, or how it combines with the others. This document names the rule that each contributes, adds the rule that makes SHRINCS a CHECKSIGMUX scheme, states the dependencies between the rules, and gives the activation parameters.
+This document specifies the deployment of three consensus proposals as one soft fork: pay to merkle root (BIP360), the CHECKSIG multiplexer (CHECKSIGMUX) and the SHRINCS signature scheme (SHRINCS). Each is specified by its own document. None of them specifies activation, or how it combines with the others. This document names the rule that BIP360 and CHECKSIGMUX each contribute, adds the rule that makes SHRINCS a CHECKSIGMUX scheme, states the dependencies between the rules, and gives the activation parameters.
 
-The working name of this proposal, and of its rule, is `bip_panic`. The working names `bip_csmux` and `bip_shrincs` stand for the two proposals that have no number. Each is replaced by its number when one is assigned.
+The working name of this proposal, and of its rule, is `bip_panic`. The working name `bip_csmux` stands for CHECKSIGMUX, which has no number. It is replaced by its number when one is assigned.
 
 ## Motivation
 
@@ -36,9 +36,9 @@ These are specified in three documents by different authors, and each is written
 | `bip360` | Pay-to-Merkle-Root (P2MR) | [bip-0360.mediawiki](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki) | Draft, BIP 360 |
 | `bip_csmux` | CHECKSIG Multiplexer | [leaf-version-0xc2.mediawiki](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/leaf-version-0xc2.mediawiki) | Draft 0.0.1, not submitted |
 | `bip_csmux` | Multi-Scheme Flag 0x02, BIP 340 Schnorr | [schnorr-bip340.mediawiki](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/schnorr-bip340.mediawiki) | Draft, not submitted |
-| `bip_shrincs` | SHRINCS: A Compact Hash-Based Signature Scheme | [bitcoin/bips pull request 2407](https://github.com/bitcoin/bips/pull/2407) | Draft 0.2.0, no number |
+| None | SHRINCS: A Compact Hash-Based Signature Scheme | [bitcoin/bips pull request 2407](https://github.com/bitcoin/bips/pull/2407) | Draft 0.2.0, no number |
 
-Each of these rules enforces its document and nothing else. Where this document and a referenced document differ, the referenced document governs its own rule. The fourth rule, `bip_panic`, is specified here.
+Each of these rules enforces its document and nothing else. Where this document and a referenced document differ, the referenced document governs its own rule. SHRINCS has no rule of its own. The third rule, `bip_panic`, is specified here, and enforces SHRINCS where it binds the scheme to script.
 
 ### Rules
 
@@ -46,9 +46,7 @@ Each of these rules enforces its document and nothing else. Where this document 
 
 **`bip_csmux`** enforces leaf version `0xc2` in every output type that carries a script tree. `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and `OP_CHECKSIGADD` take a public key of the form `flag || pubkey_data`, and the flag selects the signature scheme. A signature is `signature_data || hash_type`, and `hash_type` zero is invalid. The signature message is that of BIP342 with the key version set to the flag. The stack element size limit is 6000 bytes. Each scheme states the cost of a verification, debited from the BIP342 signature operations budget. A key with a reserved flag is satisfied by any non-empty signature. Flag `0x02` is BIP340, with a 32 byte public key, a 64 byte signature and a cost of 50, as its own document specifies.
 
-**`bip_shrincs`** provides the SHRINCS signature scheme: its 48 byte public key, its stateless and stateful signatures, and their verification. SHRINCS specifies no use of the scheme in script, so this rule alone changes no validation.
-
-**`bip_panic`** defines CHECKSIGMUX flag `0x03` as SHRINCS. The public key data is the SHRINCS public key, and the signature data is a SHRINCS signature of the signature message with the context `bitcoin/tapscript` (17 ASCII bytes). A signature with any other context is invalid. The cost of a verification is 750 if the first byte of the signature data is 255 (stateless), and 75 otherwise (stateful). Without this rule the flag is reserved.
+**`bip_panic`** defines CHECKSIGMUX flag `0x03` as SHRINCS. The public key data is the 48 byte SHRINCS public key, and the signature data is a stateless or stateful SHRINCS signature of the signature message with the context `bitcoin/tapscript` (17 ASCII bytes). A signature with any other context is invalid. The cost of a verification is 750 if the first byte of the signature data is 255 (stateless), and 75 otherwise (stateful). Without this rule the flag is reserved.
 
 ### Dependencies
 
@@ -56,10 +54,9 @@ Each of these rules enforces its document and nothing else. Where this document 
 | ---- | -------- | ------ |
 | `bip360` | `bip141`, `bip342` | A witness program, and tapscript in its `0xc0` leaves. |
 | `bip_csmux` | `bip342` | Tapscript, of which leaf version `0xc2` is a variant. |
-| `bip_shrincs` | None | The scheme stands alone. |
-| `bip_panic` | `bip360`, `bip_csmux`, `bip_shrincs` | A CHECKSIGMUX flag, the scheme that it selects, and the output type that makes the scheme effective. |
+| `bip_panic` | `bip_csmux` | A CHECKSIGMUX flag. |
 
-Only `bip_panic` requires `bip360`. `bip_csmux` applies to a leaf of either output type: a `0xc2` leaf is valid in a BIP341 output, and once `bip_panic` is active a SHRINCS key is valid there. Such an output remains spendable by its key path, so it gains no resistance to a quantum adversary. Only a P2MR output has no key path. `bip_panic` requires `bip360` for that reason.
+No rule requires `bip360`. `bip_csmux` applies to a leaf of either output type: a `0xc2` leaf is valid in a BIP341 output, and once `bip_panic` is active a SHRINCS key is valid there. Such an output remains spendable by its key path, so it gains no resistance to a quantum adversary. Only a P2MR output has no key path, so the rules are deployed together.
 
 A rule whose requirement is not active has no effect.
 
@@ -82,13 +79,13 @@ Neither CHECKSIGMUX nor SHRINCS assigns the SHRINCS flag, context or cost, so th
 
 ### Activation
 
-The four rules are the rule group of one BIP9 deployment, and activate together.
+The three rules are the rule group of one BIP9 deployment, and activate together.
 
 | Parameter | testnet5 | mainnet |
 | --------- | -------- | ------- |
 | Name | `panic` | `panic` |
 | Bit | 4 | 4 |
-| Rules | All four | All four |
+| Rules | All three | All three |
 | Period | 2016 blocks | 2016 blocks |
 | Threshold | 1512 blocks (75%) | 1815 blocks (90%) |
 | Start time | 1803859200 (2027-03-01 00:00:00 UTC) | 1814400000 (2027-07-01 00:00:00 UTC) |
@@ -101,11 +98,11 @@ No parameters are proposed for testnet3 or testnet4, so the deployment is not si
 
 ## Rationale
 
-**One rule for each document.** Each proposal can be reviewed, revised and numbered apart from the others. BIP341 and BIP342 were deployed this way, as two rules of one deployment.
+**One rule for each change to script.** BIP360 and CHECKSIGMUX each change script validation, and each can be reviewed, revised and numbered apart from the other. SHRINCS changes no validation until it is bound to script, so it has no rule apart from its binding. BIP341 and BIP342 were deployed this way, as two rules of one deployment.
 
 **One deployment.** No rule serves its purpose alone. P2MR without a post-quantum scheme removes the key path and adds nothing in its place. CHECKSIGMUX without a post-quantum scheme verifies only BIP340. SHRINCS without a CHECKSIGMUX flag cannot be reached from script.
 
-**A rule for the binding.** CHECKSIGMUX leaves each scheme to assign its own flag and cost, and SHRINCS is agnostic to its deployment, so neither document can state them. They are consensus values, so the document that states them is a rule. Keeping that rule apart from `bip_shrincs` leaves each rule the content of one document.
+**A rule for the binding.** CHECKSIGMUX leaves each scheme to assign its own flag and cost, and SHRINCS is agnostic to its deployment, so neither document can state them. They are consensus values, so the document that states them is a rule, and that rule enforces the scheme where it binds it.
 
 **SHRINCS in any `0xc2` leaf.** A SHRINCS key is valid in a `0xc2` leaf of a BIP341 output as well as of a P2MR output, as CHECKSIGMUX selects a scheme by the flag of the key alone. A scheme limited to P2MR would make verification depend on the output type, and would leave the flag either reserved in a BIP341 leaf, where any signature satisfies it, or invalid there by a rule that no referenced document has. That a BIP341 output is spendable by its key path is the exposure of the output, not of the scheme.
 
@@ -123,11 +120,11 @@ Libbitcoin. The implementation is in development and is not yet published.
 
 | Repository | Contents |
 | ---------- | -------- |
-| libbitcoin-system | The four rules, the deployment, SHRINCS verification and stateless signing. |
+| libbitcoin-system | The three rules, the deployment, SHRINCS verification, and stateless and stateful SHRINCS signing. |
 | libbitcoin-database | The rules and the deployment in the store, changeable without a resync. |
 | libbitcoin-node | Validation of blocks under the rules. |
 | libbitcoin-server | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. |
-| libbitcoin-explorer | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, and stateless SHRINCS signatures for a leaf of version `0xc2`. |
+| libbitcoin-explorer | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, and stateless and stateful SHRINCS signatures for a leaf of version `0xc2`. |
 
 ## References
 

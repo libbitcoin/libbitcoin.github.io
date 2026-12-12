@@ -21,13 +21,11 @@ the key version, with the same context (`bitcoin/tapscript`) and costs
 ### Configuration
 
 Each rule is a `[forks]` setting, off by default on every network. The
-two sets share two rules, pay to merkle root (BIP360) and the SHRINCS
-scheme:
+two sets share pay to merkle root (BIP360):
 
 | Setting | PANIC | Hashcover |
 | ------- | ----- | --------- |
 | `bip360` | yes | yes |
-| `bip_shrincs` | yes | yes |
 | `bip_csmux` | yes | |
 | `bip_panic` | yes | |
 | `bip_hashcover` | | yes |
@@ -35,7 +33,8 @@ scheme:
 The rules are deployed by version bits on bit 4, set by the
 `[bitcoin] bip9_bit4_*` settings. The forks of a store are recorded in
 it ([Soft Forks](../configuration/forks)). `bx shrincs-sign` signs for
-PANIC by default and for Hashcover with `--tapscript`.
+PANIC by default and for Hashcover with `--tapscript`, stateless, or
+stateful with `--depth` and `--count`.
 
 SHRINCS verification performance is on the
 [Computation](../computation.html#post-quantum) page.
