@@ -159,6 +159,9 @@
   .doc .no { color: var(--scope); }
   .doc span[title] { cursor: help; }
   .doc table.keys th:first-child, .doc table.keys td:first-child { width: 6em; }
+  .doc table.paired { table-layout: fixed; }
+  .doc table.paired td, .doc table.paired td code { white-space: normal; overflow-wrap: anywhere; }
+  .doc table.paired th:first-child, .doc table.paired td:first-child { width: 40%; }
 
   .mermaid { background: var(--surface); border: 1px solid #c856374d; border-radius: 3px; padding: 14px; margin: 0 0 18px; overflow-x: auto; text-align: center; }
   .mermaid svg { max-width: 100%; height: auto; }
