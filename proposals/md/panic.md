@@ -7,7 +7,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.1.2
+  Version: 0.2.0
   Requires: 9, 340, 341, 342, 360
 ```
 
