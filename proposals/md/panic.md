@@ -92,7 +92,7 @@ The three rules are the rule group of one BIP9 deployment, and activate together
 | Timeout | 1811808000 (2027-06-01 00:00:00 UTC) | 1822348800 (2027-10-01 00:00:00 UTC) |
 | Minimum activation height | 0 | 1032192 |
 
-All parameters are provisional. Each network is deployed by version bits as modified by the Deployment section of BIP341. The thresholds are those of BIP341, of testnet3 for testnet5 and of mainnet for mainnet. testnet5 has no minimum, as testnet3 has none in BIP341, so it activates at the period that follows lock in. The mainnet height is the first period boundary expected after 2027-12-01.
+All parameters are provisional. Each network is deployed by Speedy Trial: version bits as modified by the Deployment section of BIP341. The thresholds are those of BIP341, of testnet3 for testnet5 and of mainnet for mainnet. testnet5 has no minimum, as testnet3 has none in BIP341, so it activates at the period that follows lock in. The mainnet height is the first period boundary expected after 2027-12-01.
 
 No parameters are proposed for testnet3 or testnet4, so the deployment is not signaled there and none of the rules is active. On regtest the deployment is always active.
 
