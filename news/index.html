@@ -389,9 +389,9 @@ a stack element size limit of 6000 bytes in that leaf. In return it adds
 no opcodes: the taproot signature opcodes verify a SHRINCS key by its
 flag, so a script is written as under taproot, and a later scheme is
 another flag of the same leaf version. Hashcover adds no leaf version,
-but takes three <code>OP_SUCCESS</code> opcodes and adds its own stack element size
-limits for scripts that contain them, as would each later scheme. The
-<a href="../proposals/panic.html#rationale">rationale</a> of PANIC gives the detail.</p>
+but overloads <code>0xc0</code> with three <code>OP_SUCCESS</code> opcodes, and adds stack
+element size limits to guard that overload, as would each later scheme.
+The <a href="../proposals/panic.html#rationale">rationale</a> of PANIC gives the detail.</p>
 <h3 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h3>
 <p>Each rule is a <code>[forks]</code> setting, off by default on every network. The
 two sets share pay to merkle root (BIP360):</p>

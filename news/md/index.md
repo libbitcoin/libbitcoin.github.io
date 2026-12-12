@@ -29,9 +29,9 @@ a stack element size limit of 6000 bytes in that leaf. In return it adds
 no opcodes: the taproot signature opcodes verify a SHRINCS key by its
 flag, so a script is written as under taproot, and a later scheme is
 another flag of the same leaf version. Hashcover adds no leaf version,
-but takes three `OP_SUCCESS` opcodes and adds its own stack element size
-limits for scripts that contain them, as would each later scheme. The
-[rationale](../proposals/panic#rationale) of PANIC gives the detail.
+but overloads `0xc0` with three `OP_SUCCESS` opcodes, and adds stack
+element size limits to guard that overload, as would each later scheme.
+The [rationale](../proposals/panic#rationale) of PANIC gives the detail.
 
 ### Configuration
 
