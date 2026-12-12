@@ -36,8 +36,8 @@ the Admin Console lists by name, type and value.
 
 ### 2.1 Prometheus
 
-Prometheus scrapes the `[admin]` binding at `/v1/metrics`. The method
-answers only a request for text, by `format=text` or an
+Prometheus scrapes the `[admin]` binding at `/v1/metrics`. Prometheus
+reads the text format, requested by `format=text` or an
 `Accept: text/plain` header, so the scrape job names the format:
 
 ```yaml

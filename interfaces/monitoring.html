@@ -456,8 +456,8 @@ deliver the same metrics, which the <a href="admin.html#metrics">metrics</a> met
 the Admin Console lists by name, type and value.</p>
 <h2 id="2-adapters">2. Adapters<a class="anchor" href="#2-adapters" aria-label="Link to this section">#</a></h2>
 <h3 id="21-prometheus">2.1 Prometheus<a class="anchor" href="#21-prometheus" aria-label="Link to this section">#</a></h3>
-<p>Prometheus scrapes the <code>[admin]</code> binding at <code>/v1/metrics</code>. The method
-answers only a request for text, by <code>format=text</code> or an
+<p>Prometheus scrapes the <code>[admin]</code> binding at <code>/v1/metrics</code>. Prometheus
+reads the text format, requested by <code>format=text</code> or an
 <code>Accept: text/plain</code> header, so the scrape job names the format:</p>
 <pre><code class="language-yaml">scrape_configs:
   - job_name: bs
