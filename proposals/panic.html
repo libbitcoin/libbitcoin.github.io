@@ -390,7 +390,6 @@
 <div class="scroller"><table>
 <thead>
 <tr>
-<th>Rule</th>
 <th>Proposal</th>
 <th>Document</th>
 <th>Status</th>
@@ -398,32 +397,28 @@
 </thead>
 <tbody>
 <tr>
-<td><code>bip360</code></td>
 <td>Pay-to-Merkle-Root (P2MR)</td>
 <td><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">bip-0360.mediawiki</a></td>
 <td>Draft, BIP 360</td>
 </tr>
 <tr>
-<td><code>bip_csmux</code></td>
 <td>CHECKSIG Multiplexer</td>
 <td><a href="https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/leaf-version-0xc2.mediawiki">leaf-version-0xc2.mediawiki</a></td>
 <td>Draft 0.0.1, not submitted</td>
 </tr>
 <tr>
-<td><code>bip_csmux</code></td>
 <td>Multi-Scheme Flag 0x02, BIP 340 Schnorr</td>
 <td><a href="https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/schnorr-bip340.mediawiki">schnorr-bip340.mediawiki</a></td>
 <td>Draft, not submitted</td>
 </tr>
 <tr>
-<td>None</td>
 <td>SHRINCS: A Compact Hash-Based Signature Scheme</td>
 <td><a href="https://github.com/bitcoin/bips/pull/2407">bitcoin/bips pull request 2407</a></td>
 <td>Draft 0.2.0, no number</td>
 </tr>
 </tbody>
 </table></div>
-<p>Each of these rules enforces its document and nothing else. Where this document and a referenced document differ, the referenced document governs its own rule. SHRINCS has no rule of its own. The third rule, <code>bip_panic</code>, is specified here, and enforces SHRINCS where it binds the scheme to script.</p>
+<p>BIP360 is enforced by <code>bip360</code>, and the two CHECKSIGMUX documents by <code>bip_csmux</code>. SHRINCS has no rule of its own: <code>bip_panic</code>, specified here, binds it to CHECKSIGMUX and enforces it there. Where this document and a referenced document differ, the referenced document governs.</p>
 <h3 id="rules">Rules<a class="anchor" href="#rules" aria-label="Link to this section">#</a></h3>
 <p><strong><code>bip360</code></strong> enforces witness version 2 outputs with a 32 byte program as pay to merkle root. The program is the merkle root of a script tree. There is no key path: the witness is the script arguments, the leaf script and a control block of 1 + 32m bytes. Leaf version <code>0xc0</code> is tapscript, as under BIP342. Any other leaf version is unencumbered by this rule.</p>
 <p><strong><code>bip_csmux</code></strong> enforces leaf version <code>0xc2</code> in every output type that carries a script tree. <code>OP_CHECKSIG</code>, <code>OP_CHECKSIGVERIFY</code> and <code>OP_CHECKSIGADD</code> take a public key of the form <code>flag || pubkey_data</code>, and the flag selects the signature scheme. A signature is <code>signature_data || hash_type</code>, and <code>hash_type</code> zero is invalid. The signature message is that of BIP342 with the key version set to the flag. The stack element size limit is 6000 bytes. Each scheme states the cost of a verification, debited from the BIP342 signature operations budget. A key with a reserved flag is satisfied by any non-empty signature. Flag <code>0x02</code> is BIP340, with a 32 byte public key, a 64 byte signature and a cost of 50, as its own document specifies.</p>

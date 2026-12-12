@@ -31,14 +31,14 @@ These are specified in three documents by different authors, and each is written
 
 ### Referenced proposals
 
-| Rule | Proposal | Document | Status |
-| ---- | -------- | -------- | ------ |
-| `bip360` | Pay-to-Merkle-Root (P2MR) | [bip-0360.mediawiki](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki) | Draft, BIP 360 |
-| `bip_csmux` | CHECKSIG Multiplexer | [leaf-version-0xc2.mediawiki](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/leaf-version-0xc2.mediawiki) | Draft 0.0.1, not submitted |
-| `bip_csmux` | Multi-Scheme Flag 0x02, BIP 340 Schnorr | [schnorr-bip340.mediawiki](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/schnorr-bip340.mediawiki) | Draft, not submitted |
-| None | SHRINCS: A Compact Hash-Based Signature Scheme | [bitcoin/bips pull request 2407](https://github.com/bitcoin/bips/pull/2407) | Draft 0.2.0, no number |
+| Proposal | Document | Status |
+| -------- | -------- | ------ |
+| Pay-to-Merkle-Root (P2MR) | [bip-0360.mediawiki](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki) | Draft, BIP 360 |
+| CHECKSIG Multiplexer | [leaf-version-0xc2.mediawiki](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/leaf-version-0xc2.mediawiki) | Draft 0.0.1, not submitted |
+| Multi-Scheme Flag 0x02, BIP 340 Schnorr | [schnorr-bip340.mediawiki](https://github.com/pqc-workgroup/CHECKSIGMUX/blob/main/schnorr-bip340.mediawiki) | Draft, not submitted |
+| SHRINCS: A Compact Hash-Based Signature Scheme | [bitcoin/bips pull request 2407](https://github.com/bitcoin/bips/pull/2407) | Draft 0.2.0, no number |
 
-Each of these rules enforces its document and nothing else. Where this document and a referenced document differ, the referenced document governs its own rule. SHRINCS has no rule of its own. The third rule, `bip_panic`, is specified here, and enforces SHRINCS where it binds the scheme to script.
+BIP360 is enforced by `bip360`, and the two CHECKSIGMUX documents by `bip_csmux`. SHRINCS has no rule of its own: `bip_panic`, specified here, binds it to CHECKSIGMUX and enforces it there. Where this document and a referenced document differ, the referenced document governs.
 
 ### Rules
 
