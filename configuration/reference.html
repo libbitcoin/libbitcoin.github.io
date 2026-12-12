@@ -328,6 +328,8 @@
         <a href="../interfaces/stratum-v1.html">Stratum v1</a>
         <a href="../interfaces/stratum-v2.html">Stratum v2</a>
         <a href="../interfaces/stratum-local.html">Stratum Local</a>
+        <a href="../interfaces/accounting.html">Accounting</a>
+        <a href="../interfaces/statsd.html">StatsD</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -916,6 +918,8 @@ thread_priority = true
 diagnostics_seconds = 60
 <span class="comment"># Collect node metrics, served by admin at /v1/metrics, defaults to 'false'.</span>
 enable = false
+<span class="comment"># Seconds metrics snapshots are retained, defaults to '600'.</span>
+retention_seconds = 600
 <span class="comment"># Seconds between network totals collections, defaults to '10'.</span>
 totals_seconds = 10
 </code></pre>
@@ -1775,6 +1779,44 @@ rate_limit = 0
 share_interval_seconds = 10
 <span class="comment"># The share difficulty of a new channel, defaults to '0.0' (automatic).</span>
 start_difficulty = 0.0
+</code></pre>
+<h2 id="24-accounting">24. <code>[accounting]</code><a class="anchor" href="#24-accounting" aria-label="Link to this section">#</a></h2>
+<p>The mining pool feed for share accounting (<a href="../interfaces/accounting.html">Accounting</a>).</p>
+<pre><code class="language-ini"><span class="section">[accounting]</span>
+<span class="comment"># IP address to bind, multiple allowed, defaults to empty (disabled).</span>
+<span class="comment">#bind =</span>
+<span class="comment"># The trusted client certificate directory (*.PEM), enables client authentication.</span>
+cert_auth =
+<span class="comment"># The path to the server certificate file (.PEM), defaults to empty.</span>
+cert_path =
+<span class="comment"># The required maximum number of connections, defaults to '0'.</span>
+connections = 0
+<span class="comment"># The host name (http verification), multiple allowed, defaults to empty (disabled).</span>
+<span class="comment">#host =</span>
+<span class="comment"># The password to decrypt the server private key file (.PEM), optional.</span>
+key_pass =
+<span class="comment"># The path to the server private key file (.PEM), defaults to empty.</span>
+key_path =
+<span class="comment"># The maximum write backlog of a channel, defaults to '1048576'.</span>
+maximum_backlog = 1048576
+<span class="comment"># The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).</span>
+<span class="comment">#origin =</span>
+<span class="comment"># IP address to secure bind, multiple allowed, defaults to empty (disabled).</span>
+<span class="comment">#safe =</span>
+</code></pre>
+<h2 id="25-statsd">25. <code>[statsd]</code><a class="anchor" href="#25-statsd" aria-label="Link to this section">#</a></h2>
+<p>The metrics sent to StatsD servers (<a href="../interfaces/statsd.html">StatsD</a>).</p>
+<pre><code class="language-ini"><span class="section">[statsd]</span>
+<span class="comment"># IP address to bind for sending, multiple allowed, defaults to empty (any).</span>
+<span class="comment">#bind =</span>
+<span class="comment"># A statsd client endpoint to send metrics, multiple allowed, defaults to empty (disabled).</span>
+<span class="comment">#client =</span>
+<span class="comment"># Seconds between sends, at least metrics.diagnostics_seconds, defaults to '60'.</span>
+interval_seconds = 60
+<span class="comment"># The maximum bytes queued for sending, defaults to '1048576'.</span>
+maximum_backlog = 1048576
+<span class="comment"># Segment prepended to each metric name, defaults to empty (none).</span>
+prefix =
 </code></pre>
   </article>
 

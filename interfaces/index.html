@@ -328,6 +328,8 @@
         <a href="../interfaces/stratum-v1.html">Stratum v1</a>
         <a href="../interfaces/stratum-v2.html">Stratum v2</a>
         <a href="../interfaces/stratum-local.html">Stratum Local</a>
+        <a href="../interfaces/accounting.html">Accounting</a>
+        <a href="../interfaces/statsd.html">StatsD</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -371,6 +373,8 @@
     <a href="stratum-v1.html">Stratum v1</a>
     <a href="stratum-v2.html">Stratum v2</a>
     <a href="stratum-local.html">Stratum Local</a>
+    <a href="accounting.html">Accounting</a>
+    <a href="statsd.html">StatsD</a>
     <a href="clients.html">Client Compatibility</a>
     <a href="deviations.html">Standards Deviations</a>
   </nav>
@@ -483,11 +487,26 @@ how to call them, with examples and their responses.</p>
 <td>9043</td>
 <td>TCP/S, WS/S</td>
 </tr>
+<tr>
+<td><a href="accounting.html">Accounting</a></td>
+<td><code>[accounting]</code></td>
+<td>9180</td>
+<td>9143</td>
+<td>WS/S</td>
+</tr>
+<tr>
+<td><a href="statsd.html">StatsD</a></td>
+<td><code>[statsd]</code></td>
+<td></td>
+<td></td>
+<td>UDP</td>
+</tr>
 </tbody>
 </table></div>
 <p>Each service reaches all of its protocols on one port, and their secure
 forms (TLS, or CurveZMQ for ZMTPS) on another. P2P serves P2P and P2PS
-(BIP324) on one port.</p>
+(BIP324) on one port. StatsD listens on no port: it sends to the
+addresses of <code>statsd.client</code>.</p>
 <p><a href="clients.html">Client Compatibility</a> records which clients have been run
 against each interface.</p>
 <p><a href="deviations.html">Standards Deviations</a> records where the interfaces depart

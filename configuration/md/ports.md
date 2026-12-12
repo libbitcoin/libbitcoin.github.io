@@ -26,22 +26,24 @@ conflict.
 | Stratum v1 | `[stratum_v1]` | 8880 | 8843 |
 | Stratum v2 | `[stratum_v2]` | 8980 | 8943 |
 | Stratum Local | `[stratum_sl]` | 9080 | 9043 |
+| Accounting | `[accounting]` | 9180 | 9143 |
 
 P2P has no separate secure port. BIP324 encryption is negotiated on the
 same port, and offered by default (`node.provide_privacy`). ZMQ's secure
-port uses CurveZMQ.
+port uses CurveZMQ. StatsD listens on no port: it sends to the addresses
+of `statsd.client`.
 
 On the test chains the service ports move by a fixed offset, and the P2P
 port follows its network's convention:
 
 | Chain | Service offset | Services | P2P |
 | ----- | -------------- | -------- | --- |
-| mainnet | 0 | 8043–9080 | 8333 |
-| testnet3 | +10000 | 18043–19080 | 18333 |
-| regtest | +20000 | 28043–29080 | 18444 |
-| signet | +30000 | 38043–39080 | 38333 |
-| testnet4 | +40000 | 48043–49080 | 48333 |
-| testnet5 | +50000 | 58043–59080 | 18353 |
+| mainnet | 0 | 8043–9180 | 8333 |
+| testnet3 | +10000 | 18043–19180 | 18333 |
+| regtest | +20000 | 28043–29180 | 18444 |
+| signet | +30000 | 38043–39180 | 38333 |
+| testnet4 | +40000 | 48043–49180 | 48333 |
+| testnet5 | +50000 | 58043–59180 | 18353 |
 
 To use a service as a drop-in replacement, bind it to the port its
 clients expect instead:

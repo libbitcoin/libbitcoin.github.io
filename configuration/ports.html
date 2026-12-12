@@ -328,6 +328,8 @@
         <a href="../interfaces/stratum-v1.html">Stratum v1</a>
         <a href="../interfaces/stratum-v2.html">Stratum v2</a>
         <a href="../interfaces/stratum-local.html">Stratum Local</a>
+        <a href="../interfaces/accounting.html">Accounting</a>
+        <a href="../interfaces/statsd.html">StatsD</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -471,11 +473,18 @@ conflict.</p>
 <td>9080</td>
 <td>9043</td>
 </tr>
+<tr>
+<td>Accounting</td>
+<td><code>[accounting]</code></td>
+<td>9180</td>
+<td>9143</td>
+</tr>
 </tbody>
 </table></div>
 <p>P2P has no separate secure port. BIP324 encryption is negotiated on the
 same port, and offered by default (<code>node.provide_privacy</code>). ZMQ's secure
-port uses CurveZMQ.</p>
+port uses CurveZMQ. StatsD listens on no port: it sends to the addresses
+of <code>statsd.client</code>.</p>
 <p>On the test chains the service ports move by a fixed offset, and the P2P
 port follows its network's convention:</p>
 <div class="scroller"><table>
@@ -491,37 +500,37 @@ port follows its network's convention:</p>
 <tr>
 <td>mainnet</td>
 <td>0</td>
-<td>8043–9080</td>
+<td>8043–9180</td>
 <td>8333</td>
 </tr>
 <tr>
 <td>testnet3</td>
 <td>+10000</td>
-<td>18043–19080</td>
+<td>18043–19180</td>
 <td>18333</td>
 </tr>
 <tr>
 <td>regtest</td>
 <td>+20000</td>
-<td>28043–29080</td>
+<td>28043–29180</td>
 <td>18444</td>
 </tr>
 <tr>
 <td>signet</td>
 <td>+30000</td>
-<td>38043–39080</td>
+<td>38043–39180</td>
 <td>38333</td>
 </tr>
 <tr>
 <td>testnet4</td>
 <td>+40000</td>
-<td>48043–49080</td>
+<td>48043–49180</td>
 <td>48333</td>
 </tr>
 <tr>
 <td>testnet5</td>
 <td>+50000</td>
-<td>58043–59080</td>
+<td>58043–59180</td>
 <td>18353</td>
 </tr>
 </tbody>

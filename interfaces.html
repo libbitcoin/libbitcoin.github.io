@@ -301,6 +301,8 @@
         <a href="interfaces/stratum-v1.html">Stratum v1</a>
         <a href="interfaces/stratum-v2.html">Stratum v2</a>
         <a href="interfaces/stratum-local.html">Stratum Local</a>
+        <a href="interfaces/accounting.html">Accounting</a>
+        <a href="interfaces/statsd.html">StatsD</a>
         <a href="interfaces/clients.html">Client Compatibility</a>
         <a href="interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -345,6 +347,8 @@
     <a href="#stratum-v1">Stratum v1</a>
     <a href="#stratum-v2">Stratum v2</a>
     <a href="#stratum-local">Stratum Local</a>
+    <a href="#accounting">Accounting</a>
+    <a href="#statsd">StatsD</a>
   </nav>
 
   <section>
@@ -845,6 +849,27 @@ const services = [
     ['MiningJob', Y, ''],
     ['SubmitShare', Y, ''],
     ['ShareResponse', Y, '']
+  ]
+},
+{
+  id: 'accounting', name: 'Accounting', label: 'Notification', doc: 'interfaces/accounting.html',
+  note: 'The mining feed of the admin console, served on its own port for share accounting. Every event of the mining pool is pushed from the moment the websocket opens, with no snapshot and no requests. A client is authenticated by its TLS certificate.',
+  spec: { Transport: 'ws/s', Framing: 'json', Auth: 'tls server, mutual', Channel: 'push (notifications)' },
+  methods: [
+    ['registered', Y, ''],
+    ['deregistered', Y, ''],
+    ['accepted', Y, ''],
+    ['rejected', Y, ''],
+    ['found', Y, '']
+  ]
+},
+{
+  id: 'statsd', name: 'StatsD', label: 'Line', doc: 'interfaces/statsd.html',
+  note: 'The node metrics of the admin console, sent over UDP to each configured StatsD server at an interval. It listens on no port.',
+  spec: { Transport: 'udp', Framing: 'statsd', Auth: 'not applicable', Channel: 'send only' },
+  methods: [
+    ['gauge', Y, ''],
+    ['counter', Y, 'increase since the last send']
   ]
 }
 ];

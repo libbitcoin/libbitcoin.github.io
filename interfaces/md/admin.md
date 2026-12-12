@@ -294,8 +294,7 @@ The active rigs of the mining pool, and the blocks they found.
     ],
     "blocks": [
         {"hash": "00000000000000000001...", "height": 919990, "time": 1792987900000, "rig": "17"}
-    ],
-    "next": 48211
+    ]
 }
 ```
 
@@ -308,8 +307,8 @@ first, each with the `id` of its rig.
 
 | Field | Meaning |
 | ----- | ------- |
-| `id` | The rig's row in the pool, in decimal |
-| `service` | `stratum_v1`, `stratum_v2`, `stratum_sl` or `bitcoind` |
+| `id` | The rig, a decimal string issued by the pool ([Accounting §2.4](accounting#24-identifiers)) |
+| `service` | `stratum_v1`, `stratum_v2`, `stratum_sl`, `bitcoind` or `btcd` |
 | `transport` | `tcp`, `tls`, `ws`, `wss`, `noise`, `http` or `https` |
 | `address` | The miner's address and port |
 | `client` | The user agent of `mining.subscribe` (v1), the vendor and firmware of `SetupConnection` (v2), the user agent of `RegisterRequest` (local), or the HTTP user agent (bitcoind) |
@@ -323,7 +322,6 @@ first, each with the `id` of its rig.
 | `last_share` | When its last share was received, or `null` |
 | `shares` | Its last 20 shares, newest first |
 | `history` | The rate of each completed minute since it registered, to 30, as `[minute, hashes per second]` |
-| `next` | The pool row of the next share, those below it having been read |
 
 A share's `result` is `accepted`, or `submitted` if it is a block found.
 Rejected shares are counted, not listed. A share's `height` is that of
@@ -346,20 +344,24 @@ It is served over a websocket only. Over HTTP/S it returns 406. Each
 change is enveloped as `{"notify":"mining","data":{…}}`, where `data` has
 one member:
 
-| Member | When | Value |
-| ------ | ---- | ----- |
-| `registered` | A rig registers | The rig, with the identity fields of [`mining`](#mining): `id`, `service`, `transport`, `address`, `client`, `workers`, `connected` and `rejected` |
-| `deregistered` | A rig closes | Its `id` |
-| `accepted` | A share is accepted | The share, with its pool row (`share`), `rig` and `worker` |
-| `rejected` | A share is rejected | `rig`, and its `count` of rejected shares |
-| `found` | A block is found | The share, as for `accepted`, with the block `hash` |
+| Member | When |
+| ------ | ---- |
+| `registered` | A rig registers |
+| `deregistered` | A rig closes |
+| `accepted` | A share is accepted |
+| `rejected` | A share is rejected |
+| `found` | A share is a block, which is submitted |
+
+Each is the notification of the same name of the [Accounting](accounting#3-notification-reference)
+interface, which serves this feed on its own port, without the snapshot.
 
 ```
-{"notify":"mining","data":{"accepted":{"time":1792990802000,"height":920001,"difficulty":4096,"result":"accepted","share":48211,"rig":"17","worker":"bc1q....bitaxe"}}}
+{"notify":"mining","data":{"accepted":{"share":48211,"rig":"17","worker":"bc1q....bitaxe","kind":"p2wpkh","payout":"751e76e8199196d454941c45d1b3a323f1433bd6","time":1792990802000,"height":920001,"target":454033392,"difficulty":4096.0,"miner_built":false,"pool_paid":false,"result":"accepted","hash":"00000000000003b6..."}}}
 ```
 
-A share whose `share` row is below `next` of the snapshot is in it
-already.
+The snapshot and the feed are not read at one moment, so a share
+accepted while the snapshot is read can be both in it and in the feed,
+or in neither.
 
 ### metrics
 

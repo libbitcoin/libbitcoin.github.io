@@ -5,6 +5,8 @@ The client services (`[admin]`, `[native]`, `[bitcoind]`, `[electrum]`,
 share these settings.
 `[zmq]` shares the listening settings, and secures its
 connections using CurveZMQ rather than TLS ([Secure connections](#2-secure-connections)).
+`[accounting]` shares the listening and secure connection settings, and
+has no credential ([Accounting](../interfaces/accounting)).
 
 ## 1. Listening
 

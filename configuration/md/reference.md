@@ -575,6 +575,8 @@ Metrics of the node, served by the admin interface ([Admin Console](../interface
 diagnostics_seconds = 60
 # Collect node metrics, served by admin at /v1/metrics, defaults to 'false'.
 enable = false
+# Seconds metrics snapshots are retained, defaults to '600'.
+retention_seconds = 600
 # Seconds between network totals collections, defaults to '10'.
 totals_seconds = 10
 ```
@@ -1498,4 +1500,50 @@ rate_limit = 0
 share_interval_seconds = 10
 # The share difficulty of a new channel, defaults to '0.0' (automatic).
 start_difficulty = 0.0
+```
+
+## 24. `[accounting]`
+
+The mining pool feed for share accounting ([Accounting](../interfaces/accounting)).
+
+```ini
+[accounting]
+# IP address to bind, multiple allowed, defaults to empty (disabled).
+#bind =
+# The trusted client certificate directory (*.PEM), enables client authentication.
+cert_auth =
+# The path to the server certificate file (.PEM), defaults to empty.
+cert_path =
+# The required maximum number of connections, defaults to '0'.
+connections = 0
+# The host name (http verification), multiple allowed, defaults to empty (disabled).
+#host =
+# The password to decrypt the server private key file (.PEM), optional.
+key_pass =
+# The path to the server private key file (.PEM), defaults to empty.
+key_path =
+# The maximum write backlog of a channel, defaults to '1048576'.
+maximum_backlog = 1048576
+# The allowed origin (see CORS), multiple allowed, defaults to empty (disabled).
+#origin =
+# IP address to secure bind, multiple allowed, defaults to empty (disabled).
+#safe =
+```
+
+## 25. `[statsd]`
+
+The metrics sent to StatsD servers ([StatsD](../interfaces/statsd)).
+
+```ini
+[statsd]
+# IP address to bind for sending, multiple allowed, defaults to empty (any).
+#bind =
+# A statsd client endpoint to send metrics, multiple allowed, defaults to empty (disabled).
+#client =
+# Seconds between sends, at least metrics.diagnostics_seconds, defaults to '60'.
+interval_seconds = 60
+# The maximum bytes queued for sending, defaults to '1048576'.
+maximum_backlog = 1048576
+# Segment prepended to each metric name, defaults to empty (none).
+prefix =
 ```

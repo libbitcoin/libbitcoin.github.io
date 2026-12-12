@@ -328,6 +328,8 @@
         <a href="../interfaces/stratum-v1.html">Stratum v1</a>
         <a href="../interfaces/stratum-v2.html">Stratum v2</a>
         <a href="../interfaces/stratum-local.html">Stratum Local</a>
+        <a href="../interfaces/accounting.html">Accounting</a>
+        <a href="../interfaces/statsd.html">StatsD</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -383,7 +385,9 @@
 <code>[btcd]</code>, <code>[sparrow]</code>, <code>[esplora]</code>, <code>[stratum_v1]</code>, <code>[stratum_v2]</code> and <code>[stratum_sl]</code>)
 share these settings.
 <code>[zmq]</code> shares the listening settings, and secures its
-connections using CurveZMQ rather than TLS (<a href="#2-secure-connections">Secure connections</a>).</p>
+connections using CurveZMQ rather than TLS (<a href="#2-secure-connections">Secure connections</a>).
+<code>[accounting]</code> shares the listening and secure connection settings, and
+has no credential (<a href="../interfaces/accounting.html">Accounting</a>).</p>
 <h2 id="1-listening">1. Listening<a class="anchor" href="#1-listening" aria-label="Link to this section">#</a></h2>
 <p>A service runs only when it has somewhere to listen and is allowed
 connections. Only <code>[admin]</code> and <code>[native]</code> run by default, each bound to

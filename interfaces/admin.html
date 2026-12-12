@@ -328,6 +328,8 @@
         <a href="../interfaces/stratum-v1.html">Stratum v1</a>
         <a href="../interfaces/stratum-v2.html">Stratum v2</a>
         <a href="../interfaces/stratum-local.html">Stratum Local</a>
+        <a href="../interfaces/accounting.html">Accounting</a>
+        <a href="../interfaces/statsd.html">StatsD</a>
         <a href="../interfaces/clients.html">Client Compatibility</a>
         <a href="../interfaces/deviations.html">Standards Deviations</a>
       </div></details>
@@ -371,6 +373,8 @@
     <a href="stratum-v1.html">Stratum v1</a>
     <a href="stratum-v2.html">Stratum v2</a>
     <a href="stratum-local.html">Stratum Local</a>
+    <a href="accounting.html">Accounting</a>
+    <a href="statsd.html">StatsD</a>
     <a href="clients.html">Client Compatibility</a>
     <a href="deviations.html">Standards Deviations</a>
   </nav>
@@ -972,8 +976,7 @@ reports, as given by <a href="#mining"><code>mining</code></a>.</p>
     ],
     &quot;blocks&quot;: [
         {&quot;hash&quot;: &quot;00000000000000000001...&quot;, &quot;height&quot;: 919990, &quot;time&quot;: 1792987900000, &quot;rig&quot;: &quot;17&quot;}
-    ],
-    &quot;next&quot;: 48211
+    ]
 }
 </code></pre>
 <p>A rig is a Stratum v1 connection, a Stratum v2 channel, a Stratum Local
@@ -992,11 +995,11 @@ first, each with the <code>id</code> of its rig.</p>
 <tbody>
 <tr>
 <td><code>id</code></td>
-<td>The rig's row in the pool, in decimal</td>
+<td>The rig, a decimal string issued by the pool (<a href="accounting.html#24-identifiers">Accounting §2.4</a>)</td>
 </tr>
 <tr>
 <td><code>service</code></td>
-<td><code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code> or <code>bitcoind</code></td>
+<td><code>stratum_v1</code>, <code>stratum_v2</code>, <code>stratum_sl</code>, <code>bitcoind</code> or <code>btcd</code></td>
 </tr>
 <tr>
 <td><code>transport</code></td>
@@ -1050,10 +1053,6 @@ first, each with the <code>id</code> of its rig.</p>
 <td><code>history</code></td>
 <td>The rate of each completed minute since it registered, to 30, as <code>[minute, hashes per second]</code></td>
 </tr>
-<tr>
-<td><code>next</code></td>
-<td>The pool row of the next share, those below it having been read</td>
-</tr>
 </tbody>
 </table></div>
 <p>A share's <code>result</code> is <code>accepted</code>, or <code>submitted</code> if it is a block found.
@@ -1075,41 +1074,38 @@ one member:</p>
 <tr>
 <th>Member</th>
 <th>When</th>
-<th>Value</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>registered</code></td>
 <td>A rig registers</td>
-<td>The rig, with the identity fields of <a href="#mining"><code>mining</code></a>: <code>id</code>, <code>service</code>, <code>transport</code>, <code>address</code>, <code>client</code>, <code>workers</code>, <code>connected</code> and <code>rejected</code></td>
 </tr>
 <tr>
 <td><code>deregistered</code></td>
 <td>A rig closes</td>
-<td>Its <code>id</code></td>
 </tr>
 <tr>
 <td><code>accepted</code></td>
 <td>A share is accepted</td>
-<td>The share, with its pool row (<code>share</code>), <code>rig</code> and <code>worker</code></td>
 </tr>
 <tr>
 <td><code>rejected</code></td>
 <td>A share is rejected</td>
-<td><code>rig</code>, and its <code>count</code> of rejected shares</td>
 </tr>
 <tr>
 <td><code>found</code></td>
-<td>A block is found</td>
-<td>The share, as for <code>accepted</code>, with the block <code>hash</code></td>
+<td>A share is a block, which is submitted</td>
 </tr>
 </tbody>
 </table></div>
-<pre><code>{&quot;notify&quot;:&quot;mining&quot;,&quot;data&quot;:{&quot;accepted&quot;:{&quot;time&quot;:1792990802000,&quot;height&quot;:920001,&quot;difficulty&quot;:4096,&quot;result&quot;:&quot;accepted&quot;,&quot;share&quot;:48211,&quot;rig&quot;:&quot;17&quot;,&quot;worker&quot;:&quot;bc1q....bitaxe&quot;}}}
+<p>Each is the notification of the same name of the <a href="accounting.html#3-notification-reference">Accounting</a>
+interface, which serves this feed on its own port, without the snapshot.</p>
+<pre><code>{&quot;notify&quot;:&quot;mining&quot;,&quot;data&quot;:{&quot;accepted&quot;:{&quot;share&quot;:48211,&quot;rig&quot;:&quot;17&quot;,&quot;worker&quot;:&quot;bc1q....bitaxe&quot;,&quot;kind&quot;:&quot;p2wpkh&quot;,&quot;payout&quot;:&quot;751e76e8199196d454941c45d1b3a323f1433bd6&quot;,&quot;time&quot;:1792990802000,&quot;height&quot;:920001,&quot;target&quot;:454033392,&quot;difficulty&quot;:4096.0,&quot;miner_built&quot;:false,&quot;pool_paid&quot;:false,&quot;result&quot;:&quot;accepted&quot;,&quot;hash&quot;:&quot;00000000000003b6...&quot;}}}
 </code></pre>
-<p>A share whose <code>share</code> row is below <code>next</code> of the snapshot is in it
-already.</p>
+<p>The snapshot and the feed are not read at one moment, so a share
+accepted while the snapshot is read can be both in it and in the feed,
+or in neither.</p>
 <h3 id="metrics">metrics<a class="anchor" href="#metrics" aria-label="Link to this section">#</a></h3>
 <p>The node's statistics, in the Prometheus text format.</p>
 <pre><code>/v1/metrics

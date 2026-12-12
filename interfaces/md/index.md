@@ -21,10 +21,13 @@ how to call them, with examples and their responses.
 | [Stratum v1](stratum-v1) | `[stratum_v1]` | 8880 | 8843 | TCP/S, HTTP/S, WS/S |
 | [Stratum v2](stratum-v2) | `[stratum_v2]` | 8980 | 8943 | TCP, WS/S, Noise |
 | [Stratum Local](stratum-local) | `[stratum_sl]` | 9080 | 9043 | TCP/S, WS/S |
+| [Accounting](accounting) | `[accounting]` | 9180 | 9143 | WS/S |
+| [StatsD](statsd) | `[statsd]` | | | UDP |
 
 Each service reaches all of its protocols on one port, and their secure
 forms (TLS, or CurveZMQ for ZMTPS) on another. P2P serves P2P and P2PS
-(BIP324) on one port.
+(BIP324) on one port. StatsD listens on no port: it sends to the
+addresses of `statsd.client`.
 
 [Client Compatibility](clients) records which clients have been run
 against each interface.

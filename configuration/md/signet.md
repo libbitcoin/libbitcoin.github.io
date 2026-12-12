@@ -304,3 +304,4 @@ mainnet port plus 30,000 ([Conventional Ports](ports)):
 | Stratum v1 | `[stratum_v1]` | 38880 | 38843 |
 | Stratum v2 | `[stratum_v2]` | 38980 | – |
 | Stratum Local | `[stratum_sl]` | 39080 | 39043 |
+| Accounting | `[accounting]` | 39180 | 39143 |
