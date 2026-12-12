@@ -2,9 +2,13 @@
 
 ## 2026-12-11: SHRINCS by PANIC or Hashcover
 
-Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) implement two ways to
-put the SHRINCS hash-based signature scheme in script. An operator
-chooses either by configuration.
+Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support both
+`bip_panic` and `bip_hashcover`, two ways to put the SHRINCS hash-based
+signature scheme in script. They share one implementation of pay to
+merkle root (P2MR, BIP360) and of SHRINCS. PANIC adds the CHECKSIG
+multiplexer (CHECKSIGMUX) fork, and in return needs no new opcodes and
+integrates more simply with taproot. An operator chooses either by
+configuration.
 
 - **PANIC.** [Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic)
   makes SHRINCS a scheme of the CHECKSIG multiplexer (CHECKSIGMUX), under
@@ -17,6 +21,16 @@ chooses either by configuration.
 Both verify SHRINCS with the same key version (`0x03`), context
 (`bitcoin/tapscript`) and costs (75 stateful, 750 stateless), over the
 BIP342 signature message of their own leaf.
+
+### Trade-off
+
+PANIC adds a rule, CHECKSIGMUX, and with it a leaf version, `0xc2`. In
+return it adds no opcodes: the taproot signature opcodes verify a
+SHRINCS key by its flag, so a script is written as under taproot, and a
+later scheme is another flag of the same leaf version. Hashcover adds no
+leaf version, but takes three `OP_SUCCESS` opcodes and its own rules for
+large stack elements, as would each later scheme. The
+[rationale](../proposals/panic#rationale) of PANIC gives the detail.
 
 ### Configuration
 
