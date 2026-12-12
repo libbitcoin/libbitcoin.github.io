@@ -357,11 +357,74 @@
   </header>
 
   <nav class="menu">
+    <a href="#2026-12-11-shrincs-by-panic-or-hashcover">2026-12-11: SHRINCS by PANIC or Hashcover</a>
     <a href="#2026-12-11-post-quantum-signature-deployment-proposal">2026-12-11: Post-quantum signature deployment proposal</a>
     <a href="#2026-12-05-post-quantum-key-exchange">2026-12-05: Post-quantum key exchange</a>
   </nav>
 
   <article class="doc">
+<h2 id="2026-12-11-shrincs-by-panic-or-hashcover">2026-12-11: SHRINCS by PANIC or Hashcover<a class="anchor" href="#2026-12-11-shrincs-by-panic-or-hashcover" aria-label="Link to this section">#</a></h2>
+<p>Bitcoin Server (<code>bs</code>) and Bitcoin Explorer (<code>bx</code>) implement two ways to
+put the SHRINCS hash-based signature scheme in script. An operator
+chooses either by configuration.</p>
+<ul>
+<li><strong>PANIC.</strong> <a href="../proposals/panic.html">Post-AI Newly Integrated Crypto [PANIC]</a>
+  makes SHRINCS a scheme of the CHECKSIG multiplexer (CHECKSIGMUX), under
+  leaf version <code>0xc2</code>: <code>OP_CHECKSIG</code>, <code>OP_CHECKSIGVERIFY</code> and
+  <code>OP_CHECKSIGADD</code> verify a SHRINCS signature for a key with flag <code>0x03</code>.</li>
+<li><strong>Hashcover.</strong> <a href="https://github.com/bitcoin-hashcover/bips/blob/p2mr-checkshrincs/bip-checkshrincs.md">OP_CHECKSHRINCS</a>
+  adds <code>OP_CHECKSHRINCS</code>, <code>OP_CHECKSHRINCSVERIFY</code> and <code>OP_CHECKSHRINCSADD</code>
+  to tapscript (leaf version <code>0xc0</code>), in P2MR leaves and P2TR script paths.</li>
+</ul>
+<p>Both verify the same SHRINCS signature over the same message, apart from
+the key version, with the same context (<code>bitcoin/tapscript</code>) and costs
+(75 stateful, 750 stateless).</p>
+<h3 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h3>
+<p>Each rule is a <code>[forks]</code> setting, off by default on every network. The
+two sets share two rules, pay to merkle root (BIP360) and the SHRINCS
+scheme:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>PANIC</th>
+<th>Hashcover</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bip360</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>bip_shrincs</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>bip_csmux</code></td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bip_panic</code></td>
+<td>yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bip_hashcover</code></td>
+<td></td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rules are deployed by version bits on bit 4, set by the
+<code>[bitcoin] bip9_bit4_*</code> settings. The forks of a store are recorded in
+it (<a href="../configuration/forks.html">Soft Forks</a>). <code>bx shrincs-sign</code> signs for
+PANIC by default and for Hashcover with <code>--tapscript</code>.</p>
+<p>SHRINCS verification performance is on the
+<a href="../computation.html#post-quantum">Computation</a> page.</p>
 <h2 id="2026-12-11-post-quantum-signature-deployment-proposal">2026-12-11: Post-quantum signature deployment proposal<a class="anchor" href="#2026-12-11-post-quantum-signature-deployment-proposal" aria-label="Link to this section">#</a></h2>
 <p><a href="../proposals/panic.html">Post-AI Newly Integrated Crypto [PANIC]</a> is a draft
 BIP that specifies the deployment of three consensus proposals as one

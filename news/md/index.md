@@ -1,5 +1,45 @@
 # News
 
+## 2026-12-11: SHRINCS by PANIC or Hashcover
+
+Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) implement two ways to
+put the SHRINCS hash-based signature scheme in script. An operator
+chooses either by configuration.
+
+- **PANIC.** [Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic)
+  makes SHRINCS a scheme of the CHECKSIG multiplexer (CHECKSIGMUX), under
+  leaf version `0xc2`: `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and
+  `OP_CHECKSIGADD` verify a SHRINCS signature for a key with flag `0x03`.
+- **Hashcover.** [OP_CHECKSHRINCS](https://github.com/bitcoin-hashcover/bips/blob/p2mr-checkshrincs/bip-checkshrincs.md)
+  adds `OP_CHECKSHRINCS`, `OP_CHECKSHRINCSVERIFY` and `OP_CHECKSHRINCSADD`
+  to tapscript (leaf version `0xc0`), in P2MR leaves and P2TR script paths.
+
+Both verify the same SHRINCS signature over the same message, apart from
+the key version, with the same context (`bitcoin/tapscript`) and costs
+(75 stateful, 750 stateless).
+
+### Configuration
+
+Each rule is a `[forks]` setting, off by default on every network. The
+two sets share two rules, pay to merkle root (BIP360) and the SHRINCS
+scheme:
+
+| Setting | PANIC | Hashcover |
+| ------- | ----- | --------- |
+| `bip360` | yes | yes |
+| `bip_shrincs` | yes | yes |
+| `bip_csmux` | yes | |
+| `bip_panic` | yes | |
+| `bip_hashcover` | | yes |
+
+The rules are deployed by version bits on bit 4, set by the
+`[bitcoin] bip9_bit4_*` settings. The forks of a store are recorded in
+it ([Soft Forks](../configuration/forks)). `bx shrincs-sign` signs for
+PANIC by default and for Hashcover with `--tapscript`.
+
+SHRINCS verification performance is on the
+[Computation](../computation.html#post-quantum) page.
+
 ## 2026-12-11: Post-quantum signature deployment proposal
 
 [Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic) is a draft
