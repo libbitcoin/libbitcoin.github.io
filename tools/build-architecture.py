@@ -24,7 +24,7 @@ MERMAID_SRI = "sha384-rbtjAdnIQE/aQJGEgXrVUlMibdfTSa4PQju4HDhN3sR2PmaKFzhEafuePs
 SITE_MENU = [
     ("index.html", "Home"),
     ("Getting Started", [
-        ("download/index.html", "Download BS"),
+        ("download/index.html", "Download"),
         ("start/index.html", "Quick Start"),
         ("building/platforms.html", "Platform Coverage"),
         ("configuration/public.html", "Community Servers"),
@@ -114,6 +114,15 @@ SELECTORS = {
     "selector-windows-x64.exe": "5464d4d5a0f446079721eda1eeaaf98631740e82af9c4bfbdb2e5d5eaaba6d0c",
     "selector-windows-arm64.exe": "d82c0da5a3065e415fcd9f0b18c30fa79bb62167d1a652ea36e5b2541e4a56d8",
 }
+BX_RELEASE = "v4.0.2934"
+BX_BUILDS = {
+    "bx-linux-x64": "5a4cda96b5a1fe0ced428b1f38c9d6bc433534a024a7a737a4309fb2d52ec330",
+    "bx-linux-arm64": "b4eafc2665b12fd3cbb43d33448549ecf5b32b47d8a60da3b5ef268504135359",
+    "bx-macos-x64": "932d9dd8e8375c3490714c49882ce55fcc23da06941e7d7f91d95597af34fb42",
+    "bx-macos-arm64": "bd7477bb7402e4a253063f53fb02b4e3ea6e66885b53b7f76e4ee87b2d5bafb9",
+    "bx-windows-x64.exe": "2adb92bfdf2002a3130de9de37f7ab8ea80439b24f4ca6db238df51513a87bf5",
+    "bx-windows-arm64.exe": "fa9d9ce2742e35c182ef3f249fcaae42329e9970ea786fd7eed3c40963f71eae",
+}
 HASH_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 2 4.5 14M11.5 2 10 14M2.5 5.5h12M1.5 10.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
 SIGNATURE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="5" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h7M12.5 8v3M15 8v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
 OS_ICONS_LICENSE = '<!-- OS icons: Font Awesome Free 6.7.2, CC BY 4.0, https://fontawesome.com/license/free -->'
@@ -124,20 +133,28 @@ OS_ICONS = {
 }
 
 
-def platforms():
-    base = "https://github.com/libbitcoin/libbitcoin-server/releases"
+def platforms_table(repo, tag, prefix, hashes, caption):
+    base = "https://github.com/libbitcoin/%s/releases" % repo
     rows = []
     for icon, name, ext in (("linux", "Linux", ""), ("macos", "macOS", ""), ("windows", "Windows", ".exe")):
         cells = ['<td>%s</td><td>%s</td>' % (OS_ICONS[name], name)]
         for arch in ("x64", "arm64"):
-            file = "selector-%s-%s%s" % (icon, arch, ext)
+            file = "%s-%s-%s%s" % (prefix, icon, arch, ext)
             cells.append(
                 '<td><a href="%(base)s/download/%(tag)s/%(file)s"><code>%(file)s</code></a></td>'
                 '<td class="verify"><a href="%(base)s/tag/%(tag)s" title="SHA-256 %(hash)s" aria-label="SHA-256 of %(file)s">%(hash_icon)s</a>'
                 '<a href="%(base)s/download/%(tag)s/%(file)s.asc" title="Signature" aria-label="Signature of %(file)s">%(sig_icon)s</a></td>'
-                % dict(base=base, tag=RELEASE, file=file, hash=SELECTORS[file], hash_icon=HASH_ICON, sig_icon=SIGNATURE_ICON))
+                % dict(base=base, tag=tag, file=file, hash=hashes[file], hash_icon=HASH_ICON, sig_icon=SIGNATURE_ICON))
         rows.append("<tr>%s</tr>" % "".join(cells))
-    return '<table class="platforms">\n%s\n%s\n</table>' % (OS_ICONS_LICENSE, "\n".join(rows))
+    return '<table class="platforms">\n<caption>%s</caption>\n%s\n</table>' % (caption, "\n".join(rows))
+
+
+def platforms():
+    return "%s\n%s\n%s" % (OS_ICONS_LICENSE,
+        platforms_table("libbitcoin-server", RELEASE, "selector", SELECTORS,
+            '<strong>Bitcoin Server</strong> (bs): the <code>selector</code> names the build for your CPU'),
+        platforms_table("libbitcoin-explorer", BX_RELEASE, "bx", BX_BUILDS,
+            '<strong>Bitcoin Explorer</strong> (bx): one build for each platform'))
 
 
 SECTIONS = {
@@ -348,14 +365,14 @@ SECTIONS = {
         ],
     },
     "download": {
-        "title": "Download BS",
-        "h1": "Download BS",
-        "description": "Download Bitcoin Server (bs): selecting a build for your hardware and verifying its signature.",
-        "lede": "Download <strong>Bitcoin Server</strong> (bs): selecting a build\n      for your hardware and verifying its signature.",
+        "title": "Download",
+        "h1": "Download",
+        "description": "Download Bitcoin Server (bs) and Bitcoin Explorer (bx): selecting a build for your hardware and verifying its signature.",
+        "lede": "Download <strong>Bitcoin Server</strong> (bs) and <strong>Bitcoin\n      Explorer</strong> (bx): selecting a build for your hardware and\n      verifying its signature.",
         "top": platforms(),
         "foot": "",
         "pages": [
-            ("index", "Download BS"),
+            ("index", "Download"),
         ],
     },
     "packages": {
@@ -610,7 +627,8 @@ STYLE = """
   .mermaid svg { max-width: 100%; height: auto; }
   .doc img { display: block; width: 100%; height: auto; margin: 0 0 18px; border: 1px solid #c856374d; border-radius: 3px; cursor: zoom-in; }
   .doc a.figure { cursor: zoom-in; }
-  .doc table.platforms { width: auto; margin: 0; }
+  .doc table.platforms { width: auto; margin: 0 0 24px; }
+  .doc table.platforms caption { caption-side: top; text-align: left; padding: 0 0 8px; color: var(--ink-2); font-size: 14px; }
   .doc table.platforms td { vertical-align: middle; }
   .doc table.platforms td.verify { padding-left: 0; white-space: nowrap; }
   .doc table.platforms td.verify a { display: inline-block; margin-right: 8px; color: var(--ink-3); vertical-align: middle; }

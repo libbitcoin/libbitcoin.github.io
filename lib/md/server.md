@@ -23,7 +23,7 @@ libbitcoin-server extends the full node with client interfaces: native REST, Ele
 ## 3. Documentation
 
 - [Server Architecture](../architecture/server/index)
-- [Download BS](../download/index) and [Quick Start](../start/index)
+- [Download](../download/index) and [Quick Start](../start/index)
 - [BS Interfaces](../interfaces/index)
 - [Configuration](../configuration/index)
 - [Using a library](../developers/index#2-using-a-library)

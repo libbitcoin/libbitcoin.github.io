@@ -1,10 +1,13 @@
-# Download BS
+# Download
 
 Each `selector` names the build for its CPU (see
 [Selecting a build](#2-selecting-a-build)). Builds of `bs` are published on the libbitcoin-server
 [releases page](https://github.com/libbitcoin/libbitcoin-server/releases),
 one for each platform and hardware level, each with a signature. There is
 no installer and there are no dependencies, just a single executable file.
+Builds of `bx` are published the same way, on the libbitcoin-explorer
+[releases page](https://github.com/libbitcoin/libbitcoin-explorer/releases)
+(see [Bitcoin Explorer](#21-bitcoin-explorer)).
 
 ```
 $ chmod +x selector-linux-x64
@@ -113,6 +116,20 @@ appears only when a device is present, and shows whether it supports
 error correcting memory and whether that is enabled (see
 [GPU error correction](../configuration/performance#gpu-error-correction)).
 `bx hardware` prints the same list.
+
+### 2.1 Bitcoin Explorer
+
+A build of `bx` is named `bx-<platform>-<architecture>`, and Windows
+builds end in `.exe`. There is one build for each platform and
+architecture, with no hardware levels, so there is nothing to select. Each
+has a signature file of the same name, ending in `.asc`, and is verified
+and run as below, with `bx` in place of `bs`:
+
+```
+$ gpg --verify bx-linux-x64.asc bx-linux-x64
+$ chmod +x bx-linux-x64
+$ mv bx-linux-x64 bx
+```
 
 ## 3. Verifying a build
 

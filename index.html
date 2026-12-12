@@ -77,10 +77,14 @@
   h1 { color: var(--heading); font-family: var(--mono); font-size: clamp(28px, 4.4vw, 44px); font-weight: 600; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; margin: 0; }
   .lede { max-width: 66ch; color: var(--ink-2); font-size: 16px; }
   .lede strong { color: var(--ink); font-weight: 600; }
-  .doc .download { margin: 4px 0; }
-  .doc .download a { display: inline-block; padding: 18px 40px; background: var(--heading); color: #1a1a19; font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: .04em; text-decoration: none; border-radius: 4px; box-shadow: 0 2px 0 var(--accent); }
-  .doc .download a:hover, .doc .download a:focus { background: #ffb44d; text-decoration: none; }
-  .doc .download a::before { content: "↓  "; }
+  .download { margin: 8px 0 28px; }
+  .download a { display: inline-flex; align-items: center; gap: 16px; padding: 14px 28px 14px 16px; background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0) 60%), var(--heading); color: var(--paper); text-decoration: none; border-radius: 10px; box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 6px 20px -8px color-mix(in srgb, var(--heading) 60%, transparent), 0 2px 0 var(--accent); transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
+  .download a:hover, .download a:focus-visible { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 10px 28px -8px color-mix(in srgb, var(--heading) 75%, transparent), 0 3px 0 var(--accent); text-decoration: none; }
+  .download a:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 2px 8px -4px color-mix(in srgb, var(--heading) 60%, transparent), 0 1px 0 var(--accent); }
+  .download .icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--paper); color: var(--heading); flex: none; }
+  .download .label { display: flex; flex-direction: column; line-height: 1.2; }
+  .download .title { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+  .download .sub { font-family: var(--mono); font-size: 12px; letter-spacing: .02em; opacity: .75; margin-top: 4px; }
   @media (max-width: 760px) {
     .wrap { padding: 0 14px 72px; }
   }
@@ -194,7 +198,7 @@
     <nav class="menu site">
       <a href="index.html" class="here">Home</a>
       <details class="drop" name="site"><summary>Getting Started</summary><div>
-        <a href="download/index.html">Download BS</a>
+        <a href="download/index.html">Download</a>
         <a href="start/index.html">Quick Start</a>
         <a href="building/platforms.html">Platform Coverage</a>
         <a href="configuration/public.html">Community Servers</a>
@@ -286,12 +290,12 @@
       bitcoind tooling or your own explorer at it. It includes an integrated block explorer and
       administrative dashboard.
     </p>
-    <div class="doc"><p class="download"><a href="download/index.html">Download Bitcoin Server</a></p></div>
     <p class="lede">
       <a href="client/commands.html"><strong>Bitcoin Explorer</strong></a> (bx) is its command
       line client: generate keys and addresses, construct and decode transactions, inspect
       scripts, and query a server.
     </p>
+    <p class="download"><a href="download/index.html"><span class="icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="label"><span class="title">Download</span><span class="sub">bs and bx &middot; Linux, macOS, Windows &middot; x64, arm64</span></span></a></p>
     <p class="lede">
       For <a href="developers/index.html"><strong>developers</strong></a>, every layer beneath
       them, from Bitcoin primitives to the full node, is a C++ library for any application,

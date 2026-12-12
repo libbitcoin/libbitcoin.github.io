@@ -6,7 +6,7 @@ Windows.
 
 ## 1. Build
 
-To use a published build instead, see [Download BS](../download/index), and
+To use a published build instead, see [Download](../download/index), and
 continue from §2.
 
 First install the build tools. On Ubuntu or Debian:
