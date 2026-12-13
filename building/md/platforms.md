@@ -22,7 +22,9 @@
 
 Linux is tested under both glibc and musl. The BSD tests have all been
 verified outside of CI, and `bs` has not been performance tuned on BSD.
-NetBSD requires GCC 13 or later from pkgsrc.
+NetBSD requires GCC 13 or later from pkgsrc. The install scripts require
+bash, which Alpine and the BSDs do not include. Install it first, for
+example `apk add bash` on Alpine or `pkg install bash` on FreeBSD.
 
 All libraries and Bitcoin Explorer (`bx`) are supported on 32-bit
 platforms, however Bitcoin Server (`bs`) requires 64-bit.
