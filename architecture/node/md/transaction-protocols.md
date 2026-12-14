@@ -11,7 +11,7 @@
 > | Direction | 106 | 60002 (BIP35) | 70001 (BIP37) | 70013 (BIP133) | 70016 (BIP339) |
 > | --------- | --- | ------------- | ------------- | -------------- | -------------- |
 > | in        | `inv` → `getdata` → `tx` → `submit` | — | `not_found` accepted | fee / suspension violations drop the peer | wtxid identity |
-> | out       | `chase::transaction` → `inv`; `getdata` → `tx` | `mempool` | `not_found` reported | `feefilter` both ways; filtered announcements | wtxid identity |
+> | out       | `chase::relay` → `inv`; `getdata` → `tx` | `mempool` → slot sweep | `not_found` reported | `feefilter` both ways; peer rate set on its slot | wtxid identity |
 >
 > Relay is gated on `network.enable_relay`; currency is signalled to
 > peers by the fee filter rather than by attaching late (doc 06 §2.4).
@@ -20,12 +20,12 @@
 | ------------------------------------------------------- | ----- | ----------------------------------------------------------------- |
 | `src/protocols/protocol_transaction_in_106.cpp`         | 223   | Request announced txs, submit received txs to the pool             |
 | `src/protocols/protocol_transaction_in_70001.cpp`       |  84   | Accept `not_found` for requested txs                               |
-| `src/protocols/protocol_transaction_in_70013.cpp`       |  61   | Drop peers that send against our fee filter or suspension          |
+| `src/protocols/protocol_transaction_in_70013.cpp`       |  62   | Drop peers that send while the chain is not current                |
 | `src/protocols/protocol_transaction_in_70016.cpp`       |  63   | Identify by wtxid                                                  |
-| `src/protocols/protocol_transaction_out_106.cpp`        | 238   | Announce pooled txs, serve `get_data`                              |
-| `src/protocols/protocol_transaction_out_60002.cpp`      | 123   | Serve `mempool`                                                    |
+| `src/protocols/protocol_transaction_out_106.cpp`        | 309   | Hold a relay slot, announce relayed txs, serve `get_data`          |
+| `src/protocols/protocol_transaction_out_60002.cpp`      |  73   | Answer `mempool` with a sweep of the slot                          |
 | `src/protocols/protocol_transaction_out_70001.cpp`      |  74   | `not_found` accumulation                                           |
-| `src/protocols/protocol_transaction_out_70013.cpp`      | 154   | Fee filter                                                         |
+| `src/protocols/protocol_transaction_out_70013.cpp`      | 166   | Fee filter                                                         |
 | `src/protocols/protocol_transaction_out_70016.cpp`      |  63   | Identify by wtxid                                                  |
 
 ---
@@ -119,10 +119,10 @@ Adds `not_found` handling (`:39-78`): each tx item must be in
 
 ### 2.3 `protocol_transaction_in_70013`
 
-Overrides `do_handle_submit` (`:39-55`): because the peer was sent our
-fee rate when current and the maximum while not, a tx below the rate
-(`insufficient_fee`) or any tx while pooling is disabled
-(`pooling_disabled`) was sent against instruction and drops the peer.
+Overrides `do_handle_submit` (`:39-56`): because the peer was sent the
+maximum rate while the chain is not current, a tx refused then
+(`pooling_disabled`) was sent against instruction and drops the peer. A
+relaying peer is sent a rate of zero (§3.4), so no fee is below it.
 
 ### 2.4 `protocol_transaction_in_70016`
 
@@ -137,12 +137,25 @@ Overrides identity (`:37-57`): announcements and requests use
 ### 3.1 `protocol_transaction_out_106`
 
 ```cpp
-// :39-60 start: subscribe_chase; SUBSCRIBE_CHANNEL(get_data); stopping → unsubscribe_chase
-// :85-106 handle_chase: chase::transaction → POST(do_announce, link)
-// :111-139 do_announce → announce(hash): skip if was_announced or null; NOTIFY(inv{ type, hash })
-// :144-153 handle_receive_get_data → send_transaction(success, 0, message, gate())
-// :159-212 send_transaction: loop over tx items, witness gate, get_transaction, unservable → stop(not_found) at 106
+// :39-55 start: reserve_relay; subscribe_chase; SUBSCRIBE_CHANNEL(get_data)
+// :58-70 subscribed: activate_relay(key)
+// :72-80 stopping: unsubscribe_chase; release_relay
+// :105-129 handle_chase: chase::relay{ link, slots } → POST(do_announce, link, slots) if is_relayed(slots)
+// :134-149 do_announce → announce(hash) if the channel's slot bit is set in slots
+// :151-210 announce: skip if was_announced or null; queue; one inv per write (do_flush, send_queued)
+// :215-225 handle_receive_get_data → send_transaction(success, 0, message, gate())
+// :230-303 send_transaction: loop over tx items, witness gate, get_transaction, unservable → stop(not_found) at 106
 ```
+
+The channel reserves a relay slot when it starts and releases it when
+it stops. The slot takes part in relay decisions once the channel is
+subscribed to the node's events (`activate_relay`). Which peers are
+announced a pooled tx is decided in the transaction chaser (doc 11 §7,
+[transaction relay](relay/index)): each `chase::relay` event carries the
+tx link and a word with one bit per relay slot, and the channel
+announces the tx only if its slot's bit is set. A channel with no slot
+announces nothing. Announcements queued while a write is in progress
+are sent in one `inv`.
 
 The send loop has the same shape as block-out (doc 08 §2.5): drain
 unservable items (106 stops the channel; 70001 accumulates), report,
@@ -158,12 +171,15 @@ send one tx, continue from the completion.
 
 ### 3.2 `protocol_transaction_out_60002` — `mempool`
 
-When `network.enable_memory_pool`, subscribes to `mempool` (`:39-50`).
-`handle_receive_memory_pool` (`:63-76`) snapshots the pool record count
-and streams `inv` messages of up to `max_inventory` confirmable pooled
-txs each (`get_confirmable_txs` by pool cursor, `:81-117`), skipping
-filtered txs; txs pooled after the snapshot are announced by the
-`transaction` event.
+When `network.enable_memory_pool`, subscribes to `mempool` (`:39-52`).
+`handle_receive_memory_pool` (`:58-67`) calls `relay_pool()`, a sweep of
+the channel's relay slot in the transaction chaser: each confirmable
+pooled tx the peer lacks is decided again with the ancestors the peer
+lacks, at the peer's rate, and the txs that clear are announced, parents
+first, through `chase::relay` events sent only to this channel. Each is
+marked as held by the peer, so it is not announced again. A sweep is
+limited to one per slot between blocks ([transaction relay](relay/index)
+§5).
 
 ### 3.3 `protocol_transaction_out_70001` — `not_found`
 
@@ -173,20 +189,29 @@ resumes the send loop (`:40-68`).
 
 ### 3.4 `protocol_transaction_out_70013` — fee filter
 
-- Sends `feefilter{ minimum_fee_rate() }` at start and whenever
-  `chase::block` or `chase::stale` changes the answer (`:42-52`,
-  `:58-69`, `:71-93`): `pool.minimum_fee_rate` while current, `max_money`
-  while not (`protocol::minimum_fee_rate`, doc 06 §3). This is how
-  currency is signalled to peers.
-- Records the peer's `feefilter` on the channel (`set_minimum_fee`,
-  `:98-108`).
-- `do_announce` skips txs whose rate is below the peer's filter
-  (`is_filtered`, `:113-148`); a missing fee record is a store integrity
-  fault.
+- Sends a fee filter once the slot is activated (`subscribed`,
+  `:59-67`) and again whenever `chase::block` or `chase::stale` changes
+  its value (`do_send_fee_filter`, `handle_chase`, `:74-120`): zero for
+  a channel that holds a relay slot while the chain is current, so the
+  peer announces every tx, and `max_money` otherwise. A channel sent
+  `max_money` is silenced, and the in protocol does not request what the
+  peer announces. `pool.minimum_fee_rate` is applied at admission to the
+  pool (doc 11 §3), not advertised. This is how currency is signalled to
+  peers.
+- When `manual.request_mempool` is set, sends `mempool` once, after the
+  first fee filter of zero (`:91-95`).
+- Records the peer's `feefilter` on the channel and as its slot's relay
+  rate (`set_minimum_fee`, `set_relay_rate`, `:125-151`). The rate is
+  applied in the transaction chaser's relay decision. A lower rate
+  sweeps the slot as for `mempool` (§3.2).
+- A peer that lowers its fee filter a second time within
+  `node.fee_filter_minutes` of the first is dropped
+  (`protocol_violation`, `:133-146`). Zero removes the limit.
 
-> **Invariant (TxOut-Fee-1).** A peer is never sent an announcement
-> below the rate it advertised, and is told `max_money` whenever the
-> node is not current, so the node receives no relay while catching up.
+> **Invariant (TxOut-Fee-1).** A peer is never announced a tx unless the
+> tx with the ancestors the peer lacks covers the rate it advertised, and
+> is told `max_money` whenever the node is not current or the channel
+> has no relay slot, so the node receives no relay while catching up.
 
 ### 3.5 `protocol_transaction_out_70016`
 
@@ -201,12 +226,15 @@ the witness hash, and `wtxid` get_data items resolve through
 | Protocol                          | Subscribes to                        | Emits |
 | --------------------------------- | ------------------------------------ | ----- |
 | `protocol_transaction_in_*`       | none                                 | none  |
-| `protocol_transaction_out_106/60002/70001/70016` | `chase::transaction`  | none  |
-| `protocol_transaction_out_70013`  | `chase::transaction`, `chase::block`, `chase::stale` | none |
+| `protocol_transaction_out_106/60002/70001/70016` | `chase::relay`  | none  |
+| `protocol_transaction_out_70013`  | `chase::relay`, `chase::block`, `chase::stale` | none |
 
 The in protocols reach the pool through the `submit` RPC
-(`protocol → session → full_node → chaser_transaction`); the pool's
-`chase::transaction` is what drives announcements to every other peer.
+(`protocol → session → full_node → chaser_transaction`). The chaser's
+relay decision emits `chase::relay`, which drives announcements to the
+peers whose slots it names. The out protocols reach the chaser through
+`reserve_relay`, `activate_relay`, `release_relay`, `set_relay_rate` and
+`relay_pool`.
 
 ---
 
@@ -214,8 +242,8 @@ The in protocols reach the pool through the `submit` RPC
 
 ```mermaid
 stateDiagram-v2
-    [*] --> SUBSCRIBED: start (subscribe bus + get_data, feefilter at 70013)
-    SUBSCRIBED --> SUBSCRIBED: chase∷transaction → do_announce → SEND inv (unless echo or filtered)
+    [*] --> SUBSCRIBED: start (reserve slot, subscribe bus + get_data; activate slot, feefilter at 70013)
+    SUBSCRIBED --> SUBSCRIBED: chase∷relay with slot bit → do_announce → SEND inv (unless echo)
     SUBSCRIBED --> SUBSCRIBED: chase∷block / stale → resend feefilter if changed (70013)
     SUBSCRIBED --> STREAMING: get_data → send_transaction(0, msg) under gate
     STREAMING --> STREAMING: SEND tx or not_found, send_transaction(next, msg)
@@ -235,11 +263,10 @@ stateDiagram-v2
 | `in_106.cpp:100-106`                              | `error::stalled_channel`              | more than `max_inventory` requested txs outstanding         |
 | `in_106.cpp:164-170`, `in_70001.cpp:68-74`        | `protocol_violation`                  | unrequested `tx` or `not_found`                             |
 | `in_106.cpp:204-216`                              | submit code                           | consensus failure or fault from the pool                    |
-| `in_70013.cpp:47-52`                              | `insufficient_fee`, `pooling_disabled`| tx sent against the advertised fee filter / suspension      |
-| `out_106.cpp:180-187`                             | `protocol_violation`                  | witness requested but `provide_witness` false               |
-| `out_106.cpp:215-225`                             | `system::error::not_found`            | tx requested but missing from store (106 only)              |
-| `out_60002.cpp:96-101`                            | store code                            | `get_confirmable_txs` failed                                |
-| `out_70013.cpp:131-135`                           | `database::error::integrity` (fault)  | fee record missing for an announced tx                      |
+| `in_70013.cpp:47-53`                              | `pooling_disabled`                    | tx sent while the chain is not current                      |
+| `out_106.cpp:252-258`                             | `protocol_violation`                  | witness requested but `provide_witness` false               |
+| `out_106.cpp:286-296`                             | `system::error::not_found`            | tx requested but missing from store (106 only)              |
+| `out_70013.cpp:134-142`                           | `protocol_violation`                  | fee filter lowered again within `node.fee_filter_minutes`   |
 
 ---
 
@@ -252,12 +279,12 @@ tx_in : Process
   outputs: peer getdata, submit(tx) RPC, drop_channel
 
 tx_out : Process
-  state: sent_fee ∈ ℕ (70013)
-  inputs:  bus chase::transaction(link) → inv (filtered by was_announced, fee filter)
-           bus chase::block / stale → feefilter (70013)
+  state: slot ∈ 0..63 | none; sent_fee ∈ ℕ, lowered ∈ Bool (70013)
+  inputs:  bus chase::relay(link, slots) → inv if slot ∈ slots (filtered by was_announced)
+           bus chase::block / stale → feefilter 0 | max_money (70013)
            peer get_data → stream tx | not_found
-           peer mempool → stream inv (60002)
-           peer feefilter → minimum_fee (70013)
+           peer mempool → relay_pool(slot) (60002)
+           peer feefilter → minimum_fee, set_relay_rate(slot); second fall in period → drop (70013)
   outputs: peer inv | tx | not_found | feefilter
 ```
 
@@ -270,12 +297,13 @@ the peer.
 
 ## Cross-references
 
-- [`01-event-bus`](event-bus) §2.6 (`chase::transaction`, `block`,
+- [`01-event-bus`](event-bus) §2.6 (`chase::relay`, `block`,
   `stale` — emitter / consumer table)
 - [`06-sessions-and-protocols`](sessions-and-protocols) §2.3
   — attach predicates; §3 — `minimum_fee_rate`
 - [`08-block-out-protocols`](block-out-protocols) §2.5
   (streaming send loop — same pattern)
 - [`11-chaser-transaction`](transaction-chaser) (the pool that
-  `submit` reaches and that emits `chase::transaction`)
+  `submit` reaches and that emits `chase::relay`, §7)
+- [Transaction relay](relay/index) (slots, marks, peer rates, sweeps)
 - BIPs 35, 37, 133, 144, 339 (external)
