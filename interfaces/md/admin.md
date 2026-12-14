@@ -362,7 +362,7 @@ Each is the notification of the same name of the [Accounting](accounting#3-notif
 interface, which serves this feed on its own port, without the snapshot.
 
 ```
-{"notify":"mining","data":{"accepted":{"share":48211,"rig":"17","worker":"bc1q....bitaxe","kind":"p2wpkh","payout":"751e76e8199196d454941c45d1b3a323f1433bd6","time":1792990802000,"height":920001,"target":454033392,"difficulty":4096.0,"miner_built":false,"pool_paid":false,"result":"accepted","hash":"00000000000003b6..."}}}
+{"notify":"mining","data":{"accepted":{"share":48211,"rig":"17","worker":"bc1q....bitaxe","payout":"9623df75239b5daa7f5f03042d325b51498c4bb7059c7748b17049bf96f73888","time":1792990802000,"height":920001,"target":454033392,"difficulty":4096.0,"miner_built":false,"pool_paid":false,"result":"accepted","hash":"00000000000003b6..."}}}
 ```
 
 The snapshot and the feed are not read at one moment, so a share
