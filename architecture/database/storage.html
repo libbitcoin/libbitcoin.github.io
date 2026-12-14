@@ -817,18 +817,6 @@ operations.</p>
 </thead>
 <tbody>
 <tr>
-<td>Candidate reorganization mutex</td>
-<td>a candidate pop</td>
-<td>candidate height readers (fork, sequence queries)</td>
-<td><code>query.hpp:1392</code>, <code>impl/query/height.ipp:69</code>, <code>impl/query/consensus/consensus_forks.ipp:53</code>, <code>:106</code>, <code>:126</code>, <code>:182</code>, <code>impl/query/sequences.ipp:41</code></td>
-</tr>
-<tr>
-<td>Confirmed reorganization mutex</td>
-<td>a confirmed pop</td>
-<td>confirmed height readers (fork, sequence queries)</td>
-<td><code>query.hpp:1393</code>, <code>impl/query/height.ipp:126</code>, <code>impl/query/consensus/consensus_forks.ipp:54</code>, <code>:107</code>, <code>:153</code>, <code>impl/query/sequences.ipp:62</code></td>
-</tr>
-<tr>
 <td>Pool compaction mutex (exclusive side)</td>
 <td>a pool compaction</td>
 <td>pool readers off the pool strand</td>
@@ -850,10 +838,9 @@ operations.</p>
 </table></div>
 <p>These locks are extremely low frequency and contention. Readers and writers take
 only their shared sides, which do not contend with each other. The
-reorganization mutexes are taken exclusively only by a chain pop, which
-occurs only in a reorganization. The compaction mutexes are taken
-exclusively only by a compaction, which tries them and skips if readers
-hold them. The transactor is taken exclusively only by:</p>
+compaction mutexes are taken exclusively only by a compaction, which
+tries them and skips if readers hold them. The transactor is taken
+exclusively only by:</p>
 <ul>
 <li>create, open, migrate and restore, which only try the lock, before any
   writer exists (<code>impl/store/store_create.ipp:31</code>, <code>store_open.ipp:34</code>,
@@ -903,13 +890,11 @@ are only tried, never waited on.</p>
 <h3 id="83-deadlock-freedom">8.3 Deadlock-freedom<a class="anchor" href="#83-deadlock-freedom" aria-label="Link to this section">#</a></h3>
 <p>By design every blocking lock is a leaf or is taken in a fixed order:</p>
 <ul>
-<li>The extent ring, restore and reorganization mutexes acquire no lock while
-  held. The restore mutex is taken after the shared remap lock, by writers
-  and by the head worker alike.</li>
+<li>The extent ring and restore mutexes acquire no lock while held. The
+  restore mutex is taken after the shared remap lock, by writers and by
+  the head worker alike.</li>
 <li>Growth takes the growth mutex, then the remap lock exclusively, and holds
   no accessor while doing so.</li>
-<li>The fork queries take the candidate mutex before the confirmed mutex,
-  both shared; a pop takes one exclusively.</li>
 <li>Lifecycle operations take the transactor exclusively only between
   writes; a writer holds its shared side only for the duration of a write.</li>
 <li>A compaction only tries its compaction mutex.</li>

@@ -392,8 +392,8 @@ After a successful run, post-conditions:
 
 > **Invariant (Organize-Disorg-1).** After `chase::disorganized` is
 > emitted, the candidate top equals the confirmed top (modulo races; the
-> confirmed interlock guarantees the snapshot used to compute the fork
-> point is consistent, `:459`, `:527`). This is the strongest correctness
+> fork queries return parent-linked branches, so the fork point is
+> consistent, `:700`, `:766`). This is the strongest correctness
 > obligation in the organize machine.
 
 > **Invariant (Organize-Disorg-2).** `chase::suspend` follows

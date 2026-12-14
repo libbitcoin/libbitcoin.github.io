@@ -5,8 +5,7 @@
 > `query<store>` (`query.hpp`, `impl/query/`) is the whole interface the
 > node uses. Its `pool` and `rig` members (`query/tx_pool.hpp`,
 > `query/rig_pool.hpp`) query the pool and rig tables. Apart from the two
-> chain reorganization mutexes and the two compaction mutexes, its state
-> is the store.
+> compaction mutexes, its state is the store.
 
 ---
 
@@ -149,11 +148,15 @@ duplicate of its txid (`impl/query/consensus/consensus_strong.ipp:83-142`).
 > **Invariant (Confirm-1).** A tx is strong only if a block containing it
 > is strong: a candidate being confirmed, or confirmed. `strong` is set
 > for a block's txs before the block is pushed to confirmed and cleared
-> before it is popped (`impl/query/height.ipp:79-134`).
+> before it is popped (`impl/query/height.ipp:77-128`).
 
-> **Invariant (Confirm-2).** Each chain has a single writer, serialized by
-> its reorganization mutex (`height.ipp:53-134`), and readers see a
-> height only after its cell is written.
+> **Invariant (Confirm-2).** Each chain has a single writer
+> (`height.ipp:32-128`), and readers see a height only after its cell is
+> written. A fork query takes no lock: it accepts a link above the fork
+> only if its parent is the link below it, and stops at the first that is
+> not, a reorganization in progress. Its result is a parent-linked branch
+> that existed during the read
+> (`impl/query/consensus/consensus_forks.ipp:113-212`).
 
 ---
 

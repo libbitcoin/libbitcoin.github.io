@@ -844,8 +844,8 @@ stateDiagram-v2
 <blockquote>
 <p><strong>Invariant (Organize-Disorg-1).</strong> After <code>chase::disorganized</code> is
 emitted, the candidate top equals the confirmed top (modulo races; the
-confirmed interlock guarantees the snapshot used to compute the fork
-point is consistent, <code>:459</code>, <code>:527</code>). This is the strongest correctness
+fork queries return parent-linked branches, so the fork point is
+consistent, <code>:700</code>, <code>:766</code>). This is the strongest correctness
 obligation in the organize machine.</p>
 <p><strong>Invariant (Organize-Disorg-2).</strong> <code>chase::suspend</code> follows
 <code>chase::disorganized</code> <em>unconditionally</em> on success (<code>:558-562</code>).
