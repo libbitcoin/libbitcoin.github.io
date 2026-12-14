@@ -7,7 +7,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.3.0
+  Version: 0.3.1
   Requires: 9, 340, 341, 342, 360
 ```
 
@@ -120,15 +120,15 @@ The rules together are a soft fork. Witness version 2 programs and leaf version 
 
 ## Reference Implementation
 
-Libbitcoin. The implementation is in development and is not yet published.
+Libbitcoin. The deployment of CHECKSHRINCS, as `bip_hashcover`, is implemented alongside it.
 
-| Repository | Contents |
-| ---------- | -------- |
-| libbitcoin-system | The three rules, the deployment, SHRINCS verification, and stateless and stateful SHRINCS signing. |
-| libbitcoin-database | The rules and the deployment in the store, changeable without a resync. |
-| libbitcoin-node | Validation of blocks under the rules. |
-| libbitcoin-server | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. |
-| libbitcoin-explorer | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, and stateless and stateful SHRINCS signatures for a leaf of version `0xc2`. |
+| Repository | Contents | PANIC | Hashcover |
+| ---------- | -------- | ----- | --------- |
+| `libbitcoin-system` | The three rules, the deployment, SHRINCS verification, and stateless and stateful SHRINCS signing. | [#2237](https://github.com/libbitcoin/libbitcoin-system/pull/2237), [#2241](https://github.com/libbitcoin/libbitcoin-system/pull/2241) | [#2242](https://github.com/libbitcoin/libbitcoin-system/pull/2242) |
+| `libbitcoin-database` | The rules and the deployment in the store, changeable without a resync. | [#1145](https://github.com/libbitcoin/libbitcoin-database/pull/1145) | [#1146](https://github.com/libbitcoin/libbitcoin-database/pull/1146) |
+| `libbitcoin-node` | Validation of blocks under the rules. | [#1330](https://github.com/libbitcoin/libbitcoin-node/pull/1330) | [#1331](https://github.com/libbitcoin/libbitcoin-node/pull/1331) |
+| `libbitcoin-server` | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. | [#1347](https://github.com/libbitcoin/libbitcoin-server/pull/1347) | [#1348](https://github.com/libbitcoin/libbitcoin-server/pull/1348) |
+| `libbitcoin-explorer` | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, and stateless and stateful SHRINCS signatures for a leaf of version `0xc2`. | [#854](https://github.com/libbitcoin/libbitcoin-explorer/pull/854) | [#855](https://github.com/libbitcoin/libbitcoin-explorer/pull/855) |
 
 ## References
 

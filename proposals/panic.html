@@ -378,7 +378,7 @@
   Type: Specification
   Assigned: ?
   License: BSD-2-Clause
-  Version: 0.3.0
+  Version: 0.3.1
   Requires: 9, 340, 341, 342, 360
 </code></pre>
 <h2 id="abstract">Abstract<a class="anchor" href="#abstract" aria-label="Link to this section">#</a></h2>
@@ -589,34 +589,46 @@
 <h2 id="backward-compatibility">Backward Compatibility<a class="anchor" href="#backward-compatibility" aria-label="Link to this section">#</a></h2>
 <p>The rules together are a soft fork. Witness version 2 programs and leaf version <code>0xc2</code> are unencumbered before activation, so a node that does not enforce a rule accepts every block that one enforcing it accepts.</p>
 <h2 id="reference-implementation">Reference Implementation<a class="anchor" href="#reference-implementation" aria-label="Link to this section">#</a></h2>
-<p>Libbitcoin. The implementation is in development and is not yet published.</p>
+<p>Libbitcoin. The deployment of CHECKSHRINCS, as <code>bip_hashcover</code>, is implemented alongside it.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
 <th>Repository</th>
 <th>Contents</th>
+<th>PANIC</th>
+<th>Hashcover</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>libbitcoin-system</td>
+<td><code>libbitcoin-system</code></td>
 <td>The three rules, the deployment, SHRINCS verification, and stateless and stateful SHRINCS signing.</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-system/pull/2237">#2237</a>, <a href="https://github.com/libbitcoin/libbitcoin-system/pull/2241">#2241</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-system/pull/2242">#2242</a></td>
 </tr>
 <tr>
-<td>libbitcoin-database</td>
+<td><code>libbitcoin-database</code></td>
 <td>The rules and the deployment in the store, changeable without a resync.</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-database/pull/1145">#1145</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-database/pull/1146">#1146</a></td>
 </tr>
 <tr>
-<td>libbitcoin-node</td>
+<td><code>libbitcoin-node</code></td>
 <td>Validation of blocks under the rules.</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-node/pull/1330">#1330</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-node/pull/1331">#1331</a></td>
 </tr>
 <tr>
-<td>libbitcoin-server</td>
+<td><code>libbitcoin-server</code></td>
 <td>The <code>[forks]</code> and <code>[bitcoin]</code> settings, and the deployment in the mining and query interfaces.</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/pull/1347">#1347</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-server/pull/1348">#1348</a></td>
 </tr>
 <tr>
-<td>libbitcoin-explorer</td>
+<td><code>libbitcoin-explorer</code></td>
 <td><code>bx</code> commands for P2MR addresses and control blocks, SHRINCS public keys, and stateless and stateful SHRINCS signatures for a leaf of version <code>0xc2</code>.</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-explorer/pull/854">#854</a></td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-explorer/pull/855">#855</a></td>
 </tr>
 </tbody>
 </table></div>
