@@ -369,7 +369,8 @@ Statistics of the unspent outputs. **Parameters:** `hash_type`
 This scans the store, and may take a long time. It returns the fields of
 both of bitcoind's forms, with and without the index, at any height and
 with any hash type. `muhash` and `none` are also accepted. It requires
-`bitcoind.enable_utxo`, and returns -32601 without it.
+`bitcoind.enable_utxo`, and returns -32601 without it. With
+`database.turbo`, the scan can be a heavy CPU consumer.
 
 ### scantxoutset
 

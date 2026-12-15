@@ -861,7 +861,8 @@ an array of transaction hashes, empty if the proof is invalid.</p>
 <p>This scans the store, and may take a long time. It returns the fields of
 both of bitcoind's forms, with and without the index, at any height and
 with any hash type. <code>muhash</code> and <code>none</code> are also accepted. It requires
-<code>bitcoind.enable_utxo</code>, and returns -32601 without it.</p>
+<code>bitcoind.enable_utxo</code>, and returns -32601 without it. With
+<code>database.turbo</code>, the scan can be a heavy CPU consumer.</p>
 <h3 id="scantxoutset">scantxoutset<a class="anchor" href="#scantxoutset" aria-label="Link to this section">#</a></h3>
 <p>The unspent outputs of descriptors. <strong>Parameters:</strong> <code>action</code>,
 <code>scanobjects</code> (<code>[]</code>).</p>
