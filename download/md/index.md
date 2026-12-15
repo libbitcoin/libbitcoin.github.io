@@ -63,8 +63,9 @@ performance, build `bs` and `bx` on the target hardware rather than
 downloading a prebuilt build (see
 [Building bs and bx](../building/index#5-building-bs-and-bx)).
 
-The `selector`, published beside the builds as
-`selector-<platform>-<architecture>`, prints the name of the build for
+The `selector`, published on the libbitcoin-system
+[releases page](https://github.com/libbitcoin/libbitcoin-system/releases)
+as `selector-<platform>-<architecture>`, prints the name of the build for
 the CPU it runs on:
 
 ```
@@ -159,8 +160,14 @@ AQdAMIFjrHMSxEwCkiN7FeUPxC7xk0w1MKuQbTX4YGT6JE0DAQgHiJoEGBYKAEIW
 IQTEA1AjSItmbbacC9nzfded6XG9mwUCaekBLRsUgAAAAAAEAA5tYW51MiwyLjUr
 MS4xMiwyLDECGwwFCQN0xhMACgkQ833XnelxvZvI8QEAmpEPcK27HA/dQXz2TuVB
 hILewCE+IkkegW6iXc1Fx1YA+wQb0HWHA05INf+QEm6rmG4ax7mDnZyCPjVVJENa
-DpAL
-=vA2l
+DpALuDMEaekDXxYJKwYBBAHaRw8BAQdAAWjEtg6BKKD0Rg/rGjodIDDyOEfzvt0p
+NYgl4zvvrMGJAREEGBYKAEIWIQTEA1AjSItmbbacC9nzfded6XG9mwUCaekDXxsU
+gAAAAAAEAA5tYW51MiwyLjUrMS4xMiwyLDECGwIFCQN0GyEAgQkQ833XnelxvZt2
+IAQZFgoAHRYhBFzXF3JbmQAFLWrdYCdnX4/YtfQlBQJp6QNfAAoJECdnX4/YtfQl
+iYMA/13vUPBRnaHzGlrSd/nkOt3NurAPqh927IZwkLWuvqMnAQDBGxWd0Ff/m6gs
+EbZHHMChbsjugQ61MhmtEd6TytjRCOGSAP0ZYEOIvEUzvp3Ai7Za7lo818/1hr7W
+Q/sD4DsGJunREAEAuf0efJqunyjhJ1tAzgDDtEgivEx1CR/DXkdH6WGdcws=
+=nvcP
 -----END PGP PUBLIC KEY BLOCK-----
 ```
 
@@ -175,11 +182,15 @@ $ gpg --fingerprint
 | Key | Value |
 | --- | ----- |
 | Fingerprint | `C403 5023 488B 666D B69C 0BD9 F37D D79D E971 BD9B` |
+| Signing subkey | `5CD7 1772 5B99 0005 2D6A DD60 2767 5F8F D8B5 F425` |
 | Type | ed25519, created 2026-04-22, expires 2028-02-22 |
 
 Import the key once, and keep it. Every later release is signed with the
 same key, so a build that does not verify against the key already held
-is not a libbitcoin release, whatever key its release shows.
+is not a libbitcoin release, whatever key its release shows. The
+exception is a copy of the key imported before its signing subkey was
+published here, with which `gpg` reports `No public key`: import the key
+again, and check that its fingerprint is unchanged.
 
 This site and the releases are both hosted by the libbitcoin GitHub
 organization. For a check independent of it, compare the fingerprint
