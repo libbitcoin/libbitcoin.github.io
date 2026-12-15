@@ -416,6 +416,7 @@ SECTIONS = {
         "pages": [
             ("index", "Proposals"),
             ("panic", "Post-AI Newly Integrated Crypto [PANIC]"),
+            ("narrowcast", "Narrowcast Transaction Relay"),
             ("template", "Template"),
         ],
     },
