@@ -1,7 +1,9 @@
 # Performance Settings
 
 The defaults suit most machines. These are the settings that most affect
-sync and query speed.
+sync and query speed. For peak performance, build `bs` and `bx` on the
+target hardware rather than downloading a prebuilt build (see
+[Building bs and bx](../building/index#5-building-bs-and-bx)).
 
 ## 1. Processor
 

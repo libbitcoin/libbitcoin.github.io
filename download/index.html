@@ -498,7 +498,10 @@ the hardware extensions it requires, if any. Windows builds end in <code>.exe</c
 </table></div>
 <p>Each platform has every build above. A build runs only on a CPU that has
 every extension it uses, and is faster for using them. The <code>x64</code> and
-<code>arm64</code> builds run on any CPU of their architecture.</p>
+<code>arm64</code> builds run on any CPU of their architecture. For peak
+performance, build <code>bs</code> and <code>bx</code> on the target hardware rather than
+downloading a prebuilt build (see
+<a href="../building/index.html#5-building-bs-and-bx">Building bs and bx</a>).</p>
 <p>The <code>selector</code>, published beside the builds as
 <code>selector-&lt;platform&gt;-&lt;architecture&gt;</code>, prints the name of the build for
 the CPU it runs on:</p>
