@@ -55,15 +55,17 @@ the last repository in each build.
 
 ## 3. Releases
 
-The release workflow builds, from the version tags, `bs` (libbitcoin-server
-and the four libraries it depends on) and `selector` (built on
-libbitcoin-system). It builds each target twice and compares the results,
-then signs the files and publishes them as a draft release. Builds counts
-both builds of each target, and the toolchain and SDK jobs.
+The release workflow of libbitcoin-server builds `bs` from the version
+tags of libbitcoin-server and the four libraries it depends on, and that
+of libbitcoin-system builds the `selector` from the libbitcoin-system tag.
+Each builds every target twice and compares the results, then signs the
+files and publishes them as a draft release. Builds counts both builds of
+each target, and the toolchain and SDK jobs.
 
 | Workflow | Status | Libraries | Builds |
 | -------- | ------ | --------: | -----: |
-| Release Build (`manual-release.yml`) | [![Release Build](https://github.com/libbitcoin/libbitcoin-server/actions/workflows/manual-release.yml/badge.svg)](https://github.com/libbitcoin/libbitcoin-server/actions/workflows/manual-release.yml) | 5 | 98 |
+| Release Build of `bs` (`manual-release.yml`) | [![Release Build](https://github.com/libbitcoin/libbitcoin-server/actions/workflows/manual-release.yml/badge.svg)](https://github.com/libbitcoin/libbitcoin-server/actions/workflows/manual-release.yml) | 5 | 86 |
+| Release Build of `selector` (`manual-release.yml`) | [![Release Build](https://github.com/libbitcoin/libbitcoin-system/actions/workflows/manual-release.yml/badge.svg)](https://github.com/libbitcoin/libbitcoin-system/actions/workflows/manual-release.yml) | 1 | 20 |
 
 See [Release builds](../architecture/build/release) and
 [Deterministic builds](../architecture/build/deterministic).

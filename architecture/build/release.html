@@ -716,12 +716,14 @@ and the job fails unless both builders produce bit-identical files
 </table></div>
 <p>Each build is named for the hardware extensions it requires, and runs on
 every processor that has them (<a href="selection.html">Build selection</a>).</p>
-<p>The same job also builds the <code>selector</code> of libbitcoin-system, which
-reports the build for the processor, for the packages that choose a
-variant at install (<a href="packaging.html">Packaging</a>). It is built for each of the
-six hosts with no instruction set options: <code>selector-linux-x64</code>,
-<code>selector-linux-arm64</code>, <code>selector-macos-x64</code>, <code>selector-macos-arm64</code>,
-<code>selector-windows-x64</code> and <code>selector-windows-arm64</code>.</p>
+<p>The <code>selector</code>, which reports the build for the processor
+(<a href="selection.html#6-selector">Build selection</a>), is not part of this release.
+It is released from libbitcoin-system, by the <code>manual-release.yml</code> of that
+repository, which takes the libbitcoin-system tag and runs the same jobs.
+It is built for each of the six hosts with no instruction set options:
+<code>selector-linux-x64</code>, <code>selector-linux-arm64</code>, <code>selector-macos-x64</code>,
+<code>selector-macos-arm64</code>, <code>selector-windows-x64</code> and
+<code>selector-windows-arm64</code>.</p>
 <p>Linux builds link the C++ and GCC runtimes statically
 (<code>-static-libstdc++ -static-libgcc</code>) and require glibc 2.31 or later.
 Windows builds end in <code>.exe</code>.</p>
