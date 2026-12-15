@@ -105,23 +105,23 @@ SITE_MENU = [
     ]),
 ]
 
-RELEASE = "v4.0.3627-preview"
+SELECTOR_RELEASE = "v4.0.10784"
 SELECTORS = {
-    "selector-linux-x64": "c72aeef673d25599372fd9dae85891d471b30ae1522ead125253cb3e5328f30f",
-    "selector-linux-arm64": "446175711c94d0528fa0433d5c3a1c8a0fb5b329222190901ffc2cad8c8c4d8a",
-    "selector-macos-x64": "29dff6cc876b2849241431f8bd575441a6607b8c5bf42d43ed53cb96e11751cf",
-    "selector-macos-arm64": "20871a1e297770e0803c4e547937879a05116ab8dfcf18e4887739ad5919055f",
-    "selector-windows-x64.exe": "5464d4d5a0f446079721eda1eeaaf98631740e82af9c4bfbdb2e5d5eaaba6d0c",
-    "selector-windows-arm64.exe": "d82c0da5a3065e415fcd9f0b18c30fa79bb62167d1a652ea36e5b2541e4a56d8",
+    "selector-linux-x64": "2b8106693151c29565eab736cd71c1a3b41080f6254e4b94d82746c93942435f",
+    "selector-linux-arm64": "4f60b4a9e9d0deb229199be65aeeba6f5a454c96c26d3fa120713b7b33fbcda3",
+    "selector-macos-x64": "235f8bbb16ce8fea75685335ae786900c59f8d3a9096cfb0a00a096b20f25784",
+    "selector-macos-arm64": "cc72e31adb783d534e8af8b0c3a2bdb29d88c9f996c43509f3b5799c8cf808de",
+    "selector-windows-x64.exe": "651120e2ccaf497a9abafac1e42134e430618ce7add4145bd61a076a784cfc27",
+    "selector-windows-arm64.exe": "4d2d2b259b6b575f58b0abc2aa50c281ed4ef32d5833de3a82b122c1be390f90",
 }
-BX_RELEASE = "v4.0.2934"
+BX_RELEASE = "v4.0.2995"
 BX_BUILDS = {
-    "bx-linux-x64": "5a4cda96b5a1fe0ced428b1f38c9d6bc433534a024a7a737a4309fb2d52ec330",
-    "bx-linux-arm64": "b4eafc2665b12fd3cbb43d33448549ecf5b32b47d8a60da3b5ef268504135359",
-    "bx-macos-x64": "932d9dd8e8375c3490714c49882ce55fcc23da06941e7d7f91d95597af34fb42",
-    "bx-macos-arm64": "bd7477bb7402e4a253063f53fb02b4e3ea6e66885b53b7f76e4ee87b2d5bafb9",
-    "bx-windows-x64.exe": "2adb92bfdf2002a3130de9de37f7ab8ea80439b24f4ca6db238df51513a87bf5",
-    "bx-windows-arm64.exe": "fa9d9ce2742e35c182ef3f249fcaae42329e9970ea786fd7eed3c40963f71eae",
+    "bx-linux-x64": "07d3735370c61e1cd7f393fd46d99b71286b28bf698907890700302926dc442e",
+    "bx-linux-arm64": "27e195f02cdd1da2f452214d04f81c931104b7baec63f6fcfd6cb31575f9f6db",
+    "bx-macos-x64": "0bb08a0a23bbbe7866007e007a1b02bca68b6b23f03215a78f6fd61034fe47cd",
+    "bx-macos-arm64": "792ddd42dccce75d39c0e9eacb0c968627d929b49ab940badf405b404b41b377",
+    "bx-windows-x64.exe": "6ab3574bcc8beaafcf0073cb37c9795ca19d92dd7a91789f24e84e99ddfd54ff",
+    "bx-windows-arm64.exe": "f6bc30caa075599fa5d48e3d2b1501803a41384c961c3fc8fb3d6fffdc20cc9b",
 }
 HASH_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 2 4.5 14M11.5 2 10 14M2.5 5.5h12M1.5 10.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
 SIGNATURE_ICON = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="5" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 8h7M12.5 8v3M15 8v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
@@ -151,7 +151,7 @@ def platforms_table(repo, tag, prefix, hashes, caption):
 
 def platforms():
     return "%s\n%s\n%s" % (OS_ICONS_LICENSE,
-        platforms_table("libbitcoin-server", RELEASE, "selector", SELECTORS,
+        platforms_table("libbitcoin-system", SELECTOR_RELEASE, "selector", SELECTORS,
             '<strong>Bitcoin Server</strong> (bs): the <code>selector</code> names the build for your CPU'),
         platforms_table("libbitcoin-explorer", BX_RELEASE, "bx", BX_BUILDS,
             '<strong>Bitcoin Explorer</strong> (bx): one build for each platform'))
