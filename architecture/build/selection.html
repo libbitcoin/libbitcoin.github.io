@@ -806,9 +806,10 @@ published on the libbitcoin-system
 for each platform and architecture, with no tags.</p>
 <p><code>bs --hardware</code> and <code>bx hardware</code> print, for each extension, whether the
 processor has it (platform) and whether the binary compiles it in
-(compiled), followed by the name of the build for the processor and the
-name of the build that matches the binary:</p>
-<pre><code class="language-text">build....... platform:bs-linux-x64-avx2-shani compiled:bs-linux-x64-avx2-shani.
+(compiled), followed by the name of the build that matches the binary and,
+when it differs, the name of the build for the processor:</p>
+<pre><code class="language-text">build....... bs-linux-x64
+platform.... bs-linux-x64-avx2-shani
 </code></pre>
 <h2 id="7-packages">7. Packages<a class="anchor" href="#7-packages" aria-label="Link to this section">#</a></h2>
 <p>The deb packages, the Windows installers and the Docker image each hold
