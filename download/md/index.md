@@ -91,30 +91,26 @@ shani
 ```
 
 Any build also prints the name with `--hardware`, after the extensions of
-the CPU (`platform`) and those of the build (`compiled`):
+the CPU (`platform`) and those of the build (`compiled`). The list ends
+with CUDA, for batch signature verification on an NVIDIA GPU:
 
 ```
 $ bs-linux-x64 --hardware
 ...
-build....... platform:bs-linux-x64-avx2-shani compiled:bs-linux-x64.
+cuda........ platform:1 compiled:1.
+cuda ecc.... platform:1 enabled:1.
+build....... bs-linux-x64
+platform.... bs-linux-x64-avx2-shani
 ```
 
-`platform` names the build for the CPU, and `compiled` names the build
-being run. For how the name is chosen, see
+`build` names the build being run, and `platform` names the build for the
+CPU, shown only when it differs. For how the name is chosen, see
 [Build selection](../architecture/build/selection), and for what each
 extension does, see [Hardware options](../building/options#2-hardware-options).
 
-The list ends with CUDA, for batch signature verification on an NVIDIA
-GPU:
-
-```
-cuda........ platform:1 compiled:1.
-cuda ecc.... platform:1 enabled:1.
-```
-
-`platform:1` means the NVIDIA driver reports a supported device, and
-`compiled:1` that the build includes CUDA, as the Linux and Windows
-builds do and the macOS builds do not. The driver is loaded when `bs`
+`platform:1` on the CUDA line means the NVIDIA driver reports a supported
+device, and `compiled:1` that the build includes CUDA, as the Linux and
+Windows builds do and the macOS builds do not. The driver is loaded when `bs`
 runs, so a build with CUDA also runs without a GPU. The `cuda ecc` line
 appears only when a device is present, and shows whether it supports
 error correcting memory and whether that is enabled (see
@@ -232,7 +228,7 @@ Authority=Developer ID Application: Phillip Mienk (4BXGU349P5)
 ```
 
 The Windows builds carry an Authenticode signature from Phillip Mienk,
-issued by Microsoft ID Verified CS AOC CA 03, shown under the file's
+issued by a Microsoft ID Verified code signing CA, shown under the file's
 Properties, Digital Signatures, or in PowerShell:
 
 ```
@@ -244,7 +240,7 @@ SignerCertificate                         Status   Path
 ```
 
 The signing certificate is valid for only a few days, so its thumbprint
-(`SignerCertificate`) differs from release to release. The signature is
+(`SignerCertificate`) and issuing CA differ from release to release. The signature is
 countersigned with a Microsoft timestamp, so it remains valid after the
 certificate expires.
 

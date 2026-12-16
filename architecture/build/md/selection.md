@@ -147,11 +147,12 @@ for each platform and architecture, with no tags.
 
 `bs --hardware` and `bx hardware` print, for each extension, whether the
 processor has it (platform) and whether the binary compiles it in
-(compiled), followed by the name of the build for the processor and the
-name of the build that matches the binary:
+(compiled), followed by the name of the build that matches the binary and,
+when it differs, the name of the build for the processor:
 
 ```text
-build....... platform:bs-linux-x64-avx2-shani compiled:bs-linux-x64-avx2-shani.
+build....... bs-linux-x64
+platform.... bs-linux-x64-avx2-shani
 ```
 
 ## 7. Packages

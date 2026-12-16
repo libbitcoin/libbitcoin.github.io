@@ -521,23 +521,22 @@ avx2
 shani
 </code></pre>
 <p>Any build also prints the name with <code>--hardware</code>, after the extensions of
-the CPU (<code>platform</code>) and those of the build (<code>compiled</code>):</p>
+the CPU (<code>platform</code>) and those of the build (<code>compiled</code>). The list ends
+with CUDA, for batch signature verification on an NVIDIA GPU:</p>
 <pre class="console"><code>$ bs-linux-x64 --hardware
 ...
-build....... platform:bs-linux-x64-avx2-shani compiled:bs-linux-x64.
+cuda........ platform:1 compiled:1.
+cuda ecc.... platform:1 enabled:1.
+build....... bs-linux-x64
+platform.... bs-linux-x64-avx2-shani
 </code></pre>
-<p><code>platform</code> names the build for the CPU, and <code>compiled</code> names the build
-being run. For how the name is chosen, see
+<p><code>build</code> names the build being run, and <code>platform</code> names the build for the
+CPU, shown only when it differs. For how the name is chosen, see
 <a href="../architecture/build/selection.html">Build selection</a>, and for what each
 extension does, see <a href="../building/options.html#2-hardware-options">Hardware options</a>.</p>
-<p>The list ends with CUDA, for batch signature verification on an NVIDIA
-GPU:</p>
-<pre><code>cuda........ platform:1 compiled:1.
-cuda ecc.... platform:1 enabled:1.
-</code></pre>
-<p><code>platform:1</code> means the NVIDIA driver reports a supported device, and
-<code>compiled:1</code> that the build includes CUDA, as the Linux and Windows
-builds do and the macOS builds do not. The driver is loaded when <code>bs</code>
+<p><code>platform:1</code> on the CUDA line means the NVIDIA driver reports a supported
+device, and <code>compiled:1</code> that the build includes CUDA, as the Linux and
+Windows builds do and the macOS builds do not. The driver is loaded when <code>bs</code>
 runs, so a build with CUDA also runs without a GPU. The <code>cuda ecc</code> line
 appears only when a device is present, and shows whether it supports
 error correcting memory and whether that is enabled (see
@@ -660,7 +659,7 @@ builds are signed with an Apple Developer ID and notarized by Apple:</p>
 Authority=Developer ID Application: Phillip Mienk (4BXGU349P5)
 </code></pre>
 <p>The Windows builds carry an Authenticode signature from Phillip Mienk,
-issued by Microsoft ID Verified CS AOC CA 03, shown under the file's
+issued by a Microsoft ID Verified code signing CA, shown under the file's
 Properties, Digital Signatures, or in PowerShell:</p>
 <pre><code>&gt; Get-AuthenticodeSignature bs-windows-x64.exe
 
@@ -669,7 +668,7 @@ SignerCertificate                         Status   Path
 6CD73EC81635E567CE8DD2237EEAF4CF2373613F  Valid    bs-windows-x64.exe
 </code></pre>
 <p>The signing certificate is valid for only a few days, so its thumbprint
-(<code>SignerCertificate</code>) differs from release to release. The signature is
+(<code>SignerCertificate</code>) and issuing CA differ from release to release. The signature is
 countersigned with a Microsoft timestamp, so it remains valid after the
 certificate expires.</p>
 <p>A platform signature shows who signed the file, not that it is the one
