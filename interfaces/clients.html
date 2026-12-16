@@ -621,7 +621,7 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td>dev</td>
 <td><span class="nw">2026-12-15</span></td>
 <td style="text-align: center;"></td>
-<td style="text-align: center;"><span class="blocked" title="Blocked: the client parses each TCP chunk as a whole message and drops split or joined responses (cake_wallet#4025)">☹</span></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the client parses each TCP chunk as a whole message and drops split or joined responses (fix in cake_wallet#4028)">☹</span></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
 <td style="text-align: center;"></td>
@@ -1319,7 +1319,8 @@ The result was compared with the transactions themselves. The client
 parses each chunk it reads from the socket as a complete message, while
 the Electrum protocol ends a message with a newline and TCP may split or
 join messages anywhere
-(<a href="https://github.com/cake-tech/cake_wallet/issues/4025">cake-tech/cake_wallet#4025</a>).
+(<a href="https://github.com/cake-tech/cake_wallet/issues/4025">cake-tech/cake_wallet#4025</a>,
+fix in <a href="https://github.com/cake-tech/cake_wallet/pull/4028">cake-tech/cake_wallet#4028</a>).
 <code>bs</code> writes the response to a batch one element at a time, so the client
 discarded the pieces, requests timed out, and no transaction was stored,
 although the wallet ended as synchronized. Against Cake Wallet's own
@@ -1329,7 +1330,8 @@ wrong outputs.</p>
 either server, all with correct outputs. The other 15 have an output
 script that ends in a push of 1 to 7 bytes, such as a short <code>OP_RETURN</code>,
 which the client's script parser rejects
-(<a href="https://github.com/cake-tech/cake_wallet/issues/4026">cake-tech/cake_wallet#4026</a>).
+(<a href="https://github.com/cake-tech/cake_wallet/issues/4026">cake-tech/cake_wallet#4026</a>,
+fix in <a href="https://github.com/cake-tech/bitcoin_base/pull/17">cake-tech/bitcoin_base#17</a>).
 With both corrected, all 492 transactions from <code>bs</code> had the correct
 outputs and dates.</p>
 <p>The same requests sent to <code>bs</code> and to Cake Wallet's server returned the

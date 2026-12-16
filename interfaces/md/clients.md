@@ -37,7 +37,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-12-04</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-05</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
-| [Cake Wallet](#cake-wallet) | Wallet | dev | <span class="nw">2026-12-15</span> | | <span class="blocked" title="Blocked: the client parses each TCP chunk as a whole message and drops split or joined responses (cake_wallet#4025)">☹</span> | | | | | | | |
+| [Cake Wallet](#cake-wallet) | Wallet | dev | <span class="nw">2026-12-15</span> | | <span class="blocked" title="Blocked: the client parses each TCP chunk as a whole message and drops split or joined responses (fix in cake_wallet#4028)">☹</span> | | | | | | | |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-12-06</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -468,7 +468,8 @@ The result was compared with the transactions themselves. The client
 parses each chunk it reads from the socket as a complete message, while
 the Electrum protocol ends a message with a newline and TCP may split or
 join messages anywhere
-([cake-tech/cake_wallet#4025](https://github.com/cake-tech/cake_wallet/issues/4025)).
+([cake-tech/cake_wallet#4025](https://github.com/cake-tech/cake_wallet/issues/4025),
+fix in [cake-tech/cake_wallet#4028](https://github.com/cake-tech/cake_wallet/pull/4028)).
 `bs` writes the response to a batch one element at a time, so the client
 discarded the pieces, requests timed out, and no transaction was stored,
 although the wallet ended as synchronized. Against Cake Wallet's own
@@ -479,7 +480,8 @@ With messages split at the newline, 477 transactions were stored from
 either server, all with correct outputs. The other 15 have an output
 script that ends in a push of 1 to 7 bytes, such as a short `OP_RETURN`,
 which the client's script parser rejects
-([cake-tech/cake_wallet#4026](https://github.com/cake-tech/cake_wallet/issues/4026)).
+([cake-tech/cake_wallet#4026](https://github.com/cake-tech/cake_wallet/issues/4026),
+fix in [cake-tech/bitcoin_base#17](https://github.com/cake-tech/bitcoin_base/pull/17)).
 With both corrected, all 492 transactions from `bs` had the correct
 outputs and dates.
 
