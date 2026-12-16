@@ -616,6 +616,21 @@ TLS 1.2, which <code>bs</code> does not support for security reasons.</p>
 <td style="text-align: center;"><span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span></td>
 </tr>
 <tr>
+<td><a href="#cake-wallet">Cake Wallet</a></td>
+<td>Wallet</td>
+<td>dev</td>
+<td><span class="nw">2026-12-15</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"><span class="blocked" title="Blocked: the client parses each TCP chunk as a whole message and drops split or joined responses (cake_wallet#4025)">☹</span></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
 <td><a href="#core-lightning">Core Lightning</a></td>
 <td>Lightning node</td>
 <td>26.06.10</td>
@@ -961,7 +976,7 @@ Each has a tracker issue that links the reports made to each client:</p>
 </tr>
 <tr>
 <td>Electrum connection not opened with <code>server.version</code></td>
-<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a>, <a href="#liana">Liana</a></td>
+<td><a href="#blockstream-app">Blockstream app</a>, <a href="#bitkit">Bitkit</a>, <a href="#alby-hub">Alby Hub</a>, <a href="#liana">Liana</a>, <a href="#cake-wallet">Cake Wallet</a></td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a></td>
 </tr>
 <tr>
@@ -1294,6 +1309,39 @@ fails with "insufficient funds" while it shows a confirmed balance,
 against <code>bs</code> and against btcd alike. Its light client is neutrino, which
 announces transactions in a way <code>bs</code> does not request (see
 <a href="#blixt">Blixt</a>).</p>
+<h3 id="cake-wallet">Cake Wallet<a class="anchor" href="#cake-wallet" aria-label="Link to this section">#</a></h3>
+<p><strong>Status:</strong> blocked by a fault in the client's Electrum message handling.
+With that corrected, its wallet history is complete and correct on <code>bs</code>.</p>
+<p>Cake Wallet's own Bitcoin wallet and Electrum code, at commit 4d7e517 of
+its development branch (after release 6.6.1), restored a public test
+wallet on mainnet with 89 used addresses and 492 transactions, over TLS.
+The result was compared with the transactions themselves. The client
+parses each chunk it reads from the socket as a complete message, while
+the Electrum protocol ends a message with a newline and TCP may split or
+join messages anywhere
+(<a href="https://github.com/cake-tech/cake_wallet/issues/4025">cake-tech/cake_wallet#4025</a>).
+<code>bs</code> writes the response to a batch one element at a time, so the client
+discarded the pieces, requests timed out, and no transaction was stored,
+although the wallet ended as synchronized. Against Cake Wallet's own
+server (Fulcrum 2.1.4), 484 transactions were stored, 105 of them with
+wrong outputs.</p>
+<p>With messages split at the newline, 477 transactions were stored from
+either server, all with correct outputs. The other 15 have an output
+script that ends in a push of 1 to 7 bytes, such as a short <code>OP_RETURN</code>,
+which the client's script parser rejects
+(<a href="https://github.com/cake-tech/cake_wallet/issues/4026">cake-tech/cake_wallet#4026</a>).
+With both corrected, all 492 transactions from <code>bs</code> had the correct
+outputs and dates.</p>
+<p>The same requests sent to <code>bs</code> and to Cake Wallet's server returned the
+same histories, balances and coins for 571 addresses, and the same 492
+transactions. The client opens with <code>server.ping</code> and not with
+<code>server.version</code>
+(<a href="https://github.com/libbitcoin/libbitcoin-server/issues/1256">libbitcoin-server#1256</a>),
+which works with the default <code>electrum.protocol_minimum</code> of 1.4.</p>
+<p>Scanning for silent payments needs a server with
+<code>blockchain.tweaks.subscribe</code>, which <code>bs</code> does not have; the client then
+connects to Cake Wallet's own server instead. The released apps and
+sending were not tested.</p>
 <h3 id="core-lightning">Core Lightning<a class="anchor" href="#core-lightning" aria-label="Link to this section">#</a></h3>
 <p><strong>Status:</strong> works, with the same results as on Bitcoin Core.</p>
 <p>Core Lightning calls <code>bitcoin-cli</code> for <code>getnetworkinfo</code>,

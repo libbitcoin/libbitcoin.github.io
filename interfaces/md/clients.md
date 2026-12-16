@@ -37,6 +37,7 @@ TLS 1.2, which `bs` does not support for security reasons.
 | [BlueWallet](#bluewallet) | Wallet | 8.0.4 | <span class="nw">2026-12-05</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
 | [BTCPay Server](#btcpay-server) | Payment processor | 2.4.7 | <span class="nw">2026-12-04</span> | | | | <span class="works" title="Works">✔</span> | | | | | <span class="works" title="Works">✔</span> |
 | [btcwallet](#btcwallet) | Wallet daemon | 0.18.1 | <span class="nw">2026-12-05</span> | | | | | | | <span class="works" title="Works">✔</span> | | <span class="partial" title="Partial: SPV mode syncs, receives and restores; sending fails with insufficient funds, also against btcd">◑</span> |
+| [Cake Wallet](#cake-wallet) | Wallet | dev | <span class="nw">2026-12-15</span> | | <span class="blocked" title="Blocked: the client parses each TCP chunk as a whole message and drops split or joined responses (cake_wallet#4025)">☹</span> | | | | | | | |
 | [Core Lightning](#core-lightning) | Lightning node | 26.06.10 | <span class="nw">2026-11-22</span> | | | | <span class="works" title="Works">✔</span> | | | | | |
 | [electrs](#electrs) | Electrum server | 0.12.1 | <span class="nw">2026-12-01</span> | | | | <span class="blocked" title="Blocked: the Rust jsonrpc transport does not read chunked responses (electrs#1376)">☹</span> | <span class="configurable" title="Configurable: the REST client sends no credentials; leave bitcoind.credential unset">✔</span> | | | | |
 | [Electrum](#electrum) | Wallet | 4.8.4 | <span class="nw">2026-12-06</span> | | <span class="works" title="Works">✔</span> | | | | | | | |
@@ -69,7 +70,7 @@ Each has a tracker issue that links the reports made to each client:
 | TLS limited to 1.2, a security risk | [Phoenix](#phoenix) | [libbitcoin-server#1255](https://github.com/libbitcoin/libbitcoin-server/issues/1255) |
 | Chunked HTTP responses not read | [BDK](#bdk), [Fulcrum](#fulcrum), [ord](#ord), [Fedimint](#fedimint), [electrs](#electrs) | [libbitcoin-server#1253](https://github.com/libbitcoin/libbitcoin-server/issues/1253) |
 | [Conflicting pool transactions](../developers/wallets.html#1-unconfirmed-conflicts) misrepresented | [Sparrow Wallet](#sparrow-wallet), [Electrum](#electrum), [Blockstream app](#blockstream-app), [BlueWallet](#bluewallet), [BDK](#bdk), [Zeus](#zeus), [BitBoxApp](#bitboxapp), [Bitkit](#bitkit), [Nunchuk](#nunchuk), [Trezor Suite](#trezor-suite), [Liana](#liana), [btcwallet](#btcwallet) | [libbitcoin-server#1254](https://github.com/libbitcoin/libbitcoin-server/issues/1254) |
-| Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
+| Electrum connection not opened with `server.version` | [Blockstream app](#blockstream-app), [Bitkit](#bitkit), [Alby Hub](#alby-hub), [Liana](#liana), [Cake Wallet](#cake-wallet) | [libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256) |
 | Transactions announced with `MSG_WITNESS_TX` in `inv`, which BIP144 reserves for `getdata` (neutrino) | [Blixt](#blixt), [lnd](#lnd) | [libbitcoin-node#1301](https://github.com/libbitcoin/libbitcoin-node/issues/1301) |
 
 ### Alby Hub
@@ -454,6 +455,45 @@ fails with "insufficient funds" while it shows a confirmed balance,
 against `bs` and against btcd alike. Its light client is neutrino, which
 announces transactions in a way `bs` does not request (see
 [Blixt](#blixt)).
+
+### Cake Wallet
+
+**Status:** blocked by a fault in the client's Electrum message handling.
+With that corrected, its wallet history is complete and correct on `bs`.
+
+Cake Wallet's own Bitcoin wallet and Electrum code, at commit 4d7e517 of
+its development branch (after release 6.6.1), restored a public test
+wallet on mainnet with 89 used addresses and 492 transactions, over TLS.
+The result was compared with the transactions themselves. The client
+parses each chunk it reads from the socket as a complete message, while
+the Electrum protocol ends a message with a newline and TCP may split or
+join messages anywhere
+([cake-tech/cake_wallet#4025](https://github.com/cake-tech/cake_wallet/issues/4025)).
+`bs` writes the response to a batch one element at a time, so the client
+discarded the pieces, requests timed out, and no transaction was stored,
+although the wallet ended as synchronized. Against Cake Wallet's own
+server (Fulcrum 2.1.4), 484 transactions were stored, 105 of them with
+wrong outputs.
+
+With messages split at the newline, 477 transactions were stored from
+either server, all with correct outputs. The other 15 have an output
+script that ends in a push of 1 to 7 bytes, such as a short `OP_RETURN`,
+which the client's script parser rejects
+([cake-tech/cake_wallet#4026](https://github.com/cake-tech/cake_wallet/issues/4026)).
+With both corrected, all 492 transactions from `bs` had the correct
+outputs and dates.
+
+The same requests sent to `bs` and to Cake Wallet's server returned the
+same histories, balances and coins for 571 addresses, and the same 492
+transactions. The client opens with `server.ping` and not with
+`server.version`
+([libbitcoin-server#1256](https://github.com/libbitcoin/libbitcoin-server/issues/1256)),
+which works with the default `electrum.protocol_minimum` of 1.4.
+
+Scanning for silent payments needs a server with
+`blockchain.tweaks.subscribe`, which `bs` does not have; the client then
+connects to Cake Wallet's own server instead. The released apps and
+sending were not tested.
 
 ### Core Lightning
 
