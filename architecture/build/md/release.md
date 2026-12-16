@@ -96,12 +96,14 @@ and the job fails unless both builders produce bit-identical files
 Each build is named for the hardware extensions it requires, and runs on
 every processor that has them ([Build selection](selection)).
 
-The same job also builds the `selector` of libbitcoin-system, which
-reports the build for the processor, for the packages that choose a
-variant at install ([Packaging](packaging)). It is built for each of the
-six hosts with no instruction set options: `selector-linux-x64`,
-`selector-linux-arm64`, `selector-macos-x64`, `selector-macos-arm64`,
-`selector-windows-x64` and `selector-windows-arm64`.
+The `selector`, which reports the build for the processor
+([Build selection](selection#6-selector)), is not part of this release.
+It is released from libbitcoin-system, by the `manual-release.yml` of that
+repository, which takes the libbitcoin-system tag and runs the same jobs.
+It is built for each of the six hosts with no instruction set options:
+`selector-linux-x64`, `selector-linux-arm64`, `selector-macos-x64`,
+`selector-macos-arm64`, `selector-windows-x64` and
+`selector-windows-arm64`.
 
 Linux builds link the C++ and GCC runtimes statically
 (`-static-libstdc++ -static-libgcc`) and require glibc 2.31 or later.

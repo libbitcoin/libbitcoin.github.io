@@ -537,11 +537,12 @@ the last repository in each build.</p>
 </tbody>
 </table></div>
 <h2 id="3-releases">3. Releases<a class="anchor" href="#3-releases" aria-label="Link to this section">#</a></h2>
-<p>The release workflow builds, from the version tags, <code>bs</code> (libbitcoin-server
-and the four libraries it depends on) and <code>selector</code> (built on
-libbitcoin-system). It builds each target twice and compares the results,
-then signs the files and publishes them as a draft release. Builds counts
-both builds of each target, and the toolchain and SDK jobs.</p>
+<p>The release workflow of libbitcoin-server builds <code>bs</code> from the version
+tags of libbitcoin-server and the four libraries it depends on, and that
+of libbitcoin-system builds the <code>selector</code> from the libbitcoin-system tag.
+Each builds every target twice and compares the results, then signs the
+files and publishes them as a draft release. Builds counts both builds of
+each target, and the toolchain and SDK jobs.</p>
 <div class="scroller"><table>
 <thead>
 <tr>
@@ -553,10 +554,16 @@ both builds of each target, and the toolchain and SDK jobs.</p>
 </thead>
 <tbody>
 <tr>
-<td>Release Build (<code>manual-release.yml</code>)</td>
+<td>Release Build of <code>bs</code> (<code>manual-release.yml</code>)</td>
 <td><a href="https://github.com/libbitcoin/libbitcoin-server/actions/workflows/manual-release.yml"><img alt="Release Build" src="https://github.com/libbitcoin/libbitcoin-server/actions/workflows/manual-release.yml/badge.svg" /></a></td>
 <td style="text-align: right;">5</td>
-<td style="text-align: right;">98</td>
+<td style="text-align: right;">86</td>
+</tr>
+<tr>
+<td>Release Build of <code>selector</code> (<code>manual-release.yml</code>)</td>
+<td><a href="https://github.com/libbitcoin/libbitcoin-system/actions/workflows/manual-release.yml"><img alt="Release Build" src="https://github.com/libbitcoin/libbitcoin-system/actions/workflows/manual-release.yml/badge.svg" /></a></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20</td>
 </tr>
 </tbody>
 </table></div>

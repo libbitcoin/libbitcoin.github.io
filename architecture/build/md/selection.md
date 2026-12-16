@@ -122,7 +122,9 @@ For example:
 ## 6. Selector
 
 The `selector` of libbitcoin-system is built at the floor, with no tags,
-so that it runs on every processor of its architecture.
+so that it runs on every processor of its architecture. Its builds are
+published on the libbitcoin-system
+[releases page](https://github.com/libbitcoin/libbitcoin-system/releases).
 
 | Build | Host |
 | ----- | ---- |
@@ -135,9 +137,13 @@ so that it runs on every processor of its architecture.
 
 | Command | Prints |
 | ------- | ------ |
-| `selector` | The reported tags, one per line |
-| `selector bs` | The name of the build for the machine |
-| `selector bs <release>` | The download address of that build: `https://github.com/libbitcoin/libbitcoin-server/releases/download/<release>/<name>` |
+| `selector --tags` | The reported tags, one per line |
+| `selector <program>` | The name of the build for the machine |
+| `selector <program> <release>` | The download address of that build in the given release: `https://github.com/libbitcoin/libbitcoin-server/releases/download/<release>/<name>`, or libbitcoin-explorer for `bx` |
+| `selector <program> --latest` | The download address of that build in the latest release |
+
+The program is `bs`, the default if omitted, or `bx`, which has one build
+for each platform and architecture, with no tags.
 
 `bs --hardware` and `bx hardware` print, for each extension, whether the
 processor has it (platform) and whether the binary compiles it in

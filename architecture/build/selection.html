@@ -739,7 +739,9 @@ its build assumes is therefore never directed to that build.</p>
 </table></div>
 <h2 id="6-selector">6. Selector<a class="anchor" href="#6-selector" aria-label="Link to this section">#</a></h2>
 <p>The <code>selector</code> of libbitcoin-system is built at the floor, with no tags,
-so that it runs on every processor of its architecture.</p>
+so that it runs on every processor of its architecture. Its builds are
+published on the libbitcoin-system
+<a href="https://github.com/libbitcoin/libbitcoin-system/releases">releases page</a>.</p>
 <div class="scroller"><table class="paired">
 <thead>
 <tr>
@@ -783,19 +785,25 @@ so that it runs on every processor of its architecture.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>selector</code></td>
+<td><code>selector --tags</code></td>
 <td>The reported tags, one per line</td>
 </tr>
 <tr>
-<td><code>selector bs</code></td>
+<td><code>selector &lt;program&gt;</code></td>
 <td>The name of the build for the machine</td>
 </tr>
 <tr>
-<td><code>selector bs &lt;release&gt;</code></td>
-<td>The download address of that build: <code>https://github.com/libbitcoin/libbitcoin-server/releases/download/&lt;release&gt;/&lt;name&gt;</code></td>
+<td><code>selector &lt;program&gt; &lt;release&gt;</code></td>
+<td>The download address of that build in the given release: <code>https://github.com/libbitcoin/libbitcoin-server/releases/download/&lt;release&gt;/&lt;name&gt;</code>, or libbitcoin-explorer for <code>bx</code></td>
+</tr>
+<tr>
+<td><code>selector &lt;program&gt; --latest</code></td>
+<td>The download address of that build in the latest release</td>
 </tr>
 </tbody>
 </table></div>
+<p>The program is <code>bs</code>, the default if omitted, or <code>bx</code>, which has one build
+for each platform and architecture, with no tags.</p>
 <p><code>bs --hardware</code> and <code>bx hardware</code> print, for each extension, whether the
 processor has it (platform) and whether the binary compiles it in
 (compiled), followed by the name of the build for the processor and the
