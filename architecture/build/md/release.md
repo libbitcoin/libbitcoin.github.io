@@ -2,7 +2,9 @@
 
 The published builds of `bs` are made by two GitHub Actions workflows,
 both run by hand: one tags each repository with a version, and one
-builds, signs and publishes the server from those tags.
+builds, signs and publishes the server from those tags. libbitcoin-system
+and libbitcoin-explorer have the same release workflow, which publishes
+the `selector` and `bx` from their own tags.
 
 ```mermaid
 flowchart TD

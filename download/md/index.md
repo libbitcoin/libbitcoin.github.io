@@ -7,7 +7,9 @@ one for each platform and hardware level, each with a signature. There is
 no installer and there are no dependencies, just a single executable file.
 Builds of `bx` are published the same way, on the libbitcoin-explorer
 [releases page](https://github.com/libbitcoin/libbitcoin-explorer/releases)
-(see [Bitcoin Explorer](#21-bitcoin-explorer)).
+(see [Bitcoin Explorer](#21-bitcoin-explorer)), and builds of `selector`
+on the libbitcoin-system
+[releases page](https://github.com/libbitcoin/libbitcoin-system/releases).
 
 ```
 $ chmod +x selector-linux-x64

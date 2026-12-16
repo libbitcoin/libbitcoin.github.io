@@ -374,7 +374,9 @@
   <article class="doc">
 <p>The published builds of <code>bs</code> are made by two GitHub Actions workflows,
 both run by hand: one tags each repository with a version, and one
-builds, signs and publishes the server from those tags.</p>
+builds, signs and publishes the server from those tags. libbitcoin-system
+and libbitcoin-explorer have the same release workflow, which publishes
+the <code>selector</code> and <code>bx</code> from their own tags.</p>
 <div class="mermaid">
 flowchart TD
     tag["version-tag&lt;br/&gt;in each repository"] --&gt; dispatch["manual-release&lt;br/&gt;with the five tags"]
