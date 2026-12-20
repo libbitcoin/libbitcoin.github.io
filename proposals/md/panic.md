@@ -148,15 +148,15 @@ The rules together are a soft fork. Witness version 2 programs, leaf version `0x
 
 ## Reference Implementation
 
-Libbitcoin. The deployments of CHECKSHRINCS (Hashcover), as `bip_hashcover`, and of P521 (Hashstone), as `bip_p521`, are implemented alongside it. `bip_p521` and the P-521 flag of `bip_panic` are implemented but not yet submitted, so their pull requests are pending.
+Libbitcoin. The deployments of CHECKSHRINCS (Hashcover), as `bip_hashcover`, and of P521 (Hashstone), as `bip_p521`, are implemented alongside it.
 
 | Repository | Contents | PANIC | Hashcover | Hashstone |
 | ---------- | -------- | ----- | --------- | --------- |
-| `libbitcoin-system` | The rules, the deployment, SHRINCS verification, stateless and stateful SHRINCS signing, and P-521 Schnorr verification and signing. | [#2237](https://github.com/libbitcoin/libbitcoin-system/pull/2237), [#2241](https://github.com/libbitcoin/libbitcoin-system/pull/2241) | [#2242](https://github.com/libbitcoin/libbitcoin-system/pull/2242) | Pending |
-| `libbitcoin-database` | The rules and the deployment in the store, changeable without a resync. | [#1145](https://github.com/libbitcoin/libbitcoin-database/pull/1145) | [#1146](https://github.com/libbitcoin/libbitcoin-database/pull/1146) | Pending |
-| `libbitcoin-node` | Validation of blocks under the rules. | [#1330](https://github.com/libbitcoin/libbitcoin-node/pull/1330) | [#1331](https://github.com/libbitcoin/libbitcoin-node/pull/1331) | Pending |
-| `libbitcoin-server` | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. | [#1347](https://github.com/libbitcoin/libbitcoin-server/pull/1347) | [#1348](https://github.com/libbitcoin/libbitcoin-server/pull/1348) | Pending |
-| `libbitcoin-explorer` | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, stateless and stateful SHRINCS signatures for a leaf of version `0xc2`, and P-521 keys and Schnorr signatures. | [#854](https://github.com/libbitcoin/libbitcoin-explorer/pull/854) | [#855](https://github.com/libbitcoin/libbitcoin-explorer/pull/855) | Pending |
+| `libbitcoin-system` | The rules, the deployment, SHRINCS verification, stateless and stateful SHRINCS signing, and P-521 Schnorr verification and signing. | [#2237](https://github.com/libbitcoin/libbitcoin-system/pull/2237), [#2241](https://github.com/libbitcoin/libbitcoin-system/pull/2241), [#2278](https://github.com/libbitcoin/libbitcoin-system/pull/2278) | [#2242](https://github.com/libbitcoin/libbitcoin-system/pull/2242) | [#2278](https://github.com/libbitcoin/libbitcoin-system/pull/2278) |
+| `libbitcoin-database` | The rules and the deployment in the store, changeable without a resync. | [#1145](https://github.com/libbitcoin/libbitcoin-database/pull/1145) | [#1146](https://github.com/libbitcoin/libbitcoin-database/pull/1146) | [#1173](https://github.com/libbitcoin/libbitcoin-database/pull/1173) |
+| `libbitcoin-node` | Validation of blocks under the rules. | [#1330](https://github.com/libbitcoin/libbitcoin-node/pull/1330) | [#1331](https://github.com/libbitcoin/libbitcoin-node/pull/1331) | [#1379](https://github.com/libbitcoin/libbitcoin-node/pull/1379) |
+| `libbitcoin-server` | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. | [#1347](https://github.com/libbitcoin/libbitcoin-server/pull/1347) | [#1348](https://github.com/libbitcoin/libbitcoin-server/pull/1348) | [#1497](https://github.com/libbitcoin/libbitcoin-server/pull/1497) |
+| `libbitcoin-explorer` | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, stateless and stateful SHRINCS signatures for a leaf of version `0xc2`, and P-521 keys and Schnorr signatures. | [#854](https://github.com/libbitcoin/libbitcoin-explorer/pull/854) | [#855](https://github.com/libbitcoin/libbitcoin-explorer/pull/855) | [#867](https://github.com/libbitcoin/libbitcoin-explorer/pull/867) |
 
 ## References
 
