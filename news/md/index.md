@@ -3,8 +3,9 @@
 ## 2026-12-20: P-521 by PANIC or Hashstone
 
 Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support both
-`bip_panic` and Hashstone, two ways to put P-521 Schnorr signatures in
-script alongside SHRINCS. They share one implementation of pay to
+`bip_panic` and [Hashstone](https://hashstone.org/), two ways to put
+P-521 Schnorr signatures in script alongside SHRINCS. They share one
+implementation of pay to
 merkle root (P2MR, BIP360), of SHRINCS, and of P-521 public keys in
 tapscript (`bip_p521`, the rule of the
 [P521](https://github.com/rbitcoin-org/bips/blob/p521-tapscript/bip-p521-tapscript.md)
