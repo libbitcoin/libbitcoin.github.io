@@ -2,16 +2,16 @@
 
 ## 2026-12-20: P-521 by PANIC or Hashstone
 
-Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support both
-`bip_panic` and [Hashstone](https://hashstone.org/), two ways to put
-P-521 Schnorr signatures in script alongside SHRINCS. They share one
-implementation of pay to
-merkle root (P2MR, BIP360), of SHRINCS, and of P-521 public keys in
+Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support two ways to put
+P-521 Schnorr signatures in script alongside SHRINCS: PANIC (`bip_panic`)
+and [Hashstone](https://hashstone.org/). They share one implementation of
+pay to merkle root (P2MR, BIP360), of SHRINCS, and of P-521 public keys in
 tapscript (`bip_p521`, the rule of the
 [P521](https://github.com/rbitcoin-org/bips/blob/p521-tapscript/bip-p521-tapscript.md)
-draft). PANIC adds the CHECKSIG multiplexer (CHECKSIGMUX) fork, and in
-return needs no new opcodes and integrates more simply with taproot. An
-operator chooses either by configuration.
+draft). Hashstone adds P-521 to the SHRINCS-only Hashcover configuration.
+PANIC adds the CHECKSIG multiplexer (CHECKSIGMUX) fork, and in return
+needs no new opcodes and integrates more simply with taproot. An operator
+chooses either by configuration.
 
 - **PANIC.** [Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic),
   version 0.4.0, makes P-521 a scheme of the CHECKSIG multiplexer
@@ -29,9 +29,11 @@ operator chooses either by configuration.
   combination with PANIC
   ([SHRINCS by PANIC or Hashcover](#2026-12-11-shrincs-by-panic-or-hashcover)).
 
-Both verify P-521 with the same key version (`0x04`), signature (132
-bytes, with a `hash_type` byte in a `0xc2` leaf) and cost (201), over
-the BIP342 signature message of their own leaf.
+PANIC and Hashstone verify P-521 with the same key version (`0x04`),
+signature data (132 bytes) and cost (201), over the BIP342 signature
+message of their own leaf. In a `0xc0` leaf a signature is 132 bytes
+(implicit `SIGHASH_DEFAULT`) or 133 with an explicit `hash_type`; in a
+`0xc2` leaf CHECKSIGMUX requires the byte, so it is always 133.
 
 ### Trade-off
 
@@ -40,7 +42,9 @@ a stack element size limit of 6000 bytes in that leaf. In return it adds
 no opcodes: the taproot signature opcodes verify a P-521 or SHRINCS key
 by its flag, so a script is written as under taproot, combines the
 schemes under the same opcodes, and a later scheme is another flag of
-the same leaf version. Hashstone adds no leaf version. It recognizes
+the same leaf version. Hashstone adds no leaf version. It instead raises
+the stack element limit to 6000 bytes in a `0xc0` script that contains
+one of its opcodes. It recognizes
 P-521 by the length of its key, which identifies only one scheme, and
 verifies SHRINCS by three new opcodes, so the script fixes the scheme at
 each position. Each later scheme would add its own opcodes or key
