@@ -384,6 +384,10 @@
         <a href="performance/crypto-secp-lanes.png"><img src="performance/crypto-secp-lanes.png" alt="Signature verification: scalar" loading="lazy"></a>
       </figure>
       <figure class="shot">
+        <h3>P-521 verification: by step</h3>
+        <a href="performance/crypto-p521-measured.png"><img src="performance/crypto-p521-measured.png" alt="P-521 verification: by step" loading="lazy"></a>
+      </figure>
+      <figure class="shot">
         <h3>P2P encryption (BIP-324): comparative</h3>
         <a href="performance/crypto-chacha-vs-core.png"><img src="performance/crypto-chacha-vs-core.png" alt="P2P encryption (BIP-324): comparative" loading="lazy"></a>
       </figure>
@@ -398,6 +402,10 @@
       <figure class="shot">
         <h3>Signature verification: CPU and GPU batch</h3>
         <a href="performance/crypto-secp-batch.png"><img src="performance/crypto-secp-batch.png" alt="Signature verification: CPU and GPU batch" loading="lazy"></a>
+      </figure>
+      <figure class="shot">
+        <h3>P-521 verification: projected</h3>
+        <a href="performance/crypto-p521-projected.png"><img src="performance/crypto-p521-projected.png" alt="P-521 verification: projected" loading="lazy"></a>
       </figure>
       <figure class="shot">
         <h3>Silent payment indexing: GPU</h3>
@@ -473,7 +481,7 @@
         <tr><td class="m"></td><td class="no">16 lanes, 64 messages</td><td class="no">17.8 ns</td></tr>
       </tbody>
     </table></div>
-    <h3 class="subhead">Conditions</h3>
+    <h3 class="subhead">SHRINCS conditions</h3>
     <div class="scroller"><table class="fit">
       <thead><tr><th style="width:24%">Item</th><th>Detail</th></tr></thead>
       <tbody>
@@ -487,6 +495,52 @@
         <tr><td class="m">Instruction tiers</td><td class="no">scalar, SSE4.1, AVX2, AVX-512, SHA-NI alone, SHA-NI with AVX-512; each the median of three runs</td></tr>
         <tr><td class="m">Other project</td><td class="no">published figures; hardware and method not stated</td></tr>
         <tr><td class="m">AVX-512, SHA-NI</td><td class="no">MSVC /O2 /arch:AVX512; working desktop, indicative only; SHA-NI single series lacks 16, 24, 32 and 64 messages</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subhead">P-521 verification against BIP340</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:40%">Verify</th><th style="width:20%">Measured</th><th style="width:20%">Projected</th><th>&times; BIP340</th></tr></thead>
+      <tbody>
+        <tr><td class="m">BIP340 secp256k1 (baseline)</td><td class="no">26.2 &micro;s</td><td class="no"></td><td class="no">1.0&times;</td></tr>
+        <tr><td class="m">P-521 generic Montgomery</td><td class="no">1596 &micro;s</td><td class="no"></td><td class="no">61.0&times;</td></tr>
+        <tr><td class="m">+ folding reduction</td><td class="no">1228 &micro;s</td><td class="no"></td><td class="no">46.9&times;</td></tr>
+        <tr><td class="m">+ intrinsic carries</td><td class="no">935 &micro;s</td><td class="no"></td><td class="no">35.7&times;</td></tr>
+        <tr><td class="m">dedicated field, jacobian, wNAF</td><td class="no">252 &micro;s</td><td class="no"></td><td class="no">9.6&times;</td></tr>
+        <tr><td class="m">+ half-length scalars</td><td class="no">190 &micro;s</td><td class="no"></td><td class="no">7.3&times;</td></tr>
+        <tr><td class="m">+ wider tables, cached z powers</td><td class="no">181 &micro;s</td><td class="no"></td><td class="no">6.9&times;</td></tr>
+        <tr><td class="m">+ lazy reduction in point formulas</td><td class="no"></td><td class="no">~175 &micro;s</td><td class="no">6.7&times;</td></tr>
+        <tr><td class="m">+ tuned field square</td><td class="no"></td><td class="no">~164 &micro;s</td><td class="no">6.3&times;</td></tr>
+        <tr><td class="m">+ affine key and nonce tables, fast inversion</td><td class="no"></td><td class="no">~158 &micro;s</td><td class="no">6.0&times;</td></tr>
+        <tr><td class="m">+ 32 byte challenge (draft 5 of the scheme)</td><td class="no"></td><td class="no">~130 &micro;s</td><td class="no">5.0&times;</td></tr>
+        <tr><td class="m">CPU batch, per signature</td><td class="no"></td><td class="no">~60 &micro;s</td><td class="no">2.3&times;</td></tr>
+        <tr><td class="m">GPU batch, per signature</td><td class="no"></td><td class="no">~0.2 to 0.5 &micro;s (2 to 5 million/s)</td><td class="no">0.01 to 0.02&times;</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subhead">P-521 field and point operations</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:40%">Operation</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td class="m">Field multiply</td><td class="no">35.5 ns</td></tr>
+        <tr><td class="m">Field square</td><td class="no">27.2 ns</td></tr>
+        <tr><td class="m">Point double</td><td class="no">281 ns</td></tr>
+        <tr><td class="m">Point add, affine</td><td class="no">389 ns</td></tr>
+        <tr><td class="m">Point add, jacobian</td><td class="no">481 ns</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="subhead">P-521 conditions</h3>
+    <div class="scroller"><table class="fit">
+      <thead><tr><th style="width:24%">Item</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td class="m">Scheme</td><td class="no">verifier for the draft bip-p521-schnorr scheme (libp521/v4 profile): 66 byte key, 132 byte signature, SHAKE-256 challenge; later drafts are not implemented</td></tr>
+        <tr><td class="m">Field and group</td><td class="no">9 limbs of 58 bits for 2<sup>521</sup> - 1; jacobian points, a = -3 doubling; wNAF</td></tr>
+        <tr><td class="m">Verifier</td><td class="no">lifts R from the signature and splits the challenge into two half-length scalars: 263 doublings instead of 522, no final inversion; generator tables for G and 2<sup>261</sup>G</td></tr>
+        <tr><td class="m">Constant time</td><td class="no">the fast path is variable time and verifies only; signing and key derivation use the constant time generic field</td></tr>
+        <tr><td class="m">Steps</td><td class="no">"+ folding reduction" and "+ half-length scalars" were intermediate states, later folded into the next commit</td></tr>
+        <tr><td class="m">Projections</td><td class="no">not implemented and not measured: arithmetic on the measured stage and operation figures; cumulative in order, except the two batch rows, which stand alone, per signature in a large batch</td></tr>
+        <tr><td class="m">32 byte challenge</td><td class="no">a change to the scheme (draft 5 of the reference), not only to the implementation; it changes signatures</td></tr>
+        <tr><td class="m">GPU batch</td><td class="no">a kernel like the secp256k1 one, one thread per signature; &times; BIP340 is against one BIP340 verify on one CPU thread, not GPU against GPU; on the same GPU secp256k1 is 30 million/s, so P-521 is 6 to 15 times slower there</td></tr>
+        <tr><td class="m">Measurement</td><td class="no">one thread, one fixed key, signature and message; best of 9 rounds; single verify only, no batch, vector lane or GPU path</td></tr>
+        <tr><td class="m">AVX-512, SHA-NI</td><td class="no">MSVC /O2; working desktop, indicative only; no other machine, compiler or architecture measured</td></tr>
       </tbody>
     </table></div>
 
