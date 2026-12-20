@@ -1,5 +1,69 @@
 # News
 
+## 2026-12-20: P-521 by PANIC or Hashstone
+
+Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support both
+`bip_panic` and Hashstone, two ways to put P-521 Schnorr signatures in
+script alongside SHRINCS. They share one implementation of pay to
+merkle root (P2MR, BIP360), of SHRINCS, and of P-521 public keys in
+tapscript (`bip_p521`, the rule of the
+[P521](https://github.com/rbitcoin-org/bips/blob/p521-tapscript/bip-p521-tapscript.md)
+draft). PANIC adds the CHECKSIG multiplexer (CHECKSIGMUX) fork, and in
+return needs no new opcodes and integrates more simply with taproot. An
+operator chooses either by configuration.
+
+- **PANIC.** [Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic),
+  version 0.4.0, makes P-521 a scheme of the CHECKSIG multiplexer
+  (CHECKSIGMUX), under leaf version `0xc2`, alongside SHRINCS:
+  `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and `OP_CHECKSIGADD` verify a P-521
+  signature for a key with flag `0x04`, and a SHRINCS signature for a
+  key with flag `0x03`.
+- **Hashstone.** P521 with
+  [OP_CHECKSHRINCS](https://github.com/bitcoin-hashcover/bips/blob/p2mr-checkshrincs/bip-checkshrincs.md),
+  in tapscript (leaf version `0xc0`): `OP_CHECKSIG`, `OP_CHECKSIGVERIFY`
+  and `OP_CHECKSIGADD` verify a P-521 signature for a key of 66 bytes,
+  and `OP_CHECKSHRINCS`, `OP_CHECKSHRINCSVERIFY` and
+  `OP_CHECKSHRINCSADD` verify a SHRINCS signature.
+- **Hashcover.** OP_CHECKSHRINCS without P521 is configured alone or in
+  combination with PANIC
+  ([SHRINCS by PANIC or Hashcover](#2026-12-11-shrincs-by-panic-or-hashcover)).
+
+Both verify P-521 with the same key version (`0x04`), signature (132
+bytes, with a `hash_type` byte in a `0xc2` leaf) and cost (201), over
+the BIP342 signature message of their own leaf.
+
+### Trade-off
+
+PANIC adds a rule, CHECKSIGMUX, and with it a leaf version, `0xc2`, and
+a stack element size limit of 6000 bytes in that leaf. In return it adds
+no opcodes: the taproot signature opcodes verify a P-521 or SHRINCS key
+by its flag, so a script is written as under taproot, combines the
+schemes under the same opcodes, and a later scheme is another flag of
+the same leaf version. Hashstone adds no leaf version. It recognizes
+P-521 by the length of its key, which identifies only one scheme, and
+verifies SHRINCS by three new opcodes, so the script fixes the scheme at
+each position. Each later scheme would add its own opcodes or key
+length. The [rationale](../proposals/panic#rationale) of PANIC gives the
+detail.
+
+### Configuration
+
+Each rule is a `[forks]` setting, off by default on every network. The
+sets share pay to merkle root (BIP360):
+
+| Setting | PANIC | Hashstone | Hashcover |
+| ------- | ----- | --------- | --------- |
+| `bip360` | yes | yes | yes |
+| `bip_csmux` | yes | | |
+| `bip_panic` | yes | | |
+| `bip_hashcover` | | yes | yes |
+| `bip_p521` | yes | yes | |
+
+The rules are deployed by version bits on bit 4, set by the
+`[bitcoin] bip9_bit4_*` settings. The forks of a store are recorded in
+it ([Soft Forks](../configuration/forks)). `bx p521-sign` signs for
+PANIC by default and for Hashstone with `--tapscript`.
+
 ## 2026-12-11: SHRINCS by PANIC or Hashcover
 
 Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support both
