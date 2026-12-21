@@ -44,12 +44,11 @@ by its flag, so a script is written as under taproot, combines the
 schemes under the same opcodes, and a later scheme is another flag of
 the same leaf version. Hashstone adds no leaf version. It instead raises
 the stack element limit to 6000 bytes in a `0xc0` script that contains
-one of its opcodes. It recognizes
-P-521 by the length of its key, which identifies only one scheme, and
-verifies SHRINCS by three new opcodes, so the script fixes the scheme at
-each position. Each later scheme would add its own opcodes or key
-length. The [rationale](../proposals/panic#rationale) of PANIC gives the
-detail.
+one of the `OP_CHECKSHRINCS` opcodes. It recognizes P-521 by the length
+of its key, which identifies only one scheme, and verifies SHRINCS by
+those three new opcodes, so the script fixes the scheme at each
+position. Each later scheme would add its own opcodes or key length. The
+[rationale](../proposals/panic#rationale) of PANIC gives the detail.
 
 ### Configuration
 
