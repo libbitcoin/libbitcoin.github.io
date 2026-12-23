@@ -1,5 +1,54 @@
 # News
 
+## 2026-12-22: PANIC and Hashstone unified
+
+PANIC and [Hashstone](https://hashstone.org/) now specify the same rules,
+drafted as
+[Tapscript Leaf Version 0xc2: SHRINCS & P-521 Keys](https://github.com/bitcoin-hashstone/bips/blob/hashstone/bip-tapscript-c2.md).
+Hashstone adopts leaf version `0xc2`, and with it the CHECKSIG multiplexer
+(CHECKSIGMUX) of PANIC, and drops SHRINCS in tapscript (leaf version
+`0xc0`), with its three `OP_CHECKSHRINCS` opcodes and the Hashcover
+configuration. PANIC drops the scheme flag byte that prefixed a public
+key, and types a key by its size, as Hashstone did for P-521. Bitcoin
+Server (`bs`) and Bitcoin Explorer (`bx`) implement the unified rules.
+[Post-AI Newly Integrated Crypto [PANIC]](../proposals/panic), version
+0.5.0, now deploys Hashstone, dividing it into one rule for the leaf
+version and one for each key type.
+
+- **Leaf version `0xc2`.** Stack elements of up to 6000 bytes.
+  `OP_CHECKSIG`, `OP_CHECKSIGVERIFY` and `OP_CHECKSIGADD` verify a key by
+  its size: 32 bytes is BIP340, 48 bytes is SHRINCS and 66 bytes is
+  P-521. A key of any other size is an unknown type, as in tapscript.
+- **No new opcodes.** A leaf script is `[key] OP_CHECKSIG` for every
+  scheme, and combines schemes as under taproot.
+- **Optional `hash_type`.** A signature of each scheme may omit the
+  `hash_type` byte for the default; an explicit `0x00` fails. A P-521
+  signature is 132 or 133 bytes.
+- **SHRINCS.** The stateful leaf index is 32 bits, per
+  [BIP363](https://github.com/bitcoin/bips/pull/2407), so a balanced
+  tree is at most 32 deep and a stateful signature is 548 to 4,615
+  bytes (stateless 5,777). A stateful signature costs 160 against the signature operation budget (was 75),
+  stateless 750 and P-521 201.
+
+P-521 is no longer defined in leaf version `0xc0`, where a 66 byte key
+is again an unknown type.
+
+### Configuration
+
+Each rule is a `[forks]` setting, off by default on every network:
+
+| Setting | Rule |
+| ------- | ---- |
+| `bip360` | Pay to merkle root (P2MR, BIP360). |
+| `bip_csmux` | Leaf version `0xc2`, public keys typed by size. |
+| `bip_panic` | SHRINCS public keys in leaf version `0xc2`. |
+| `bip_p521` | P-521 public keys in leaf version `0xc2`. |
+
+`bip_panic` and `bip_p521` each require `bip_csmux`; all four configure
+PANIC and Hashstone. `bip_hashcover` is removed. The rules are deployed
+by version bits on bit 4, set by the `[bitcoin] bip9_bit4_*` settings.
+`bx shrincs-sign` and `bx p521-sign` sign for leaf version `0xc2` only.
+
 ## 2026-12-20: P-521 by PANIC or Hashstone
 
 Bitcoin Server (`bs`) and Bitcoin Explorer (`bx`) support two ways to put

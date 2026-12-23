@@ -361,6 +361,69 @@
   </header>
 
   <article class="doc">
+<h2 id="2026-12-22-panic-and-hashstone-unified">2026-12-22: PANIC and Hashstone unified<a class="anchor" href="#2026-12-22-panic-and-hashstone-unified" aria-label="Link to this section">#</a></h2>
+<p>PANIC and <a href="https://hashstone.org/">Hashstone</a> now specify the same rules,
+drafted as
+<a href="https://github.com/bitcoin-hashstone/bips/blob/hashstone/bip-tapscript-c2.md">Tapscript Leaf Version 0xc2: SHRINCS &amp; P-521 Keys</a>.
+Hashstone adopts leaf version <code>0xc2</code>, and with it the CHECKSIG multiplexer
+(CHECKSIGMUX) of PANIC, and drops SHRINCS in tapscript (leaf version
+<code>0xc0</code>), with its three <code>OP_CHECKSHRINCS</code> opcodes and the Hashcover
+configuration. PANIC drops the scheme flag byte that prefixed a public
+key, and types a key by its size, as Hashstone did for P-521. Bitcoin
+Server (<code>bs</code>) and Bitcoin Explorer (<code>bx</code>) implement the unified rules.
+<a href="../proposals/panic.html">Post-AI Newly Integrated Crypto [PANIC]</a>, version
+0.5.0, now deploys Hashstone, dividing it into one rule for the leaf
+version and one for each key type.</p>
+<ul>
+<li><strong>Leaf version <code>0xc2</code>.</strong> Stack elements of up to 6000 bytes.
+  <code>OP_CHECKSIG</code>, <code>OP_CHECKSIGVERIFY</code> and <code>OP_CHECKSIGADD</code> verify a key by
+  its size: 32 bytes is BIP340, 48 bytes is SHRINCS and 66 bytes is
+  P-521. A key of any other size is an unknown type, as in tapscript.</li>
+<li><strong>No new opcodes.</strong> A leaf script is <code>[key] OP_CHECKSIG</code> for every
+  scheme, and combines schemes as under taproot.</li>
+<li><strong>Optional <code>hash_type</code>.</strong> A signature of each scheme may omit the
+  <code>hash_type</code> byte for the default; an explicit <code>0x00</code> fails. A P-521
+  signature is 132 or 133 bytes.</li>
+<li><strong>SHRINCS.</strong> The stateful leaf index is 32 bits, per
+  <a href="https://github.com/bitcoin/bips/pull/2407">BIP363</a>, so a balanced
+  tree is at most 32 deep and a stateful signature is 548 to 4,615
+  bytes (stateless 5,777). A stateful signature costs 160 against the signature operation budget (was 75),
+  stateless 750 and P-521 201.</li>
+</ul>
+<p>P-521 is no longer defined in leaf version <code>0xc0</code>, where a 66 byte key
+is again an unknown type.</p>
+<h3 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h3>
+<p>Each rule is a <code>[forks]</code> setting, off by default on every network:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bip360</code></td>
+<td>Pay to merkle root (P2MR, BIP360).</td>
+</tr>
+<tr>
+<td><code>bip_csmux</code></td>
+<td>Leaf version <code>0xc2</code>, public keys typed by size.</td>
+</tr>
+<tr>
+<td><code>bip_panic</code></td>
+<td>SHRINCS public keys in leaf version <code>0xc2</code>.</td>
+</tr>
+<tr>
+<td><code>bip_p521</code></td>
+<td>P-521 public keys in leaf version <code>0xc2</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>bip_panic</code> and <code>bip_p521</code> each require <code>bip_csmux</code>; all four configure
+PANIC and Hashstone. <code>bip_hashcover</code> is removed. The rules are deployed
+by version bits on bit 4, set by the <code>[bitcoin] bip9_bit4_*</code> settings.
+<code>bx shrincs-sign</code> and <code>bx p521-sign</code> sign for leaf version <code>0xc2</code> only.</p>
 <h2 id="2026-12-20-p-521-by-panic-or-hashstone">2026-12-20: P-521 by PANIC or Hashstone<a class="anchor" href="#2026-12-20-p-521-by-panic-or-hashstone" aria-label="Link to this section">#</a></h2>
 <p>Bitcoin Server (<code>bs</code>) and Bitcoin Explorer (<code>bx</code>) support two ways to put
 P-521 Schnorr signatures in script alongside SHRINCS: PANIC (<code>bip_panic</code>)
@@ -407,7 +470,7 @@ of its key, which identifies only one scheme, and verifies SHRINCS by
 those three new opcodes, so the script fixes the scheme at each
 position. Each later scheme would add its own opcodes or key length. The
 <a href="../proposals/panic.html#rationale">rationale</a> of PANIC gives the detail.</p>
-<h3 id="configuration">Configuration<a class="anchor" href="#configuration" aria-label="Link to this section">#</a></h3>
+<h3 id="configuration-1">Configuration<a class="anchor" href="#configuration-1" aria-label="Link to this section">#</a></h3>
 <p>Each rule is a <code>[forks]</code> setting, off by default on every network. The
 sets share pay to merkle root (BIP360):</p>
 <div class="scroller"><table>
@@ -486,7 +549,7 @@ but overloads <code>0xc0</code> with three new opcodes, and raises the stack ele
 size limit to 6000 bytes in a script that contains them. Each later
 scheme would add its own opcodes. The
 <a href="../proposals/panic.html#rationale">rationale</a> of PANIC gives the detail.</p>
-<h3 id="configuration-1">Configuration<a class="anchor" href="#configuration-1" aria-label="Link to this section">#</a></h3>
+<h3 id="configuration-2">Configuration<a class="anchor" href="#configuration-2" aria-label="Link to this section">#</a></h3>
 <p>Each rule is a <code>[forks]</code> setting, off by default on every network. The
 two sets share pay to merkle root (BIP360):</p>
 <div class="scroller"><table>
