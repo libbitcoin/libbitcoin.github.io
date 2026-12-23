@@ -134,11 +134,11 @@ Libbitcoin. The Bitcoin Core implementation of 0xc2 is [hashstone-c2-p521](https
 
 | Repository | Contents | Pull requests |
 | ---------- | -------- | ------------- |
-| `libbitcoin-system` | The rules, the deployment, SHRINCS verification, stateless and stateful SHRINCS signing, and P-521 Schnorr verification and signing. | [#2237](https://github.com/libbitcoin/libbitcoin-system/pull/2237), [#2241](https://github.com/libbitcoin/libbitcoin-system/pull/2241), [#2278](https://github.com/libbitcoin/libbitcoin-system/pull/2278) |
-| `libbitcoin-database` | The rules and the deployment in the store, changeable without a resync. | [#1145](https://github.com/libbitcoin/libbitcoin-database/pull/1145), [#1173](https://github.com/libbitcoin/libbitcoin-database/pull/1173) |
-| `libbitcoin-node` | Validation of blocks under the rules. | [#1330](https://github.com/libbitcoin/libbitcoin-node/pull/1330), [#1379](https://github.com/libbitcoin/libbitcoin-node/pull/1379) |
-| `libbitcoin-server` | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. | [#1347](https://github.com/libbitcoin/libbitcoin-server/pull/1347), [#1497](https://github.com/libbitcoin/libbitcoin-server/pull/1497) |
-| `libbitcoin-explorer` | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, stateless and stateful SHRINCS signatures, and P-521 keys and Schnorr signatures, for a leaf of version `0xc2`. | [#854](https://github.com/libbitcoin/libbitcoin-explorer/pull/854), [#867](https://github.com/libbitcoin/libbitcoin-explorer/pull/867) |
+| `libbitcoin-system` | The rules, the deployment, SHRINCS verification, stateless and stateful SHRINCS signing, and P-521 Schnorr verification and signing. | [#2237](https://github.com/libbitcoin/libbitcoin-system/pull/2237), [#2241](https://github.com/libbitcoin/libbitcoin-system/pull/2241), [#2278](https://github.com/libbitcoin/libbitcoin-system/pull/2278), [#2284](https://github.com/libbitcoin/libbitcoin-system/pull/2284) |
+| `libbitcoin-database` | The rules and the deployment in the store, changeable without a resync. | [#1145](https://github.com/libbitcoin/libbitcoin-database/pull/1145), [#1173](https://github.com/libbitcoin/libbitcoin-database/pull/1173), [#1175](https://github.com/libbitcoin/libbitcoin-database/pull/1175) |
+| `libbitcoin-node` | Validation of blocks under the rules. | [#1330](https://github.com/libbitcoin/libbitcoin-node/pull/1330), [#1379](https://github.com/libbitcoin/libbitcoin-node/pull/1379), [#1380](https://github.com/libbitcoin/libbitcoin-node/pull/1380) |
+| `libbitcoin-server` | The `[forks]` and `[bitcoin]` settings, and the deployment in the mining and query interfaces. | [#1347](https://github.com/libbitcoin/libbitcoin-server/pull/1347), [#1497](https://github.com/libbitcoin/libbitcoin-server/pull/1497), [#1502](https://github.com/libbitcoin/libbitcoin-server/pull/1502) |
+| `libbitcoin-explorer` | `bx` commands for P2MR addresses and control blocks, SHRINCS public keys, stateless and stateful SHRINCS signatures, and P-521 keys and Schnorr signatures, for a leaf of version `0xc2`. | [#854](https://github.com/libbitcoin/libbitcoin-explorer/pull/854), [#867](https://github.com/libbitcoin/libbitcoin-explorer/pull/867), [#869](https://github.com/libbitcoin/libbitcoin-explorer/pull/869) |
 
 ## References
 
