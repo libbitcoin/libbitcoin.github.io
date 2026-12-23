@@ -620,6 +620,14 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 <td>Create a BIP360 pay-to-merkle-root address from a script tree merkle root.</td>
 </tr>
 <tr>
+<td><code>p521-new</code></td>
+<td>Create a new Base16 P-521 secret from entropy, as its leading 521 bits.</td>
+</tr>
+<tr>
+<td><code>p521-public</code></td>
+<td>Derive the packed P-521 schnorr public key of a secret.</td>
+</tr>
+<tr>
 <td><code>qrcode</code></td>
 <td>Create a square QRCODE PNG file for text, such as a Bitcoin URI, an address or a key.</td>
 </tr>
@@ -864,6 +872,10 @@ change.</p>
 <td>Create the BIP360 control block of a script tree leaf, for a pay-to-merkle-root witness.</td>
 </tr>
 <tr>
+<td><code>p521-sign</code></td>
+<td>Create a P-521 schnorr endorsement for a leaf version 0xc2 script tree leaf of a transaction input.</td>
+</tr>
+<tr>
 <td><code>script-decode</code></td>
 <td>Decode a script to plain text tokens.</td>
 </tr>
@@ -873,7 +885,7 @@ change.</p>
 </tr>
 <tr>
 <td><code>shrincs-sign</code></td>
-<td>Create a SHRINCS endorsement for a script tree leaf of a transaction input, of leaf version 0xc2 unless tapscript is set, stateless unless depth is set.</td>
+<td>Create a SHRINCS endorsement for a leaf version 0xc2 script tree leaf of a transaction input, stateless unless depth is set.</td>
 </tr>
 <tr>
 <td><code>taproot-control</code></td>
@@ -985,7 +997,7 @@ $ bx input-sign -t -s default -p &quot;1 [289b1581f43defb5891ce4f3c7a867b1867374
 
 $ bx input-set -w &quot;[&lt;signature&gt;] [2046d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3ac] [c139a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2]&quot; &quot;&quot; &lt;tx&gt;
 </code></pre>
-<h3 id="pay-to-merkle-root-and-shrincs">Pay to merkle root and SHRINCS<a class="anchor" href="#pay-to-merkle-root-and-shrincs" aria-label="Link to this section">#</a></h3>
+<h3 id="pay-to-merkle-root-shrincs-and-p-521">Pay to merkle root, SHRINCS and P-521<a class="anchor" href="#pay-to-merkle-root-shrincs-and-p-521" aria-label="Link to this section">#</a></h3>
 <p><code>p2mr-address</code> encodes a BIP360 pay-to-merkle-root address of a script
 tree root, which <code>taproot-root</code> calculates, with <code>--version</code> for a leaf
 of another version:</p>
@@ -995,13 +1007,15 @@ bc1z84sl0ksafrr6uttu3nkdm9g7hp77gl5cpaan3sq08flclxuswkqscgmrf8
 <p><code>p2mr-control</code> makes the control
 block of a leaf, with <code>--path</code> for each hash of its path in a larger
 tree. <code>shrincs-public</code> derives the public key of a SHRINCS secret, and
-<code>shrincs-sign</code> signs a leaf of a transaction input with it: in a leaf of
-version <code>0xc2</code> (<a href="../proposals/panic.html">PANIC</a>), or of <code>0xc0</code> with
-<code>--tapscript</code>, statelessly unless <code>--depth</code> is set. A stateful signature
-takes the count of signatures the key has made (<code>--count</code>), and a count
-must never be used twice. These outputs are spendable only where the
-<code>bip360</code> and <code>bip_panic</code> or <code>bip_hashcover</code> forks are active
-(<a href="../configuration/forks.html">Soft Forks</a>).</p>
+<code>shrincs-sign</code> signs a leaf of version <code>0xc2</code> of a transaction input
+with it, statelessly unless <code>--depth</code> is set. A stateful signature takes
+the count of signatures the key has made (<code>--count</code>), and a count must
+never be used twice. <code>p521-new</code> creates a P-521 secret, <code>p521-public</code>
+derives its public key, and <code>p521-sign</code> signs a leaf of version <code>0xc2</code>
+with it. A sign type of <code>default</code> omits the <code>hash_type</code> byte. These
+outputs are spendable only where the <code>bip360</code> and <code>bip_csmux</code> forks, and
+<code>bip_panic</code> for SHRINCS or <code>bip_p521</code> for P-521, are active
+(<a href="../proposals/panic.html">PANIC</a>, <a href="../configuration/forks.html">Soft Forks</a>).</p>
 <h2 id="7-messaging">7. Messaging<a class="anchor" href="#7-messaging" aria-label="Link to this section">#</a></h2>
 <div class="scroller"><table>
 <thead>

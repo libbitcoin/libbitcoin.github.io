@@ -320,7 +320,7 @@ whose soft forks are configured ([Soft Forks](../configuration/forks)):
 - **bip34, bip66 and bip65** are of type `buried`, with their activation
   `height`.
 - **csv, segwit, consensuscleanup** (BIP54) **and panic** (`bip360`,
-  `bip_csmux`, `bip_panic`, `bip_hashcover`) are of type `bip9`, with a
+  `bip_csmux`, `bip_panic`, `bip_p521`) are of type `bip9`, with a
   `bip9` object of `start_time`, `timeout`, `min_activation_height` and
   `status`, and `bit` while the deployment is signaled (`started` or
   `locked_in`). A deployment active from genesis has a `start_time` of

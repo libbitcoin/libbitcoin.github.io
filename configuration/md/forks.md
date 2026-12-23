@@ -30,7 +30,9 @@ bip54_coinbase = true
 ```
 
 The proposed soft forks `bip360`, `bip_csmux`, `bip_panic` and
-`bip_hashcover` ([PANIC](../proposals/panic)) are off by default.
+`bip_p521` ([PANIC](../proposals/panic) and
+[Hashstone](https://hashstone.org/)) are off by default. `bip_panic`
+and `bip_p521` each require `bip_csmux`.
 
 A configured soft fork applies from its activation, as set in
 `[bitcoin]`. The store records the soft forks it was built under, in its
@@ -151,7 +153,7 @@ signaling setting.
 
 - **BIP9 deployments** (csv on bit 0, segwit on bit 1, taproot on bit 2,
   BIP54 on bit 3, and `bip360`, `bip_csmux`, `bip_panic` and
-  `bip_hashcover` on bit 4) are signaled as BIP9 requires: a configured
+  `bip_p521` on bit 4) are signaled as BIP9 requires: a configured
   deployment's bit is set only while it is started or locked in, on the
   version base `0x20000000`.
 - **BIP34 style soft forks** (`bip34`, `bip66`, `bip65`) are signaled by

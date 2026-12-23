@@ -455,11 +455,11 @@ bip66 = true
 bip68 = true
 # Freeze bip34, bip65, and bip66 activation at the bip90 heights, defaults to 'false' (hard fork).
 bip90 = false
-# Leaf version 0xc2 (signature scheme multiplexing), defaults to 'false' (soft fork).
+# Leaf version 0xc2, 6,000 byte elements and public keys typed by size, defaults to 'false' (soft fork).
 bip_csmux = false
-# SHRINCS signature opcodes in tapscript, defaults to 'false' (soft fork).
-bip_hashcover = false
-# SHRINCS as a bip_csmux signature scheme, defaults to 'false' (soft fork).
+# P-521 schnorr public keys in leaf version 0xc2, defaults to 'false' (soft fork).
+bip_p521 = false
+# SHRINCS public keys in leaf version 0xc2, defaults to 'false' (soft fork).
 bip_panic = false
 # Assume block_storm_patch activation if enabled, defaults to 'false' (testnet4).
 block_storm_patch = false

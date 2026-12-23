@@ -50,7 +50,7 @@ The consensus rules, by the names and network defaults of the `bs`
 `[forks]` settings ([Soft Forks](forks)). `script-decode` renders a
 script under the rules of the configured forks, unless `--flags` is
 given. Every rule of the network is enabled by default, and the proposed
-rules (`bip360`, `bip_csmux`, `bip_panic`, `bip_hashcover`) are
+rules (`bip360`, `bip_csmux`, `bip_panic`, `bip_p521`) are
 disabled.
 
 ### 3.3 `[prefix]`

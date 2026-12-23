@@ -89,6 +89,8 @@ bc1qhm6697d9d2224vfyt8mj4kw03ncec7a7fdafvt
 | `mnemonic-encode` | Convert numeric entropy to its BIP39 mnemonic. |
 | `mnemonic-to-seed` | Convert a BIP39 dictionary-based mnemonic to a wallet seed. Entropy cannot be derived from the seed. WARNING: mnemonic should be created from properly generated entropy. |
 | `p2mr-address` | Create a BIP360 pay-to-merkle-root address from a script tree merkle root. |
+| `p521-new` | Create a new Base16 P-521 secret from entropy, as its leading 521 bits. |
+| `p521-public` | Derive the packed P-521 schnorr public key of a secret. |
 | `qrcode` | Create a square QRCODE PNG file for text, such as a Bitcoin URI, an address or a key. |
 | `script-to-address` | Create a BIP16 pay-to-script-hash address from a script. |
 | `script-to-key` | Derive the payments search key of an output script. |
@@ -208,9 +210,10 @@ change.
 | `input-sign` | Create an endorsement for a transaction input. |
 | `input-validate` | Validate a transaction input endorsement. |
 | `p2mr-control` | Create the BIP360 control block of a script tree leaf, for a pay-to-merkle-root witness. |
+| `p521-sign` | Create a P-521 schnorr endorsement for a leaf version 0xc2 script tree leaf of a transaction input. |
 | `script-decode` | Decode a script to plain text tokens. |
 | `script-encode` | Base16 encode a plain text script. |
-| `shrincs-sign` | Create a SHRINCS endorsement for a script tree leaf of a transaction input, of leaf version 0xc2 unless tapscript is set, stateless unless depth is set. |
+| `shrincs-sign` | Create a SHRINCS endorsement for a leaf version 0xc2 script tree leaf of a transaction input, stateless unless depth is set. |
 | `taproot-control` | Create the BIP341 control block of a tapscript leaf for an internal EC public key, for a script path witness. |
 | `taproot-root` | Calculate the BIP341 script tree merkle root of a tapscript leaf and its path. |
 | `tx-decode` | Decode a Base16 transaction. |
@@ -283,7 +286,7 @@ $ bx input-sign -t -s default -p "1 [289b1581f43defb5891ce4f3c7a867b18673740753a
 $ bx input-set -w "[<signature>] [2046d433ebea98424a107f98540bd897452bb1c5f8b6cf5cfaf3b6d449307039c3ac] [c139a36013301597daef41fbe593a02cc513d0b55527ec2df1050e2e8ff49c85c2]" "" <tx>
 ```
 
-### Pay to merkle root and SHRINCS
+### Pay to merkle root, SHRINCS and P-521
 
 `p2mr-address` encodes a BIP360 pay-to-merkle-root address of a script
 tree root, which `taproot-root` calculates, with `--version` for a leaf
@@ -297,13 +300,15 @@ bc1z84sl0ksafrr6uttu3nkdm9g7hp77gl5cpaan3sq08flclxuswkqscgmrf8
 `p2mr-control` makes the control
 block of a leaf, with `--path` for each hash of its path in a larger
 tree. `shrincs-public` derives the public key of a SHRINCS secret, and
-`shrincs-sign` signs a leaf of a transaction input with it: in a leaf of
-version `0xc2` ([PANIC](../proposals/panic)), or of `0xc0` with
-`--tapscript`, statelessly unless `--depth` is set. A stateful signature
-takes the count of signatures the key has made (`--count`), and a count
-must never be used twice. These outputs are spendable only where the
-`bip360` and `bip_panic` or `bip_hashcover` forks are active
-([Soft Forks](../configuration/forks)).
+`shrincs-sign` signs a leaf of version `0xc2` of a transaction input
+with it, statelessly unless `--depth` is set. A stateful signature takes
+the count of signatures the key has made (`--count`), and a count must
+never be used twice. `p521-new` creates a P-521 secret, `p521-public`
+derives its public key, and `p521-sign` signs a leaf of version `0xc2`
+with it. A sign type of `default` omits the `hash_type` byte. These
+outputs are spendable only where the `bip360` and `bip_csmux` forks, and
+`bip_panic` for SHRINCS or `bip_p521` for P-521, are active
+([PANIC](../proposals/panic), [Soft Forks](../configuration/forks)).
 
 ## 7. Messaging
 
