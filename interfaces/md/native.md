@@ -80,6 +80,8 @@ Every path, and the method it calls. `{chain}` is `confirmed` or
 | [`/v1/tx/{tx hash}/header`](https://carmine.libbitcoin.net:8143/v1/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/header?format=json) | [`tx_header`](#tx_header) |
 | [`/v1/tx/{tx hash}/details`](https://carmine.libbitcoin.net:8143/v1/tx/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/details?format=json) | [`tx_details`](#tx_details) |
 | `/v1/tx/subscribe` | [`tx_subscribe`](#tx_subscribe) |
+| `/v1/tx` (`POST`) | [`tx_broadcast`](#tx_broadcast) |
+| `/v1/tx/test` (`POST`) | [`tx_test`](#tx_test) |
 | [`/v1/input/{tx hash}`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16?format=json) | [`inputs`](#inputs) |
 | [`/v1/input/{tx hash}/{index}`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0?format=json) | [`input`](#input) |
 | [`/v1/input/{tx hash}/{index}/script`](https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16/0/script?format=json) | [`input_script`](#input_script) |
@@ -117,7 +119,8 @@ return 501.
 ## 2. Calling pattern
 
 Every request is a `GET` of a path under `/v1`, other than the `POST` of
-a [faucet claim](#faucet_claim), on the `[native]` binding (default port
+[`tx_broadcast`](#tx_broadcast), [`tx_test`](#tx_test) and
+[`faucet_claim`](#faucet_claim), on the `[native]` binding (default port
 8180):
 
 ```
@@ -189,7 +192,7 @@ there is no status (§2.6).
 | Status | Meaning |
 | ------ | ------- |
 | 200 | Success |
-| 400 | Invalid option, option value or target |
+| 400 | Invalid option, option value, target or body, or a rejected transaction |
 | 401 | Credentials are configured and none were given |
 | 403 | The credential does not permit the method, or the origin is not allowed |
 | 404 | The object was not found |
@@ -217,7 +220,8 @@ input, as JSON only. `configuration` gives the pruned height as
 
 Upgrade any request on the native port to a websocket.
 
-- Each frame sent is one request path and query.
+- Each frame sent is one request path and query. A `POST` method's frame
+  is its path and query, a newline, then its body as text.
 - Each reply frame carries only the response body.
 - JSON is the default format.
 - `data` replies are binary frames.
@@ -1085,6 +1089,45 @@ Formats: `json`, `data`, `text`. Options: `stop`.
 ```
 
 The reply is empty, and each new transaction then sends its hash.
+
+### tx_broadcast
+
+Validates a transaction, admits it to the pool and relays it to peers,
+returning its hash.
+
+```
+POST /v1/tx
+```
+
+Formats: `json`, `data`, `text`.
+
+The body is the transaction's wire serialization, as raw bytes
+(`application/octet-stream`) or as hex text (any other content type, and
+over a websocket). An undecodable body is refused with 400.
+
+```
+$ curl -H "Content-Type: text/plain" --data "0200000001..." "http://localhost:8180/v1/tx?format=json"
+"0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098"
+```
+
+The response is as for a transaction hash: `data` is its 32 bytes in
+internal order, and `text` their hex. A transaction already stored
+returns its hash. A rejected transaction is answered with 400 and its
+reason as `text/plain`, such as `pooling disabled` while transaction
+relay (`peer.enable_relay`) is disabled or the chain is not current.
+
+### tx_test
+
+Validates a transaction against the pool as [`tx_broadcast`](#tx_broadcast)
+does, but neither admits nor relays it.
+
+```
+POST /v1/tx/test
+```
+
+Formats: `json`, `data`, `text`.
+
+The body and response are as for [`tx_broadcast`](#tx_broadcast).
 
 ## 6. Inputs
 

@@ -554,6 +554,14 @@ hashes and indexes that form the next request's URL:</p>
 <td><a href="#tx_subscribe"><code>tx_subscribe</code></a></td>
 </tr>
 <tr>
+<td><code>/v1/tx</code> (<code>POST</code>)</td>
+<td><a href="#tx_broadcast"><code>tx_broadcast</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/tx/test</code> (<code>POST</code>)</td>
+<td><a href="#tx_test"><code>tx_test</code></a></td>
+</tr>
+<tr>
 <td><a href="https://carmine.libbitcoin.net:8143/v1/input/f4184fc596403b9d638783cf57adfe4c75c605f6356fbc91338530e9831e9e16?format=json"><code>/v1/input/{tx hash}</code></a></td>
 <td><a href="#inputs"><code>inputs</code></a></td>
 </tr>
@@ -676,7 +684,8 @@ hashes and indexes that form the next request's URL:</p>
 return 501.</p>
 <h2 id="2-calling-pattern">2. Calling pattern<a class="anchor" href="#2-calling-pattern" aria-label="Link to this section">#</a></h2>
 <p>Every request is a <code>GET</code> of a path under <code>/v1</code>, other than the <code>POST</code> of
-a <a href="#faucet_claim">faucet claim</a>, on the <code>[native]</code> binding (default port
+<a href="#tx_broadcast"><code>tx_broadcast</code></a>, <a href="#tx_test"><code>tx_test</code></a> and
+<a href="#faucet_claim"><code>faucet_claim</code></a>, on the <code>[native]</code> binding (default port
 8180):</p>
 <pre><code>http://localhost:8180/v1/{object}/{identifier}/{component}?format={format}
 </code></pre>
@@ -820,7 +829,7 @@ there is no status (§2.6).</p>
 </tr>
 <tr>
 <td>400</td>
-<td>Invalid option, option value or target</td>
+<td>Invalid option, option value, target or body, or a rejected transaction</td>
 </tr>
 <tr>
 <td>401</td>
@@ -874,7 +883,8 @@ input, as JSON only. <code>configuration</code> gives the pruned height as
 <h3 id="26-websocket">2.6 Websocket<a class="anchor" href="#26-websocket" aria-label="Link to this section">#</a></h3>
 <p>Upgrade any request on the native port to a websocket.</p>
 <ul>
-<li>Each frame sent is one request path and query.</li>
+<li>Each frame sent is one request path and query. A <code>POST</code> method's frame
+  is its path and query, a newline, then its body as text.</li>
 <li>Each reply frame carries only the response body.</li>
 <li>JSON is the default format.</li>
 <li><code>data</code> replies are binary frames.</li>
@@ -1741,6 +1751,30 @@ transaction is that of its block (<a href="#tx_header"><code>tx_header</code></a
 ← {&quot;notify&quot;:&quot;tx&quot;,&quot;data&quot;:&quot;0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098&quot;}
 </code></pre>
 <p>The reply is empty, and each new transaction then sends its hash.</p>
+<h3 id="tx_broadcast">tx_broadcast<a class="anchor" href="#tx_broadcast" aria-label="Link to this section">#</a></h3>
+<p>Validates a transaction, admits it to the pool and relays it to peers,
+returning its hash.</p>
+<pre><code>POST /v1/tx
+</code></pre>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>.</p>
+<p>The body is the transaction's wire serialization, as raw bytes
+(<code>application/octet-stream</code>) or as hex text (any other content type, and
+over a websocket). An undecodable body is refused with 400.</p>
+<pre class="console"><code>$ curl -H &quot;Content-Type: text/plain&quot; --data &quot;0200000001...&quot; &quot;http://localhost:8180/v1/tx?format=json&quot;
+&quot;0e3e2357e806b6cdb1f70b54c3a3a17b6714ee1f0e68bebb44a74b1efd512098&quot;
+</code></pre>
+<p>The response is as for a transaction hash: <code>data</code> is its 32 bytes in
+internal order, and <code>text</code> their hex. A transaction already stored
+returns its hash. A rejected transaction is answered with 400 and its
+reason as <code>text/plain</code>, such as <code>pooling disabled</code> while transaction
+relay (<code>peer.enable_relay</code>) is disabled or the chain is not current.</p>
+<h3 id="tx_test">tx_test<a class="anchor" href="#tx_test" aria-label="Link to this section">#</a></h3>
+<p>Validates a transaction against the pool as <a href="#tx_broadcast"><code>tx_broadcast</code></a>
+does, but neither admits nor relays it.</p>
+<pre><code>POST /v1/tx/test
+</code></pre>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>.</p>
+<p>The body and response are as for <a href="#tx_broadcast"><code>tx_broadcast</code></a>.</p>
 <h2 id="6-inputs">6. Inputs<a class="anchor" href="#6-inputs" aria-label="Link to this section">#</a></h2>
 <h3 id="inputs">inputs<a class="anchor" href="#inputs" aria-label="Link to this section">#</a></h3>
 <p>All inputs of a transaction.</p>
