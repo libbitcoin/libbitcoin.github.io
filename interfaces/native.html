@@ -661,14 +661,23 @@ hashes and indexes that form the next request's URL:</p>
 <td><a href="https://carmine.libbitcoin.net:8143/v1/txs/unconfirmed/details?format=json"><code>/v1/txs/unconfirmed/details</code></a></td>
 <td><a href="#txs_unconfirmed_details"><code>txs_unconfirmed_details</code></a></td>
 </tr>
+<tr>
+<td><code>/v1/faucet</code></td>
+<td><a href="#faucet"><code>faucet</code></a></td>
+</tr>
+<tr>
+<td><code>/v1/faucet</code> (<code>POST</code>)</td>
+<td><a href="#faucet_claim"><code>faucet_claim</code></a></td>
+</tr>
 </tbody>
 </table></div>
 <p><code>/v1/headers</code>, <code>/v1/headers/{chain}</code>, <code>/v1/txs</code>, <code>/v1/txs/details</code>,
 <code>/v1/txs/confirmed</code> and <code>/v1/txs/confirmed/details</code> are reserved and
 return 501.</p>
 <h2 id="2-calling-pattern">2. Calling pattern<a class="anchor" href="#2-calling-pattern" aria-label="Link to this section">#</a></h2>
-<p>Every request is a <code>GET</code> of a path under <code>/v1</code>, on the <code>[native]</code>
-binding (default port 8180):</p>
+<p>Every request is a <code>GET</code> of a path under <code>/v1</code>, other than the <code>POST</code> of
+a <a href="#faucet_claim">faucet claim</a>, on the <code>[native]</code> binding (default port
+8180):</p>
 <pre><code>http://localhost:8180/v1/{object}/{identifier}/{component}?format={format}
 </code></pre>
 <pre class="console"><code>$ curl &quot;http://localhost:8180/v1/top?format=json&quot;
@@ -838,12 +847,16 @@ there is no status (§2.6).</p>
 <td>Store integrity fault</td>
 </tr>
 <tr>
+<td>429</td>
+<td>A faucet claim within its cooldown or beyond its daily limit</td>
+</tr>
+<tr>
 <td>501</td>
-<td>A required index or feature is disabled (address index, client filters, transaction relay), or the path is reserved</td>
+<td>A required index or feature is disabled (address index, client filters, transaction relay, faucet), or the path is reserved</td>
 </tr>
 <tr>
 <td>503</td>
-<td>The transaction pool is not yet open</td>
+<td>The transaction pool is not yet open, or the faucet has no spendable funds</td>
 </tr>
 </tbody>
 </table></div>
@@ -935,7 +948,12 @@ discoverable by interrogating the node over P2P.</p>
     &quot;wallet&quot;: {
         &quot;donate_address&quot;: null,
         &quot;donate_name&quot;: null,
-        &quot;donate_message&quot;: null
+        &quot;donate_message&quot;: null,
+        &quot;faucet_address&quot;: null,
+        &quot;faucet_amount&quot;: 100000,
+        &quot;faucet_fee_rate&quot;: 1.0,
+        &quot;faucet_cooldown_minutes&quot;: 10,
+        &quot;faucet_daily_limit&quot;: 10000000
     },
     &quot;network&quot;: {
         &quot;relay&quot;: true,
@@ -1060,6 +1078,14 @@ discoverable by interrogating the node over P2P.</p>
 <td><code>wallet.donate_message</code>, or <code>null</code></td>
 </tr>
 <tr>
+<td><code>wallet.faucet_address</code></td>
+<td>The address of <code>wallet.faucet_private_key</code>, or <code>null</code> if none</td>
+</tr>
+<tr>
+<td><code>wallet.faucet_*</code></td>
+<td>Each other <code>wallet.faucet_*</code> setting of the same name</td>
+</tr>
+<tr>
 <td><code>network.relay</code></td>
 <td><code>peer.enable_relay</code></td>
 </tr>
@@ -1144,7 +1170,7 @@ discoverable by interrogating the node over P2P.</p>
 <tbody>
 <tr>
 <td><code>admin.accounts</code></td>
-<td>Each <code>wallet.account</code> descriptor</td>
+<td>Descriptors by name: <code>donate</code> (<code>wallet.donate_account</code>), <code>faucet</code> (the faucet address), <code>stratum_v1</code>, <code>stratum_v2</code> and <code>stratum_sl</code> (each enabled service's <code>payout_address</code>), and <code>account1</code>, <code>account2</code> and so on (each <code>wallet.account</code>), each present only if configured</td>
 </tr>
 <tr>
 <td><code>admin.cores</code></td>
@@ -2268,6 +2294,98 @@ pool order.</p>
 <p>There is no coinbase entry. Each object adds <code>time</code>, when the
 transaction was pooled, in Unix seconds. Its <code>data</code> record adds <code>time</code>
 as 4 more bytes, little-endian, 40 bytes in all.</p>
+<h2 id="11-faucet">11. Faucet<a class="anchor" href="#11-faucet" aria-label="Link to this section">#</a></h2>
+<p>These answer only if a faucet is configured (<code>wallet.faucet_private_key</code>)
+and the address index is enabled, and return 501 otherwise. They require
+the transaction pool (<code>peer.enable_relay</code>), and return 503 until it opens
+(<a href="../configuration/setups.html#20-faucet">Faucet</a>).</p>
+<h3 id="faucet">faucet<a class="anchor" href="#faucet" aria-label="Link to this section">#</a></h3>
+<p>The faucet's spendable funds and the limits of the requesting client.</p>
+<pre><code>/v1/faucet
+</code></pre>
+<p>Formats: <code>json</code>.</p>
+<pre><code class="language-json">{
+    &quot;spendable&quot;: 48500000,
+    &quot;next_claim_seconds&quot;: 412,
+    &quot;daily_remaining&quot;: 9700000,
+    &quot;daily_reset_seconds&quot;: 79310
+}
+</code></pre>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spendable</code></td>
+<td>Satoshis of the faucet address's mature unspent outputs</td>
+</tr>
+<tr>
+<td><code>next_claim_seconds</code></td>
+<td>Seconds until the client may claim, or <code>0</code></td>
+</tr>
+<tr>
+<td><code>daily_remaining</code></td>
+<td>Satoshis the faucet may yet pay in the day, or <code>null</code> if <code>faucet_daily_limit</code> is <code>0</code></td>
+</tr>
+<tr>
+<td><code>daily_reset_seconds</code></td>
+<td>Seconds until the day ends, <code>0</code> if none has started, or <code>null</code> if <code>faucet_daily_limit</code> is <code>0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The client is the requesting host. A day starts with its first claim and
+lasts 24 hours.</p>
+<h3 id="faucet_claim">faucet_claim<a class="anchor" href="#faucet_claim" aria-label="Link to this section">#</a></h3>
+<p>Pays <code>faucet_amount</code> to an address, returning the hash of the
+transaction, which is submitted to the pool.</p>
+<pre><code>POST /v1/faucet
+</code></pre>
+<p>Formats: <code>json</code>, <code>data</code>, <code>text</code>.</p>
+<p>The body is the payee address as text (base58 or bech32/bech32m, of the
+<code>[prefix]</code> settings), not <code>application/octet-stream</code>. Over a websocket
+the frame is the path and query, a newline, then the address.</p>
+<pre class="console"><code>$ curl -H &quot;Content-Type: text/plain&quot; --data &quot;tb1q...&quot; &quot;http://localhost:8180/v1/faucet?format=text&quot;
+</code></pre>
+<p>The response is as for a transaction hash: <code>data</code> is its 32 bytes in
+internal order, and <code>text</code> their hex. An empty, undecodable or other
+network's address, a silent payment address, or the faucet's own
+address is refused with 400. A refused claim is answered with its reason
+as <code>text/plain</code>:</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Body</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>429</td>
+<td><code>faucet_cooldown</code></td>
+<td>The client or payee claimed within <code>faucet_cooldown_minutes</code></td>
+</tr>
+<tr>
+<td>429</td>
+<td><code>faucet_exhausted</code></td>
+<td>The claim would exceed <code>faucet_daily_limit</code></td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>faucet_unfunded</code></td>
+<td>Too few mature funds to pay the claim and its fee</td>
+</tr>
+<tr>
+<td>503</td>
+<td><code>pooling disabled</code></td>
+<td>The transaction pool is not yet open</td>
+</tr>
+</tbody>
+</table></div>
   </article>
 
   <nav class="pager"><a href="admin.html">&larr; Admin Console</a><a href="electrum.html">Electrum &rarr;</a></nav>

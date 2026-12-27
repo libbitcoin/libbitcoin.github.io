@@ -542,6 +542,16 @@ donate_address =
 donate_message =
 # The donation name of the node.
 donate_name =
+# The satoshis paid by a faucet claim, defaults to '100000'.
+faucet_amount = 100000
+# The minutes between faucet claims of a client or address, defaults to '10' (0 disables).
+faucet_cooldown_minutes = 10
+# The satoshis claimed from the faucet within a day at most, fees excluded, defaults to '10000000' (0 is unlimited).
+faucet_daily_limit = 10000000
+# The fee rate of a faucet payment in satoshis per virtual byte, defaults to '1'.
+faucet_fee_rate = 1
+# The key (wif) of the faucet, paying claims from the unspent outputs of its witness key hash address (a hot wallet), optional.
+#faucet_private_key =
 ```
 
 ## 7. `[node]`, `[pool]`, `[mine]` and `[metrics]`

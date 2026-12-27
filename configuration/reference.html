@@ -897,6 +897,16 @@ donate_address =
 donate_message =
 <span class="comment"># The donation name of the node.</span>
 donate_name =
+<span class="comment"># The satoshis paid by a faucet claim, defaults to '100000'.</span>
+faucet_amount = 100000
+<span class="comment"># The minutes between faucet claims of a client or address, defaults to '10' (0 disables).</span>
+faucet_cooldown_minutes = 10
+<span class="comment"># The satoshis claimed from the faucet within a day at most, fees excluded, defaults to '10000000' (0 is unlimited).</span>
+faucet_daily_limit = 10000000
+<span class="comment"># The fee rate of a faucet payment in satoshis per virtual byte, defaults to '1'.</span>
+faucet_fee_rate = 1
+<span class="comment"># The key (wif) of the faucet, paying claims from the unspent outputs of its witness key hash address (a hot wallet), optional.</span>
+<span class="comment">#faucet_private_key =</span>
 </code></pre>
 <h2 id="7-node-pool-mine-and-metrics">7. <code>[node]</code>, <code>[pool]</code>, <code>[mine]</code> and <code>[metrics]</code><a class="anchor" href="#7-node-pool-mine-and-metrics" aria-label="Link to this section">#</a></h2>
 <p>The node: validation threads, batching and GPU use, the download window, and what is served to peers.</p>

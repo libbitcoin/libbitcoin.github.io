@@ -107,6 +107,8 @@ Every path, and the method it calls. `{chain}` is `confirmed` or
 | `/v1/template/subscribe` | [`template_subscribe`](#template_subscribe) |
 | [`/v1/txs/unconfirmed`](https://carmine.libbitcoin.net:8143/v1/txs/unconfirmed?format=json) | [`txs_unconfirmed`](#txs_unconfirmed) |
 | [`/v1/txs/unconfirmed/details`](https://carmine.libbitcoin.net:8143/v1/txs/unconfirmed/details?format=json) | [`txs_unconfirmed_details`](#txs_unconfirmed_details) |
+| `/v1/faucet` | [`faucet`](#faucet) |
+| `/v1/faucet` (`POST`) | [`faucet_claim`](#faucet_claim) |
 
 `/v1/headers`, `/v1/headers/{chain}`, `/v1/txs`, `/v1/txs/details`,
 `/v1/txs/confirmed` and `/v1/txs/confirmed/details` are reserved and
@@ -114,8 +116,9 @@ return 501.
 
 ## 2. Calling pattern
 
-Every request is a `GET` of a path under `/v1`, on the `[native]`
-binding (default port 8180):
+Every request is a `GET` of a path under `/v1`, other than the `POST` of
+a [faucet claim](#faucet_claim), on the `[native]` binding (default port
+8180):
 
 ```
 http://localhost:8180/v1/{object}/{identifier}/{component}?format={format}
@@ -193,8 +196,9 @@ there is no status (§2.6).
 | 405 | A `GET` of a `POST` method, or a `POST` of a `GET` method |
 | 406 | The format is not supported by the method |
 | 500 | Store integrity fault |
-| 501 | A required index or feature is disabled (address index, client filters, transaction relay), or the path is reserved |
-| 503 | The transaction pool is not yet open |
+| 429 | A faucet claim within its cooldown or beyond its daily limit |
+| 501 | A required index or feature is disabled (address index, client filters, transaction relay, faucet), or the path is reserved |
+| 503 | The transaction pool is not yet open, or the faucet has no spendable funds |
 
 ### 2.5 Pruned blocks
 
@@ -300,7 +304,12 @@ $ curl "http://localhost:8180/v1/configuration?format=json"
     "wallet": {
         "donate_address": null,
         "donate_name": null,
-        "donate_message": null
+        "donate_message": null,
+        "faucet_address": null,
+        "faucet_amount": 100000,
+        "faucet_fee_rate": 1.0,
+        "faucet_cooldown_minutes": 10,
+        "faucet_daily_limit": 10000000
     },
     "network": {
         "relay": true,
@@ -374,6 +383,8 @@ $ curl "http://localhost:8180/v1/configuration?format=json"
 | `wallet.donate_address` | `wallet.donate_address`, as an address, or `null` |
 | `wallet.donate_name` | `wallet.donate_name`, or `null` |
 | `wallet.donate_message` | `wallet.donate_message`, or `null` |
+| `wallet.faucet_address` | The address of `wallet.faucet_private_key`, or `null` if none |
+| `wallet.faucet_*` | Each other `wallet.faucet_*` setting of the same name |
 | `network.relay` | `peer.enable_relay` |
 | `network.alert` | `peer.enable_alert` |
 | `network.reject` | `peer.enable_reject` |
@@ -397,7 +408,7 @@ Served on the admin port ([Admin](admin)), the response also has an `admin` obje
 
 | Field | Meaning |
 | ----- | ------- |
-| `admin.accounts` | Each `wallet.account` descriptor |
+| `admin.accounts` | Descriptors by name: `donate` (`wallet.donate_account`), `faucet` (the faucet address), `stratum_v1`, `stratum_v2` and `stratum_sl` (each enabled service's `payout_address`), and `account1`, `account2` and so on (each `wallet.account`), each present only if configured |
 | `admin.cores` | The number of CPU cores |
 | `admin.memory` | The bytes of physical memory |
 | `admin.disk` | The bytes of capacity of the store's volume, or `null` if unknown |
@@ -1710,3 +1721,71 @@ Formats: `json`, `data`, `text`.
 There is no coinbase entry. Each object adds `time`, when the
 transaction was pooled, in Unix seconds. Its `data` record adds `time`
 as 4 more bytes, little-endian, 40 bytes in all.
+
+## 11. Faucet
+
+These answer only if a faucet is configured (`wallet.faucet_private_key`)
+and the address index is enabled, and return 501 otherwise. They require
+the transaction pool (`peer.enable_relay`), and return 503 until it opens
+([Faucet](../configuration/setups#20-faucet)).
+
+### faucet
+
+The faucet's spendable funds and the limits of the requesting client.
+
+```
+/v1/faucet
+```
+
+Formats: `json`.
+
+```json
+{
+    "spendable": 48500000,
+    "next_claim_seconds": 412,
+    "daily_remaining": 9700000,
+    "daily_reset_seconds": 79310
+}
+```
+
+| Field | Meaning |
+| ----- | ------- |
+| `spendable` | Satoshis of the faucet address's mature unspent outputs |
+| `next_claim_seconds` | Seconds until the client may claim, or `0` |
+| `daily_remaining` | Satoshis the faucet may yet pay in the day, or `null` if `faucet_daily_limit` is `0` |
+| `daily_reset_seconds` | Seconds until the day ends, `0` if none has started, or `null` if `faucet_daily_limit` is `0` |
+
+The client is the requesting host. A day starts with its first claim and
+lasts 24 hours.
+
+### faucet_claim
+
+Pays `faucet_amount` to an address, returning the hash of the
+transaction, which is submitted to the pool.
+
+```
+POST /v1/faucet
+```
+
+Formats: `json`, `data`, `text`.
+
+The body is the payee address as text (base58 or bech32/bech32m, of the
+`[prefix]` settings), not `application/octet-stream`. Over a websocket
+the frame is the path and query, a newline, then the address.
+
+```
+$ curl -H "Content-Type: text/plain" --data "tb1q..." "http://localhost:8180/v1/faucet?format=text"
+```
+
+The response is as for a transaction hash: `data` is its 32 bytes in
+internal order, and `text` their hex. An empty, undecodable or other
+network's address, a silent payment address, or the faucet's own
+address is refused with 400. A refused claim is answered with its reason
+as `text/plain`:
+
+| Status | Body | Reason |
+| ------ | ---- | ------ |
+| 429 | `faucet_cooldown` | The client or payee claimed within `faucet_cooldown_minutes` |
+| 429 | `faucet_exhausted` | The claim would exceed `faucet_daily_limit` |
+| 503 | `faucet_unfunded` | Too few mature funds to pay the claim and its fee |
+| 503 | `pooling disabled` | The transaction pool is not yet open |

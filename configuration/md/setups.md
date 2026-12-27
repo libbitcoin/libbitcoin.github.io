@@ -979,3 +979,38 @@ name, `<address>.<worker>`, is its payout.
   chain is current ([Until current](services#until-current)).
 - The admin site's Mining page shows each miner's hash rate and shares,
   and the blocks found ([Admin site](#5-admin-site)).
+
+## 20. Faucet
+
+The Native interface pays coins to any address on request, from the
+address of one key, for a test network such as signet or testnet4:
+
+```ini
+[wallet]
+faucet_private_key = <wif>
+
+[native]
+bind = 0.0.0.0
+```
+
+- The key is a compressed WIF of the configured network. The faucet pays
+  from its P2WPKH address, and returns change to it, so fund that
+  address. It is a hot wallet: fund it only with what can be lost.
+- A claim pays `faucet_amount`, 100,000 satoshis, at `faucet_fee_rate`,
+  1 satoshi per virtual byte. A client address or a payee address may
+  claim once in `faucet_cooldown_minutes`, 10, and the faucet pays at
+  most `faucet_daily_limit`, 10,000,000 satoshis, fees excluded, in a
+  day ([Settings Reference](reference#6-prefix-and-wallet)).
+- The cooldown and daily limit are held in memory and reset when `bs`
+  restarts. Behind a reverse proxy every client has the proxy's address,
+  so all share one cooldown.
+- The faucet requires the address index
+  ([Disable the address index](#13-disable-the-address-index)) and
+  transaction relay (`peer.enable_relay`), both on by default, and pays
+  only once the transaction pool opens.
+- `[native]` binds `127.0.0.1` by default, so a public faucet binds it on
+  every adapter, as above.
+
+The faucet page is `/v1/faucet` on the native site. Its state and claim
+are the [`faucet`](../interfaces/native#faucet) and
+[`faucet_claim`](../interfaces/native#faucet_claim) methods.

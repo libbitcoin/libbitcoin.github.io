@@ -1283,6 +1283,37 @@ name, <code>&lt;address&gt;.&lt;worker&gt;</code>, is its payout.</p>
 <li>The admin site's Mining page shows each miner's hash rate and shares,
   and the blocks found (<a href="#5-admin-site">Admin site</a>).</li>
 </ul>
+<h2 id="20-faucet">20. Faucet<a class="anchor" href="#20-faucet" aria-label="Link to this section">#</a></h2>
+<p>The Native interface pays coins to any address on request, from the
+address of one key, for a test network such as signet or testnet4:</p>
+<pre><code class="language-ini"><span class="section">[wallet]</span>
+faucet_private_key = &lt;wif&gt;
+
+<span class="section">[native]</span>
+bind = 0.0.0.0
+</code></pre>
+<ul>
+<li>The key is a compressed WIF of the configured network. The faucet pays
+  from its P2WPKH address, and returns change to it, so fund that
+  address. It is a hot wallet: fund it only with what can be lost.</li>
+<li>A claim pays <code>faucet_amount</code>, 100,000 satoshis, at <code>faucet_fee_rate</code>,
+  1 satoshi per virtual byte. A client address or a payee address may
+  claim once in <code>faucet_cooldown_minutes</code>, 10, and the faucet pays at
+  most <code>faucet_daily_limit</code>, 10,000,000 satoshis, fees excluded, in a
+  day (<a href="reference.html#6-prefix-and-wallet">Settings Reference</a>).</li>
+<li>The cooldown and daily limit are held in memory and reset when <code>bs</code>
+  restarts. Behind a reverse proxy every client has the proxy's address,
+  so all share one cooldown.</li>
+<li>The faucet requires the address index
+  (<a href="#13-disable-the-address-index">Disable the address index</a>) and
+  transaction relay (<code>peer.enable_relay</code>), both on by default, and pays
+  only once the transaction pool opens.</li>
+<li><code>[native]</code> binds <code>127.0.0.1</code> by default, so a public faucet binds it on
+  every adapter, as above.</li>
+</ul>
+<p>The faucet page is <code>/v1/faucet</code> on the native site. Its state and claim
+are the <a href="../interfaces/native.html#faucet"><code>faucet</code></a> and
+<a href="../interfaces/native.html#faucet_claim"><code>faucet_claim</code></a> methods.</p>
   </article>
 
   <nav class="pager"><a href="file.html">&larr; Configuration File</a><a href="ports.html">Conventional Ports &rarr;</a></nav>
