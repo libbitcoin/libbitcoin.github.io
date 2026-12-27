@@ -50,13 +50,18 @@ names both servers and is its first default seed.
 | Service | mainnet | testnet3 | testnet4 | testnet5 | signet |
 | ------- | ------- | -------- | -------- | -------- | ------ |
 | P2P | 8333 / 8333 | 18333 / 18333 | 48333 / 48333 | 18353 / 18353 | 38333 / 38333 |
-| ZMQ | 8380 / 8343 | 18380 / 18343 | 48380 / 48343 | 58380 / 58343 | 38380 / 38343 |
+| Admin | 8080 / 8043 | 18080 / 18043 | 48080 / 48043 | 58080 / 58043 | 38080 / 38043 |
 | Native | 8180 / 8143 | 18180 / 18143 | 48180 / 48143 | 58180 / 58143 | 38180 / 38143 |
 | Bitcoind | 8280 / 8243 | 18280 / 18243 | 48280 / 48243 | 58280 / 58243 | 38280 / 38243 |
+| ZMQ | 8380 / 8343 | 18380 / 18343 | 48380 / 48343 | 58380 / 58343 | 38380 / 38343 |
 | BTCD | 8480 / 8443 | 18480 / 18443 | 48480 / 48443 | 58480 / 58443 | 38480 / 38443 |
 | Electrum | 8580 / 8543 | 18580 / 18543 | 48580 / 48543 | 58580 / 58543 | 38580 / 38543 |
 | Sparrow | 8680 / 8643 | 18680 / 18643 | 48680 / 48643 | 58680 / 58643 | 38680 / 38643 |
 | Esplora | 8780 / 8743 | 18780 / 18743 | 48780 / 48743 | 58780 / 58743 | 38780 / 38743 |
+| Stratum v1 | 8880 / 8843 | 18880 / 18843 | 48880 / 48843 | 58880 / 58843 | 38880 / 38843 |
+| Stratum v2 | 8980 / 8943 | 18980 / 18943 | 48980 / 48943 | 58980 / 58943 | 38980 / 38943 |
+| Stratum Local | 9080 / 9043 | 19080 / 19043 | 49080 / 49043 | 59080 / 59043 | 39080 / 39043 |
+| Accounting | 9180 / 9143 | 19180 / 19143 | 49180 / 49143 | 59180 / 59143 | 39180 / 39143 |
 
 To connect to a secure ZMQ port, a client must be configured with the server's public key:
 
@@ -71,6 +76,10 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
 #server-scan .scroller th { white-space: normal; vertical-align: bottom; }
 #server-scan .scroller th, #server-scan .scroller td { padding-left: 5px; padding-right: 5px; white-space: nowrap; }
 #server-scan .scroller th:first-child { position: relative; padding-top: 2.4em; }
+#server-scan .scroller table { table-layout: fixed; }
+#server-scan .scroller table th:nth-child(-n+2) { width: 60px; }
+#server-scan .scroller table th:nth-child(n+3) { white-space: normal; letter-spacing: .5px; }
+#server-scan .scroller table :is(th, td):nth-child(n+3) { padding-left: 3px; padding-right: 3px; }
 #server-scan .scroller td:nth-child(n+3) { font-family: var(--mono); font-size: 12px; font-weight: 300; line-height: 18px; text-align: center; }
 #server-scan .scroller th:nth-child(n+3) { text-align: center; }
 #server-scan .scroller td:nth-child(n+3) > :is(a, span) { display: inline-block; width: 5ch; text-align: right; vertical-align: top; }
@@ -145,7 +154,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
   var scroller = marker.nextElementSibling;
   if (!scroller || !scroller.querySelector("table")) return;
   var hosts = ["wormer.libbitcoin.net", "carmine.libbitcoin.net"];
-  var http = ["Native", "Bitcoind", "BTCD", "Electrum", "Sparrow", "Esplora"];
+  var http = ["Native", "Bitcoind", "BTCD", "Electrum", "Sparrow", "Esplora", "Stratum v1", "Stratum v2", "Stratum Local", "Accounting"];
   var genesis = {
     mainnet: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
     testnet3: "000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943",
@@ -380,7 +389,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
   body.innerHTML = "";
   ["Host", "Network"].concat(services.map(function (row) { return row[0]; })).forEach(function (text) {
     var th = document.createElement("th");
-    th.textContent = text;
+    th.textContent = text.replace("Accounting", "Account\u00ading");
     head.appendChild(th);
   });
   var label = document.createElement("span");
@@ -406,7 +415,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
           var payload = typeof request === "function" ? request(chain) : request;
           var name = host.split(".")[0];
           var title = name.charAt(0).toUpperCase() + name.slice(1) + " " + service + " " + chain.charAt(0).toUpperCase() + chain.slice(1) + " Genesis" + (port.slice(-2) === "43" ? " (Secure)" : " (Clear)");
-          if (j) cell.appendChild(document.createTextNode(" / "));
+          if (j) cell.appendChild(document.createElement("br"));
           var span = document.createElement(where || request ? "a" : "span");
           span.textContent = port;
           if (where || request) {
