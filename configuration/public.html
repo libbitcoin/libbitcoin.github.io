@@ -793,40 +793,9 @@ names both servers and is its first default seed.</p>
 <td>58780 / 58743</td>
 <td>38780 / 38743</td>
 </tr>
-<tr>
-<td>Stratum v1</td>
-<td>8880 / 8843</td>
-<td>18880 / 18843</td>
-<td>48880 / 48843</td>
-<td>58880 / 58843</td>
-<td>38880 / 38843</td>
-</tr>
-<tr>
-<td>Stratum v2</td>
-<td>8980 / 8943</td>
-<td>18980 / 18943</td>
-<td>48980 / 48943</td>
-<td>58980 / 58943</td>
-<td>38980 / 38943</td>
-</tr>
-<tr>
-<td>Stratum Local</td>
-<td>9080 / 9043</td>
-<td>19080 / 19043</td>
-<td>49080 / 49043</td>
-<td>59080 / 59043</td>
-<td>39080 / 39043</td>
-</tr>
-<tr>
-<td>Accounting</td>
-<td>9180 / 9143</td>
-<td>19180 / 19143</td>
-<td>49180 / 49143</td>
-<td>59180 / 59143</td>
-<td>39180 / 39143</td>
-</tr>
 </tbody>
 </table></div>
+<p>Stratum v1, Stratum v2, Stratum Local and Accounting are not enabled on these servers.</p>
 <p>To connect to a secure ZMQ port, a client must be configured with the server's public key:</p>
 <div id="zmq-keys"></div>
 
@@ -930,7 +899,7 @@ names both servers and is its first default seed.</p>
   var scroller = marker.nextElementSibling;
   if (!scroller || !scroller.querySelector("table")) return;
   var hosts = ["wormer.libbitcoin.net", "carmine.libbitcoin.net"];
-  var http = ["Native", "Bitcoind", "BTCD", "Electrum", "Sparrow", "Esplora", "Stratum v1", "Stratum v2", "Stratum Local", "Accounting"];
+  var http = ["Native", "Bitcoind", "BTCD", "Electrum", "Sparrow", "Esplora"];
   var genesis = {
     mainnet: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
     testnet3: "000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943",
@@ -1165,7 +1134,7 @@ names both servers and is its first default seed.</p>
   body.innerHTML = "";
   ["Host", "Network"].concat(services.map(function (row) { return row[0]; })).forEach(function (text) {
     var th = document.createElement("th");
-    th.textContent = text.replace("Accounting", "Account\u00ading");
+    th.textContent = text;
     head.appendChild(th);
   });
   var label = document.createElement("span");

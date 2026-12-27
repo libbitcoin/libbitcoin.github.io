@@ -58,10 +58,8 @@ names both servers and is its first default seed.
 | Electrum | 8580 / 8543 | 18580 / 18543 | 48580 / 48543 | 58580 / 58543 | 38580 / 38543 |
 | Sparrow | 8680 / 8643 | 18680 / 18643 | 48680 / 48643 | 58680 / 58643 | 38680 / 38643 |
 | Esplora | 8780 / 8743 | 18780 / 18743 | 48780 / 48743 | 58780 / 58743 | 38780 / 38743 |
-| Stratum v1 | 8880 / 8843 | 18880 / 18843 | 48880 / 48843 | 58880 / 58843 | 38880 / 38843 |
-| Stratum v2 | 8980 / 8943 | 18980 / 18943 | 48980 / 48943 | 58980 / 58943 | 38980 / 38943 |
-| Stratum Local | 9080 / 9043 | 19080 / 19043 | 49080 / 49043 | 59080 / 59043 | 39080 / 39043 |
-| Accounting | 9180 / 9143 | 19180 / 19143 | 49180 / 49143 | 59180 / 59143 | 39180 / 39143 |
+
+Stratum v1, Stratum v2, Stratum Local and Accounting are not enabled on these servers.
 
 To connect to a secure ZMQ port, a client must be configured with the server's public key:
 
@@ -154,7 +152,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
   var scroller = marker.nextElementSibling;
   if (!scroller || !scroller.querySelector("table")) return;
   var hosts = ["wormer.libbitcoin.net", "carmine.libbitcoin.net"];
-  var http = ["Native", "Bitcoind", "BTCD", "Electrum", "Sparrow", "Esplora", "Stratum v1", "Stratum v2", "Stratum Local", "Accounting"];
+  var http = ["Native", "Bitcoind", "BTCD", "Electrum", "Sparrow", "Esplora"];
   var genesis = {
     mainnet: "000000000019d6689c085ae165831e934ff763ae46a2a6c172b3f1b60a8ce26f",
     testnet3: "000000000933ea01ad0ee984209779baaec3ced90fa3f408719526f8d77f4943",
@@ -389,7 +387,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
   body.innerHTML = "";
   ["Host", "Network"].concat(services.map(function (row) { return row[0]; })).forEach(function (text) {
     var th = document.createElement("th");
-    th.textContent = text.replace("Accounting", "Account\u00ading");
+    th.textContent = text;
     head.appendChild(th);
   });
   var label = document.createElement("span");
