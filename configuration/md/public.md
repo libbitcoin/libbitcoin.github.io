@@ -8,6 +8,9 @@ and no GPU. Each network but regtest has one libbitcoin seed,
 `<network>.libbitcoin.net` (such as `mainnet.libbitcoin.net`), which
 names both servers and is its first default seed.
 
+The servers run distinct signets: wormer the public signet and carmine
+the Hashstone signet.
+
 <div id="server-status"></div>
 
 | Host | Address | mainnet | testnet3 | testnet4 | testnet5 | signet |
@@ -23,12 +26,12 @@ names both servers and is its first default seed.
 | [wormer](https://wormer.libbitcoin.net:18143) | testnet3 | – | – | – | – | – | – |
 | [wormer](https://wormer.libbitcoin.net:48143) | testnet4 | – | – | – | – | – | – |
 | [wormer](https://wormer.libbitcoin.net:58143) | testnet5 | – | – | – | – | – | – |
-| [wormer](https://wormer.libbitcoin.net:38143) | signet | – | – | – | – | – | – |
+| [wormer](https://wormer.libbitcoin.net:38143) | Public signet | – | – | – | – | – | – |
 | [carmine](https://carmine.libbitcoin.net:8143) | mainnet | – | – | – | – | – | – |
 | [carmine](https://carmine.libbitcoin.net:18143) | testnet3 | – | – | – | – | – | – |
 | [carmine](https://carmine.libbitcoin.net:48143) | testnet4 | – | – | – | – | – | – |
 | [carmine](https://carmine.libbitcoin.net:58143) | testnet5 | – | – | – | – | – | – |
-| [carmine](https://carmine.libbitcoin.net:38143) | signet | – | – | – | – | – | – |
+| [carmine](https://carmine.libbitcoin.net:38143) | Hashstone signet | – | – | – | – | – | – |
 
 <div id="server-p2p"></div>
 
@@ -338,7 +341,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
     };
     table.querySelectorAll("tbody tr").forEach(function (row) {
       var host = row.cells[0].textContent.trim() + ".libbitcoin.net";
-      var chain = row.cells[1].textContent.trim();
+      var chain = / signet$/.test(row.cells[1].textContent.trim()) ? "signet" : row.cells[1].textContent.trim();
       var base = "https://" + host + ":" + (8143 + offsets[chain]);
       var get = function (target) {
         return fetch(base + target, { cache: "no-store" }).then(function (response) {
@@ -354,7 +357,7 @@ To connect to a secure ZMQ port, a client must be configured with the server's p
         settle(host + " " + chain, current);
         row.cells[2].className = current ? "scan-up" : "scan-some";
         hint(row.cells[2], "Top block time " + new Date(header.timestamp * 1000).toISOString());
-        agree(chain, row, header.hash);
+        if (chain !== "signet") agree(chain, row, header.hash);
       }, function () {});
       get("/v1/configuration?format=json").then(function (text) {
         var config = JSON.parse(text);

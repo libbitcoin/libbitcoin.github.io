@@ -392,6 +392,8 @@ two AMD EPYC 7F32 processors (Zen 2), 16 cores and 32 threads in all,
 and no GPU. Each network but regtest has one libbitcoin seed,
 <code>&lt;network&gt;.libbitcoin.net</code> (such as <code>mainnet.libbitcoin.net</code>), which
 names both servers and is its first default seed.</p>
+<p>The servers run distinct signets: wormer the public signet and carmine
+the Hashstone signet.</p>
 <div id="server-status"></div>
 
 <div class="scroller"><table>
@@ -485,7 +487,7 @@ names both servers and is its first default seed.</p>
 </tr>
 <tr>
 <td><a href="https://wormer.libbitcoin.net:38143">wormer</a></td>
-<td>signet</td>
+<td>Public signet</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
@@ -535,7 +537,7 @@ names both servers and is its first default seed.</p>
 </tr>
 <tr>
 <td><a href="https://carmine.libbitcoin.net:38143">carmine</a></td>
-<td>signet</td>
+<td>Hashstone signet</td>
 <td>–</td>
 <td>–</td>
 <td>–</td>
@@ -1085,7 +1087,7 @@ names both servers and is its first default seed.</p>
     };
     table.querySelectorAll("tbody tr").forEach(function (row) {
       var host = row.cells[0].textContent.trim() + ".libbitcoin.net";
-      var chain = row.cells[1].textContent.trim();
+      var chain = / signet$/.test(row.cells[1].textContent.trim()) ? "signet" : row.cells[1].textContent.trim();
       var base = "https://" + host + ":" + (8143 + offsets[chain]);
       var get = function (target) {
         return fetch(base + target, { cache: "no-store" }).then(function (response) {
@@ -1101,7 +1103,7 @@ names both servers and is its first default seed.</p>
         settle(host + " " + chain, current);
         row.cells[2].className = current ? "scan-up" : "scan-some";
         hint(row.cells[2], "Top block time " + new Date(header.timestamp * 1000).toISOString());
-        agree(chain, row, header.hash);
+        if (chain !== "signet") agree(chain, row, header.hash);
       }, function () {});
       get("/v1/configuration?format=json").then(function (text) {
         var config = JSON.parse(text);
