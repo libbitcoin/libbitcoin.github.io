@@ -194,3 +194,11 @@ The architecture follows the 2021 design documents for version 4:
 | -------- | ----- |
 | [Node design](node/libbitcoin-v4-node-design.pdf) | Parallel download, sequential chasers, validation bypass, append-only writes, quiescence |
 | [Relational database](database/libbitcoin-v4-relational-database.pdf) | Natural, foreign and search keys, navigation versus search, recoverability |
+
+## 7. Reviews
+
+Reviews of consensus specifications written outside the project:
+
+| Document | Topic |
+| -------- | ----- |
+| [BLVM consensus specification](blvm-consensus-spec-review.pdf) | Consensus rules separated from guards, identity checks and Bitcoin Core implementation details, rules by purpose: meaning, denial of service, artifact |
